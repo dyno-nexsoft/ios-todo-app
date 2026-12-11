@@ -56,7 +56,8 @@ jobs:
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- "$PROJECT"
-            git commit -m "chore(ci): đồng bộ TodoApp.xcodeproj từ project.yml"
+            # [skip ci]: không tạo thêm run mới, vì các job sau trong run này đã test đúng commit vừa push
+            git commit -m "chore(ci): đồng bộ TodoApp.xcodeproj từ project.yml [skip ci]"
             git push
             echo "::notice::Đã commit TodoApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
           else

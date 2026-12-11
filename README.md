@@ -8,6 +8,10 @@ App Todo viết bằng **SwiftUI + SwiftData**. Repo chứa sẵn project Xcode 
 | :---: | :---: | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/01-danh-sach-rong.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/02-sheet-them-viec.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/03-danh-sach-co-du-lieu.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/04-loc-da-xong.png" width="180"> |
 
+| Thống kê | Cài đặt | Dark Mode | Chữ cỡ lớn |
+| :---: | :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/05-thong-ke.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/06-cai-dat.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/07-danh-sach-toi.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/09-chu-lon.png" width="180"> |
+
 *Ảnh do CI tự chụp mỗi lần `main` thay đổi.*
 
 ## Cấu trúc

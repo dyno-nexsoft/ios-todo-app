@@ -7,13 +7,28 @@ class UITestCase: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// Mở app với dữ liệu tạm (in-memory), luôn bắt đầu từ danh sách rỗng.
+    /// Mở app với dữ liệu tạm (in-memory).
+    /// - Parameter extraArguments: thêm tham số khởi động, ví dụ:
+    ///   - `"-seed-sample-data"`: có sẵn 5 việc mẫu
+    ///   - `"-appearance", "dark"`: ép chế độ tối (ghi đè @AppStorage("appearance"))
+    ///   - `"-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"`: chữ cỡ lớn
     @MainActor
-    func launchApp() -> XCUIApplication {
+    func launchApp(_ extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing"]
+        app.launchArguments = ["-ui-testing"] + extraArguments
         app.launch()
         return app
+    }
+
+    /// Chuyển sang tab có tên `title`.
+    @MainActor
+    func openTab(_ title: String, in app: XCUIApplication) {
+        let tabBarButton = app.tabBars.buttons[title]
+        if tabBarButton.waitForExistence(timeout: 3) {
+            tabBarButton.tap()
+        } else {
+            app.buttons[title].firstMatch.tap()
+        }
     }
 
     /// Simulator mới tinh hiện màn giới thiệu "vuốt để gõ" ở lần đầu mở bàn phím.

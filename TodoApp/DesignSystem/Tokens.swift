@@ -1,0 +1,41 @@
+import SwiftUI
+import UIKit
+
+// MARK: - Design tokens
+// Mọi khoảng cách, bo góc, màu, cỡ chữ trong app lấy từ đây.
+// Đổi một chỗ → cả app đổi theo, và designer với dev dùng chung "ngôn ngữ".
+
+/// Khoảng cách chuẩn, bội số của 4.
+enum Spacing {
+    static let xxs: CGFloat = 4
+    static let xs: CGFloat = 8
+    static let sm: CGFloat = 12
+    static let md: CGFloat = 16
+    static let lg: CGFloat = 24
+    static let xl: CGFloat = 32
+}
+
+/// Độ bo góc chuẩn.
+enum Radius {
+    static let sm: CGFloat = 8
+    static let md: CGFloat = 12
+    static let lg: CGFloat = 20
+}
+
+/// Màu theo VAI TRÒ (semantic), không theo tên màu.
+/// Viết `.danger` thay vì `.red`, để sau này đổi màu thương hiệu không phải sửa khắp nơi.
+/// Các màu hệ thống tự đổi theo Dark Mode.
+extension Color {
+    static let brand = Color.accentColor
+    static let success = Color.green
+    static let warning = Color.orange
+    static let danger = Color.red
+    static let screenBackground = Color(uiColor: .systemGroupedBackground)
+    static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
+}
+
+/// Kiểu chữ. Luôn dựa trên text style (.largeTitle, .headline…) để tự co giãn theo Dynamic Type.
+extension Font {
+    static let statValue = Font.system(.largeTitle, design: .rounded, weight: .bold)
+    static let statLabel = Font.subheadline.weight(.medium)
+}
