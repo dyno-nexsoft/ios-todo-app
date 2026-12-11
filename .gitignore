@@ -1,0 +1,18 @@
+# Sinh ra bởi XcodeGen, không commit
+*.xcodeproj/
+*.xcworkspace/
+
+# Build
+build/
+DerivedData/
+Payload/
+*.ipa
+*.xcresult
+screenshots/
+ui-flow.mp4
+
+# Xcode / macOS
+xcuserdata/
+*.xcuserstate
+.DS_Store
+.swiftpm/

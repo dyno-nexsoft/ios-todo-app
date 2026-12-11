@@ -1,0 +1,170 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCHEME: TodoApp
+  PROJECT: TodoApp.xcodeproj
+
+jobs:
+  test:
+    name: Test + ảnh chụp màn hình (Simulator)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Thông tin Xcode
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Cài XcodeGen và sinh project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Bật iPhone Simulator
+        id: sim
+        run: |
+          DEVICE=$(xcrun simctl list devices available -j \
+            | jq -c '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last')
+          UDID=$(echo "$DEVICE" | jq -r .udid)
+          NAME=$(echo "$DEVICE" | jq -r .name)
+          echo "Dùng $NAME ($UDID)"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          # Thanh trạng thái "đẹp" cho ảnh chụp: 9:41, pin đầy
+          xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Bắt đầu quay video màn hình
+        run: |
+          nohup xcrun simctl io "${{ steps.sim.outputs.udid }}" recordVideo --codec=h264 --force ui-flow.mp4 > record.log 2>&1 &
+          echo $! > record.pid
+          sleep 2
+
+      - name: Chạy unit test + UI test
+        env:
+          # Biến có tiền tố TEST_RUNNER_ được xcodebuild chuyển vào tiến trình test (bỏ tiền tố)
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+        run: |
+          set -o pipefail
+          FORMATTER=cat
+          if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
+          xcodebuild test \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -resultBundlePath TestResults.xcresult \
+            2>&1 | $FORMATTER
+
+      - name: Dừng quay video
+        if: always()
+        run: |
+          if [ -f record.pid ]; then
+            kill -INT "$(cat record.pid)" || true
+            sleep 5
+          fi
+          ls -la ui-flow.mp4 || cat record.log || true
+
+      - name: Tóm tắt kết quả
+        if: always()
+        run: |
+          {
+            echo "## 📱 ${{ steps.sim.outputs.name }}"
+            echo
+            if [ -d TestResults.xcresult ]; then
+              xcrun xcresulttool get test-results summary --path TestResults.xcresult 2>/dev/null \
+                | jq -r '"- Kết quả: **\(.result)**\n- Đạt: \(.passedTests) · Lỗi: \(.failedTests) · Bỏ qua: \(.skippedTests)"' \
+                || echo "- (Không đọc được tóm tắt xcresult)"
+            fi
+            echo
+            echo "### 🖼 Ảnh chụp màn hình"
+            if [ -d screenshots ]; then
+              for f in screenshots/*.png; do echo "- \`$(basename "$f")\`"; done
+            else
+              echo "- (không có ảnh)"
+            fi
+            echo
+            echo "Tải artifact **screenshots** và **ui-flow-video** ở cuối trang này để xem giao diện."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload ảnh chụp màn hình
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload video UI test
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: ui-flow-video
+          path: ui-flow.mp4
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload kết quả test (khi lỗi)
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: TestResults-xcresult
+          path: TestResults.xcresult
+          retention-days: 7
+
+  build-ipa:
+    name: Build IPA chưa ký (cho iPhone thật)
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cài XcodeGen và sinh project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build cho iPhone (không ký)
+        run: |
+          set -o pipefail
+          FORMATTER=cat
+          if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
+          xcodebuild build \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | $FORMATTER
+
+      - name: Đóng gói .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/TodoApp.app Payload/
+          zip -qry TodoApp-unsigned.ipa Payload
+          ls -la TodoApp-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v5
+        with:
+          name: TodoApp-unsigned-ipa
+          path: TodoApp-unsigned.ipa
+          retention-days: 14
