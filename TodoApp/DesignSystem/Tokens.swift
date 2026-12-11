@@ -26,6 +26,7 @@ enum Radius {
 /// Viết `.danger` thay vì `.red`, để sau này đổi màu thương hiệu không phải sửa khắp nơi.
 /// Các màu hệ thống tự đổi theo Dark Mode.
 extension Color {
+    /// Màu thương hiệu (AccentColor trong Assets): #255BE3 (sáng) ≈ 5,7:1 trên nền trắng, #5E8BFF (tối).
     static let brand = Color.accentColor
     static let success = Color.green
     static let warning = Color.orange
@@ -49,6 +50,13 @@ extension Color {
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 1.000, green: 0.624, blue: 0.039, alpha: 1)
             : UIColor(red: 0.722, green: 0.290, blue: 0.000, alpha: 1)
+    })
+
+    /// Chữ màu "nguy hiểm" (nút xoá): #D70015 (sáng) ≈ 5,4:1, #FF6961 (tối).
+    static let dangerText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1.000, green: 0.412, blue: 0.380, alpha: 1)
+            : UIColor(red: 0.843, green: 0.000, blue: 0.082, alpha: 1)
     })
 
     /// Chữ phụ (tiêu đề nhóm, chú thích, giá trị phụ, việc đã xong).

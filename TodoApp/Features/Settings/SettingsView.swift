@@ -55,6 +55,8 @@ struct SettingsView: View {
                     Button("Xoá \(doneTodos.count) việc đã xong", role: .destructive) {
                         confirmingClear = true
                     }
+                    // Đỏ hệ thống hơi nhạt khi làm chữ trên nền trắng: dùng token đủ tương phản
+                    .foregroundStyle(Color.dangerText)
                     .disabled(doneTodos.isEmpty)   // không có gì để xoá thì làm mờ nút
                     .accessibilityIdentifier("clearDoneButton")
                 } header: {

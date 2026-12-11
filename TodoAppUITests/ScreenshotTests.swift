@@ -62,6 +62,11 @@ final class ScreenshotTests: UITestCase {
         ])
         XCTAssertTrue(app.buttons["todo-Học SwiftUI"].waitForExistence(timeout: 10))
         snapshot("09-chu-lon")
+
+        // Tab Cài đặt với chữ lớn: kiểm chứng bằng mắt phần Dynamic Type mà audit không đo được
+        openTab("Cài đặt", in: app)
+        XCTAssertTrue(app.staticTexts["Giao diện"].waitForExistence(timeout: 5))
+        snapshot("13-cai-dat-chu-lon")
     }
 
     /// Bài 7: cùng app, chạy bằng tiếng Anh. Dữ liệu người dùng (tên việc) giữ nguyên,
