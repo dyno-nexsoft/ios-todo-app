@@ -7,17 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		099B208FB2AB90C4E6093FCC /* StatCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B211EB120A732AB22FD898C0 /* StatCard.swift */; };
 		0D20114AFC2C2AB0A87B11F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 60068F93DD45CF7965E90C43 /* Assets.xcassets */; };
 		1436BB8C7D432D9439BED1E2 /* TodoItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBCDEA10DC124822F75D8D4B /* TodoItem.swift */; };
 		1F28497084C4CC2FD44A1218 /* TodoLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717632A8A768AB9CC46490D1 /* TodoLogic.swift */; };
 		1FBC00C00541A2440C12E46B /* TodoAppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E225223D58C9DB0EBCAC6D /* TodoAppUITests.swift */; };
+		253F44320BEB6B746DEC5BB6 /* AppShellUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1254490FB1EC8AF1DD3A4FE /* AppShellUITests.swift */; };
 		2C81F3F2A563B7829101018D /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857D2161D1C77FE98ADAB8AA /* ScreenshotTests.swift */; };
+		4D194FE8C05086C773A78EAD /* Tokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 218F4C7E0B564D7D1501CA02 /* Tokens.swift */; };
+		55E675A6D164D24AE68503DD /* TodoStats.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD27498BACA994391E79CDD /* TodoStats.swift */; };
 		63E81EC49F3A1CDC791CC912 /* AddTodoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FF5EF1ECFE5D8488CDE684 /* AddTodoView.swift */; };
 		66C6864250EDD737F2B86F32 /* TodoLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70AEAED69C03322C5353CFF /* TodoLogicTests.swift */; };
+		6EA1A7BA3F235011AA4C92A1 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C1E181BFF810D4705D6D8B /* RootView.swift */; };
+		79A90A278176756577864508 /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B11FF6EE75413B33CB9441E /* StatsView.swift */; };
 		7F3909C450314DC067BD0D1F /* TodoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4569AE3745CE3D2DBA26986 /* TodoRow.swift */; };
 		A0E727868CD330FA0B5BF2EA /* TodoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E930A1D8090610CF5DBB6 /* TodoApp.swift */; };
+		AA550DA5B33DCB00617440F8 /* AppAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 733D39F69C35AEF4F90216D2 /* AppAppearance.swift */; };
+		B83861767B43C6C8A8FFFB41 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3702F32C5BED57DFF12C967 /* AppInfo.swift */; };
 		C195836D7351ABCB5E7B1D5E /* UITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF86101CEDB37FDAB01D969 /* UITestCase.swift */; };
+		CAFA5C34B66D53FD2DE981CC /* CardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0574CFC053DDFA9226190A7 /* CardStyle.swift */; };
+		DF003E51C1C138B0CB95477F /* AppShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 365B299CB7DE6DEEA398DB89 /* AppShellTests.swift */; };
 		E94627A30C53A9AB8265D6E0 /* TodoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E86DC528FA1345910A6516B8 /* TodoListView.swift */; };
+		EB1A7A690059B22966718F8E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23C7964AD9AEA4DD08F33B03 /* SettingsView.swift */; };
+		FE7DF23F05A966B744B5492D /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA709F26A77FC96B569A7E65 /* SampleData.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,14 +51,26 @@
 
 /* Begin PBXFileReference section */
 		0BF86101CEDB37FDAB01D969 /* UITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestCase.swift; sourceTree = "<group>"; };
+		18C1E181BFF810D4705D6D8B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		218F4C7E0B564D7D1501CA02 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
+		23C7964AD9AEA4DD08F33B03 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		2B11FF6EE75413B33CB9441E /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
+		365B299CB7DE6DEEA398DB89 /* AppShellTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellTests.swift; sourceTree = "<group>"; };
 		4C372423DB2F2E1F9E426922 /* TodoAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TodoAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5C7A5D8C07333786AF1B81D7 /* TodoAppUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TodoAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		60068F93DD45CF7965E90C43 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		717632A8A768AB9CC46490D1 /* TodoLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoLogic.swift; sourceTree = "<group>"; };
+		733D39F69C35AEF4F90216D2 /* AppAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAppearance.swift; sourceTree = "<group>"; };
 		76E225223D58C9DB0EBCAC6D /* TodoAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoAppUITests.swift; sourceTree = "<group>"; };
+		7AD27498BACA994391E79CDD /* TodoStats.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoStats.swift; sourceTree = "<group>"; };
 		857D2161D1C77FE98ADAB8AA /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		AC5E930A1D8090610CF5DBB6 /* TodoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoApp.swift; sourceTree = "<group>"; };
+		B211EB120A732AB22FD898C0 /* StatCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatCard.swift; sourceTree = "<group>"; };
+		BA709F26A77FC96B569A7E65 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
+		C3702F32C5BED57DFF12C967 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		D7FF5EF1ECFE5D8488CDE684 /* AddTodoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTodoView.swift; sourceTree = "<group>"; };
+		E0574CFC053DDFA9226190A7 /* CardStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStyle.swift; sourceTree = "<group>"; };
+		E1254490FB1EC8AF1DD3A4FE /* AppShellUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShellUITests.swift; sourceTree = "<group>"; };
 		E4569AE3745CE3D2DBA26986 /* TodoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoRow.swift; sourceTree = "<group>"; };
 		E70AEAED69C03322C5353CFF /* TodoLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoLogicTests.swift; sourceTree = "<group>"; };
 		E86DC528FA1345910A6516B8 /* TodoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoListView.swift; sourceTree = "<group>"; };
@@ -58,6 +82,8 @@
 		150D9BBE694CC47DC8D5F471 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				64EFF863E3FC88F94B7DCB6F /* Settings */,
+				8046F982B4303D5EC8DB49A0 /* Stats */,
 				C82983DB5AD2733633899C87 /* TodoList */,
 			);
 			path = Features;
@@ -67,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				E9E44982AC115A9E9CFE5A0F /* App */,
+				790B346764C2FD31EE7BEA78 /* DesignSystem */,
 				150D9BBE694CC47DC8D5F471 /* Features */,
 				65B9B2E1F5E1B95910ACB3F9 /* Models */,
 				6CFAF9DF9F41E8E2ECAA77DF /* Resources */,
@@ -87,6 +114,7 @@
 		4800903AE6A1479A8B4169F3 /* TodoAppUITests */ = {
 			isa = PBXGroup;
 			children = (
+				E1254490FB1EC8AF1DD3A4FE /* AppShellUITests.swift */,
 				857D2161D1C77FE98ADAB8AA /* ScreenshotTests.swift */,
 				76E225223D58C9DB0EBCAC6D /* TodoAppUITests.swift */,
 				EB5DCBA63855B14D1E9E547B /* Support */,
@@ -107,9 +135,18 @@
 		5BD4BD76FB7BA206520DE002 /* TodoAppTests */ = {
 			isa = PBXGroup;
 			children = (
+				365B299CB7DE6DEEA398DB89 /* AppShellTests.swift */,
 				E70AEAED69C03322C5353CFF /* TodoLogicTests.swift */,
 			);
 			path = TodoAppTests;
+			sourceTree = "<group>";
+		};
+		64EFF863E3FC88F94B7DCB6F /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				23C7964AD9AEA4DD08F33B03 /* SettingsView.swift */,
+			);
+			path = Settings;
 			sourceTree = "<group>";
 		};
 		65B9B2E1F5E1B95910ACB3F9 /* Models */ = {
@@ -129,6 +166,33 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		790B346764C2FD31EE7BEA78 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				218F4C7E0B564D7D1501CA02 /* Tokens.swift */,
+				917BFA5D3DDB0A11C39C9234 /* Components */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		8046F982B4303D5EC8DB49A0 /* Stats */ = {
+			isa = PBXGroup;
+			children = (
+				2B11FF6EE75413B33CB9441E /* StatsView.swift */,
+				7AD27498BACA994391E79CDD /* TodoStats.swift */,
+			);
+			path = Stats;
+			sourceTree = "<group>";
+		};
+		917BFA5D3DDB0A11C39C9234 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				E0574CFC053DDFA9226190A7 /* CardStyle.swift */,
+				B211EB120A732AB22FD898C0 /* StatCard.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
 		C82983DB5AD2733633899C87 /* TodoList */ = {
 			isa = PBXGroup;
 			children = (
@@ -142,6 +206,10 @@
 		E9E44982AC115A9E9CFE5A0F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				733D39F69C35AEF4F90216D2 /* AppAppearance.swift */,
+				C3702F32C5BED57DFF12C967 /* AppInfo.swift */,
+				18C1E181BFF810D4705D6D8B /* RootView.swift */,
+				BA709F26A77FC96B569A7E65 /* SampleData.swift */,
 				AC5E930A1D8090610CF5DBB6 /* TodoApp.swift */,
 			);
 			path = App;
@@ -270,6 +338,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				253F44320BEB6B746DEC5BB6 /* AppShellUITests.swift in Sources */,
 				2C81F3F2A563B7829101018D /* ScreenshotTests.swift in Sources */,
 				1FBC00C00541A2440C12E46B /* TodoAppUITests.swift in Sources */,
 				C195836D7351ABCB5E7B1D5E /* UITestCase.swift in Sources */,
@@ -281,11 +350,21 @@
 			buildActionMask = 2147483647;
 			files = (
 				63E81EC49F3A1CDC791CC912 /* AddTodoView.swift in Sources */,
+				AA550DA5B33DCB00617440F8 /* AppAppearance.swift in Sources */,
+				B83861767B43C6C8A8FFFB41 /* AppInfo.swift in Sources */,
+				CAFA5C34B66D53FD2DE981CC /* CardStyle.swift in Sources */,
+				6EA1A7BA3F235011AA4C92A1 /* RootView.swift in Sources */,
+				FE7DF23F05A966B744B5492D /* SampleData.swift in Sources */,
+				EB1A7A690059B22966718F8E /* SettingsView.swift in Sources */,
+				099B208FB2AB90C4E6093FCC /* StatCard.swift in Sources */,
+				79A90A278176756577864508 /* StatsView.swift in Sources */,
 				A0E727868CD330FA0B5BF2EA /* TodoApp.swift in Sources */,
 				1436BB8C7D432D9439BED1E2 /* TodoItem.swift in Sources */,
 				E94627A30C53A9AB8265D6E0 /* TodoListView.swift in Sources */,
 				1F28497084C4CC2FD44A1218 /* TodoLogic.swift in Sources */,
 				7F3909C450314DC067BD0D1F /* TodoRow.swift in Sources */,
+				55E675A6D164D24AE68503DD /* TodoStats.swift in Sources */,
+				4D194FE8C05086C773A78EAD /* Tokens.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -293,6 +372,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DF003E51C1C138B0CB95477F /* AppShellTests.swift in Sources */,
 				66C6864250EDD737F2B86F32 /* TodoLogicTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
