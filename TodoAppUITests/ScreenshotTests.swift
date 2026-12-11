@@ -11,10 +11,7 @@ final class ScreenshotTests: UITestCase {
         snapshot("01-danh-sach-rong")
 
         app.buttons["addButton"].tap()
-        let field = app.textFields["titleField"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText("Hoc Swift co ban")
+        type("Hoc Swift co ban", into: app.textFields["titleField"], in: app)
         snapshot("02-sheet-them-viec")
         app.buttons["saveButton"].tap()
 
