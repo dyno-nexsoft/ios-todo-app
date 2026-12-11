@@ -2,7 +2,9 @@ import XCTest
 
 /// Đi qua các màn hình chính và chụp lại để xem giao diện trên CI.
 /// Mỗi bài học thêm màn hình mới thì thêm vài bước `snapshot(...)` vào đây.
+/// Tên ảnh bắt đầu bằng số để xếp đúng thứ tự trong comment PR.
 final class ScreenshotTests: UITestCase {
+    /// Bài 1–5: luồng thêm việc từ danh sách rỗng.
     @MainActor
     func testCaptureMainScreens() throws {
         let app = launchApp()
@@ -22,5 +24,43 @@ final class ScreenshotTests: UITestCase {
 
         app.segmentedControls.buttons["Đã xong"].tap()
         snapshot("04-loc-da-xong")
+    }
+
+    /// Bài 6: các tab với dữ liệu mẫu.
+    @MainActor
+    func testCaptureTabs() throws {
+        let app = launchApp(["-seed-sample-data"])
+        XCTAssertTrue(app.buttons["todo-Học SwiftUI"].waitForExistence(timeout: 10))
+
+        openTab("Thống kê", in: app)
+        XCTAssertTrue(app.staticTexts["Tiến độ hoàn thành"].waitForExistence(timeout: 5))
+        snapshot("05-thong-ke")
+
+        openTab("Cài đặt", in: app)
+        XCTAssertTrue(app.staticTexts["Phiên bản"].waitForExistence(timeout: 5))
+        snapshot("06-cai-dat")
+    }
+
+    /// Bài 6: Dark Mode, ép qua tham số "-appearance dark" (giống chọn "Tối" trong Cài đặt).
+    @MainActor
+    func testCaptureDarkMode() throws {
+        let app = launchApp(["-seed-sample-data", "-appearance", "dark"])
+        XCTAssertTrue(app.buttons["todo-Học SwiftUI"].waitForExistence(timeout: 10))
+        snapshot("07-danh-sach-toi")
+
+        openTab("Thống kê", in: app)
+        XCTAssertTrue(app.staticTexts["Tiến độ hoàn thành"].waitForExistence(timeout: 5))
+        snapshot("08-thong-ke-toi")
+    }
+
+    /// Bài 6: Dynamic Type, người dùng tăng cỡ chữ trong Cài đặt của iPhone.
+    @MainActor
+    func testCaptureLargeText() throws {
+        let app = launchApp([
+            "-seed-sample-data",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+        ])
+        XCTAssertTrue(app.buttons["todo-Học SwiftUI"].waitForExistence(timeout: 10))
+        snapshot("09-chu-lon")
     }
 }
