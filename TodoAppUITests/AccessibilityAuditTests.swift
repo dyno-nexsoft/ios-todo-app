@@ -55,6 +55,16 @@ final class AccessibilityAuditTests: UITestCase {
                     return true
                 }
 
+                // iOS 26: thanh tab Liquid Glass làm mờ dần nội dung ngay phía trên nó
+                // (scroll edge effect), để báo "còn nội dung bên dưới". Audit đo màu trên hình đã
+                // bị làm mờ nên báo thiếu tương phản. Cuộn lên thì phần tử đủ tương phản bình thường.
+                if issue.auditType == .contrast,
+                   let element = issue.element,
+                   app.tabBars.firstMatch.exists,
+                   element.frame.maxY > app.tabBars.firstMatch.frame.minY - 90 {
+                    return true
+                }
+
                 // Tự báo lỗi kèm chi tiết phần tử (nhãn, loại, vị trí), vì thông báo mặc định
                 // của Xcode chỉ có tên lỗi, đọc log CI không biết phần tử nào bị bắt.
                 let element = issue.element
