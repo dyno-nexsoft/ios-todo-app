@@ -63,4 +63,22 @@ final class ScreenshotTests: UITestCase {
         XCTAssertTrue(app.buttons["todo-Học SwiftUI"].waitForExistence(timeout: 10))
         snapshot("09-chu-lon")
     }
+
+    /// Bài 7: cùng app, chạy bằng tiếng Anh. Dữ liệu người dùng (tên việc) giữ nguyên,
+    /// chỉ phần giao diện được dịch.
+    @MainActor
+    func testCaptureEnglish() throws {
+        let app = launchApp(["-seed-sample-data"], language: "en")
+        XCTAssertTrue(app.buttons["todo-Học SwiftUI"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["To-dos"].exists || app.navigationBars["To-dos"].exists)
+        snapshot("10-en-danh-sach")
+
+        openTab("Statistics", in: app)
+        XCTAssertTrue(app.staticTexts["Completion progress"].waitForExistence(timeout: 5))
+        snapshot("11-en-thong-ke")
+
+        openTab("Settings", in: app)
+        XCTAssertTrue(app.staticTexts["Version"].waitForExistence(timeout: 5))
+        snapshot("12-en-cai-dat")
+    }
 }

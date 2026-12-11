@@ -8,14 +8,20 @@ class UITestCase: XCTestCase {
     }
 
     /// Mở app với dữ liệu tạm (in-memory).
-    /// - Parameter extraArguments: thêm tham số khởi động, ví dụ:
-    ///   - `"-seed-sample-data"`: có sẵn 5 việc mẫu
-    ///   - `"-appearance", "dark"`: ép chế độ tối (ghi đè @AppStorage("appearance"))
-    ///   - `"-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"`: chữ cỡ lớn
+    /// - Parameters:
+    ///   - extraArguments: thêm tham số khởi động, ví dụ:
+    ///     - `"-seed-sample-data"`: có sẵn 5 việc mẫu
+    ///     - `"-appearance", "dark"`: ép chế độ tối (ghi đè @AppStorage("appearance"))
+    ///     - `"-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"`: chữ cỡ lớn
+    ///   - language: ngôn ngữ của app khi chạy test. Simulator trên CI mặc định là tiếng Anh,
+    ///     nên phải ép "vi" thì các test tìm chữ tiếng Việt mới chạy đúng.
     @MainActor
-    func launchApp(_ extraArguments: [String] = []) -> XCUIApplication {
+    func launchApp(_ extraArguments: [String] = [], language: String = "vi") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing"] + extraArguments
+        let locale = language == "vi" ? "vi_VN" : "en_US"
+        // -AppleLanguages / -AppleLocale: ghi đè ngôn ngữ và vùng cho riêng lần chạy này.
+        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+            + extraArguments
         app.launch()
         return app
     }
@@ -35,7 +41,10 @@ class UITestCase: XCTestCase {
     /// Nếu thấy nút Continue của màn đó thì bấm để đóng, tránh che ảnh chụp.
     @MainActor
     func dismissKeyboardTipIfNeeded(in app: XCUIApplication) {
-        let continueButton = app.buttons["Continue"]
+        // Màn này thuộc bàn phím, có thể hiện bằng tiếng Anh hoặc tiếng Việt tuỳ ngôn ngữ.
+        let continueButton = app.buttons
+            .matching(NSPredicate(format: "label IN %@", ["Continue", "Tiếp tục"]))
+            .firstMatch
         if continueButton.waitForExistence(timeout: 1.5) {
             continueButton.tap()
         }

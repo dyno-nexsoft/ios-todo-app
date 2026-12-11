@@ -12,7 +12,15 @@ App Todo viết bằng **SwiftUI + SwiftData**. Repo chứa sẵn project Xcode 
 | :---: | :---: | :---: | :---: |
 | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/05-thong-ke.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/06-cai-dat.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/07-danh-sach-toi.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/09-chu-lon.png" width="180"> |
 
+| English: To-dos | English: Statistics | English: Settings |
+| :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/10-en-danh-sach.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/11-en-thong-ke.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/12-en-cai-dat.png" width="180"> |
+
 *Ảnh do CI tự chụp mỗi lần `main` thay đổi.*
+
+## Đa ngôn ngữ
+
+Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `TodoApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → Todo → Ngôn ngữ**.
 
 ## Cấu trúc
 

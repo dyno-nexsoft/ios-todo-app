@@ -39,12 +39,14 @@ struct TodoListView: View {
                     Picker("Bộ lọc", selection: $filter) {
                         // ForEach tạo một lựa chọn cho mỗi case. `.tag` cho Picker biết
                         // lựa chọn này ứng với giá trị nào của `filter`.
-                        ForEach(TodoFilter.allCases) { Text($0.rawValue).tag($0) }
+                        ForEach(TodoFilter.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)   // hiển thị dạng các nút liền nhau
                 }
 
                 // Section có tiêu đề. Chuỗi có \(...) được nội suy, nên tự đổi theo số việc.
+                // Trong String Catalog, khoá của chuỗi này là "Còn %lld việc" (%lld là chỗ của số Int),
+                // và bản tiếng Anh có dạng số ít/số nhiều: "1 task left" / "3 tasks left".
                 Section("Còn \(remaining) việc") {
                     // ForEach trên mảng TodoItem: SwiftUI dùng id (do @Model cung cấp)
                     // để biết dòng nào thêm, dòng nào mất, và chạy animation đúng.

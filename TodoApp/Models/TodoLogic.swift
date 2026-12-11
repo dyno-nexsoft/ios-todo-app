@@ -2,11 +2,23 @@ import Foundation
 
 /// Bộ lọc danh sách. Logic thuần, không phụ thuộc UI, nên unit test được.
 enum TodoFilter: String, CaseIterable, Identifiable {
-    case all = "Tất cả"
-    case pending = "Chưa xong"
-    case done = "Đã xong"
+    // rawValue là mã nội bộ, không hiển thị. Chữ hiển thị nằm ở `title` để dịch được.
+    case all
+    case pending
+    case done
 
     var id: Self { self }
+
+    /// Tên hiển thị trên Picker.
+    /// `LocalizedStringResource`: chuỗi được tra trong String Catalog theo ngôn ngữ của máy.
+    /// Nếu trả về `String` thường thì `Text(...)` sẽ hiển thị nguyên văn, không dịch.
+    var title: LocalizedStringResource {
+        switch self {
+        case .all: "Tất cả"
+        case .pending: "Chưa xong"
+        case .done: "Đã xong"
+        }
+    }
 
     func apply(to items: [TodoItem]) -> [TodoItem] {
         switch self {

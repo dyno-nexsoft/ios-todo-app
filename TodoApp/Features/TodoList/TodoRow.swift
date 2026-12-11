@@ -35,5 +35,7 @@ struct TodoRow: View {
         .accessibilityIdentifier("todo-\(todo.title)")
         // VoiceOver đọc thêm trạng thái: "Học SwiftUI, Đã xong". UI test cũng đọc giá trị này.
         .accessibilityValue(todo.done ? "Đã xong" : "Chưa xong")
+        // Gợi ý VoiceOver đọc sau một nhịp, cho người dùng biết chạm vào thì điều gì xảy ra.
+        .accessibilityHint(todo.done ? "Chạm hai lần để đánh dấu chưa xong" : "Chạm hai lần để đánh dấu đã xong")
     }
 }
