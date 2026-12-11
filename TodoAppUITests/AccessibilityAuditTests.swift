@@ -36,8 +36,18 @@ final class AccessibilityAuditTests: UITestCase {
                     app.tabBars.firstMatch.exists && app.tabBars.firstMatch.frame.contains(element.frame)
                 } ?? false
                 let ignored = (type.map { systemTypes.contains($0) } ?? false) || insideTabBar
-                print("[\(screen)] \(ignored ? "BỎ QUA" : "LỖI"): \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(120) ?? "")")
-                return ignored
+                if ignored { return true }
+
+                // Tự báo lỗi kèm chi tiết phần tử (nhãn, loại, vị trí), vì thông báo mặc định
+                // của Xcode chỉ có tên lỗi, đọc log CI không biết phần tử nào bị bắt.
+                let element = issue.element
+                XCTFail("""
+                    [\(screen)] \(issue.compactDescription) \
+                    — nhãn: "\(element?.label ?? "?")", \
+                    loại: \(type.map { String(describing: $0) } ?? "?"), \
+                    vị trí: \(element.map { NSCoder.string(for: $0.frame) } ?? "?")
+                    """)
+                return true   // đã tự báo lỗi ở trên, không để Xcode báo trùng
             }
         }
     }
