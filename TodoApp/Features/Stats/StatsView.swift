@@ -21,11 +21,11 @@ struct StatsView: View {
                     HStack(spacing: Spacing.md) {
                         StatCard(title: "Tổng", value: stats.total, systemImage: "list.bullet")
                         StatCard(title: "Đã xong", value: stats.done,
-                                 systemImage: "checkmark.circle", tint: .success)
+                                 systemImage: "checkmark.circle", tint: .successText)
                     }
 
                     StatCard(title: "Còn lại", value: stats.pending,
-                             systemImage: "hourglass", tint: .warning)
+                             systemImage: "hourglass", tint: .warningText)
                 }
                 .padding(Spacing.md)
                 // Khi `stats` đổi (ví dụ vừa xoá việc), các thay đổi chạy kèm animation mặc định.
@@ -40,24 +40,16 @@ struct StatsView: View {
     /// Tách ra thành property riêng cho `body` gọn và dễ đọc.
     private var progressCard: some View {
         HStack(spacing: Spacing.lg) {
-            // Gauge: đồng hồ đo giá trị từ 0 đến 1.
-            Gauge(value: stats.completionRate) {
-                Text("Tiến độ")   // nhãn cho VoiceOver
-            } currentValueLabel: {
-                // Định dạng phần trăm theo ngôn ngữ của máy: "40%" (en), "40 %" (fr)…
-                Text(stats.completionRate, format: .percent.precision(.fractionLength(0)))
-            }
-            .gaugeStyle(.accessoryCircularCapacity)   // kiểu vòng tròn giống widget
-            .tint(.brand)
-            .scaleEffect(1.3)                         // phóng to vòng tròn 1,3 lần
-            .frame(width: 70, height: 70)
+            // ProgressRing (Design System): vòng tiến độ co giãn theo Dynamic Type.
+            // Trước đây dùng Gauge, nhưng chữ trong Gauge có cỡ cố định.
+            ProgressRing(progress: stats.completionRate)
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Tiến độ hoàn thành")
                     .font(.headline)
                 progressDescription
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondaryText)   // đủ tương phản trên nền thẻ
             }
         }
         .cardStyle()

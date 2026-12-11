@@ -24,19 +24,24 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    // Picker trong Form hiển thị dạng menu: chạm vào thì bật danh sách lựa chọn.
+                    // Picker dạng .inline: mỗi lựa chọn là một dòng, có dấu ✓ ở dòng đang chọn.
+                    // Dạng menu mặc định bị cắt chữ khi người dùng bật cỡ chữ lớn (audit báo "Text clipped").
                     Picker("Chế độ màu", selection: $appearance) {
                         ForEach(AppAppearance.allCases) { option in
                             Text(option.title).tag(option)
                         }
                     }
+                    .pickerStyle(.inline)
 
                     // iOS có sẵn trang chọn ngôn ngữ RIÊNG cho từng app (Cài đặt → Todo → Ngôn ngữ),
                     // tự xuất hiện khi app có từ 2 ngôn ngữ trở lên. Nút này mở thẳng trang đó.
                     Button {
                         openURL(URL(string: UIApplication.openSettingsURLString)!)
                     } label: {
-                        LabeledContent("Ngôn ngữ", value: currentLanguageName)
+                        LabeledContent("Ngôn ngữ") {
+                            Text(currentLanguageName)
+                                .foregroundStyle(Color.secondaryText)   // đủ tương phản hơn màu mặc định
+                        }
                     }
                     .foregroundStyle(.primary)
                     .accessibilityHint("Mở Cài đặt của iPhone để đổi ngôn ngữ cho app")
@@ -56,12 +61,15 @@ struct SettingsView: View {
                     SectionHeader("Dữ liệu")
                 } footer: {
                     // footer: dòng chú thích nhỏ phía dưới Section
-                    SectionHeader("Thao tác này không hoàn tác được.")
+                    SectionHeader("Thao tác này không hoàn tác được.", isFooter: true)
                 }
 
                 Section {
                     // LabeledContent: nhãn bên trái, giá trị bên phải (giống app Cài đặt).
-                    LabeledContent("Phiên bản", value: AppInfo.versionString())
+                    LabeledContent("Phiên bản") {
+                        Text(AppInfo.versionString())
+                            .foregroundStyle(Color.secondaryText)
+                    }
                     // Link: chạm vào thì mở trình duyệt.
                     Link(destination: URL(string: "https://github.com/dyno-nexsoft/ios-todo-app")!) {
                         Label("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right")

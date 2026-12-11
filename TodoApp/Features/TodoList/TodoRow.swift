@@ -21,7 +21,8 @@ struct TodoRow: View {
                     .font(.title3)   // icon dùng font, nên cỡ icon co giãn theo Dynamic Type
                 Text(todo.title)
                     .strikethrough(todo.done)   // gạch ngang chữ khi đã xong
-                    .foregroundStyle(todo.done ? .secondary : .primary)
+                    // Việc đã xong: chữ phụ đủ tương phản (token Design System), không dùng .secondary
+                    .foregroundStyle(todo.done ? Color.secondaryText : Color.primary)
                 // Spacer: "lò xo" chiếm hết khoảng trống, đẩy nội dung sang trái.
                 Spacer()
             }

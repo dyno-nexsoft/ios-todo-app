@@ -33,7 +33,25 @@ extension Color {
     static let screenBackground = Color(uiColor: .systemGroupedBackground)
     static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
 
-    /// Chữ phụ (tiêu đề nhóm, chú thích) đặt trên `screenBackground`.
+    // MARK: Màu CHỮ đạt chuẩn tương phản WCAG AA (≥ 4,5:1)
+    // `.green` / `.orange` của hệ thống đẹp cho icon nhưng quá nhạt khi làm chữ trên nền trắng
+    // (accessibility audit báo "Contrast failed" ở Bài 7). Chữ thì dùng các token dưới đây.
+
+    /// Chữ màu "thành công": #1E7A34 (sáng) ≈ 5,4:1, #30D158 (tối).
+    static let successText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.188, green: 0.820, blue: 0.345, alpha: 1)
+            : UIColor(red: 0.118, green: 0.478, blue: 0.204, alpha: 1)
+    })
+
+    /// Chữ màu "cảnh báo": #B84A00 (sáng) ≈ 5,2:1, #FF9F0A (tối).
+    static let warningText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1.000, green: 0.624, blue: 0.039, alpha: 1)
+            : UIColor(red: 0.722, green: 0.290, blue: 0.000, alpha: 1)
+    })
+
+    /// Chữ phụ (tiêu đề nhóm, chú thích, giá trị phụ, việc đã xong).
     ///
     /// Màu `.secondary` mặc định của iOS chỉ đạt khoảng 4,2:1 trên nền xám nhạt, dưới chuẩn
     /// WCAG AA (4,5:1). Bài kiểm tra trợ năng trong UI test đã bắt được lỗi này (Bài 7).
