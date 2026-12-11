@@ -11,7 +11,8 @@ enum AppAppearance: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: String {
+    /// Tên hiển thị, dịch được (xem giải thích ở `TodoFilter.title`).
+    var title: LocalizedStringResource {
         switch self {
         case .system: "Theo hệ thống"
         case .light: "Sáng"
