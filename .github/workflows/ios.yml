@@ -20,7 +20,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Thông tin Xcode
         run: |
@@ -42,6 +42,8 @@ jobs:
           echo "Dùng $NAME ($UDID)"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
+          # Tắt màn hướng dẫn "vuốt để gõ" của bàn phím, để nó không che ảnh chụp
+          xcrun simctl spawn "$UDID" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
           # Thanh trạng thái "đẹp" cho ảnh chụp: 9:41, pin đầy
           xcrun simctl status_bar "$UDID" override --time "9:41" \
             --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
@@ -102,7 +104,7 @@ jobs:
 
       - name: Upload ảnh chụp màn hình
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: screenshots/
@@ -111,7 +113,7 @@ jobs:
 
       - name: Upload video UI test
         if: always()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: ui-flow-video
           path: ui-flow.mp4
@@ -120,7 +122,7 @@ jobs:
 
       - name: Upload kết quả test (khi lỗi)
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: TestResults-xcresult
           path: TestResults.xcresult
@@ -132,7 +134,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Cài XcodeGen và sinh project
         run: |
@@ -163,7 +165,7 @@ jobs:
           ls -la TodoApp-unsigned.ipa
 
       - name: Upload IPA
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: TodoApp-unsigned-ipa
           path: TodoApp-unsigned.ipa

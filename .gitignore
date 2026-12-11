@@ -16,3 +16,6 @@ xcuserdata/
 *.xcuserstate
 .DS_Store
 .swiftpm/
+
+# Artifact tải về từ CI để xem ở máy
+ci-artifacts/
