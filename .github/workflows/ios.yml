@@ -6,6 +6,8 @@ name: iOS CI
 #     2. test      : chạy unit test + UI test trên Simulator, chụp màn hình, quay video
 #     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật
 #     4. screenshots: đăng ảnh giao diện vào comment của PR (và cập nhật ảnh cho README khi vào main)
+#     5. commit-screenshots: chép ảnh vào docs/screenshots/ và commit vào nhánh PR,
+#        để khi merge thì source trên main có luôn ảnh mới nhất
 
 on:
   push:
@@ -282,3 +284,46 @@ jobs:
           else
             gh pr comment "$PR" --repo "$REPO" --body-file body.md
           fi
+
+  commit-screenshots:
+    name: Commit ảnh vào docs/screenshots
+    needs: [xcodeproj, test]
+    # Chỉ khi là PR và test xanh: ảnh của lần test đỏ có thể thiếu hoặc sai
+    if: ${{ github.event_name == 'pull_request' && needs.test.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}   # nhánh của PR (đã có commit đồng bộ xcodeproj nếu có)
+
+      - name: Tải ảnh từ job test
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots
+          path: shots-new
+
+      - name: Thay toàn bộ docs/screenshots bằng ảnh mới
+        run: |
+          # Xoá rồi chép lại: ảnh của màn hình đã bỏ cũng biến mất theo
+          rm -rf docs/screenshots
+          mkdir -p docs/screenshots
+          cp shots-new/*.png docs/screenshots/
+          ls -la docs/screenshots
+
+      - name: Commit nếu ảnh thay đổi
+        run: |
+          if [ -z "$(git status --porcelain -- docs/screenshots)" ]; then
+            echo "::notice::Ảnh giao diện không đổi, không cần commit"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- docs/screenshots
+          # [skip ci]: commit này chỉ có ảnh, không cần chạy lại CI
+          git commit -m "chore(ci): cập nhật ảnh giao diện trong docs/screenshots [skip ci]"
+          for i in 1 2 3; do
+            if git push; then break; fi
+            git pull --rebase   # có người vừa push vào nhánh PR: lấy về rồi thử lại
+          done
+          echo "::notice::Đã commit ảnh mới vào nhánh ${{ github.head_ref }}"

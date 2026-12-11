@@ -32,6 +32,17 @@ extension Color {
     static let danger = Color.red
     static let screenBackground = Color(uiColor: .systemGroupedBackground)
     static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
+
+    /// Chữ phụ (tiêu đề nhóm, chú thích) đặt trên `screenBackground`.
+    ///
+    /// Màu `.secondary` mặc định của iOS chỉ đạt khoảng 4,2:1 trên nền xám nhạt, dưới chuẩn
+    /// WCAG AA (4,5:1). Bài kiểm tra trợ năng trong UI test đã bắt được lỗi này (Bài 7).
+    /// Màu này đạt khoảng 5,4:1 ở chế độ sáng và trên 7:1 ở chế độ tối.
+    static let secondaryText = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.682, green: 0.682, blue: 0.698, alpha: 1)   // #AEAEB2
+            : UIColor(red: 0.388, green: 0.388, blue: 0.400, alpha: 1)   // #636366
+    })
 }
 
 /// Kiểu chữ. Luôn dựa trên text style (.largeTitle, .headline…) để tự co giãn theo Dynamic Type.

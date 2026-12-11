@@ -23,7 +23,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Giao diện") {
+                Section {
                     // Picker trong Form hiển thị dạng menu: chạm vào thì bật danh sách lựa chọn.
                     Picker("Chế độ màu", selection: $appearance) {
                         ForEach(AppAppearance.allCases) { option in
@@ -40,6 +40,9 @@ struct SettingsView: View {
                     }
                     .foregroundStyle(.primary)
                     .accessibilityHint("Mở Cài đặt của iPhone để đổi ngôn ngữ cho app")
+                } header: {
+                    // SectionHeader (Design System): đủ tương phản, xem Tokens.swift → secondaryText
+                    SectionHeader("Giao diện")
                 }
 
                 Section {
@@ -50,19 +53,21 @@ struct SettingsView: View {
                     .disabled(doneTodos.isEmpty)   // không có gì để xoá thì làm mờ nút
                     .accessibilityIdentifier("clearDoneButton")
                 } header: {
-                    Text("Dữ liệu")
+                    SectionHeader("Dữ liệu")
                 } footer: {
                     // footer: dòng chú thích nhỏ phía dưới Section
-                    Text("Thao tác này không hoàn tác được.")
+                    SectionHeader("Thao tác này không hoàn tác được.")
                 }
 
-                Section("Thông tin") {
+                Section {
                     // LabeledContent: nhãn bên trái, giá trị bên phải (giống app Cài đặt).
                     LabeledContent("Phiên bản", value: AppInfo.versionString())
                     // Link: chạm vào thì mở trình duyệt.
                     Link(destination: URL(string: "https://github.com/dyno-nexsoft/ios-todo-app")!) {
                         Label("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                     }
+                } header: {
+                    SectionHeader("Thông tin")
                 }
             }
             .navigationTitle("Cài đặt")

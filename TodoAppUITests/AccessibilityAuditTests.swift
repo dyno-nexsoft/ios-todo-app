@@ -8,6 +8,13 @@ import XCTest
 /// - phần tử thiếu nhãn cho VoiceOver
 /// - chữ không co giãn theo Dynamic Type, hoặc bị cắt khi chữ to
 final class AccessibilityAuditTests: UITestCase {
+    override func setUpWithError() throws {
+        try super.setUpWithError()
+        // Kiểm hết cả 3 tab rồi mới báo, thay vì dừng ở lỗi đầu tiên:
+        // một lần chạy CI thấy được toàn bộ lỗi.
+        continueAfterFailure = true
+    }
+
     @MainActor
     func testAuditAllTabs() throws {
         let app = launchApp(["-seed-sample-data"])

@@ -47,7 +47,7 @@ struct TodoListView: View {
                 // Section có tiêu đề. Chuỗi có \(...) được nội suy, nên tự đổi theo số việc.
                 // Trong String Catalog, khoá của chuỗi này là "Còn %lld việc" (%lld là chỗ của số Int),
                 // và bản tiếng Anh có dạng số ít/số nhiều: "1 task left" / "3 tasks left".
-                Section("Còn \(remaining) việc") {
+                Section {
                     // ForEach trên mảng TodoItem: SwiftUI dùng id (do @Model cung cấp)
                     // để biết dòng nào thêm, dòng nào mất, và chạy animation đúng.
                     ForEach(visibleTodos) { todo in
@@ -55,6 +55,10 @@ struct TodoListView: View {
                     }
                     // .onDelete bật thao tác "vuốt sang trái để xoá" cho các dòng trong ForEach.
                     .onDelete(perform: delete)
+                } header: {
+                    // SectionHeader (Design System) thay cho kiểu chữ xám mặc định,
+                    // vốn không đủ tương phản (accessibility audit báo lỗi ở Bài 7).
+                    SectionHeader("Còn \(remaining) việc")
                 }
             }
             // .overlay: vẽ đè một View lên trên List. Ở đây chỉ hiện khi chưa có việc nào.

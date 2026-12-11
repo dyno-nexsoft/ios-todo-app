@@ -4,7 +4,8 @@ DerivedData/
 Payload/
 *.ipa
 *.xcresult
-screenshots/
+# Ảnh CI chụp ra ở thư mục gốc (tạm). Ảnh chính thức nằm ở docs/screenshots/ và ĐƯỢC commit.
+/screenshots/
 ui-flow.mp4
 
 # Xcode / macOS
