@@ -1,5 +1,12 @@
 name: iOS CI
 
+# Luồng làm việc:
+#   nhánh bài học → Pull Request vào main
+#     1. xcodeproj : sinh lại TodoApp.xcodeproj từ project.yml; nếu khác thì commit vào nhánh PR
+#     2. test      : chạy unit test + UI test trên Simulator, chụp màn hình, quay video
+#     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật
+#     4. screenshots: đăng ảnh giao diện vào comment của PR (và cập nhật ảnh cho README khi vào main)
+
 on:
   push:
     branches: [main]
@@ -10,27 +17,67 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write        # commit xcodeproj vào nhánh PR, đẩy ảnh lên nhánh ci-screenshots
+  pull-requests: write   # comment ảnh vào PR
+
 env:
   SCHEME: TodoApp
   PROJECT: TodoApp.xcodeproj
+  XCODEGEN_VERSION: "2.49.1"   # ghim phiên bản để file project sinh ra luôn ổn định
 
 jobs:
+  xcodeproj:
+    name: Đồng bộ TodoApp.xcodeproj
+    runs-on: macos-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.sync.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Với PR: checkout đúng nhánh của PR (không phải merge commit) để còn push ngược vào được
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Cài XcodeGen ${{ env.XCODEGEN_VERSION }}
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Sinh project và so sánh với bản đã commit
+        id: sync
+        run: |
+          xcodegen generate
+          if [ -z "$(git status --porcelain -- "$PROJECT")" ]; then
+            echo "::notice::TodoApp.xcodeproj đã khớp với project.yml"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- "$PROJECT"
+            git commit -m "chore(ci): đồng bộ TodoApp.xcodeproj từ project.yml"
+            git push
+            echo "::notice::Đã commit TodoApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
+          else
+            git status --porcelain -- "$PROJECT"
+            echo "::error::TodoApp.xcodeproj chưa khớp project.yml. Hãy thay đổi qua Pull Request để CI tự đồng bộ."
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   test:
     name: Test + ảnh chụp màn hình (Simulator)
+    needs: xcodeproj
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.xcodeproj.outputs.sha }}
 
       - name: Thông tin Xcode
-        run: |
-          xcodebuild -version
-          xcrun simctl list runtimes
-
-      - name: Cài XcodeGen và sinh project
-        run: |
-          brew install xcodegen
-          xcodegen generate
+        run: xcodebuild -version
 
       - name: Bật iPhone Simulator
         id: sim
@@ -42,8 +89,6 @@ jobs:
           echo "Dùng $NAME ($UDID)"
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
-          # Tắt màn hướng dẫn "vuốt để gõ" của bàn phím, để nó không che ảnh chụp
-          xcrun simctl spawn "$UDID" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
           # Thanh trạng thái "đẹp" cho ảnh chụp: 9:41, pin đầy
           xcrun simctl status_bar "$UDID" override --time "9:41" \
             --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
@@ -92,13 +137,6 @@ jobs:
                 || echo "- (Không đọc được tóm tắt xcresult)"
             fi
             echo
-            echo "### 🖼 Ảnh chụp màn hình"
-            if [ -d screenshots ]; then
-              for f in screenshots/*.png; do echo "- \`$(basename "$f")\`"; done
-            else
-              echo "- (không có ảnh)"
-            fi
-            echo
             echo "Tải artifact **screenshots** và **ui-flow-video** ở cuối trang này để xem giao diện."
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -130,16 +168,13 @@ jobs:
 
   build-ipa:
     name: Build IPA chưa ký (cho iPhone thật)
-    needs: test
+    needs: [xcodeproj, test]
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-
-      - name: Cài XcodeGen và sinh project
-        run: |
-          brew install xcodegen
-          xcodegen generate
+        with:
+          ref: ${{ needs.xcodeproj.outputs.sha }}
 
       - name: Build cho iPhone (không ký)
         run: |
@@ -170,3 +205,79 @@ jobs:
           name: TodoApp-unsigned-ipa
           path: TodoApp-unsigned.ipa
           retention-days: 14
+
+  screenshots:
+    name: Đăng ảnh giao diện
+    needs: test
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Tải ảnh từ job test
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots
+          path: shots-new
+
+      - name: Đẩy ảnh lên nhánh ci-screenshots
+        id: push
+        run: |
+          # Nhánh ci-screenshots chỉ chứa ảnh, tách khỏi lịch sử của main để main luôn gọn
+          git init -q store && cd store
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin ci-screenshots; then
+            git checkout -q -b ci-screenshots FETCH_HEAD
+          else
+            git checkout -q --orphan ci-screenshots
+          fi
+
+          if [ -n "$PR" ]; then
+            DEST="pr-${PR}/run-${GITHUB_RUN_ID}"
+          else
+            DEST="main"
+            rm -rf main
+          fi
+          mkdir -p "$DEST"
+          cp ../shots-new/*.png "$DEST/"
+          git add -A
+          git commit -q -m "Ảnh giao diện: ${DEST}" || echo "Không có ảnh mới"
+
+          for i in 1 2 3; do
+            if git push -q origin ci-screenshots; then break; fi
+            git pull -q --rebase origin ci-screenshots
+          done
+          echo "dest=$DEST" >> "$GITHUB_OUTPUT"
+
+      - name: Comment ảnh vào PR
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          BASE="https://raw.githubusercontent.com/${REPO}/ci-screenshots/${{ steps.push.outputs.dest }}"
+          MARKER="<!-- ci-screenshots -->"
+          {
+            echo "$MARKER"
+            echo "### 📱 Giao diện app (commit \`${{ github.event.pull_request.head.sha }}\`)"
+            echo
+            HEADER="|"; SEP="|"; ROW="|"
+            for f in shots-new/*.png; do
+              NAME=$(basename "$f" .png)
+              HEADER="$HEADER $NAME |"; SEP="$SEP :---: |"
+              ROW="$ROW <img src=\"${BASE}/${NAME}.png\" width=\"180\"> |"
+            done
+            echo "$HEADER"; echo "$SEP"; echo "$ROW"
+            echo
+            echo "[Chi tiết run, video và file .ipa](${{ github.server_url }}/${REPO}/actions/runs/${{ github.run_id }})"
+          } > body.md
+
+          ID=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            -q ".[] | select(.body | contains(\"${MARKER}\")) | .id" | head -n1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${ID}" -F body=@body.md > /dev/null
+          else
+            gh pr comment "$PR" --repo "$REPO" --body-file body.md
+          fi

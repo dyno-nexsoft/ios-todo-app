@@ -16,15 +16,31 @@ class UITestCase: XCTestCase {
         return app
     }
 
+    /// Simulator mới tinh hiện màn giới thiệu "vuốt để gõ" ở lần đầu mở bàn phím.
+    /// Nếu thấy nút Continue của màn đó thì bấm để đóng, tránh che ảnh chụp.
+    @MainActor
+    func dismissKeyboardTipIfNeeded(in app: XCUIApplication) {
+        let continueButton = app.buttons["Continue"]
+        if continueButton.waitForExistence(timeout: 1.5) {
+            continueButton.tap()
+        }
+    }
+
+    /// Bấm vào ô nhập, đóng màn giới thiệu bàn phím nếu có, rồi gõ chữ.
+    @MainActor
+    func type(_ text: String, into field: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        dismissKeyboardTipIfNeeded(in: app)
+        field.typeText(text)
+    }
+
     /// Bấm +, gõ tiêu đề, bấm Thêm, rồi chờ dòng mới xuất hiện.
     @MainActor
     @discardableResult
     func addTodo(_ title: String, in app: XCUIApplication) -> XCUIElement {
         app.buttons["addButton"].tap()
-        let field = app.textFields["titleField"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText(title)
+        type(title, into: app.textFields["titleField"], in: app)
         app.buttons["saveButton"].tap()
 
         let row = app.buttons["todo-\(title)"]

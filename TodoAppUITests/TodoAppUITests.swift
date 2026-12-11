@@ -24,10 +24,7 @@ final class TodoAppUITests: UITestCase {
         let app = launchApp()
 
         app.buttons["addButton"].tap()
-        let field = app.textFields["titleField"]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText("   ")
+        type("   ", into: app.textFields["titleField"], in: app)
 
         XCTAssertFalse(app.buttons["saveButton"].isEnabled)
     }

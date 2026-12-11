@@ -1,11 +1,20 @@
 # TodoApp: học iOS không cần Mac
 
-App Todo viết bằng **SwiftUI + SwiftData**, dùng **GitHub Actions (macOS runner)** để build, chạy test, chụp màn hình và xuất file `.ipa` cài lên iPhone thật. Mọi thứ đều làm được từ máy Windows.
+App Todo viết bằng **SwiftUI + SwiftData**. Repo chứa sẵn project Xcode hoàn chỉnh (`TodoApp.xcodeproj`). **GitHub Actions (macOS runner)** lo việc build, test, chụp màn hình và xuất file `.ipa` để cài lên iPhone thật, nên mọi thứ đều làm được từ máy Windows.
+
+## Giao diện mới nhất (nhánh `main`)
+
+| Danh sách rỗng | Thêm việc | Có dữ liệu | Lọc "Đã xong" |
+| :---: | :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/01-danh-sach-rong.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/02-sheet-them-viec.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/03-danh-sach-co-du-lieu.png" width="180"> | <img src="https://raw.githubusercontent.com/dyno-nexsoft/ios-todo-app/ci-screenshots/main/04-loc-da-xong.png" width="180"> |
+
+*Ảnh do CI tự chụp mỗi lần `main` thay đổi.*
 
 ## Cấu trúc
 
 ```
-project.yml                  ← cấu hình XcodeGen (CI sinh ra TodoApp.xcodeproj từ file này)
+TodoApp.xcodeproj            ← project Xcode hoàn chỉnh (Mac: mở là chạy)
+project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
 TodoApp/
   App/TodoApp.swift          ← điểm khởi động app, tạo ModelContainer
   Models/                    ← TodoItem (@Model), TodoFilter, TodoValidator
@@ -19,16 +28,33 @@ TodoAppUITests/
 .github/workflows/ios.yml    ← CI
 ```
 
-## CI làm gì mỗi lần push hoặc mở Pull Request
+## Luồng làm việc: mỗi bài học là một Pull Request
 
-1. **test**: sinh project, bật iPhone Simulator, quay video màn hình, chạy unit test và UI test.
-   - Artifact `screenshots`: ảnh PNG từng màn hình.
-   - Artifact `ui-flow-video`: video toàn bộ quá trình UI test.
-   - Trang *Summary* của run: số test đạt hoặc lỗi, danh sách ảnh.
-2. **build-ipa** (chỉ chạy khi test xanh): build bản Release cho iPhone, **chưa ký**.
-   - Artifact `TodoApp-unsigned-ipa`.
+```
+nhánh bai-6-...  ──push──►  Pull Request vào main
+                              │
+                              ├─ 1. Đồng bộ project: sinh TodoApp.xcodeproj từ project.yml,
+                              │     nếu khác bản đã commit thì CI tự commit vào nhánh PR
+                              ├─ 2. Test: unit test + UI test trên iPhone Simulator, quay video
+                              ├─ 3. Build .ipa chưa ký
+                              └─ 4. Comment ảnh giao diện vào PR
+                              │
+                       Xem ảnh, duyệt ──► Merge ──► main có project mới + ảnh README cập nhật
+```
 
-Xem kết quả: tab **Actions** của repo, chọn run mới nhất, kéo xuống phần **Artifacts**.
+**Quy tắc quan trọng:** cấu hình project (target, Bundle ID, phiên bản, Info.plist…) được sửa trong **`project.yml`**, không sửa trong Xcode. Thêm hoặc xoá file `.swift` thì không cần sửa gì, CI tự cập nhật project. Nếu sửa thẳng trong Xcode, thay đổi sẽ bị ghi đè ở lần đồng bộ sau.
+
+> Khi nào có Mac và muốn bỏ XcodeGen: xoá `project.yml` và job `xcodeproj` trong CI. Từ lúc đó `TodoApp.xcodeproj` là project Xcode bình thường, sửa trực tiếp trong Xcode.
+
+Sau khi merge, nhớ cập nhật code ở máy bằng `git pull`. Nếu CI vừa commit vào nhánh PR thì cũng cần `git pull` trước khi push tiếp.
+
+## Artifact của mỗi lần chạy CI
+
+Vào tab **Actions**, chọn một run, kéo xuống phần **Artifacts**:
+
+- `screenshots`: ảnh PNG của từng màn hình
+- `ui-flow-video`: video toàn bộ quá trình UI test
+- `TodoApp-unsigned-ipa`: file để cài lên iPhone thật
 
 ## Cài lên iPhone thật (Apple ID miễn phí, trên Windows)
 
@@ -41,12 +67,4 @@ Xem kết quả: tab **Actions** của repo, chọn run mới nhất, kéo xuố
    - Vào **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên rồi khởi động lại máy.
    - Vào **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị**, chọn Apple ID của bạn rồi bấm **Tin cậy**.
 
-Giới hạn khi dùng Apple ID miễn phí: app **hết hạn sau 7 ngày** (cài lại bằng Sideloadly là được), và mỗi lúc chỉ cài được tối đa 3 app.
-
-## Chạy trên Mac (nếu có)
-
-```bash
-brew install xcodegen
-xcodegen generate
-open TodoApp.xcodeproj
-```
+Giới hạn khi dùng Apple ID miễn phí: app **hết hạn sau 7 ngày** (cài lại bằng Sideloadly là được), và mỗi lúc chỉ cài được tối đa 3 app. Cài bản mới đè lên bản cũ (cùng Bundle ID) thì dữ liệu trong app vẫn còn.

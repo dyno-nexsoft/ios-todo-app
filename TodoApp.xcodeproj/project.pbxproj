@@ -1,0 +1,593 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D20114AFC2C2AB0A87B11F1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 60068F93DD45CF7965E90C43 /* Assets.xcassets */; };
+		1436BB8C7D432D9439BED1E2 /* TodoItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBCDEA10DC124822F75D8D4B /* TodoItem.swift */; };
+		1F28497084C4CC2FD44A1218 /* TodoLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 717632A8A768AB9CC46490D1 /* TodoLogic.swift */; };
+		1FBC00C00541A2440C12E46B /* TodoAppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76E225223D58C9DB0EBCAC6D /* TodoAppUITests.swift */; };
+		2C81F3F2A563B7829101018D /* ScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857D2161D1C77FE98ADAB8AA /* ScreenshotTests.swift */; };
+		63E81EC49F3A1CDC791CC912 /* AddTodoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FF5EF1ECFE5D8488CDE684 /* AddTodoView.swift */; };
+		66C6864250EDD737F2B86F32 /* TodoLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E70AEAED69C03322C5353CFF /* TodoLogicTests.swift */; };
+		7F3909C450314DC067BD0D1F /* TodoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4569AE3745CE3D2DBA26986 /* TodoRow.swift */; };
+		A0E727868CD330FA0B5BF2EA /* TodoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5E930A1D8090610CF5DBB6 /* TodoApp.swift */; };
+		C195836D7351ABCB5E7B1D5E /* UITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BF86101CEDB37FDAB01D969 /* UITestCase.swift */; };
+		E94627A30C53A9AB8265D6E0 /* TodoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E86DC528FA1345910A6516B8 /* TodoListView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		5CAA096661FF86A30D4348D3 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D5CCD88A2C3D798F3E5DB9F1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D5F9134849947BBF05BF6F45;
+			remoteInfo = TodoApp;
+		};
+		B8B6D806E9EF00C871AF0A81 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D5CCD88A2C3D798F3E5DB9F1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D5F9134849947BBF05BF6F45;
+			remoteInfo = TodoApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0BF86101CEDB37FDAB01D969 /* UITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestCase.swift; sourceTree = "<group>"; };
+		4C372423DB2F2E1F9E426922 /* TodoAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TodoAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5C7A5D8C07333786AF1B81D7 /* TodoAppUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = TodoAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		60068F93DD45CF7965E90C43 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		717632A8A768AB9CC46490D1 /* TodoLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoLogic.swift; sourceTree = "<group>"; };
+		76E225223D58C9DB0EBCAC6D /* TodoAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoAppUITests.swift; sourceTree = "<group>"; };
+		857D2161D1C77FE98ADAB8AA /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
+		AC5E930A1D8090610CF5DBB6 /* TodoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoApp.swift; sourceTree = "<group>"; };
+		D7FF5EF1ECFE5D8488CDE684 /* AddTodoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddTodoView.swift; sourceTree = "<group>"; };
+		E4569AE3745CE3D2DBA26986 /* TodoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoRow.swift; sourceTree = "<group>"; };
+		E70AEAED69C03322C5353CFF /* TodoLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoLogicTests.swift; sourceTree = "<group>"; };
+		E86DC528FA1345910A6516B8 /* TodoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoListView.swift; sourceTree = "<group>"; };
+		EADA213F4541B61585756D49 /* TodoApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = TodoApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EBCDEA10DC124822F75D8D4B /* TodoItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoItem.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		150D9BBE694CC47DC8D5F471 /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				C82983DB5AD2733633899C87 /* TodoList */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		349DB45D09325AF1AE6AEE42 /* TodoApp */ = {
+			isa = PBXGroup;
+			children = (
+				E9E44982AC115A9E9CFE5A0F /* App */,
+				150D9BBE694CC47DC8D5F471 /* Features */,
+				65B9B2E1F5E1B95910ACB3F9 /* Models */,
+				6CFAF9DF9F41E8E2ECAA77DF /* Resources */,
+			);
+			path = TodoApp;
+			sourceTree = "<group>";
+		};
+		3D36F4AA757D70D0C1FF8B0A = {
+			isa = PBXGroup;
+			children = (
+				349DB45D09325AF1AE6AEE42 /* TodoApp */,
+				5BD4BD76FB7BA206520DE002 /* TodoAppTests */,
+				4800903AE6A1479A8B4169F3 /* TodoAppUITests */,
+				4EDD04624576019E4E606CEE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		4800903AE6A1479A8B4169F3 /* TodoAppUITests */ = {
+			isa = PBXGroup;
+			children = (
+				857D2161D1C77FE98ADAB8AA /* ScreenshotTests.swift */,
+				76E225223D58C9DB0EBCAC6D /* TodoAppUITests.swift */,
+				EB5DCBA63855B14D1E9E547B /* Support */,
+			);
+			path = TodoAppUITests;
+			sourceTree = "<group>";
+		};
+		4EDD04624576019E4E606CEE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EADA213F4541B61585756D49 /* TodoApp.app */,
+				4C372423DB2F2E1F9E426922 /* TodoAppTests.xctest */,
+				5C7A5D8C07333786AF1B81D7 /* TodoAppUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5BD4BD76FB7BA206520DE002 /* TodoAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				E70AEAED69C03322C5353CFF /* TodoLogicTests.swift */,
+			);
+			path = TodoAppTests;
+			sourceTree = "<group>";
+		};
+		65B9B2E1F5E1B95910ACB3F9 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				EBCDEA10DC124822F75D8D4B /* TodoItem.swift */,
+				717632A8A768AB9CC46490D1 /* TodoLogic.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		6CFAF9DF9F41E8E2ECAA77DF /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				60068F93DD45CF7965E90C43 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		C82983DB5AD2733633899C87 /* TodoList */ = {
+			isa = PBXGroup;
+			children = (
+				D7FF5EF1ECFE5D8488CDE684 /* AddTodoView.swift */,
+				E86DC528FA1345910A6516B8 /* TodoListView.swift */,
+				E4569AE3745CE3D2DBA26986 /* TodoRow.swift */,
+			);
+			path = TodoList;
+			sourceTree = "<group>";
+		};
+		E9E44982AC115A9E9CFE5A0F /* App */ = {
+			isa = PBXGroup;
+			children = (
+				AC5E930A1D8090610CF5DBB6 /* TodoApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		EB5DCBA63855B14D1E9E547B /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				0BF86101CEDB37FDAB01D969 /* UITestCase.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		25655E249978416F225B944C /* TodoAppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EF5355726D4D72540EBF8D46 /* Build configuration list for PBXNativeTarget "TodoAppUITests" */;
+			buildPhases = (
+				401666B417F534E6AB792542 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C8A2B8D43DB1FF7E1A26E101 /* PBXTargetDependency */,
+			);
+			name = TodoAppUITests;
+			packageProductDependencies = (
+			);
+			productName = TodoAppUITests;
+			productReference = 5C7A5D8C07333786AF1B81D7 /* TodoAppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5789862D7AA94B62EBA82D9C /* TodoAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B293867205C530DA6B211F0B /* Build configuration list for PBXNativeTarget "TodoAppTests" */;
+			buildPhases = (
+				C813CA76154257A1B47B1002 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				941CFC158D43A1F72FADEE7B /* PBXTargetDependency */,
+			);
+			name = TodoAppTests;
+			packageProductDependencies = (
+			);
+			productName = TodoAppTests;
+			productReference = 4C372423DB2F2E1F9E426922 /* TodoAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		D5F9134849947BBF05BF6F45 /* TodoApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 99DCFE5B50D6C8BFF21086C8 /* Build configuration list for PBXNativeTarget "TodoApp" */;
+			buildPhases = (
+				8ACD60D15C266AEBEEC9CD21 /* Sources */,
+				761EB01B26D67B9D661C9B9E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TodoApp;
+			packageProductDependencies = (
+			);
+			productName = TodoApp;
+			productReference = EADA213F4541B61585756D49 /* TodoApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D5CCD88A2C3D798F3E5DB9F1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					25655E249978416F225B944C = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = D5F9134849947BBF05BF6F45;
+					};
+					5789862D7AA94B62EBA82D9C = {
+						ProvisioningStyle = Automatic;
+					};
+					D5F9134849947BBF05BF6F45 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 8BC8FF42EC323B180129841B /* Build configuration list for PBXProject "TodoApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3D36F4AA757D70D0C1FF8B0A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 4EDD04624576019E4E606CEE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D5F9134849947BBF05BF6F45 /* TodoApp */,
+				5789862D7AA94B62EBA82D9C /* TodoAppTests */,
+				25655E249978416F225B944C /* TodoAppUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		761EB01B26D67B9D661C9B9E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0D20114AFC2C2AB0A87B11F1 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		401666B417F534E6AB792542 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2C81F3F2A563B7829101018D /* ScreenshotTests.swift in Sources */,
+				1FBC00C00541A2440C12E46B /* TodoAppUITests.swift in Sources */,
+				C195836D7351ABCB5E7B1D5E /* UITestCase.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8ACD60D15C266AEBEEC9CD21 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				63E81EC49F3A1CDC791CC912 /* AddTodoView.swift in Sources */,
+				A0E727868CD330FA0B5BF2EA /* TodoApp.swift in Sources */,
+				1436BB8C7D432D9439BED1E2 /* TodoItem.swift in Sources */,
+				E94627A30C53A9AB8265D6E0 /* TodoListView.swift in Sources */,
+				1F28497084C4CC2FD44A1218 /* TodoLogic.swift in Sources */,
+				7F3909C450314DC067BD0D1F /* TodoRow.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C813CA76154257A1B47B1002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				66C6864250EDD737F2B86F32 /* TodoLogicTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		941CFC158D43A1F72FADEE7B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D5F9134849947BBF05BF6F45 /* TodoApp */;
+			targetProxy = 5CAA096661FF86A30D4348D3 /* PBXContainerItemProxy */;
+		};
+		C8A2B8D43DB1FF7E1A26E101 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D5F9134849947BBF05BF6F45 /* TodoApp */;
+			targetProxy = B8B6D806E9EF00C871AF0A81 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1EA9816CE99286CA7113DAD4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dynonexsoft.todoapp.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TodoApp.app/TodoApp";
+			};
+			name = Debug;
+		};
+		3D3DB130D4BEEF6713BEA8C6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Todo;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dynonexsoft.todoapp;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		55551A49B53257599BC6FBB0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dynonexsoft.todoapp.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TodoApp.app/TodoApp";
+			};
+			name = Release;
+		};
+		6E6041295D8E2A3A4F5AD6B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		8702B1E4B249172B384378F1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		9F800FCEB6C122D165ECFC14 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dynonexsoft.todoapp.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TodoApp;
+			};
+			name = Release;
+		};
+		A01E8E888CA44044CA813C9E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dynonexsoft.todoapp.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = TodoApp;
+			};
+			name = Debug;
+		};
+		EA96E6D4847FC7A3A742525E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Todo;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dynonexsoft.todoapp;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8BC8FF42EC323B180129841B /* Build configuration list for PBXProject "TodoApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6E6041295D8E2A3A4F5AD6B1 /* Debug */,
+				8702B1E4B249172B384378F1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		99DCFE5B50D6C8BFF21086C8 /* Build configuration list for PBXNativeTarget "TodoApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3D3DB130D4BEEF6713BEA8C6 /* Debug */,
+				EA96E6D4847FC7A3A742525E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B293867205C530DA6B211F0B /* Build configuration list for PBXNativeTarget "TodoAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1EA9816CE99286CA7113DAD4 /* Debug */,
+				55551A49B53257599BC6FBB0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EF5355726D4D72540EBF8D46 /* Build configuration list for PBXNativeTarget "TodoAppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A01E8E888CA44044CA813C9E /* Debug */,
+				9F800FCEB6C122D165ECFC14 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D5CCD88A2C3D798F3E5DB9F1 /* Project object */;
+}
