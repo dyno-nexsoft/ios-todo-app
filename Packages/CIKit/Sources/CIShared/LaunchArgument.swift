@@ -42,6 +42,17 @@ public enum LaunchArgument {
     /// Giả lập chạm vào một kết quả Spotlight (Bài 23): `[LaunchArgument.spotlightResult, "j-demo-105"]`.
     /// App dựng đúng `NSUserActivity` iOS đưa cho app rồi mở nó như khi người dùng chạm thật.
     public static let spotlightResult = "-ui-test-spotlight-result"
+    /// Bật khôi phục trạng thái cửa sổ (Bài 30) trong UI test. Mặc định UI test KHÔNG đọc, không ghi
+    /// `@SceneStorage`: test trước để app ở màn chi tiết job mà iOS khôi phục lại ở test sau thì mọi test
+    /// mong thấy danh sách job đều hỏng.
+    public static let restoreState = "-ui-test-restore-state"
+    /// Giả lập trạng thái iOS đã lưu cho cửa sổ (Bài 30): `[LaunchArgument.savedScene, SavedSceneFixture.openJob.rawValue]`.
+    /// Test không đặt trước được `@SceneStorage`, nên app dùng bản lưu dựng sẵn này. Có tham số này thì
+    /// khôi phục trạng thái được bật.
+    public static let savedScene = "-ui-test-saved-scene"
+    /// Giả lập nhận Handoff của một job từ máy khác (Bài 30): `[LaunchArgument.handoffJob, "j-demo-105"]`.
+    /// App dựng đúng `NSUserActivity` máy kia gửi sang rồi mở nó như khi người dùng chạm vào biểu tượng Handoff.
+    public static let handoffJob = "-ui-test-handoff-job"
     /// Thay mô hình AI trên máy (Foundation Models, Bài 24) bằng bản giả:
     /// `[LaunchArgument.fakeAISummary, FakeAISummary.ready.rawValue]`. Simulator trên máy ảo của CI
     /// không có Apple Intelligence, mô hình thật luôn báo không khả dụng.
@@ -85,4 +96,19 @@ public enum FakeAISummary: String, CaseIterable, Sendable {
     case notEligible
     /// Mô hình chưa tải xong về máy.
     case modelNotReady
+}
+
+/// Trạng thái đã lưu của cửa sổ mà UI test giả lập (`LaunchArgument.savedScene`, Bài 30).
+/// Bản lưu thật dựng từ đây ở `SceneRestoration.fixture` (module CIFeatures).
+public enum SavedSceneFixture: String, CaseIterable, Sendable {
+    /// Đang xem job #105 ở tab Job, cùng máy chủ dữ liệu mẫu.
+    case openJob
+    /// Đang xem một job nay đã bị xoá khỏi máy chủ.
+    case deletedJob
+    /// Đang ở tab Máy chủ, xem job #105, nhưng là job của một máy chủ khác.
+    case otherServer
+    /// Bản lưu do phiên bản app mới hơn ghi ra (người dùng cài lại bản cũ).
+    case newerVersion
+    /// Bản lưu hỏng, không đọc được.
+    case corrupted
 }

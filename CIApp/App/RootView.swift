@@ -5,14 +5,15 @@ import os
 import SwiftUI
 
 /// Khung chính: chưa chọn máy chủ thì hiện màn Kết nối, có rồi thì hiện 4 tab.
-/// Cũng là nơi nhận deep link (`onOpenURL`) và kết quả Spotlight (`onContinueUserActivity`), chạy vòng
+/// Cũng là nơi nhận deep link (`onOpenURL`), kết quả Spotlight và Handoff (`onContinueUserActivity`), chạy vòng
 /// theo dõi job để gửi thông báo và cập nhật Live Activity, khoá app bằng Face ID khi rời app và lên
 /// lịch làm mới nền khi app vào nền (`scenePhase`).
 struct RootView: View {
     /// Lấy store từ Environment (đặt ở CIApp.swift bằng `.environment(store)`).
     @Environment(ServerStore.self) private var store
 
-    /// Tab và màn hình đang mở. Nằm ngoài `.id` nên đổi API key xong vẫn ở lại tab Cài đặt.
+    /// Tab và màn hình đang mở của cửa sổ này (SceneRoot tạo, Bài 30). Nằm ngoài `.id` nên đổi API key
+    /// xong vẫn ở lại tab Cài đặt.
     @Environment(AppRouter.self) private var router
 
     /// Khoá app bằng Face ID (đặt ở CIApp.swift bằng `.environment(lock)`).
@@ -100,12 +101,21 @@ struct RootView: View {
         // (`CSSearchableItemActionType`) lấy qua CoreSpotlightIndex.swift: file này không import
         // CoreSpotlight để tránh trùng tên giữa SwiftUI và framework khác.
         .onContinueUserActivity(JobSpotlight.openActivityType) { activity in
-            openSpotlightResult(activity)
+            openActivity(activity)
         }
-        // UI test giả lập chạm vào kết quả Spotlight (XCTest không điều khiển được Spotlight)
+        // Handoff từ máy khác (Bài 30): người dùng đang xem job trên iPhone, chạm biểu tượng app CI trên
+        // iPad. Mỗi loại activity một `onContinueUserActivity`, nhưng cùng một đường mở (`openActivity`).
+        .onContinueUserActivity(JobHandoff.activityType) { activity in
+            openActivity(activity)
+        }
+        // UI test giả lập chạm vào kết quả Spotlight (XCTest không điều khiển được Spotlight) và nhận
+        // Handoff (CI chỉ có một Simulator, không có máy thứ hai gửi sang)
         .task {
             if let id = AppEnvironment.spotlightJobIDForUITest {
-                openSpotlightResult(JobSpotlight.activity(forJobID: id))
+                openActivity(JobSpotlight.activity(forJobID: id))
+            }
+            if let id = AppEnvironment.handoffJobIDForUITest {
+                openActivity(JobActivity.handoffActivity(forJobID: id))
             }
         }
         // Đổi máy chủ: màn chi tiết đang mở thuộc máy chủ cũ, quay về danh sách
@@ -150,9 +160,9 @@ struct RootView: View {
         "\(store.connectionID)-\(watchesJobs)"
     }
 
-    /// Mở job của kết quả Spotlight, qua đúng đường của deep link (`AppRouter.open`).
-    private func openSpotlightResult(_ activity: NSUserActivity) {
-        guard let link = JobSpotlight.deepLink(from: activity) else { return }
+    /// Mở job của một activity (kết quả Spotlight, Handoff), qua đúng đường của deep link (`AppRouter.open`).
+    private func openActivity(_ activity: NSUserActivity) {
+        guard let link = JobActivity.deepLink(from: activity) else { return }
         router.open(link, isConnected: store.isConnected)
     }
 

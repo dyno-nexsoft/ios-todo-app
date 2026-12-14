@@ -52,7 +52,7 @@ swift test --package-path Packages/CIKit --filter BuildFormTests
 Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing); build
 sạch sau đó khoảng 30–40 giây; khi chỉ sửa vài file, cả build lẫn test xong trong khoảng 5–20 giây.
 Mỗi target test in một dòng kết quả, ví dụ `Test run with 278 tests in 61 suites passed`; cộng lại cả
-6 target Swift Testing là 398 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+6 target Swift Testing là 429 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
 riêng dòng `Executed 5 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
 chỉ cần kiểm tra nhanh:
 
@@ -94,6 +94,8 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `CIAppTests/BackgroundInfoPlistTests.swift`: Info.plist của app đã build cho phép làm mới nền (identifier, chế độ `fetch`) | ❌ | ✅ |
 | `CIFeaturesTests/SpotlightTests.swift`: Job → nội dung tìm kiếm (không có địa chỉ máy chủ), id của mục ↔ deep link, chỉ ghi job mới hoặc đã đổi | ✅ | ✅ |
 | `CIAppTests/SpotlightActivityTests.swift`: đọc job từ `NSUserActivity` của kết quả Spotlight (Core Spotlight) | ❌ | ✅ |
+| `CIFeaturesTests/StateRestorationTests.swift`: khôi phục trạng thái cửa sổ (Bài 30): ghi/đọc bản lưu, phiên bản, dữ liệu hỏng, máy chủ khác, job đã xoá, link thắng trạng thái cũ; `userInfo` của Handoff ↔ deep link | ✅ | ✅ |
+| `CIAppTests/HandoffActivityTests.swift`: `NSUserActivity` của Handoff, chung đường với Spotlight, `NSUserActivityTypes` trong Info.plist đã build | ❌ | ✅ |
 | `CIFeaturesTests/TelemetryTests.swift`: Firebase qua protocol (Bài 20): tên sự kiện Analytics, lọc dữ liệu nhạy cảm khỏi lỗi non-fatal, đếm lỗi liền nhau, cờ Remote Config với bản giả, ViewModel gửi sự kiện | ✅ | ✅ |
 | `CIFeaturesTests/LogSummaryTests.swift`: tóm tắt log bằng AI (Bài 24): cắt log theo context window, instructions và prompt, chọn ngôn ngữ trả lời, bản giả, ViewModel (thử lại khi vượt context window, đổi lỗi). Mô hình thật không chạy trong test | ✅ | ✅ |
 | `CIFeaturesTests/LiveLogHubTests.swift`, `ConcurrencyTests.swift`: Swift Concurrency (Bài 26): log trực tiếp (`AsyncStream`, actor dùng chung, reentrancy, dừng khi hết người nghe), TaskGroup có giới hạn số task, huỷ, debounce ô tìm trong log, tải song song tab Máy chủ; chạy bằng đồng hồ giả (`Support/ManualClock.swift`), không chờ thời gian thật | ✅ | ✅ |

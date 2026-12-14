@@ -24,6 +24,7 @@ Bốn mảnh ghép:
 4. **Mở màn hình**: `AppRouter` giữ tab đang chọn và ngăn xếp màn hình của tab Job. Trước bài này mỗi View tự giữ trạng thái điều hướng; để mở được màn hình **từ ngoài vào**, trạng thái đó phải nằm ở một chỗ chung:
    - `TabView(selection: $router.selectedTab)`
    - `NavigationStack(path: $router.jobsPath)`: ngăn xếp là một mảng. Chạm vào dòng thì SwiftUI thêm phần tử; deep link gán thẳng mảng mới `[.jobID("j-demo-107")]`.
+   - Từ Bài 30 mỗi cửa sổ (iPad có thể mở nhiều) có router riêng; bấm thông báo mở link ở cửa sổ đang dùng qua `IntentNavigator`. Xem [Khôi phục trạng thái và Handoff](khoi-phuc-trang-thai.md#mỗi-cửa-sổ-một-router).
 
 Link chỉ có id, chưa có dữ liệu job, nên màn `JobLoaderView` tải job trước rồi mới hiện chi tiết. Job không còn trên máy chủ thì hiện lỗi.
 

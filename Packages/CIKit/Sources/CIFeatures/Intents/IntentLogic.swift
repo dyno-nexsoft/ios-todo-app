@@ -7,9 +7,11 @@ import Foundation
 /// Chuyển deep link từ App Intent sang giao diện của app.
 ///
 /// Intent "Mở job lỗi gần nhất" chạy trong tiến trình của app nhưng không phải View, nên không
-/// có `AppRouter` trong Environment. CIApp.swift đăng ký hàm mở link bằng router lúc khởi động;
-/// intent chỉ việc gọi `open`. Nếu intent chạy trước khi app kịp đăng ký thì link được giữ lại
-/// và mở ngay khi có hàm.
+/// có `AppRouter` trong Environment. Intent chỉ việc gọi `open`. Nếu intent chạy trước khi app kịp
+/// đăng ký thì link được giữ lại và mở ngay khi có hàm.
+///
+/// Bài 30: mỗi cửa sổ có router riêng, nên cửa sổ (SceneRoot.swift) đăng ký router của nó mỗi khi
+/// được dùng (`setHandler`): link mở ở cửa sổ người dùng vừa chạm vào. Bấm thông báo cũng đi qua đây.
 @MainActor
 public enum IntentNavigator {
     private static var handler: ((DeepLink) -> Void)?

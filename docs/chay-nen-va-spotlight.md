@@ -120,7 +120,7 @@ iOS mở app với một `NSUserActivity` loại `CSSearchableItemActionType`, i
 ```swift
 // RootView.swift
 .onContinueUserActivity(JobSpotlight.openActivityType) { activity in   // = CSSearchableItemActionType
-    openSpotlightResult(activity)   // → JobSpotlight.deepLink(from:) → router.open(.job(id:))
+    openActivity(activity)   // → JobActivity.deepLink(from:) → router.open(.job(id:)), chung với Handoff (Bài 30)
 }
 ```
 

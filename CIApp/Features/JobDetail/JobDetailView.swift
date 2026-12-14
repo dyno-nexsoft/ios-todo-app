@@ -16,6 +16,8 @@ struct JobDetailView: View {
     /// vào Environment thì nhận `nil` thay vì dừng app.
     @Environment(ServerStore.self) private var store: ServerStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Khoá Face ID (Bài 10): đang khoá thì ngừng Handoff (Bài 30). Optional như `store`, cho Xcode Preview.
+    @Environment(AppLock.self) private var lock: AppLock?
     /// Ngày giờ, thời lượng định dạng theo ngôn ngữ và vùng của View (Bài 28, LocaleFormat).
     @Environment(\.locale) private var locale
     /// Job người dùng vừa tạo trong app (nút Build, "Chạy lại"): rung khi nó chạy xong (Bài 19).
@@ -110,6 +112,13 @@ struct JobDetailView: View {
         .refreshable { await model.reload() }
         // Theo dõi tới khi job xong. `.task` tự huỷ vòng lặp khi rời màn hình.
         .task { await model.followUntilFinished() }
+        // Handoff (Bài 30): đang xem job này thì iPad, Mac cùng Apple ID hiện biểu tượng app CI, chạm vào
+        // là mở đúng job. SwiftUI chỉ quảng bá activity của màn đang thấy; rời màn là ngừng. Loại
+        // activity phải có trong `NSUserActivityTypes` của Info.plist.
+        // `isActive`: app đang bị che bởi màn khoá Face ID thì không quảng bá job đang xem.
+        .userActivity(JobHandoff.activityType, isActive: lock?.hidesContent != true) { activity in
+            JobActivity.configure(activity, job: job)
+        }
         // Người dùng có thể vừa bật Apple Intelligence hay mô hình vừa tải xong: đọc lại mỗi lần hiện
         .onAppear { aiSummary.refreshAvailability() }
         // Job mình vừa bắt đầu chạy xong: rung báo thành công / lỗi (Bài 19). Quy tắc ở FeedbackRules.swift.
