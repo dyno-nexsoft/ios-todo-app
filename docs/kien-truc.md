@@ -11,6 +11,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
                                                      └─ InMemoryOfflineStore   chỉ trong RAM: unit test, Preview
 ```
 
+- **Module (Bài 21)**: phần không phụ thuộc giao diện nằm trong package nội bộ `Packages/CIKit`, chia thành 5 module: `CIShared` (tên gọi dùng chung với UI test) ← `CIModels` (dữ liệu) ← `CINetworking` (máy chủ) ← `CIFeatures` (ViewModel, logic), và `CIWidgetUI` (giao diện widget) dựa trên `CIModels`. Module ở dưới không biết module ở trên; app chỉ thấy phần `public`. Target app giữ View SwiftUI và code gọi framework chỉ có trên Apple. Xem [Chia module](chia-module.md).
 - **MVVM**: View chỉ hiển thị; dữ liệu và logic tải trang, gộp trang, polling log nằm trong ViewModel.
 - **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng. Khoá app cũng vậy: `AppLock` nhận `any AppAuthenticating`, app truyền Face ID thật (`BiometricAuthenticator`), UI test và unit test truyền Face ID giả (`FakeAuthenticator`).
 - **App và widget**: widget extension là một chương trình riêng, không gọi máy chủ. App ghi bản tóm tắt job vào **App Group** (vùng dữ liệu chung), widget đọc ra. Xem [Widget và App Intents](widget-va-app-intents.md).
@@ -38,46 +39,49 @@ Config/*.entitlements        ← App Group chung của app và widget
 Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 Config/Products.storekit     ← cửa hàng giả của StoreKit (3 gói ủng hộ) cho Simulator và test
 Config/GoogleService-Info.plist ← cấu hình Firebase: KHÔNG có trong repo, CI ghi từ GitHub Secret
-CIApp/
+CIApp/                       ← target app: View SwiftUI và code cần framework chỉ có trên Apple
   App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
-                               AppRouter (tab, màn hình đang mở, job đang chọn trên iPad),
-                               ReadableWidth (độ rộng nội dung dễ đọc trên iPad),
-                               AppConfig (tên Keychain, URL, thời gian làm mới…)
-  AI/                        ← tóm tắt log lỗi bằng AI: LogSummary (protocol, cắt log, prompt: logic),
-                               LogSummaryViewModel, FakeLogSummarizer (bản giả),
-                               FoundationModelsLogSummarizer (@Generable, LanguageModelSession, iOS 26)
-  Shared/                    ← dùng chung với UI test: LaunchArgument, AccessibilityID, AppTab, DeepLink, TipProduct
-  Networking/                ← CIAPI, HTTPCIClient, TrustDelegate, KeychainStore, JSONValue, CIDate…
-  Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
-  Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu
-  Notifications/             ← JobWatcher (theo dõi job), JobNotifier (thông báo, delegate),
-                               SeenJobs (job chưa xong ở lần thấy gần nhất, lưu trong UserDefaults)
-  Background/                ← BackgroundRefresh (logic làm mới nền), AppRefresh (BGTaskScheduler, chạy khi iOS đánh thức)
-  Spotlight/                 ← JobSpotlight (Job → nội dung tìm kiếm: logic), CoreSpotlightIndex (CSSearchableIndex)
-  Lock/                      ← AppLock (khoá/mở theo scenePhase), BiometricAuthenticator (Face ID),
-                               LockScreen (màn khoá)
-  WidgetShared/              ← dùng chung với widget extension: JobSummary, JobSummaryStore (App Group),
-                               JobSummaryWidgetView (giao diện widget), BuildActivity (dữ liệu Live Activity),
-                               BuildActivityViews (giao diện màn hình khoá, Dynamic Island)
-  Widget/                    ← phần của app: làm bản tóm tắt từ danh sách job, báo widget vẽ lại
-  LiveActivity/              ← BuildActivityWatcher (cập nhật khi app đang mở), LiveBuildActivities (ActivityKit)
+                               AppEnvironment (đang UI test hay không, đọc tham số khởi động)
+  AI/                        ← FoundationModelsLogSummarizer (@Generable, LanguageModelSession, iOS 26)
+  Networking/                ← KeychainStore (lưu API key trong Keychain)
+  Models/                    ← JobState+Title (tên trạng thái dịch bằng LocalizedStringResource)
+  Notifications/             ← JobNotifier (thông báo, delegate)
+  Background/                ← AppRefresh (BGTaskScheduler, chạy khi iOS đánh thức)
+  Spotlight/                 ← CoreSpotlightIndex (CSSearchableIndex)
+  Lock/                      ← BiometricAuthenticator (Face ID), LockScreen (màn khoá)
+  Widget/                    ← WidgetSummaryPublisher (ghi bản tóm tắt vào App Group, báo widget vẽ lại)
+  LiveActivity/              ← LiveBuildActivities (ActivityKit)
   Intents/                   ← App Intents (Siri, Phím tắt): mở job lỗi gần nhất, xem số job đang chạy
-  Tips/                      ← TipStore (StoreKit 2: tải gói, mua, Transaction.updates), TipState (logic)
-  Offline/                   ← bộ nhớ offline: OfflineCachePolicy (logic), OfflineStore (protocol, bản RAM),
-                               SwiftDataOfflineStore (@Model, ModelContainer)
-  Telemetry/                 ← Firebase (Bài 20): Telemetry, FeatureFlags (protocol, logic), FirebaseTelemetry
-                               (bản Firebase thật), Telemetry+Environment (Environment của SwiftUI)
-  Feedback/                  ← FeedbackRules (khi nào rung, mức hiệu ứng: logic), Feedback+SwiftUI
-                               (đổi sang SensoryFeedback, Animation, ContentTransition)
-  Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
-                               Jobs (+ JobSearch: tìm kiếm, lọc), JobDetail (+ Log, LogExport: file log
-                               để chia sẻ, AISummarySection: mục tóm tắt bằng AI), Build, Status (+ thống kê: BuildStats, BuildStatsSection),
-                               Settings
+  Tips/                      ← TipStore (StoreKit 2: tải gói, mua, Transaction.updates)
+  Offline/                   ← SwiftDataOfflineStore (@Model, ModelContainer)
+  Telemetry/                 ← FirebaseTelemetry (bản Firebase thật), Telemetry+Environment (Environment của SwiftUI)
+  Feedback/                  ← Feedback+SwiftUI (đổi sang SensoryFeedback, Animation, ContentTransition)
+  Features/                  ← màn hình: Onboarding (+ QRScannerView, QRImageReader), Jobs, JobDetail (+ Log,
+                               LogExport+Transferable, AISummarySection), Build, Status (+ BuildStatsSection), Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader,
                                ReadableContentWidth (thu nội dung vào giữa trên iPad)
   Resources/                 ← Assets, Localizable.xcstrings (vi + en), PrivacyInfo.xcprivacy (Privacy
                                Manifest: lý do dùng UserDefaults, dữ liệu Firebase thu thập)
-CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
+Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-module.md); Package.swift khai báo 5 module
+  Sources/CIShared/          ← dùng chung với UI test và widget: LaunchArgument, AccessibilityID, AppTab, DeepLink,
+                               TipProduct, AppConfig (tên Keychain, URL, thời gian làm mới…), AppInfo
+  Sources/CIModels/          ← Job, ServerInfo, JSONValue, CIDate, LogText, LogBuffer, JobList, BuildForm;
+                               dùng chung với widget: JobSummary, JobSummaryStore (App Group), BuildActivity
+                               (dữ liệu Live Activity)
+  Sources/CINetworking/      ← CIAPI, HTTPCIClient, ServerAddress, TrustDelegate, DemoCIServer (máy chủ giả lập)
+  Sources/CIFeatures/        ← ViewModel và logic thuần theo tính năng: Jobs (JobsViewModel, JobSearch, JobFormat),
+                               JobDetail (JobDetailViewModel, LogViewModel, LogExport), Build, Status (StatusViewModel,
+                               BuildStats), Onboarding (ServerQRCode), Navigation (AppRouter, ReadableWidth),
+                               AI (LogSummary, LogSummaryViewModel, FakeLogSummarizer), Notifications (JobWatcher,
+                               SeenJobs), Background (BackgroundRefresh), Spotlight (JobSpotlight), Lock (AppLock),
+                               Widget (JobSummaryPublishing), LiveActivity (BuildActivityWatcher), Intents (IntentLogic),
+                               Tips (TipState), Offline (OfflineCachePolicy, OfflineStore), Telemetry (Telemetry,
+                               FeatureFlags), Feedback (FeedbackRules)
+  Sources/CIWidgetUI/        ← SwiftUI dùng chung với widget: JobSummaryWidgetView, BuildActivityViews
+                               (màn hình khoá, Dynamic Island)
+  Tests/                     ← unit test (Swift Testing) theo module: CISharedTests, CIModelsTests, CINetworkingTests,
+                               CIFeaturesTests, PrivacyManifestTests; chạy bằng `swift test` trên Windows/Linux
+CIAppTests/                  ← unit test cần app đã build (Info.plist, Keychain, SwiftData, StoreKit, vẽ ảnh widget)
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
                                chia sẻ, split view (iPad), hiệu ứng chuyển động, Firebase tắt khi UI test,
                                tóm tắt bằng AI (bản giả), chụp màn hình, kiểm tra trợ năng
@@ -86,11 +90,10 @@ CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider,
                                PrivacyInfo.xcprivacy riêng của extension
 Gemfile, fastlane/           ← fastlane (Bài 25): lane test, build_unsigned, screenshots; beta, release
                                viết sẵn cho khi có tài khoản trả phí (xem docs/phat-hanh.md)
-Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux
 .swiftformat, .swiftlint.yml ← quy tắc định dạng và kiểm tra code
 .github/workflows/           ← lint.yml (Linux), ci.yml (macOS), release.yml
 ```
 
 ## Đa ngôn ngữ
 
-Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `CIApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Dữ liệu từ máy chủ (tên action, log, mô tả tham số) và chữ do mô hình AI sinh ra hiển thị nguyên văn bằng `Text(verbatim:)`. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → CI → Ngôn ngữ**. Widget extension biên dịch chung file `Localizable.xcstrings` này (xem `project.yml`), nên không có catalog riêng.
+Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `CIApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Dữ liệu từ máy chủ (tên action, log, mô tả tham số) và chữ do mô hình AI sinh ra hiển thị nguyên văn bằng `Text(verbatim:)`. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → CI → Ngôn ngữ**. Widget extension biên dịch chung file `Localizable.xcstrings` này (xem `project.yml`), nên không có catalog riêng. Chuỗi trong các module của `Packages/CIKit` cũng tra trong catalog này (bundle chính của app hay widget); Xcode không tự lấy chúng từ code package, nên chúng được thêm tay với `"extractionState": "manual"` (xem [Chia module](chia-module.md#đa-ngôn-ngữ-trong-module)).

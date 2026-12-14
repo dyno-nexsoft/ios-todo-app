@@ -14,10 +14,10 @@ Màn **Log** có thêm hai nút: **Sao chép log** (dán vào Ghi chú, Slack…
 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
-| Hàm lọc thuần | `Features/Jobs/JobSearch.swift` | Chuẩn hoá chữ (bỏ dấu, chữ thường), tách từ, lọc theo chữ VÀ trạng thái. Không import SwiftUI |
-| ViewModel | `Features/Jobs/JobsViewModel.swift` | `searchText`, `visibleJobs` (danh sách đã tải sau khi lọc), bộ lọc trạng thái lọc ngay trên máy rồi hỏi lại máy chủ |
+| Hàm lọc thuần | `Packages/CIKit/Sources/CIFeatures/Jobs/JobSearch.swift` | Chuẩn hoá chữ (bỏ dấu, chữ thường), tách từ, lọc theo chữ VÀ trạng thái. Không import SwiftUI |
+| ViewModel | `Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift` | `searchText`, `visibleJobs` (danh sách đã tải sau khi lọc), bộ lọc trạng thái lọc ngay trên máy rồi hỏi lại máy chủ |
 | Danh sách | `Features/Jobs/JobsView.swift` | `.searchable`, `ContentUnavailableView.search` khi không có kết quả |
-| File log (thuần) | `Features/JobDetail/LogExport.swift` | Tên file theo số job, nội dung file. Không import SwiftUI |
+| File log (thuần) | `Packages/CIKit/Sources/CIFeatures/JobDetail/LogExport.swift` | Tên file theo số job, nội dung file. Không import SwiftUI |
 | File log (`Transferable`) | `Features/JobDetail/LogExport+Transferable.swift` | Cho `ShareLink` biết gửi gì: byte văn bản UTF-8 kèm tên file |
 | Màn log | `Features/JobDetail/LogView.swift` | Nút **Sao chép log** (`UIPasteboard`) và **Chia sẻ log** (`ShareLink`) |
 | Link job | `Features/JobDetail/JobDetailView.swift` | `ShareLink(item: DeepLink.job(id:).url)` trong menu **Thao tác** |
@@ -175,8 +175,8 @@ Dùng lại `DeepLink` của [Bài 9](thong-bao-va-deep-link.md): link `ciapp://
 
 | Test | Ở đâu | Kiểm tra gì |
 | --- | --- | --- |
-| `CIAppTests/JobSearchTests.swift` | Windows và CI | Chuẩn hoá chữ (có dấu, không dấu, `đ`), chuỗi rỗng, số job, nhánh, nhiều từ, kết hợp trạng thái; ViewModel lọc ngay, lọc khi mất mạng; tên và nội dung file log |
-| `CIAppTests/OfflineCacheTests.swift` | Windows và CI | Danh sách đã lọc không được lưu; mất mạng thì bộ lọc chạy trên bản đã lưu |
+| `Packages/CIKit/Tests/CIFeaturesTests/JobSearchTests.swift` | Windows và CI | Chuẩn hoá chữ (có dấu, không dấu, `đ`), chuỗi rỗng, số job, nhánh, nhiều từ, kết hợp trạng thái; ViewModel lọc ngay, lọc khi mất mạng; tên và nội dung file log |
+| `Packages/CIKit/Tests/CIFeaturesTests/OfflineCacheTests.swift` | Windows và CI | Danh sách đã lọc không được lưu; mất mạng thì bộ lọc chạy trên bản đã lưu |
 | `CIAppTests/LocalizationTests.swift` | Chỉ CI macOS | Bản dịch "Tên job, số job, nhánh", "Chia sẻ link job" |
 | `CIAppUITests/SearchAndShareTests.swift` | Chỉ CI macOS | Gõ `sync` thấy job 107 (ảnh `28-tim-kiem`), gõ chuỗi lạ thấy màn không có kết quả; bộ lọc "Lỗi" + tìm "feature"; sao chép và chia sẻ log (ảnh `29-chia-se-log`); menu có "Chia sẻ link job" |
 

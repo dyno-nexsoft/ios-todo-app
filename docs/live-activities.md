@@ -25,15 +25,15 @@ Cả hai đều do widget extension vẽ (`CIAppWidget/`, [Bài 11](widget-va-ap
 
 | File | Thuộc | Làm gì |
 | --- | --- | --- |
-| `CIApp/WidgetShared/BuildActivity.swift` | app + widget | `BuildActivityAttributes` (job nào) và `ContentState` (trạng thái, dòng log, giờ bắt đầu/kết thúc), chọn dismissal policy. Logic thuần |
-| `CIApp/WidgetShared/BuildActivity+ActivityKit.swift` | app + widget | `extension BuildActivityAttributes: ActivityAttributes {}` |
-| `CIApp/WidgetShared/BuildActivityViews.swift` | app + widget | Giao diện: màn hình khoá, các mảnh của Dynamic Island (chỉ SwiftUI) |
-| `CIApp/LiveActivity/BuildActivityWatcher.swift` | app | Ánh xạ `Job` → `ContentState`, vòng cập nhật khi app đang mở. Logic thuần |
+| `Packages/CIKit/Sources/CIModels/BuildActivity.swift` | app + widget | `BuildActivityAttributes` (job nào) và `ContentState` (trạng thái, dòng log, giờ bắt đầu/kết thúc), chọn dismissal policy. Logic thuần |
+| `Packages/CIKit/Sources/CIModels/BuildActivity+ActivityKit.swift` | app + widget | `extension BuildActivityAttributes: ActivityAttributes {}` |
+| `Packages/CIKit/Sources/CIWidgetUI/BuildActivityViews.swift` | app + widget | Giao diện: màn hình khoá, các mảnh của Dynamic Island (chỉ SwiftUI) |
+| `Packages/CIKit/Sources/CIFeatures/LiveActivity/BuildActivityWatcher.swift` | app | Ánh xạ `Job` → `ContentState`, vòng cập nhật khi app đang mở. Logic thuần |
 | `CIApp/LiveActivity/LiveBuildActivities.swift` | app | Gọi ActivityKit: `request`, `update`, `end` |
 | `CIAppWidget/BuildLiveActivity.swift` | widget | `ActivityConfiguration`: màn hình khoá, `DynamicIsland`, `widgetURL` |
 | `CIAppWidget/CIAppWidgetBundle.swift` | widget | `@main WidgetBundle`: widget của Bài 11 và Live Activity |
 
-Như Bài 11: extension không `import CIApp` được, nên những gì hai bên cùng cần nằm trong `CIApp/WidgetShared/`. Phần không phụ thuộc ActivityKit tách riêng để chạy `swift test` trên Windows.
+Như Bài 11: extension không `import CIApp` được, nên những gì hai bên cùng cần nằm trong module chung của package `CIKit` (từ Bài 21; trước đó là thư mục `CIApp/WidgetShared/` biên dịch vào cả hai target): dữ liệu ở `CIModels`, giao diện ở `CIWidgetUI`. Phần không phụ thuộc ActivityKit tách riêng để chạy `swift test` trên Windows.
 
 ### Info.plist và widget bundle
 
@@ -144,7 +144,7 @@ Nhờ protocol `BuildActivityManaging`, watcher không biết ActivityKit: unit 
 
 ## Thử trên CI
 
-- **Unit test** (`CIAppTests/LiveActivityTests.swift`, chạy cả trên Windows): ánh xạ `Job` → `ContentState` (bỏ emoji, ưu tiên lý do lỗi, cắt dòng dài), tên `#111 · Build ứng dụng`, deep link, dismissal policy, khi nào cần cập nhật, đọc JSON `content-state` của push, watcher với máy chủ giả lập: cập nhật, kết thúc, gỡ job không còn.
+- **Unit test** (`Packages/CIKit/Tests/CIFeaturesTests/LiveActivityTests.swift`, chạy cả trên Windows): ánh xạ `Job` → `ContentState` (bỏ emoji, ưu tiên lý do lỗi, cắt dòng dài), tên `#111 · Build ứng dụng`, deep link, dismissal policy, khi nào cần cập nhật, đọc JSON `content-state` của push, watcher với máy chủ giả lập: cập nhật, kết thúc, gỡ job không còn.
 - **Ảnh** (`CIAppTests/LiveActivitySnapshotTests.swift`): giống ảnh widget, test vẽ thẳng view của Live Activity bằng `ImageRenderer` thành `23-live-activity.png` và `24-dynamic-island.png`. Thẻ màn hình khoá và "viên thuốc" đen của Dynamic Island được làm lại gần giống.
 - **UI test** (`CIAppUITests/LiveActivityTests.swift`): bật công tắc, bắt đầu build với `-fast-demo-jobs`, chờ job chạy xong, kiểm tra app vẫn chạy và công tắc vẫn bật. Test không đọc màn hình khoá: nó thuộc SpringBoard và XCUITest không có cách ổn định để khoá Simulator rồi đọc Live Activity.
 

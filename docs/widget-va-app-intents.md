@@ -28,15 +28,15 @@ Info.plist và file entitlements viết tay trong `Config/`, không dùng khoá 
 
 | File | Thuộc | Làm gì |
 | --- | --- | --- |
-| `CIApp/WidgetShared/JobSummary.swift` | app + widget | Bản tóm tắt: số job đang chạy, đang chờ, job lỗi gần nhất. Mã hoá JSON, chọn deep link |
-| `CIApp/WidgetShared/JobSummaryStore.swift` | app + widget | Đọc, ghi bản tóm tắt trong UserDefaults của App Group |
-| `CIApp/WidgetShared/JobSummaryWidgetView.swift` | app + widget | Giao diện widget (chỉ SwiftUI) |
-| `CIApp/Widget/JobSummaryPublishing.swift` | app | Làm bản tóm tắt từ trang job vừa tải |
+| `Packages/CIKit/Sources/CIModels/JobSummary.swift` | app + widget | Bản tóm tắt: số job đang chạy, đang chờ, job lỗi gần nhất. Mã hoá JSON, chọn deep link |
+| `Packages/CIKit/Sources/CIModels/JobSummaryStore.swift` | app + widget | Đọc, ghi bản tóm tắt trong UserDefaults của App Group |
+| `Packages/CIKit/Sources/CIWidgetUI/JobSummaryWidgetView.swift` | app + widget | Giao diện widget (chỉ SwiftUI) |
+| `Packages/CIKit/Sources/CIFeatures/Widget/JobSummaryPublishing.swift` | app | Làm bản tóm tắt từ trang job vừa tải |
 | `CIApp/Widget/WidgetSummaryPublisher.swift` | app | Ghi vào App Group, gọi `WidgetCenter.shared.reloadAllTimelines()` |
 | `CIAppWidget/JobSummaryWidget.swift` | widget | `TimelineProvider`, nền widget, `widgetURL` |
 | `CIAppWidget/CIAppWidgetBundle.swift` | widget | `@main`: gom widget này với Live Activity của [Bài 14](live-activities.md) |
 
-Extension không `import CIApp` được (hai chương trình riêng). Những gì hai bên cùng cần nằm trong `CIApp/WidgetShared/` và được biên dịch vào cả hai target, giống cách `CIApp/Shared/` dùng chung với UI test.
+Extension không `import CIApp` được (hai chương trình riêng). Những gì hai bên cùng cần nằm trong module của package `CIKit` mà cả hai cùng phụ thuộc (Bài 21, xem [Chia module](chia-module.md)): bản tóm tắt job và kho App Group ở `CIModels`, giao diện widget ở `CIWidgetUI`, deep link ở `CIShared` (UI test cũng dùng module này). Trước Bài 21, các file này nằm trong `CIApp/WidgetShared/` và được biên dịch vào cả hai target.
 
 ## Dữ liệu: App Group, không gọi mạng
 
@@ -90,7 +90,7 @@ Xcode đọc các struct intent lúc build (bước *Extract App Intents metadat
 
 Dữ liệu: chế độ demo thì intent hỏi thẳng `DemoCIServer`, không thì đọc bản tóm tắt trong App Group. Intent không gọi máy chủ thật, giống widget.
 
-Mở màn hình từ intent: intent không phải View nên không có `AppRouter` trong Environment. `CIApp.swift` đăng ký hàm mở link vào `IntentNavigator` lúc khởi động (`CIApp/Intents/IntentLogic.swift`); intent gọi `IntentNavigator.open(link)`. Nếu intent chạy trước khi app đăng ký xong, link được giữ lại và mở ngay sau đó.
+Mở màn hình từ intent: intent không phải View nên không có `AppRouter` trong Environment. `CIApp.swift` đăng ký hàm mở link vào `IntentNavigator` lúc khởi động (`Packages/CIKit/Sources/CIFeatures/Intents/IntentLogic.swift`); intent gọi `IntentNavigator.open(link)`. Nếu intent chạy trước khi app đăng ký xong, link được giữ lại và mở ngay sau đó.
 
 Swift 6:
 
@@ -114,7 +114,7 @@ Extension có bundle riêng, nên chữ trên widget được tra trong bản d�
 
 ## Thử trên CI
 
-- **Unit test** (`CIAppTests/WidgetTests.swift`, chạy cả trên Windows): làm bản tóm tắt từ job mẫu, chọn deep link, mã hoá và giải mã (cả dữ liệu hỏng), khi nào ghi lại, kho UserDefaults, `JobsViewModel` gửi bản tóm tắt, `IntentNavigator`.
+- **Unit test** (`Packages/CIKit/Tests/CIFeaturesTests/WidgetTests.swift`, chạy cả trên Windows): làm bản tóm tắt từ job mẫu, chọn deep link, mã hoá và giải mã (cả dữ liệu hỏng), khi nào ghi lại, kho UserDefaults, `JobsViewModel` gửi bản tóm tắt, `IntentNavigator`.
 - **Extension đã được nhúng** (`AppShellTests.swift`, macOS): tìm `CIAppWidget.appex` trong app, kiểm tra Bundle ID, `NSExtensionPointIdentifier`, bản dịch tiếng Anh, phiên bản trùng với app.
 - **Ảnh widget** (`CIAppTests/WidgetSnapshotTests.swift`): UI test khó thêm widget lên màn hình chính của Simulator, nên test vẽ thẳng `JobSummaryWidgetView` bằng `ImageRenderer` (cùng file view mà widget dùng). Nền trắng bo góc và lề 16 điểm làm lại gần giống widget thật. Ảnh ghi vào `SCREENSHOT_DIR`, giống `snapshot()` của UI test: `19-widget-nho.png`, `20-widget-vua.png`.
 

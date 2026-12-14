@@ -135,7 +135,7 @@ INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortr
 
 | Test | Chạy ở đâu | Kiểm tra |
 | --- | --- | --- |
-| `CIAppTests/SplitViewTests.swift` | Windows (`swift test`) và CI | `selectJob`, `selectedJobID`, deep link chọn đúng job, đổi máy chủ bỏ chọn, lề đọc |
+| `Packages/CIKit/Tests/CIFeaturesTests/SplitViewTests.swift` | Windows (`swift test`) và CI | `selectJob`, `selectedJobID`, deep link chọn đúng job, đổi máy chủ bỏ chọn, lề đọc |
 | `CIAppTests/IPadInfoPlistTests.swift` | CI (macOS) | `UIDeviceFamily` = [1, 2], 4 hướng xoay trên iPad, iPhone chỉ dựng dọc |
 | `JobSplitViewTests` (UI test) | CI, máy `flows`, iPhone | Mở với `-split-view`: chạm dòng mở job, Quay lại về danh sách, deep link mở job (cả khi đang ở tab khác), link tới job không có báo lỗi, tìm kiếm |
 | `IPadLayoutTests` (UI test) | chỉ iPad Simulator; trên iPhone tự **skip** | Hai cột cạnh nhau, "Chọn một job", deep link đổi job đang xem mà danh sách vẫn còn; chụp ảnh `30-ipad-job` |

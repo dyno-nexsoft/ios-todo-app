@@ -10,8 +10,8 @@ App lưu một bản sao nhỏ xuống iPhone bằng **SwiftData**, framework l�
 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
-| Logic thuần | `Offline/OfflineCachePolicy.swift` | Khoá theo máy chủ, chọn job cần giữ, cắt log, chọn log cần xoá. Không import SwiftData |
-| Protocol + bản trong RAM | `Offline/OfflineStore.swift` | `OfflineStore` (protocol), `OfflineCache` (kho của **một** máy chủ), `InMemoryOfflineStore` (cho test, Preview) |
+| Logic thuần | `Packages/CIKit/Sources/CIFeatures/Offline/OfflineCachePolicy.swift` | Khoá theo máy chủ, chọn job cần giữ, cắt log, chọn log cần xoá. Không import SwiftData |
+| Protocol + bản trong RAM | `Packages/CIKit/Sources/CIFeatures/Offline/OfflineStore.swift` | `OfflineStore` (protocol), `OfflineCache` (kho của **một** máy chủ), `InMemoryOfflineStore` (cho test, Preview) |
 | Bản SwiftData | `Offline/SwiftDataOfflineStore.swift` | Hai model `@Model`, đọc ghi bằng `mainContext`, tạo container lúc khởi động |
 | Nối vào app | `App/ServerStore.swift` | Giữ `OfflineStore`, đưa `offlineCache` của máy chủ đang kết nối cho các màn hình, xoá dữ liệu máy chủ cũ |
 | Danh sách, log | `JobsViewModel`, `LogViewModel` | Hiện dữ liệu đã lưu trước, tải mới sau, lưu lại khi tải xong |
@@ -137,7 +137,7 @@ View và ViewModel chỉ biết protocol `OfflineStore` (qua `OfflineCache`), gi
 
 | Test | Ở đâu | Kiểm tra gì |
 | --- | --- | --- |
-| `CIAppTests/OfflineCacheTests.swift` | Windows và CI | Khoá máy chủ, giới hạn, cắt log, mã hoá `Job`; `InMemoryOfflineStore`; ViewModel khi có mạng và khi mất mạng |
+| `Packages/CIKit/Tests/CIFeaturesTests/OfflineCacheTests.swift` | Windows và CI | Khoá máy chủ, giới hạn, cắt log, mã hoá `Job`; `InMemoryOfflineStore`; ViewModel khi có mạng và khi mất mạng |
 | `CIAppTests/OfflineSwiftDataTests.swift` | Chỉ CI macOS | Cùng các bài kiểm tra `OfflineStoreContract` với bản SwiftData (container trong RAM), đổi máy chủ thì xoá dữ liệu cũ |
 | `CIAppUITests/OfflineCacheTests.swift` | Chỉ CI macOS | Mở demo → đóng app → mở lại khi mất mạng: danh sách và log vẫn hiện, có dòng báo (ảnh `25-offline`); nút xoá trong Cài đặt |
 

@@ -54,11 +54,11 @@ Không cài được gì thì dùng trang tạo mã QR bất kỳ: chọn loại
 
 | File | Làm gì |
 | --- | --- |
-| `Features/Onboarding/ServerQRCode.swift` | Logic thuần: đổi nội dung mã QR thành địa chỉ, hoặc báo lỗi |
+| `Packages/CIKit/Sources/CIFeatures/Onboarding/ServerQRCode.swift` | Logic thuần: đổi nội dung mã QR thành địa chỉ, hoặc báo lỗi |
 | `Features/Onboarding/QRScannerView.swift` | Bọc `DataScannerViewController` (UIKit) bằng `UIViewControllerRepresentable` |
 | `Features/Onboarding/QRImageReader.swift` | Tìm mã QR trong ảnh bằng `VNDetectBarcodesRequest` |
 | `Features/Onboarding/ConnectView.swift` | Hai nút, sheet camera, PhotosPicker |
-| `Shared/DeepLink.swift`, `App/AppRouter.swift` | Link `ciapp://connect?server=…`, giữ địa chỉ chờ màn Kết nối điền vào |
+| `Packages/CIKit/Sources/CIShared/DeepLink.swift`, `Packages/CIKit/Sources/CIFeatures/Navigation/AppRouter.swift` | Link `ciapp://connect?server=…`, giữ địa chỉ chờ màn Kết nối điền vào |
 | `Config/CIApp-Info.plist` | `NSCameraUsageDescription`: câu iOS hiện khi hỏi quyền camera. Thiếu khoá này mà mở camera thì iOS tắt app |
 
 PhotosPicker **không cần quyền Thư viện ảnh**: bộ chọn ảnh chạy ngoài app, app chỉ nhận đúng ảnh người dùng chọn.
@@ -77,6 +77,6 @@ Trên iOS Simulator, các phiên bản thuật toán (revision) mới của `VND
 
 ## Thử trên CI (Simulator)
 
-- **Unit test, chạy cả trên Windows** (`CIAppTests/ServerQRCodeTests.swift`): nội dung hợp lệ và không hợp lệ, link `ciapp://connect` (dựng rồi phân tích lại), router.
-- **Unit test, chỉ chạy trên CI** (`CIAppTests/QRImageReaderTests.swift`): tạo ảnh mã QR bằng Core Image (`CIFilter.qrCodeGenerator`), đọc lại bằng `QRImageReader`, nội dung phải khớp. File này nằm trong `exclude` của Package.swift.
+- **Unit test, chạy cả trên Windows** (`Packages/CIKit/Tests/CIFeaturesTests/ServerQRCodeTests.swift`): nội dung hợp lệ và không hợp lệ, link `ciapp://connect` (dựng rồi phân tích lại), router.
+- **Unit test, chỉ chạy trên CI** (`CIAppTests/QRImageReaderTests.swift`): tạo ảnh mã QR bằng Core Image (`CIFilter.qrCodeGenerator`), đọc lại bằng `QRImageReader`, nội dung phải khớp. File này nằm trong `CIAppTests/` (cần Vision và Core Image), không thuộc package `CIKit`.
 - **UI test** (`CIAppUITests/QRConnectTests.swift`): mở `ciapp://connect?server=demo.local` bằng `XCUIApplication.open(_:)`, kiểm tra ô địa chỉ đã điền `demo.local` và có nút mã QR, chụp ảnh 21. Simulator không có camera nên chỉ thấy nút **Chọn ảnh có mã QR**.

@@ -31,8 +31,8 @@ Giống `any CIAPI`: ViewModel không biết có Firebase hay không. `BuildView
 
 | File | Có gì | Chạy `swift test` trên Windows |
 | --- | --- | --- |
-| `CIApp/Telemetry/Telemetry.swift` | `AnalyticsEvent`, protocol `AnalyticsTracking`, `CrashReporting`, `NonFatalReport` (bỏ dữ liệu nhạy cảm khỏi lỗi), `FailureStreak` (đếm lỗi liền nhau), `TelemetryConsent` (công tắc), `TelemetrySetup` (bật hay tắt) | ✅ |
-| `CIApp/Telemetry/FeatureFlags.swift` | `FeatureFlagValues` (giá trị mặc định, đọc và kiểm tra giá trị từ máy chủ), protocol `FeatureFlags`, `FeatureFlagStore` | ✅ |
+| `Packages/CIKit/Sources/CIFeatures/Telemetry/Telemetry.swift` | `AnalyticsEvent`, protocol `AnalyticsTracking`, `CrashReporting`, `NonFatalReport` (bỏ dữ liệu nhạy cảm khỏi lỗi), `FailureStreak` (đếm lỗi liền nhau), `TelemetryConsent` (công tắc), `TelemetrySetup` (bật hay tắt) | ✅ |
+| `Packages/CIKit/Sources/CIFeatures/Telemetry/FeatureFlags.swift` | `FeatureFlagValues` (giá trị mặc định, đọc và kiểm tra giá trị từ máy chủ), protocol `FeatureFlags`, `FeatureFlagStore` | ✅ |
 | `CIApp/Telemetry/FirebaseTelemetry.swift` | Bản gọi Firebase thật, khởi động Firebase | ❌ (Firebase chỉ có trên Apple) |
 | `CIApp/Telemetry/Telemetry+Environment.swift` | Đặt `Telemetry` và cờ vào Environment của SwiftUI (`@Entry`) | ❌ (SwiftUI) |
 
@@ -202,6 +202,6 @@ tự làm mới), bật lại mạng rồi mở lại app.
 
 | Ở đâu | Kiểm tra gì |
 | --- | --- |
-| `CIAppTests/TelemetryTests.swift` (Windows và CI) | Tên sự kiện đúng quy định của Analytics; `NonFatalReport` bỏ địa chỉ máy chủ, câu lỗi, dấu vân tay; `FailureStreak` báo đúng một lần; khi nào bật Firebase (UI test, unit test, thiếu file); công tắc mặc định tắt; đọc và giới hạn giá trị cờ; `FeatureFlagStore` với Remote Config giả; `BuildViewModel` gửi `build_started`; `JobsViewModel` báo non-fatal sau 3 lần lỗi |
+| `Packages/CIKit/Tests/CIFeaturesTests/TelemetryTests.swift` (Windows và CI) | Tên sự kiện đúng quy định của Analytics; `NonFatalReport` bỏ địa chỉ máy chủ, câu lỗi, dấu vân tay; `FailureStreak` báo đúng một lần; khi nào bật Firebase (UI test, unit test, thiếu file); công tắc mặc định tắt; đọc và giới hạn giá trị cờ; `FeatureFlagStore` với Remote Config giả; `BuildViewModel` gửi `build_started`; `JobsViewModel` báo non-fatal sau 3 lần lỗi |
 | `CIAppUITests/CrashReportSettingsTests.swift` (CI, máy `flows`) | App chạy được khi UI test (Firebase tắt), mục Báo cáo lỗi ghi "không bật Firebase", công tắc bật/tắt được; ảnh `32-bao-cao-loi` |
 | Chưa kiểm được tự động | Gửi thật lên Firebase (UI test cố ý tắt). Kiểm bằng tay theo các bước ở trên, với bản `.ipa` của CI |
