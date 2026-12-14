@@ -86,19 +86,21 @@ final class AccessibilityAuditTests: UITestCase {
                 // vì thông báo mặc định chỉ có tên lỗi, đọc log CI không biết phần tử nào bị bắt.
                 let element = issue.element
                 XCTFail("""
-                    [\(screen)] \(issue.compactDescription) \
-                    — nhãn: "\(element?.label ?? "?")", \
-                    loại: \(element.map { String(describing: $0.elementType) } ?? "?"), \
-                    vị trí: \(element.map { NSCoder.string(for: $0.frame) } ?? "?") \
-                    — \(issue.detailedDescription)
-                    """)
+                [\(screen)] \(issue.compactDescription) \
+                — nhãn: "\(element?.label ?? "?")", \
+                loại: \(element.map { String(describing: $0.elementType) } ?? "?"), \
+                vị trí: \(element.map { NSCoder.string(for: $0.frame) } ?? "?") \
+                — \(issue.detailedDescription)
+                """)
                 return true   // đã tự báo lỗi ở trên, không để Xcode báo trùng
             }
         }
     }
 
+    // Mỗi nhánh là một quy tắc bỏ qua có giải thích riêng, nên hàm dài và nhiều nhánh.
     /// Các trường hợp bỏ qua, mỗi trường hợp có lý do. Mọi lỗi khác làm test đỏ.
     @MainActor
+    // swiftlint:disable:next cyclomatic_complexity
     private func shouldIgnore(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> Bool {
         guard let element = issue.element else { return false }
         let frame = element.frame
@@ -150,7 +152,7 @@ final class AccessibilityAuditTests: UITestCase {
             // 6. Dòng log là dữ liệu thô của máy chủ, giữ nguyên emoji. Emoji màu cao hơn dòng chữ
             //    đơn cách, audit tính nhầm là bị cắt. Ảnh 04 cho thấy dòng hiển thị đủ.
             //    (Ở danh sách và chi tiết, app đã bỏ emoji đầu dòng, xem JobFormat.withoutLeadingSymbol.)
-            if element.label.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) {
+            if element.label.unicodeScalars.contains(where: \.properties.isEmojiPresentation) {
                 return true
             }
 

@@ -26,11 +26,13 @@ CIApp/
   Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
   Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu
   Features/                  ← Onboarding, Jobs, JobDetail (+ Log), Build, Status, Settings
-  DesignSystem/              ← token màu/khoảng cách, StatCard, SectionHeader, CardStyle
+  DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
 CIAppUITests/                ← UI test luồng chính, chụp màn hình, kiểm tra trợ năng
-.github/workflows/ios.yml    ← CI
+Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux
+.swiftformat, .swiftlint.yml ← quy tắc định dạng và kiểm tra code
+.github/workflows/           ← lint.yml (Linux), ci.yml (macOS), release.yml
 ```
 
 ## Đa ngôn ngữ

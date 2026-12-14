@@ -39,8 +39,8 @@ struct ServerStatus: Decodable, Sendable, Equatable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        running = Self.lenientJobs(try container.decodeIfPresent([JSONValue].self, forKey: .running))
-        queued = Self.lenientJobs(try container.decodeIfPresent([JSONValue].self, forKey: .queued))
+        running = try Self.lenientJobs(container.decodeIfPresent([JSONValue].self, forKey: .running))
+        queued = try Self.lenientJobs(container.decodeIfPresent([JSONValue].self, forKey: .queued))
     }
 
     private static func lenientJobs(_ values: [JSONValue]?) -> [Job] {

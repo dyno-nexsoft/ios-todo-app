@@ -26,8 +26,8 @@ final class StatusViewModel {
             let (newHealth, newStatus) = try await (healthRequest, statusRequest)
             // Chỉ gán khi dữ liệu thật sự đổi: gán giá trị bằng hệt vẫn làm @Observable báo
             // "đã đổi" và SwiftUI vẽ lại cả màn hình mỗi 5 giây (tốn pin, VoiceOver bị giật).
-            if self.health != newHealth { self.health = newHealth }
-            if self.status != newStatus { self.status = newStatus }
+            if health != newHealth { health = newHealth }
+            if status != newStatus { status = newStatus }
             errorMessage = nil
         } catch {
             errorMessage = describe(error)

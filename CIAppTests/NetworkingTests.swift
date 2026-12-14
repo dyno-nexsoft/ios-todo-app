@@ -137,7 +137,7 @@ struct JSONValueTests {
         #expect(try JSONDecoder().decode(JSONValue.self, from: data) == value)
         // Số nguyên được gửi là 42, không phải 42.0
         #expect(String(decoding: data, as: UTF8.self).contains("42") &&
-                !String(decoding: data, as: UTF8.self).contains("42.0"))
+            !String(decoding: data, as: UTF8.self).contains("42.0"))
     }
 
     @Test func boolIsNotDecodedAsNumber() throws {

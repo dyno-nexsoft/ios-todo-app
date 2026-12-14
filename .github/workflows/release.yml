@@ -1,0 +1,71 @@
+name: Release
+
+# Tạo GitHub Release kèm file .ipa SAU KHI workflow "iOS CI" (ci.yml) chạy xanh trên main.
+#
+# `workflow_run`: chạy khi một workflow khác chạy xong. Hai điều cần biết:
+#   - GitHub chỉ dùng bản release.yml đang nằm trên nhánh main, nên sửa file này trong một PR
+#     thì chỉ có tác dụng sau khi merge.
+#   - Release chỉ tạo khi lần chạy đó là "push" vào main (merge PR), không phải PR hay chạy tay.
+on:
+  workflow_run:
+    workflows: ["iOS CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write   # tạo tag và Release
+  actions: read     # tải artifact từ lần chạy của ci.yml
+
+jobs:
+  release:
+    name: Tạo Release kèm .ipa
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Artifact nằm ở lần chạy KHÁC (của ci.yml), nên phải chỉ rõ run-id và token
+      - name: Tải .ipa từ lần chạy của iOS CI
+        uses: actions/download-artifact@v8
+        with:
+          name: CIApp-unsigned-ipa
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # .ipa là file zip. Đọc phiên bản trong Payload/CIApp.app/Info.plist (Info.plist của app
+      # đã build ở dạng nhị phân, thư viện plistlib của Python đọc được cả hai dạng).
+      - name: Đọc phiên bản từ .ipa
+        id: version
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import plistlib, zipfile
+          with zipfile.ZipFile("CIApp-unsigned.ipa") as ipa:
+              info = plistlib.loads(ipa.read("Payload/CIApp.app/Info.plist"))
+          print(f"version={info['CFBundleShortVersionString']}")
+          print(f"build={info['CFBundleVersion']}")
+          EOF
+
+      - name: Tạo Release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD: ${{ steps.version.outputs.build }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          TAG="v${VERSION}-build.${BUILD}"
+          {
+            echo "File cài lên iPhone thật: **CIApp-unsigned.ipa** (chưa ký, cài bằng Sideloadly)."
+            echo
+            echo "Phiên bản trong app (Cài đặt → Thông tin): **${VERSION} (${BUILD})**."
+          } > notes.md
+          # --generate-notes: GitHub tự liệt kê các PR đã merge kể từ bản Release trước.
+          # Tên file .ipa luôn giống nhau, nên link .../releases/latest/download/CIApp-unsigned.ipa
+          # luôn trỏ tới bản mới nhất.
+          gh release create "$TAG" CIApp-unsigned.ipa \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$SHA" \
+            --title "CIApp ${VERSION} (build ${BUILD})" \
+            --notes-file notes.md \
+            --generate-notes \
+            --latest
+          echo "::notice::Đã tạo Release ${TAG}"

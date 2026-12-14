@@ -36,7 +36,7 @@ enum JobState: Codable, Hashable, Sendable {
     }
 
     init(from decoder: Decoder) throws {
-        self.init(rawValue: try decoder.singleValueContainer().decode(String.self))
+        try self.init(rawValue: decoder.singleValueContainer().decode(String.self))
     }
 
     func encode(to encoder: Encoder) throws {

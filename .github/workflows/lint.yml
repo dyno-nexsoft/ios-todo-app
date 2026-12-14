@@ -1,0 +1,75 @@
+name: Lint
+
+# Kiểm tra nhanh trên Linux (khoảng 1 phút), chạy song song với ci.yml (macOS, 10–15 phút):
+#   format     : SwiftFormat --lint, code chưa định dạng thì đỏ (sửa bằng cách chạy swiftformat .)
+#   swiftlint  : SwiftLint --strict, cảnh báo cũng làm đỏ
+#   swift-test : swift test cho phần logic (Package.swift), giống lệnh chạy trên Windows
+# Phiên bản công cụ ghim ở đây và khớp với hướng dẫn chạy trên máy: docs/lint-va-dinh-dang.md
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.swift", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+  pull_request:
+    paths: ["**/*.swift", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SWIFTFORMAT_VERSION: "0.64.8"
+
+jobs:
+  format:
+    name: SwiftFormat
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cài SwiftFormat ${{ env.SWIFTFORMAT_VERSION }}
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/swiftformat.zip" \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat_linux.zip"
+          mkdir -p "$RUNNER_TEMP/swiftformat"
+          unzip -q -o "$RUNNER_TEMP/swiftformat.zip" -d "$RUNNER_TEMP/swiftformat"
+          # Tên file trong zip có thể là "swiftformat" hoặc "swiftformat_linux": tìm rồi đặt tên chung
+          BIN=$(find "$RUNNER_TEMP/swiftformat" -type f -name 'swiftformat*' ! -name '*.zip' | head -n1)
+          install -m 755 "$BIN" "$RUNNER_TEMP/swiftformat/bin-swiftformat"
+          echo "SWIFTFORMAT=$RUNNER_TEMP/swiftformat/bin-swiftformat" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/swiftformat/bin-swiftformat" --version
+
+      - name: Kiểm tra định dạng
+        run: |
+          if ! "$SWIFTFORMAT" . --lint; then
+            echo "::error::Code chưa được định dạng. Chạy 'swiftformat .' rồi commit lại (xem docs/lint-va-dinh-dang.md)."
+            exit 1
+          fi
+
+  swiftlint:
+    name: SwiftLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Image chính thức của SwiftLint, đã kèm SourceKit (SwiftLint cần nó để hiểu cú pháp Swift)
+    container: ghcr.io/realm/swiftlint:0.65.1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: SwiftLint --strict
+        run: swiftlint lint --strict --reporter github-actions-logging
+
+  swift-test:
+    name: swift test (logic)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Cùng phiên bản Swift với bộ cài trên máy Windows (docs/test-tren-windows.md)
+    container: swift:6.4.3-noble
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: swift test
+        run: swift test

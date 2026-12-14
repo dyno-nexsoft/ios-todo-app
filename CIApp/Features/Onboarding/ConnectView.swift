@@ -84,10 +84,9 @@ struct ConnectView: View {
                 isPresented: Binding(
                     get: { untrustedFingerprint != nil },
                     set: { if !$0 { untrustedFingerprint = nil } }),
-                presenting: untrustedFingerprint
-            ) { fingerprint in
-                Button("Tin cậy và kết nối") { connect(trusting: fingerprint) }
-                Button("Huỷ", role: .cancel) {}
+                presenting: untrustedFingerprint) { fingerprint in
+                    Button("Tin cậy và kết nối") { connect(trusting: fingerprint) }
+                    Button("Huỷ", role: .cancel) {}
             } message: { fingerprint in
                 Text("Máy chủ dùng chứng chỉ tự ký. Chỉ tin cậy khi dấu vân tay SHA-256 dưới đây khớp với chứng chỉ của máy chủ:\n\n\(fingerprint)")
             }

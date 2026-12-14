@@ -5,7 +5,7 @@ import Foundation
 // TrustDelegate thay thế trong SwiftPMShims/, nên unit test kiểm tra đúng code thật của app.
 extension TrustDelegate {
     /// Dãy byte → "AB:CD:…" (chữ hoa, cách nhau dấu hai chấm) như trình duyệt hiển thị.
-    static func formatFingerprint<D: Sequence>(_ digest: D) -> String where D.Element == UInt8 {
+    static func formatFingerprint(_ digest: some Sequence<UInt8>) -> String {
         digest.map { String(format: "%02X", $0) }.joined(separator: ":")
     }
 }
