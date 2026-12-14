@@ -29,6 +29,8 @@ struct LocalizationTests {
         ("Báo khi job xong", "Notify when a job finishes"),
         ("Khoá bằng Face ID", "Lock with Face ID"),
         ("Mở khoá", "Unlock"),
+        ("Chưa có dữ liệu", "No data yet"),        // widget (Bài 11)
+        ("Mở job lỗi gần nhất", "Open Latest Failed Job"),   // App Intent
     ])
     func translatesToEnglish(key: String, expected: String) throws {
         let bundle = try englishBundle()
@@ -40,6 +42,13 @@ struct LocalizationTests {
         let bundle = try englishBundle()
         let format = bundle.localizedString(forKey: "Lần chạy #%lld", value: nil, table: nil)
         #expect(String(format: format, 108) == "Run #108")
+    }
+
+    /// Dòng lỗi trên widget: `Text("\(label) · Lỗi")` có khoá "%@ · Lỗi".
+    @Test func formatsWidgetFailureLine() throws {
+        let bundle = try englishBundle()
+        let format = bundle.localizedString(forKey: "%@ · Lỗi", value: nil, table: nil)
+        #expect(String(format: format, "#107") == "#107 · Failed")
     }
 
     /// Mọi trạng thái job đều có bản dịch (thêm trạng thái mới mà quên dịch thì test đỏ).

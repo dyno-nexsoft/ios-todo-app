@@ -17,6 +17,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Quy trình và CI](docs/quy-trinh-ci.md) | Mỗi bài một Pull Request, `project.yml`, artifact, Release |
 | [Thông báo và deep link](docs/thong-bao-va-deep-link.md) | Báo khi job xong, link `ciapp://` mở thẳng màn hình, push giả lập |
 | [Khoá app bằng Face ID](docs/khoa-app-face-id.md) | LocalAuthentication, `scenePhase`, che nội dung khi rời app, Face ID giả cho UI test |
+| [Widget và App Intents](docs/widget-va-app-intents.md) | Widget màn hình chính, App Group, Siri và Phím tắt |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |

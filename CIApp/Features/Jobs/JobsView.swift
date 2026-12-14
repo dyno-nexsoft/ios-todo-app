@@ -7,7 +7,8 @@ struct JobsView: View {
 
     init(api: any CIAPI) {
         // `_model`: gán giá trị ban đầu cho property wrapper @State trong init.
-        _model = State(initialValue: JobsViewModel(api: api))
+        // Mỗi lần tải danh sách, ViewModel gửi bản tóm tắt cho widget (Bài 11).
+        _model = State(initialValue: JobsViewModel(api: api, summaryPublisher: WidgetSummaryPublisher()))
     }
 
     /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.

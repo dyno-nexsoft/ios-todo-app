@@ -46,8 +46,10 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `NetworkingTests.swift`: địa chỉ máy chủ, ngày giờ, decode JSON, log, dấu vân tay | ✅ | ✅ |
 | `HTTPCIClientTests.swift`: HTTPCIClient thật qua `URLProtocol` giả | ✅ | ✅ |
 | `FeatureTests.swift`: form build, định dạng, gộp trang job, ViewModel + máy chủ demo | ✅ | ✅ |
-| `AppShellTests.swift`: giao diện sáng/tối, phiên bản app, ServerStore, Keychain | ❌ | ✅ |
+| `WidgetTests.swift`: bản tóm tắt job cho widget, kho App Group, logic App Intents | ✅ | ✅ |
+| `AppShellTests.swift`: giao diện sáng/tối, phiên bản app, ServerStore, Keychain, widget extension được nhúng | ❌ | ✅ |
 | `LocalizationTests.swift`: bản dịch tiếng Anh trong String Catalog | ❌ | ✅ |
+| `WidgetSnapshotTests.swift`: vẽ widget thành ảnh 19, 20 bằng `ImageRenderer` (SwiftUI) | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,

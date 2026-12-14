@@ -97,6 +97,51 @@ struct ServerStoreTests {
         }
         #expect(store.connection == .disconnected)
     }
+
+    /// App Intents đọc lựa chọn đã lưu mà không dựng store (CIAppIntents.swift).
+    @Test func reportsSavedDemoConnection() throws {
+        let name = "test-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        let store = ServerStore(defaults: defaults, keychain: KeychainStore(service: name))
+        #expect(!ServerStore.savedConnectionIsDemo(defaults: defaults))
+
+        store.useDemo()
+        #expect(ServerStore.savedConnectionIsDemo(defaults: defaults))
+
+        store.disconnect()
+        #expect(!ServerStore.savedConnectionIsDemo(defaults: defaults))
+    }
+}
+
+/// Widget extension (Bài 11) phải được nhúng vào app: CIApp.app/PlugIns/CIAppWidget.appex.
+/// Test host là app, nên `Bundle.main` chính là CIApp.app đã build.
+struct WidgetExtensionTests {
+    private func widgetBundle() throws -> Bundle {
+        let plugIns = try #require(Bundle.main.builtInPlugInsURL)
+        return try #require(Bundle(url: plugIns.appendingPathComponent("CIAppWidget.appex")),
+                            "Không thấy CIAppWidget.appex trong app: extension chưa được nhúng?")
+    }
+
+    @Test func isEmbeddedAsWidgetExtension() throws {
+        let bundle = try widgetBundle()
+        #expect(bundle.bundleIdentifier == "io.github.dynonexsoft.ciapp.widget")
+        let ext = try #require(bundle.object(forInfoDictionaryKey: "NSExtension") as? [String: Any])
+        #expect(ext["NSExtensionPointIdentifier"] as? String == "com.apple.widgetkit-extension")
+    }
+
+    /// Extension dùng chung String Catalog với app: chữ trên widget có bản tiếng Anh.
+    @Test func shipsEnglishStrings() throws {
+        let bundle = try widgetBundle()
+        let path = try #require(bundle.path(forResource: "en", ofType: "lproj"))
+        let english = try #require(Bundle(path: path))
+        #expect(english.localizedString(forKey: "Chưa có dữ liệu", value: nil, table: nil) == "No data yet")
+    }
+
+    /// Phiên bản của extension phải trùng của app, nếu không Xcode cảnh báo và App Store từ chối.
+    @Test func versionMatchesApp() throws {
+        let bundle = try widgetBundle()
+        #expect(AppInfo.versionString(bundle: bundle) == AppInfo.versionString())
+    }
 }
 
 struct KeychainStoreTests {

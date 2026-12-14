@@ -155,6 +155,12 @@ final class ServerStore {
 }
 
 extension ServerStore {
+    /// Lựa chọn đã lưu có phải máy chủ giả lập không. App Intents (CIAppIntents.swift) đọc mà
+    /// không cần dựng cả store: demo thì hỏi thẳng `DemoCIServer`, không thì đọc bản tóm tắt.
+    static func savedConnectionIsDemo(defaults: UserDefaults = .standard) -> Bool {
+        defaults.string(forKey: Keys.mode) == Mode.demo.rawValue
+    }
+
     /// Tạo store lúc app khởi động, đọc tham số dòng lệnh của UI test:
     /// - `LaunchArgument.uiTesting`: dùng kho UserDefaults và Keychain riêng, xoá sạch mỗi lần mở app
     /// - `LaunchArgument.demo`: kết nối sẵn máy chủ giả lập

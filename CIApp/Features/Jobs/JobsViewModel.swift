@@ -28,10 +28,13 @@ final class JobsViewModel {
 
     let pageSize: Int
     private let api: any CIAPI
+    /// Nhận bản tóm tắt cho widget mỗi lần tải xong (Bài 11). `nil` = không gửi (unit test cũ, Preview).
+    private let summaryPublisher: (any JobSummaryPublishing)?
 
-    init(api: any CIAPI, pageSize: Int = AppConfig.jobPageSize) {
+    init(api: any CIAPI, pageSize: Int = AppConfig.jobPageSize, summaryPublisher: (any JobSummaryPublishing)? = nil) {
         self.api = api
         self.pageSize = pageSize
+        self.summaryPublisher = summaryPublisher
     }
 
     /// Các lựa chọn của bộ lọc, theo thứ tự hiển thị.
@@ -46,6 +49,7 @@ final class JobsViewModel {
             jobs = page.jobs
             nextCursor = page.nextCursor
             errorMessage = nil
+            publishSummary(of: page.jobs)
         } catch {
             errorMessage = describe(error)
         }
@@ -61,6 +65,7 @@ final class JobsViewModel {
             if jobs != merged.jobs { jobs = merged.jobs }   // không đổi thì không vẽ lại
             if !merged.keptTail { nextCursor = page.nextCursor }
             errorMessage = nil
+            publishSummary(of: page.jobs)
         } catch {
             // Lỗi khi tự làm mới: giữ dữ liệu cũ, chỉ hiện thông báo
             errorMessage = describe(error)
@@ -82,5 +87,12 @@ final class JobsViewModel {
         } catch {
             errorMessage = describe(error)
         }
+    }
+
+    /// Gửi bản tóm tắt trang đầu cho widget. Đang lọc (ví dụ chỉ job lỗi) thì trang đầu không
+    /// phản ánh đúng cả máy chủ, nên bỏ qua.
+    private func publishSummary(of page: [Job]) {
+        guard filter == nil else { return }
+        summaryPublisher?.publish(JobSummary(jobs: page, now: .now))
     }
 }

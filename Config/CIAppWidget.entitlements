@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Cùng App Group với app (Config/CIApp.entitlements): widget đọc bản tóm tắt job app đã ghi. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.io.github.dynonexsoft.ciapp</string>
+	</array>
+</dict>
+</plist>

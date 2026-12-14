@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "vi",
   "strings": {
+    "%@ · Lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Failed"
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "en": {
@@ -131,12 +141,42 @@
         }
       }
     },
+    "Cho biết có bao nhiêu job đang chạy và đang chờ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tells how many jobs are running and queued."
+          }
+        }
+      }
+    },
     "Chưa chọn máy chủ CI.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No CI server selected."
+          }
+        }
+      }
+    },
+    "Chưa có dữ liệu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data yet"
+          }
+        }
+      }
+    },
+    "Chưa có dữ liệu. Hãy mở app CI để tải danh sách job.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data yet. Open the CI app to load the job list."
           }
         }
       }
@@ -271,6 +311,16 @@
         }
       }
     },
+    "Có %lld job đang chạy và %lld job đang chờ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running jobs: %lld. Queued jobs: %lld."
+          }
+        }
+      }
+    },
     "Cần API key": {
       "localizations": {
         "en": {
@@ -297,6 +347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Needed to start builds and to cancel or rerun jobs; viewing jobs and logs works without it. The key is encrypted in the Keychain and stays on this iPhone."
+          }
+        }
+      }
+    },
+    "Cập nhật %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated %@"
           }
         }
       }
@@ -461,12 +521,42 @@
         }
       }
     },
+    "Job CI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI jobs"
+          }
+        }
+      }
+    },
     "Job chưa in ra dòng nào.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The job has not printed anything yet."
+          }
+        }
+      }
+    },
+    "Job lỗi gần nhất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest Failed Job"
+          }
+        }
+      }
+    },
+    "Job đang chạy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running Jobs"
           }
         }
       }
@@ -527,6 +617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Optional"
+          }
+        }
+      }
+    },
+    "Không có job lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No failed jobs"
           }
         }
       }
@@ -711,6 +811,16 @@
         }
       }
     },
+    "Lỗi gần nhất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest failure"
+          }
+        }
+      }
+    },
     "Máy chạy": {
       "localizations": {
         "en": {
@@ -851,6 +961,36 @@
         }
       }
     },
+    "Mở app CI tới chi tiết job lỗi gần nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the CI app at the latest failed job."
+          }
+        }
+      }
+    },
+    "Mở app CI để tải danh sách job.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the CI app to load the job list."
+          }
+        }
+      }
+    },
+    "Mở job lỗi gần nhất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Latest Failed Job"
+          }
+        }
+      }
+    },
     "Mở khoá": {
       "localizations": {
         "en": {
@@ -987,6 +1127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Light"
+          }
+        }
+      }
+    },
+    "Số job đang chạy, đang chờ và job lỗi gần nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running and queued jobs, and the latest failed job."
           }
         }
       }
@@ -1217,6 +1367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "View log"
+          }
+        }
+      }
+    },
+    "Xem số job đang chạy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Running Jobs"
           }
         }
       }

@@ -4,6 +4,7 @@ included:
   - CIApp
   - CIAppTests
   - CIAppUITests
+  - CIAppWidget
   - SwiftPMShims
   - Package.swift
 excluded:
