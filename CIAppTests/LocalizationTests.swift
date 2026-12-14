@@ -1,0 +1,51 @@
+import Foundation
+import Testing
+@testable import CIApp
+
+/// Kiểm tra String Catalog đã được build vào app và dịch đúng.
+///
+/// Khi build, Xcode biên dịch `Localizable.xcstrings` thành `vi.lproj` và `en.lproj` trong app.
+/// Test mở thẳng bundle `en.lproj` để tra chuỗi, không phụ thuộc ngôn ngữ của Simulator.
+struct LocalizationTests {
+    /// Bundle chứa bản dịch tiếng Anh. Test host là app, nên `Bundle.main` chính là CIApp.app.
+    private func englishBundle() throws -> Bundle {
+        let path = try #require(Bundle.main.path(forResource: "en", ofType: "lproj"),
+                                "Không thấy en.lproj: String Catalog chưa được build vào app?")
+        return try #require(Bundle(path: path))
+    }
+
+    @Test func appShipsVietnameseAndEnglish() {
+        let localizations = Set(Bundle.main.localizations)
+        #expect(localizations.isSuperset(of: ["vi", "en"]))
+    }
+
+    @Test(arguments: [
+        ("Job", "Jobs"),
+        ("Máy chủ", "Server"),
+        ("Cài đặt", "Settings"),
+        ("Đang chạy", "Running"),
+        ("Lỗi", "Failed"),
+        ("Kết nối máy chủ CI", "Connect to CI server"),
+    ])
+    func translatesToEnglish(key: String, expected: String) throws {
+        let bundle = try englishBundle()
+        #expect(bundle.localizedString(forKey: key, value: nil, table: nil) == expected)
+    }
+
+    /// Chuỗi có tham số: `Text("Lần chạy #\(n)")` có khoá "Lần chạy #%lld".
+    @Test func formatsInterpolatedKey() throws {
+        let bundle = try englishBundle()
+        let format = bundle.localizedString(forKey: "Lần chạy #%lld", value: nil, table: nil)
+        #expect(String(format: format, 108) == "Run #108")
+    }
+
+    /// Mọi trạng thái job đều có bản dịch (thêm trạng thái mới mà quên dịch thì test đỏ).
+    @Test(arguments: [JobState.running, .queued, .succeeded, .failed, .cancelled])
+    func everyJobStateIsTranslated(state: JobState) throws {
+        let bundle = try englishBundle()
+        let key = state.title.key   // khoá tiếng Việt, ví dụ "Đang chạy"
+        let english = bundle.localizedString(forKey: key, value: "MISSING", table: nil)
+        #expect(english != "MISSING")
+        #expect(english != key)
+    }
+}

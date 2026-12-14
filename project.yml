@@ -1,11 +1,11 @@
-# XcodeGen spec: file .xcodeproj được sinh ra từ file này (chạy `xcodegen generate` trên macOS).
-# Nhờ vậy không cần commit file .xcodeproj, và chỉnh project được ngay cả trên Windows.
-name: TodoApp
+# XcodeGen spec: CI sinh CIApp.xcodeproj từ file này rồi commit vào nhánh PR.
+# Cấu hình project (target, Bundle ID, Info.plist…) sửa ở ĐÂY, không sửa trong Xcode.
+name: CIApp
 
 options:
   bundleIdPrefix: io.github.dynonexsoft
   # Ngôn ngữ gốc của app: chuỗi trong code viết bằng tiếng Việt,
-  # bản dịch (en…) nằm trong TodoApp/Resources/Localizable.xcstrings
+  # bản dịch (en…) nằm trong CIApp/Resources/Localizable.xcstrings
   developmentLanguage: vi
   deploymentTarget:
     iOS: "17.0"
@@ -14,20 +14,23 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.0.0"
+    MARKETING_VERSION: "2.0.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Automatic
 
 targets:
-  TodoApp:
+  CIApp:
     type: application
     platform: iOS
-    sources: [TodoApp]
+    sources: [CIApp]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.todoapp
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp
+        # Info.plist viết tay chứa những khoá dạng dictionary (App Transport Security…);
+        # các khoá đơn giản vẫn do Xcode tự sinh (GENERATE_INFOPLIST_FILE) và được gộp vào.
+        INFOPLIST_FILE: Config/CIApp-Info.plist
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Todo
+        INFOPLIST_KEY_CFBundleDisplayName: CI
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
@@ -35,37 +38,37 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
 
-  TodoAppTests:
+  CIAppTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [TodoAppTests]
+    sources: [CIAppTests]
     dependencies:
-      - target: TodoApp
+      - target: CIApp
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.todoapp.tests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.tests
 
-  TodoAppUITests:
+  CIAppUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [TodoAppUITests]
+    sources: [CIAppUITests]
     dependencies:
-      - target: TodoApp
+      - target: CIApp
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.todoapp.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.uitests
 
 schemes:
-  TodoApp:
+  CIApp:
     build:
       targets:
-        TodoApp: all
+        CIApp: all
     test:
       gatherCoverageData: true
       coverageTargets:
-        - TodoApp
+        - CIApp
       targets:
-        - TodoAppTests
-        - TodoAppUITests
+        - CIAppTests
+        - CIAppUITests
