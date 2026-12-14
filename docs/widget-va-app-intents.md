@@ -33,7 +33,8 @@ Info.plist và file entitlements viết tay trong `Config/`, không dùng khoá 
 | `CIApp/WidgetShared/JobSummaryWidgetView.swift` | app + widget | Giao diện widget (chỉ SwiftUI) |
 | `CIApp/Widget/JobSummaryPublishing.swift` | app | Làm bản tóm tắt từ trang job vừa tải |
 | `CIApp/Widget/WidgetSummaryPublisher.swift` | app | Ghi vào App Group, gọi `WidgetCenter.shared.reloadAllTimelines()` |
-| `CIAppWidget/JobSummaryWidget.swift` | widget | `TimelineProvider`, nền widget, `widgetURL`, `@main` |
+| `CIAppWidget/JobSummaryWidget.swift` | widget | `TimelineProvider`, nền widget, `widgetURL` |
+| `CIAppWidget/CIAppWidgetBundle.swift` | widget | `@main`: gom widget này với Live Activity của [Bài 14](live-activities.md) |
 
 Extension không `import CIApp` được (hai chương trình riêng). Những gì hai bên cùng cần nằm trong `CIApp/WidgetShared/` và được biên dịch vào cả hai target, giống cách `CIApp/Shared/` dùng chung với UI test.
 

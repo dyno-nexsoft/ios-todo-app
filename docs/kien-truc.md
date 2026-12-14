@@ -20,7 +20,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là chạy)
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
 Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://,
-                               lý do xin quyền (mạng cục bộ, camera, Face ID)
+                               lý do xin quyền (mạng cục bộ, camera, Face ID), NSSupportsLiveActivities
 Config/*.entitlements        ← App Group chung của app và widget
 Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 Config/Products.storekit     ← cửa hàng giả của StoreKit (3 gói ủng hộ) cho Simulator và test
@@ -36,8 +36,10 @@ CIApp/
   Lock/                      ← AppLock (khoá/mở theo scenePhase), BiometricAuthenticator (Face ID),
                                LockScreen (màn khoá)
   WidgetShared/              ← dùng chung với widget extension: JobSummary, JobSummaryStore (App Group),
-                               JobSummaryWidgetView (giao diện widget)
+                               JobSummaryWidgetView (giao diện widget), BuildActivity (dữ liệu Live Activity),
+                               BuildActivityViews (giao diện màn hình khoá, Dynamic Island)
   Widget/                    ← phần của app: làm bản tóm tắt từ danh sách job, báo widget vẽ lại
+  LiveActivity/              ← BuildActivityWatcher (cập nhật khi app đang mở), LiveBuildActivities (ActivityKit)
   Intents/                   ← App Intents (Siri, Phím tắt): mở job lỗi gần nhất, xem số job đang chạy
   Tips/                      ← TipStore (StoreKit 2: tải gói, mua, Transaction.updates), TipState (logic)
   Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
@@ -45,8 +47,10 @@ CIApp/
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
-CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, chụp màn hình, kiểm tra trợ năng
-CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget
+CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, chụp màn hình,
+                               kiểm tra trợ năng
+CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
+                               Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main)
 Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux
 .swiftformat, .swiftlint.yml ← quy tắc định dạng và kiểm tra code
 .github/workflows/           ← lint.yml (Linux), ci.yml (macOS), release.yml

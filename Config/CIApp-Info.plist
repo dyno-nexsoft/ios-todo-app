@@ -26,6 +26,14 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Quét mã QR chứa địa chỉ máy chủ CI.</string>
 	<!--
+	Live Activity (Bài 14): theo dõi build đang chạy trên màn hình khoá và Dynamic Island.
+	THIẾU khoá này thì ActivityKit coi như app không hỗ trợ: `areActivitiesEnabled` luôn là false và
+	app không tạo được Live Activity nào. Có khoá này, Cài đặt của iPhone → CI mới có mục "Live Activity"
+	để người dùng tắt/bật. Giao diện Live Activity nằm trong widget extension (CIAppWidget/).
+	-->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<!--
 	Deep link: iOS mở app này khi gặp URL bắt đầu bằng "ciapp://" (xem CIApp/Shared/DeepLink.swift).
 	CFBundleURLName: tên định danh, thường là Bundle ID đảo ngược.
 	-->

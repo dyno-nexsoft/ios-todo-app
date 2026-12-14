@@ -59,8 +59,8 @@ struct JobSummaryWidgetEntryView: View {
     }
 }
 
-/// `@main`: điểm khởi động của extension (giống `@main struct CIApp` của app).
-@main
+/// Widget màn hình chính. Điểm khởi động (`@main`) của extension là `CIAppWidgetBundle`, gom widget này
+/// với Live Activity của Bài 14.
 struct JobSummaryWidget: Widget {
     var body: some WidgetConfiguration {
         // StaticConfiguration: widget không có tuỳ chọn cho người dùng chỉnh.

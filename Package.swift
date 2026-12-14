@@ -49,6 +49,10 @@ let package = Package(
                 "CIApp/Features/Status/StatusView.swift",
                 "CIApp/Lock/LockScreen.swift",
                 "CIApp/WidgetShared/JobSummaryWidgetView.swift",
+                "CIApp/WidgetShared/BuildActivityViews.swift",
+                // ActivityKit (Live Activity, Bài 14)
+                "CIApp/WidgetShared/BuildActivity+ActivityKit.swift",
+                "CIApp/LiveActivity/LiveBuildActivities.swift",
                 // WidgetKit, AppIntents
                 "CIApp/Widget/WidgetSummaryPublisher.swift",
                 "CIApp/Intents/CIAppIntents.swift",
@@ -81,6 +85,7 @@ let package = Package(
                 "CIApp/Features/Onboarding/ServerQRCode.swift",
                 "CIApp/Features/Status/StatusViewModel.swift",
                 "CIApp/Lock/AppLock.swift",
+                "CIApp/LiveActivity/BuildActivityWatcher.swift",
                 "CIApp/Intents/IntentLogic.swift",
                 "CIApp/Models/BuildForm.swift",
                 "CIApp/Models/Job.swift",
@@ -97,6 +102,7 @@ let package = Package(
                 "CIApp/Notifications/JobWatcher.swift",
                 "CIApp/Shared",
                 "CIApp/Widget/JobSummaryPublishing.swift",
+                "CIApp/WidgetShared/BuildActivity.swift",
                 "CIApp/WidgetShared/JobSummary.swift",
                 "CIApp/WidgetShared/JobSummaryStore.swift",
                 "CIApp/Tips/TipState.swift",
@@ -109,8 +115,9 @@ let package = Package(
             path: "CIAppTests",
             // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app),
             // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget),
-            // QRImageReaderTests (Core Image, Vision) và TipStoreKitTests (StoreKitTest).
+            // QRImageReaderTests (Core Image, Vision), TipStoreKitTests (StoreKitTest) và
+            // LiveActivitySnapshotTests (SwiftUI vẽ ảnh Live Activity).
             // File test mới tự được chạy ở đây.
             exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift",
-                      "QRImageReaderTests.swift", "TipStoreKitTests.swift"]),
+                      "QRImageReaderTests.swift", "TipStoreKitTests.swift", "LiveActivitySnapshotTests.swift"]),
     ])

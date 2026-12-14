@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// Tab "Cài đặt": máy chủ, thông báo, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả,
-/// thông tin phiên bản.
+/// Tab "Cài đặt": máy chủ, thông báo, Live Activity, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ,
+/// ủng hộ tác giả, thông tin phiên bản.
 struct SettingsView: View {
     @Environment(ServerStore.self) private var store
     @Environment(TipStore.self) private var tips
@@ -24,6 +24,12 @@ struct SettingsView: View {
     /// Người dùng đã từ chối quyền thông báo (hộp thoại của iOS, hoặc tắt trong Cài đặt của iPhone).
     @State private var notificationsDenied = false
 
+    /// Công tắc "Live Activity khi build". BuildView (bắt đầu) và RootView (cập nhật) đọc cùng khoá,
+    /// cùng `UserDefaults.standard` (không truyền `store:`), như công tắc thông báo.
+    @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
+    /// Live Activity của app bị tắt trong Cài đặt của iPhone.
+    @State private var liveActivitiesDisabled = false
+
     /// Khoá app bằng Face ID: xác thực khi bật công tắc (xem `lockSection`).
     @Environment(AppLock.self) private var lock
     /// Công tắc "Khoá bằng Face ID". `AppLock` đọc cùng khoá mỗi khi app vào nền.
@@ -38,6 +44,7 @@ struct SettingsView: View {
             Form {
                 serverSection
                 notificationSection
+                liveActivitySection
                 apiKeySection
                 lockSection
 
@@ -166,6 +173,44 @@ struct SettingsView: View {
         .task {
             if notifiesWhenFinished {
                 notificationsDenied = await !JobNotifier().isAuthorized()
+            }
+        }
+    }
+
+    // MARK: - Live Activity
+
+    private var liveActivitySection: some View {
+        Section {
+            Toggle("Live Activity khi build", isOn: $showsLiveActivity)
+                .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
+            if liveActivitiesDisabled {
+                Button("Mở Cài đặt") {
+                    openURL(URL(string: UIApplication.openSettingsURLString)!)
+                }
+            }
+        } header: {
+            SectionHeader("Live Activity")
+        } footer: {
+            if liveActivitiesDisabled {
+                SectionHeader("Live Activity của app đang bị tắt trong Cài đặt của iPhone.", isFooter: true)
+            } else {
+                SectionHeader("Bắt đầu build thì màn hình khoá và Dynamic Island hiện trạng thái và thời gian chạy của job. App chỉ cập nhật được khi đang mở.", isFooter: true)
+            }
+        }
+        // Live Activity không cần hỏi quyền như thông báo, nhưng người dùng có thể đã tắt nó cho app
+        // trong Cài đặt của iPhone. Khi đó tắt lại công tắc và chỉ đường vào Cài đặt.
+        .onChange(of: showsLiveActivity) { _, isOn in
+            if isOn {
+                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
+                if liveActivitiesDisabled { showsLiveActivity = false }
+            } else {
+                // Tắt công tắc: gỡ luôn các Live Activity đang hiện, vì app sẽ không cập nhật chúng nữa
+                Task { await LiveBuildActivities().endAll() }
+            }
+        }
+        .task {
+            if showsLiveActivity {
+                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
             }
         }
     }
