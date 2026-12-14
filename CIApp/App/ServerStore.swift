@@ -167,6 +167,9 @@ extension ServerStore {
         let suite = AppConfig.uiTestDefaultsSuite
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
+        // Cài đặt lưu bằng @AppStorage nằm ở UserDefaults.standard: xoá khoá công tắc thông báo để
+        // test nào bật nó cũng không làm thay đổi các test sau.
+        UserDefaults.standard.removeObject(forKey: JobNotifier.enabledKey)
         let keychain = KeychainStore(service: AppConfig.uiTestKeychainService)
         keychain.delete(keyAccount(for: nil))
 

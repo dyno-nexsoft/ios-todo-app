@@ -14,8 +14,12 @@ struct RootView: View {
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     /// Công tắc "Báo khi job xong" trong Cài đặt.
-    @AppStorage(JobNotifier.enabledKey, store: AppEnvironment.settingsDefaults)
-    private var notifiesWhenFinished = false
+    ///
+    /// Cùng khoá VÀ cùng object UserDefaults với SettingsView (ở đây là `.standard`, chỉ có một).
+    /// `@AppStorage` chỉ nghe thay đổi trên ĐÚNG object nó được đưa: trước đây mỗi View tạo một
+    /// `UserDefaults(suiteName:)` riêng, Cài đặt bật công tắc mà View này không hề biết, nên vòng
+    /// theo dõi job không bao giờ chạy (CI không thấy banner nào).
+    @AppStorage(JobNotifier.enabledKey) private var notifiesWhenFinished = false
 
     var body: some View {
         Group {

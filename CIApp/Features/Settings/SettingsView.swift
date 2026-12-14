@@ -18,8 +18,7 @@ struct SettingsView: View {
     @State private var confirmingDisconnect = false
 
     /// Công tắc "Báo khi job xong". RootView đọc cùng khoá để bật/tắt vòng theo dõi job.
-    @AppStorage(JobNotifier.enabledKey, store: AppEnvironment.settingsDefaults)
-    private var notifiesWhenFinished = false
+    @AppStorage(JobNotifier.enabledKey) private var notifiesWhenFinished = false
     /// Người dùng đã từ chối quyền thông báo (hộp thoại của iOS, hoặc tắt trong Cài đặt của iPhone).
     @State private var notificationsDenied = false
 
