@@ -29,7 +29,7 @@ final class JobsViewModel {
     let pageSize: Int
     private let api: any CIAPI
 
-    init(api: any CIAPI, pageSize: Int = 30) {
+    init(api: any CIAPI, pageSize: Int = AppConfig.jobPageSize) {
         self.api = api
         self.pageSize = pageSize
     }

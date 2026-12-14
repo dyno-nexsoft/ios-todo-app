@@ -7,7 +7,7 @@ final class ScreenshotTests: UITestCase {
     @MainActor
     func testCaptureConnectScreen() throws {
         let app = launchApp()
-        XCTAssertTrue(element("addressField", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.addressField, in: app).waitForExistence(timeout: 10))
         snapshot("01-ket-noi")
     }
 
@@ -20,12 +20,12 @@ final class ScreenshotTests: UITestCase {
         openJob("j-demo-107", in: app)
         snapshot("03-chi-tiet-job-loi")
 
-        element("openLogButton", in: app).tap()
+        element(AccessibilityID.openLogButton, in: app).tap()
         XCTAssertTrue(element(containing: "undefined_identifier", in: app).waitForExistence(timeout: 10))
         snapshot("04-log")
 
         openTab("Build", in: app)
-        XCTAssertTrue(element("field-app", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.field("app"), in: app).waitForExistence(timeout: 10))
         snapshot("05-build")
 
         openTab("Máy chủ", in: app)
@@ -35,18 +35,18 @@ final class ScreenshotTests: UITestCase {
         snapshot("06-may-chu")
 
         openTab("Cài đặt", in: app)
-        XCTAssertTrue(element("disconnectButton", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.disconnectButton, in: app).waitForExistence(timeout: 5))
         snapshot("07-cai-dat")
     }
 
     /// Dark Mode: danh sách và log của job đang chạy.
     @MainActor
     func testCaptureDarkMode() throws {
-        let app = launchDemo(["-appearance", "dark"])
+        let app = launchDemo([LaunchArgument.appearance, "dark"])
         snapshot("08-danh-sach-toi")
 
         openJob("j-demo-108", in: app)
-        element("openLogButton", in: app).tap()
+        element(AccessibilityID.openLogButton, in: app).tap()
         XCTAssertTrue(element(containing: "xcodebuild archive", in: app).waitForExistence(timeout: 10))
         snapshot("09-log-dang-chay-toi")
     }
@@ -59,11 +59,11 @@ final class ScreenshotTests: UITestCase {
         snapshot("10-en-danh-sach")
 
         openJob("j-demo-107", in: app)
-        XCTAssertEqual(element("jobState", in: app).label, "Failed")
+        XCTAssertEqual(element(AccessibilityID.jobState, in: app).label, "Failed")
         snapshot("11-en-chi-tiet")
 
         openTab("Build", in: app)
-        XCTAssertTrue(element("field-app", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.field("app"), in: app).waitForExistence(timeout: 10))
         snapshot("12-en-build")
     }
 
@@ -78,7 +78,7 @@ final class ScreenshotTests: UITestCase {
 
         // Ô nhập của form build với chữ lớn (audit không đo được ô nhập SwiftUI, xem AccessibilityAuditTests)
         openTab("Build", in: app)
-        XCTAssertTrue(element("field-app", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.field("app"), in: app).waitForExistence(timeout: 10))
         snapshot("15-build-chu-lon")
     }
 }

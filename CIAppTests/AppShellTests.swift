@@ -16,6 +16,24 @@ struct AppAppearanceTests {
     }
 }
 
+/// Tham số khởi động phải khớp với khoá mà app thật sự đọc.
+struct LaunchArgumentTests {
+    @Test func appearanceMatchesStorageKey() {
+        #expect(LaunchArgument.appearance == "-" + AppAppearance.storageKey)
+    }
+
+    @Test func tabArgumentMatchesDefaultsKey() {
+        #expect(LaunchArgument.tab == "-" + LaunchArgument.tabDefaultsKey)
+        #expect(AppTab(rawValue: AppTab.build.rawValue) == .build)
+    }
+
+    /// Tên Keychain đã lưu trên máy người dùng: đổi là mất API key. Test "khoá" nó lại.
+    @Test func keychainServiceIsStable() {
+        #expect(AppConfig.keychainService == "ciapp.api-keys")
+        #expect(AppConfig.uiTestKeychainService != AppConfig.keychainService)
+    }
+}
+
 struct AppInfoTests {
     @Test func formatsVersionAndBuild() {
         #expect(AppInfo.format(short: "1.2.0", build: "45") == "1.2.0 (45)")

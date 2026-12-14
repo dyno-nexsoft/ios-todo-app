@@ -20,7 +20,7 @@ final class LogViewModel {
         self.isFinished = isFinished
     }
 
-    /// Đọc phần log mới (từ `offset`), lặp lại mỗi 2 giây cho tới khi job xong.
+    /// Đọc phần log mới (từ `offset`), lặp lại định kỳ (`AppConfig.Refresh.log`) cho tới khi job xong.
     ///
     /// Đây là kiểu "polling": hỏi máy chủ định kỳ. API này không có WebSocket/streaming,
     /// nên polling là cách đơn giản và đủ dùng.
@@ -28,7 +28,7 @@ final class LogViewModel {
         while !Task.isCancelled {
             await fetchNewPart()
             if isFinished { return }
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: AppConfig.Refresh.log)
         }
     }
 
@@ -93,7 +93,7 @@ struct LogView: View {
                 // Không bật .textSelection cho từng dòng: mỗi dòng sẽ thành phần tử tương tác
                 // cao 16pt, audit báo "Hit area is too small". Sao chép cả log bằng nút Chia sẻ.
                 .padding(Spacing.md)
-                .accessibilityIdentifier("logText")
+                .accessibilityIdentifier(AccessibilityID.logText)
 
                 if !model.isFinished {
                     ProgressView()
@@ -124,7 +124,7 @@ struct LogView: View {
                     Label("Tự cuộn xuống cuối", systemImage: "arrow.down.to.line")
                 }
                 .toggleStyle(.button)
-                .accessibilityIdentifier("followTailToggle")
+                .accessibilityIdentifier(AccessibilityID.followTailToggle)
 
                 // ShareLink: bảng chia sẻ của iOS (AirDrop, Lưu vào Tệp, gửi tin nhắn…)
                 ShareLink(item: model.buffer.text) {

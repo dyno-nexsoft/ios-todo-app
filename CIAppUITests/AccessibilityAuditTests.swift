@@ -18,37 +18,39 @@ final class AccessibilityAuditTests: UITestCase {
     @MainActor
     func testAuditConnectScreen() throws {
         let app = launchApp()
-        XCTAssertTrue(element("addressField", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.addressField, in: app).waitForExistence(timeout: 10))
         try audit(app, screen: "Kết nối")
     }
 
     /// Danh sách job → chi tiết → log.
     ///
-    /// "-hide-tab-bar": ẩn thanh tab Liquid Glass. Đó là control của hệ thống, và các lỗi tương
+    /// `LaunchArgument.hideTabBar`: ẩn thanh tab Liquid Glass. Đó là control của hệ thống, và các lỗi tương
     /// phản của nó (chữ nhỏ trên nền kính trong suốt) không chỉ ra phần tử nào nên không lọc được.
     @MainActor
     func testAuditJobScreens() throws {
-        let app = launchDemo(["-hide-tab-bar"])
+        let app = launchDemo([LaunchArgument.hideTabBar])
         try audit(app, screen: "Danh sách job")
 
         openJob("j-demo-107", in: app)
         try audit(app, screen: "Chi tiết job")
 
-        element("openLogButton", in: app).tap()
+        element(AccessibilityID.openLogButton, in: app).tap()
         XCTAssertTrue(element(containing: "undefined_identifier", in: app).waitForExistence(timeout: 10))
         try audit(app, screen: "Log")
     }
 
-    /// Các tab còn lại. Thanh tab bị ẩn nên mở thẳng từng tab bằng tham số "-tab".
+    /// Các tab còn lại. Thanh tab bị ẩn nên mở thẳng từng tab bằng `LaunchArgument.tab`.
     @MainActor
     func testAuditOtherTabs() throws {
-        let screens: [(tab: String, name: String, ready: String)] = [
-            ("build", "Build", "field-app"),
-            ("status", "Máy chủ", "Đang chạy (1)"),
-            ("settings", "Cài đặt", "disconnectButton"),
+        // ready: identifier hoặc nhãn của một phần tử cho biết màn hình đã hiện xong
+        let screens: [(tab: AppTab, name: String, ready: String)] = [
+            (.build, "Build", AccessibilityID.field("app")),
+            (.status, "Máy chủ", "Đang chạy (1)"),
+            (.settings, "Cài đặt", AccessibilityID.disconnectButton),
         ]
         for screen in screens {
-            let app = launchApp(["-demo", "-hide-tab-bar", "-tab", screen.tab])
+            let app = launchApp([LaunchArgument.demo, LaunchArgument.hideTabBar,
+                                 LaunchArgument.tab, screen.tab.rawValue])
             // Chờ phần tử có identifier HOẶC nhãn bằng `ready` (nút có identifier, chữ thì theo nhãn)
             let ready = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "identifier == %@ OR label == %@", screen.ready, screen.ready))

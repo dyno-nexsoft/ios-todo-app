@@ -19,7 +19,7 @@ final class HTTPCIClient: CIAPI {
         self.baseURL = baseURL
         self.apiKey = apiKey
         trustDelegate = TrustDelegate(pinnedFingerprint: pinnedFingerprint)
-        configuration.timeoutIntervalForRequest = 20
+        configuration.timeoutIntervalForRequest = AppConfig.requestTimeout
         session = URLSession(configuration: configuration, delegate: trustDelegate, delegateQueue: nil)
     }
 
@@ -56,7 +56,7 @@ final class HTTPCIClient: CIAPI {
         let (data, response) = try await send(
             request("jobs/\(id)/log", query: [URLQueryItem(name: "offset", value: String(offset))]))
         // Header cho biết lần sau đọc từ byte nào. Thiếu header thì tự cộng số byte vừa nhận.
-        let next = response.value(forHTTPHeaderField: "X-Log-Next-Offset").flatMap(Int.init)
+        let next = response.value(forHTTPHeaderField: Header.logNextOffset).flatMap(Int.init)
             ?? offset + data.count
         return LogChunk(data: data, nextOffset: next)
     }
@@ -87,6 +87,17 @@ final class HTTPCIClient: CIAPI {
 
     // MARK: - Hạ tầng
 
+    /// Tên header HTTP, theo tài liệu API của máy chủ.
+    private enum Header {
+        static let accept = "Accept"
+        static let contentType = "Content-Type"
+        static let json = "application/json"
+        /// API key cho các thao tác thay đổi dữ liệu (cũng nhận `Authorization: Bearer …`).
+        static let apiKey = "X-API-Key"
+        /// Byte tiếp theo cần đọc của log.
+        static let logNextOffset = "X-Log-Next-Offset"
+    }
+
     /// Dựng một URLRequest. `needsKey`: thao tác thay đổi dữ liệu, bắt buộc có API key.
     private func request(
         _ path: String,
@@ -100,15 +111,15 @@ final class HTTPCIClient: CIAPI {
 
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(Header.json, forHTTPHeaderField: Header.accept)
         if let body {
             request.httpBody = body
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue(Header.json, forHTTPHeaderField: Header.contentType)
         }
         if needsKey {
             guard let apiKey, !apiKey.isEmpty else { throw CIError.missingAPIKey }
             // Gửi key qua header, KHÔNG BAO GIỜ đặt trong URL (URL hay bị ghi vào log).
-            request.setValue(apiKey, forHTTPHeaderField: "X-API-Key")
+            request.setValue(apiKey, forHTTPHeaderField: Header.apiKey)
         }
         return request
     }

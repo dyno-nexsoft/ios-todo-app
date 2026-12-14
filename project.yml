@@ -52,7 +52,12 @@ targets:
   CIAppUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [CIAppUITests]
+    sources:
+      - CIAppUITests
+      # Dùng chung với app: tên tham số khởi động, accessibility identifier, AppTab.
+      # Target UI test chạy app ở tiến trình khác nên không `import CIApp` được; biên dịch
+      # chung file thì app và test luôn dùng đúng một tên.
+      - CIApp/Shared
     dependencies:
       - target: CIApp
     settings:

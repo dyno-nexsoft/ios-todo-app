@@ -51,10 +51,10 @@ final class JobDetailViewModel {
         }
     }
 
-    /// Tải lại mỗi 3 giây cho tới khi job kết thúc. Gọi trong `.task` để tự dừng khi rời màn hình.
+    /// Tải lại định kỳ (`AppConfig.Refresh.jobDetail`) cho tới khi job kết thúc. Gọi trong `.task` để tự dừng khi rời màn hình.
     func followUntilFinished() async {
         while !Task.isCancelled, !job.state.isFinished {
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: AppConfig.Refresh.jobDetail)
             guard !Task.isCancelled else { return }
             await reload()
         }

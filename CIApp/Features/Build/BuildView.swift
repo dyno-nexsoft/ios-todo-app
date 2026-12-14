@@ -75,7 +75,7 @@ struct BuildView: View {
                             Task { await model.submit() }
                         }
                         .disabled(!model.canSubmit)
-                        .accessibilityIdentifier("startBuildButton")
+                        .accessibilityIdentifier(AccessibilityID.startBuildButton)
                     }
                 }
             }
@@ -127,7 +127,7 @@ struct FormFieldRow: View {
         switch field.kind {
         case .boolean:
             Toggle(isOn: flagBinding) { title }
-                .accessibilityIdentifier("field-\(field.id)")
+                .accessibilityIdentifier(AccessibilityID.field(field.id))
         case .choice(let options):
             // Menu chứa Picker thay vì Picker dạng menu mặc định: giá trị đang chọn của Picker
             // mặc định có màu xám hệ thống quá nhạt (audit báo "Contrast failed").
@@ -157,7 +157,7 @@ struct FormFieldRow: View {
                 }
                 .foregroundStyle(Color.primary)   // nhãn của Menu mặc định có màu nhấn (xanh)
             }
-            .accessibilityIdentifier("field-\(field.id)")
+            .accessibilityIdentifier(AccessibilityID.field(field.id))
         case .text, .integer, .list:
             // LabeledContent: tên tham số bên trái, ô nhập bên phải
             LabeledContent {
@@ -167,7 +167,7 @@ struct FormFieldRow: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(field.kind == .integer ? .numberPad : .default)
-                    .accessibilityIdentifier("field-\(field.id)")
+                    .accessibilityIdentifier(AccessibilityID.field(field.id))
             } label: {
                 title
             }
@@ -215,5 +215,5 @@ struct FormFieldRow: View {
 
 #Preview {
     BuildView(api: DemoCIServer.shared, selectedTab: .constant(.build))
-        .environment(ServerStore.forLaunch(arguments: ["-ui-testing", "-demo"]))
+        .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
 }

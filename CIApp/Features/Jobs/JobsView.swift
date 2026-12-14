@@ -25,7 +25,7 @@ struct JobsView: View {
                     NavigationLink(value: job) {
                         JobRow(job: job)
                     }
-                    .accessibilityIdentifier("job-\(job.id)")
+                    .accessibilityIdentifier(AccessibilityID.job(job.id))
                     // .task chạy khi dòng xuất hiện trên màn hình → gần cuối danh sách thì tải thêm
                     .task { await model.loadMoreIfNeeded(after: job) }
                 }
@@ -51,9 +51,9 @@ struct JobsView: View {
             // `.task`: chạy khi View xuất hiện, TỰ HUỶ khi View biến mất (chuyển tab, đóng app).
             .task {
                 if !model.hasLoaded { await model.load() }
-                // Tự làm mới mỗi 5 giây để thấy job đổi trạng thái
+                // Tự làm mới định kỳ để thấy job đổi trạng thái
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(5))
+                    try? await Task.sleep(for: AppConfig.Refresh.jobList)
                     await model.refreshHead()
                 }
             }
@@ -82,7 +82,7 @@ struct JobsView: View {
                   ? "line.3.horizontal.decrease.circle"
                   : "line.3.horizontal.decrease.circle.fill")
         }
-        .accessibilityIdentifier("filterMenu")
+        .accessibilityIdentifier(AccessibilityID.filterMenu)
     }
 
     /// Màn hình trống: đang tải lần đầu, hoặc không có job nào khớp bộ lọc.
@@ -103,5 +103,5 @@ struct JobsView: View {
 
 #Preview {
     JobsView(api: DemoCIServer.shared)
-        .environment(ServerStore.forLaunch(arguments: ["-ui-testing", "-demo"]))
+        .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
 }

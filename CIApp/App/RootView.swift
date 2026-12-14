@@ -1,14 +1,5 @@
 import SwiftUI
 
-/// Các tab của app. `Hashable` để dùng làm `tag` và `selection` của TabView.
-/// `String`: UI test chọn tab mở sẵn bằng tên, ví dụ "-tab build".
-enum AppTab: String, Hashable {
-    case jobs
-    case build
-    case status
-    case settings
-}
-
 /// Khung chính: chưa chọn máy chủ thì hiện màn Kết nối, có rồi thì hiện 4 tab.
 struct RootView: View {
     /// Lấy store từ Environment (đặt ở CIApp.swift bằng `.environment(store)`).
@@ -61,5 +52,5 @@ struct RootView: View {
 
 #Preview {
     RootView()
-        .environment(ServerStore.forLaunch(arguments: ["-ui-testing", "-demo"]))
+        .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
 }

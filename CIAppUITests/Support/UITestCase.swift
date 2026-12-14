@@ -10,8 +10,8 @@ class UITestCase: XCTestCase {
     /// Mở app ở chế độ test: UserDefaults và Keychain riêng, xoá sạch mỗi lần mở.
     /// - Parameters:
     ///   - extraArguments: thêm tham số khởi động, ví dụ:
-    ///     - `"-demo"`: kết nối sẵn máy chủ giả lập (có job mẫu)
-    ///     - `"-appearance", "dark"`: ép chế độ tối (ghi đè @AppStorage("appearance"))
+    ///     - `LaunchArgument.demo`: kết nối sẵn máy chủ giả lập (có job mẫu)
+    ///     - `LaunchArgument.appearance, "dark"`: ép chế độ tối (ghi đè lựa chọn trong Cài đặt)
     ///     - `"-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"`: chữ cỡ lớn
     ///   - language: ngôn ngữ của app khi chạy test. Simulator trên CI mặc định là tiếng Anh,
     ///     nên phải ép "vi" thì các test tìm chữ tiếng Việt mới chạy đúng.
@@ -20,7 +20,7 @@ class UITestCase: XCTestCase {
         let app = XCUIApplication()
         let locale = language == "vi" ? "vi_VN" : "en_US"
         // -AppleLanguages / -AppleLocale: ghi đè ngôn ngữ và vùng cho riêng lần chạy này.
-        app.launchArguments = ["-ui-testing", "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+        app.launchArguments = [LaunchArgument.uiTesting, "-AppleLanguages", "(\(language))", "-AppleLocale", locale]
             + extraArguments
         app.launch()
         return app
@@ -29,8 +29,8 @@ class UITestCase: XCTestCase {
     /// Mở app đã kết nối máy chủ giả lập, chờ danh sách job hiện ra.
     @MainActor
     func launchDemo(_ extraArguments: [String] = [], language: String = "vi") -> XCUIApplication {
-        let app = launchApp(["-demo"] + extraArguments, language: language)
-        XCTAssertTrue(element("job-j-demo-107", in: app).waitForExistence(timeout: 10),
+        let app = launchApp([LaunchArgument.demo] + extraArguments, language: language)
+        XCTAssertTrue(element(AccessibilityID.job("j-demo-107"), in: app).waitForExistence(timeout: 10),
                       "Danh sách job demo không hiện ra")
         return app
     }
@@ -52,10 +52,10 @@ class UITestCase: XCTestCase {
     /// Mở chi tiết một job trong danh sách.
     @MainActor
     func openJob(_ id: String, in app: XCUIApplication) {
-        let row = element("job-\(id)", in: app)
+        let row = element(AccessibilityID.job(id), in: app)
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         row.tap()
-        XCTAssertTrue(element("jobState", in: app).waitForExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.jobState, in: app).waitForExistence(timeout: 5))
     }
 
     /// Chuyển sang tab có tên `title`.

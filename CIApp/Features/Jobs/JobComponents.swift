@@ -193,7 +193,7 @@ struct ErrorRow: View {
                     .buttonStyle(.bordered)
             }
         }
-        .accessibilityIdentifier("errorRow")
+        .accessibilityIdentifier(AccessibilityID.errorRow)
     }
 }
 

@@ -96,7 +96,7 @@ struct StatusView: View {
             .task {
                 while !Task.isCancelled {
                     await model.load()
-                    try? await Task.sleep(for: .seconds(5))
+                    try? await Task.sleep(for: AppConfig.Refresh.status)
                 }
             }
         }

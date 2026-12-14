@@ -52,7 +52,7 @@ struct SettingsView: View {
                         Text(AppInfo.versionString())
                             .foregroundStyle(Color.secondaryText)
                     }
-                    Link(destination: URL(string: "https://github.com/dyno-nexsoft/ios-todo-app")!) {
+                    Link(destination: AppConfig.sourceCodeURL) {
                         Label("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                     }
                 } header: {
@@ -64,7 +64,7 @@ struct SettingsView: View {
             .confirmationDialog("Ngắt kết nối máy chủ?", isPresented: $confirmingDisconnect,
                                 titleVisibility: .visible) {
                 Button("Ngắt kết nối", role: .destructive) { store.disconnect() }
-                    .accessibilityIdentifier("confirmDisconnectButton")
+                    .accessibilityIdentifier(AccessibilityID.confirmDisconnectButton)
             } message: {
                 Text("API key vẫn được giữ trong Keychain cho lần kết nối sau.")
             }
@@ -98,7 +98,7 @@ struct SettingsView: View {
 
             Button("Ngắt kết nối", role: .destructive) { confirmingDisconnect = true }
                 .foregroundStyle(Color.dangerText)
-                .accessibilityIdentifier("disconnectButton")
+                .accessibilityIdentifier(AccessibilityID.disconnectButton)
         } header: {
             SectionHeader("Máy chủ")
         }
@@ -119,18 +119,18 @@ struct SettingsView: View {
                     Label("Đã lưu", systemImage: "lock.fill")
                         .foregroundStyle(Color.successText)
                 }
-                .accessibilityIdentifier("apiKeySaved")
+                .accessibilityIdentifier(AccessibilityID.apiKeySaved)
                 Button("Xoá API key", role: .destructive) { store.deleteAPIKey() }
                     .foregroundStyle(Color.dangerText)
-                    .accessibilityIdentifier("deleteAPIKeyButton")
+                    .accessibilityIdentifier(AccessibilityID.deleteAPIKeyButton)
             } else {
                 // SecureField: ô nhập ẩn ký tự (••••), không gợi ý, không lưu vào bàn phím
                 SecureField("API key", text: $newAPIKey, prompt: Text("Dán API key"))
                     .textContentType(.password)
-                    .accessibilityIdentifier("apiKeyField")
+                    .accessibilityIdentifier(AccessibilityID.apiKeyField)
                 Button("Lưu vào Keychain", action: saveKey)
                     .disabled(newAPIKey.trimmingCharacters(in: .whitespaces).isEmpty)
-                    .accessibilityIdentifier("saveAPIKeyButton")
+                    .accessibilityIdentifier(AccessibilityID.saveAPIKeyButton)
             }
             if let keyError {
                 Text(verbatim: keyError)
@@ -165,5 +165,5 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
-        .environment(ServerStore.forLaunch(arguments: ["-ui-testing", "-demo"]))
+        .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
 }

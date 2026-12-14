@@ -37,7 +37,7 @@ struct ConnectView: View {
                         .submitLabel(.go)   // phím Enter trên bàn phím hiện chữ "Đi"
                         .focused($addressFocused)
                         .onSubmit(startConnecting)
-                        .accessibilityIdentifier("addressField")
+                        .accessibilityIdentifier(AccessibilityID.addressField)
 
                     Button(action: startConnecting) {
                         HStack {
@@ -47,7 +47,7 @@ struct ConnectView: View {
                         }
                     }
                     .disabled(address.trimmingCharacters(in: .whitespaces).isEmpty || isConnecting)
-                    .accessibilityIdentifier("connectButton")
+                    .accessibilityIdentifier(AccessibilityID.connectButton)
                 } header: {
                     SectionHeader("Máy chủ của bạn")
                 } footer: {
@@ -62,7 +62,7 @@ struct ConnectView: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundStyle(Color.warningText)
                         }
-                        .accessibilityIdentifier("connectError")
+                        .accessibilityIdentifier(AccessibilityID.connectError)
                     }
                 }
 
@@ -72,7 +72,7 @@ struct ConnectView: View {
                     } label: {
                         Label("Dùng thử với dữ liệu mẫu", systemImage: "play.rectangle")
                     }
-                    .accessibilityIdentifier("demoButton")
+                    .accessibilityIdentifier(AccessibilityID.demoButton)
                 } footer: {
                     SectionHeader("Máy chủ giả lập chạy ngay trong app, không cần mạng.", isFooter: true)
                 }
@@ -118,5 +118,5 @@ struct ConnectView: View {
 
 #Preview {
     ConnectView()
-        .environment(ServerStore.forLaunch(arguments: ["-ui-testing"]))
+        .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting]))
 }

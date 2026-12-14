@@ -29,11 +29,21 @@ final class ServerStore {
     private let defaults: UserDefaults
     private let keychain: KeychainStore
 
+    /// Khoá trong UserDefaults. Đã lưu trên máy người dùng: đổi tên là mất cấu hình cũ.
     private enum Keys {
         static let mode = "server.mode"
         static let url = "server.url"
         static let fingerprint = "server.fingerprint"
     }
+
+    /// Giá trị của `Keys.mode`.
+    private enum Mode: String {
+        case demo
+        case server
+    }
+
+    /// Tên mục API key trong Keychain: tiền tố + tên máy chủ (mỗi máy chủ một key).
+    private static let apiKeyAccountPrefix = "apiKey."
 
     init(defaults: UserDefaults, keychain: KeychainStore) {
         self.defaults = defaults
@@ -64,7 +74,7 @@ final class ServerStore {
         let client = HTTPCIClient(baseURL: url, apiKey: keychain.read(Self.keyAccount(for: url)), pinnedFingerprint: pin)
         let health = try await client.health()   // lỗi thì dừng ở đây, không lưu gì
 
-        defaults.set("server", forKey: Keys.mode)
+        defaults.set(Mode.server.rawValue, forKey: Keys.mode)
         defaults.set(url.absoluteString, forKey: Keys.url)
         defaults.set(pin, forKey: Keys.fingerprint)
         restore()
@@ -73,7 +83,7 @@ final class ServerStore {
 
     /// Dùng máy chủ giả lập: xem thử app mà không cần máy chủ thật.
     func useDemo() {
-        defaults.set("demo", forKey: Keys.mode)
+        defaults.set(Mode.demo.rawValue, forKey: Keys.mode)
         defaults.removeObject(forKey: Keys.url)
         defaults.removeObject(forKey: Keys.fingerprint)
         restore()
@@ -105,23 +115,23 @@ final class ServerStore {
 
     /// Mỗi máy chủ một API key riêng, lưu theo tên máy.
     private static func keyAccount(for url: URL?) -> String {
-        "apiKey." + (url?.host() ?? "demo")
+        apiKeyAccountPrefix + (url?.host() ?? Mode.demo.rawValue)
     }
 
     private var keyAccount: String { Self.keyAccount(for: serverURL) }
 
     /// Đọc lại cấu hình đã lưu rồi dựng client tương ứng.
     private func restore() {
-        switch defaults.string(forKey: Keys.mode) {
-        case "demo":
+        switch defaults.string(forKey: Keys.mode).flatMap(Mode.init(rawValue:)) {
+        case .demo:
             connection = .demo
-        case "server":
+        case .server:
             if let text = defaults.string(forKey: Keys.url), let url = URL(string: text) {
                 connection = .server(url)
             } else {
                 connection = .disconnected
             }
-        default:
+        case nil:
             connection = .disconnected
         }
         pinnedFingerprint = defaults.string(forKey: Keys.fingerprint)
@@ -146,22 +156,22 @@ final class ServerStore {
 
 extension ServerStore {
     /// Tạo store lúc app khởi động, đọc tham số dòng lệnh của UI test:
-    /// - `-ui-testing`: dùng kho UserDefaults và Keychain riêng, xoá sạch mỗi lần mở app
-    /// - `-demo`: kết nối sẵn máy chủ giả lập
+    /// - `LaunchArgument.uiTesting`: dùng kho UserDefaults và Keychain riêng, xoá sạch mỗi lần mở app
+    /// - `LaunchArgument.demo`: kết nối sẵn máy chủ giả lập
     static func forLaunch(arguments: [String] = ProcessInfo.processInfo.arguments) -> ServerStore {
-        guard arguments.contains("-ui-testing") else {
+        guard arguments.contains(LaunchArgument.uiTesting) else {
             return ServerStore(
                 defaults: .standard,
-                keychain: KeychainStore(service: "io.github.dynonexsoft.ciapp"))
+                keychain: KeychainStore(service: AppConfig.keychainService))
         }
-        let suite = "ui-testing"
+        let suite = AppConfig.uiTestDefaultsSuite
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
-        let keychain = KeychainStore(service: "io.github.dynonexsoft.ciapp.ui-testing")
+        let keychain = KeychainStore(service: AppConfig.uiTestKeychainService)
         keychain.delete(keyAccount(for: nil))
 
         let store = ServerStore(defaults: defaults, keychain: keychain)
-        if arguments.contains("-demo") {
+        if arguments.contains(LaunchArgument.demo) {
             store.useDemo()
         }
         return store

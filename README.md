@@ -63,7 +63,9 @@ CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là ch�
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
 Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ)
 CIApp/
-  App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key)
+  App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
+                               AppConfig (tên Keychain, URL, thời gian làm mới…)
+  Shared/                    ← dùng chung với UI test: LaunchArgument, AccessibilityID, AppTab
   Networking/                ← CIAPI, HTTPCIClient, TrustDelegate, KeychainStore, JSONValue, CIDate…
   Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
   Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu

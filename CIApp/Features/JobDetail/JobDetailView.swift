@@ -38,7 +38,7 @@ struct JobDetailView: View {
                 } label: {
                     Label("Xem log", systemImage: "text.alignleft")
                 }
-                .accessibilityIdentifier("openLogButton")
+                .accessibilityIdentifier(AccessibilityID.openLogButton)
             }
 
             infoSection
@@ -82,7 +82,7 @@ struct JobDetailView: View {
             Button("Huỷ job", role: .destructive) {
                 Task { await model.perform(.cancel) }
             }
-            .accessibilityIdentifier("confirmCancelButton")
+            .accessibilityIdentifier(AccessibilityID.confirmCancelButton)
             Button("Không", role: .cancel) {}
         } message: {
             Text("Job đang chạy sẽ dừng ngay. Các bước đã chạy không được hoàn tác.")
@@ -117,7 +117,7 @@ struct JobDetailView: View {
                     Text(job.state.title)
                         .font(.title2.bold())
                         .foregroundStyle(job.state.color)
-                        .accessibilityIdentifier("jobState")
+                        .accessibilityIdentifier(AccessibilityID.jobState)
                     job.titleText
                         .font(.headline)
                     if let runNumber = job.runNumber {
@@ -196,13 +196,13 @@ struct JobDetailView: View {
                     Button("Chạy lại", systemImage: "arrow.clockwise") {
                         Task { await model.perform(.retry) }
                     }
-                    .accessibilityIdentifier("retryButton")
+                    .accessibilityIdentifier(AccessibilityID.retryButton)
                 }
                 if model.canCancel {
                     Button("Huỷ job", systemImage: "stop.circle", role: .destructive) {
                         confirmingCancel = true
                     }
-                    .accessibilityIdentifier("cancelJobButton")
+                    .accessibilityIdentifier(AccessibilityID.cancelJobButton)
                 }
             } label: {
                 // Nhãn luôn là MỘT Label cố định. Nếu đổi qua lại giữa ProgressView và Label, SwiftUI
@@ -211,7 +211,7 @@ struct JobDetailView: View {
                 Label("Thao tác", systemImage: "ellipsis.circle")
             }
             .disabled(model.runningAction != nil)   // đang chạy thao tác: làm mờ nút, tránh bấm hai lần
-            .accessibilityIdentifier("jobActionsMenu")
+            .accessibilityIdentifier(AccessibilityID.jobActionsMenu)
         }
     }
 }
