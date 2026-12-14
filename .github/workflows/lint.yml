@@ -73,8 +73,16 @@ jobs:
       - uses: actions/checkout@v7
 
       # Code logic nằm trong package Packages/CIKit (chia module, Bài 21), không còn Package.swift ở gốc
+      # Performance test (Bài 22) ghi bảng số đo vào PERF_REPORT_FILE. Dùng $RUNNER_TEMP trong lệnh (không
+      # dùng ${{ runner.temp }}): job chạy trong container nên đường dẫn trong container khác với máy chủ.
       - name: swift test
-        run: swift test --package-path Packages/CIKit
+        run: PERF_REPORT_FILE="$RUNNER_TEMP/perf.md" swift test --package-path Packages/CIKit
+
+      # Số đo hiệu năng vào trang tóm tắt của run (chỉ để xem: máy CI dùng chung nên số dao động)
+      - name: Số đo hiệu năng
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/perf.md" ]; then cat "$RUNNER_TEMP/perf.md" >> "$GITHUB_STEP_SUMMARY"; fi
 
   translations:
     name: Bản dịch tiếng Anh

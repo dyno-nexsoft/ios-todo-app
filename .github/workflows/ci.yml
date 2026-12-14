@@ -25,7 +25,14 @@ on:
     paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   pull_request:
     paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+  # Chạy tay ở tab Actions. Tick "record_snapshots" khi giao diện thay đổi có chủ đích: snapshot test
+  # ghi lại toàn bộ ảnh mẫu vào artifact screenshots-flows/snapshots-new/ thay vì so (Bài 22).
   workflow_dispatch:
+    inputs:
+      record_snapshots:
+        description: "Ghi lại ảnh mẫu của snapshot test (docs/snapshot-va-hieu-nang.md)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -172,6 +179,8 @@ jobs:
         env:
           # Biến có tiền tố TEST_RUNNER_ được xcodebuild chuyển vào tiến trình test (bỏ tiền tố)
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+          # Thành SNAPSHOT_RECORD=1 trong tiến trình test khi chạy tay với record_snapshots (Bài 22)
+          TEST_RUNNER_SNAPSHOT_RECORD: ${{ inputs.record_snapshots && '1' || '' }}
           TESTS: ${{ matrix.tests }}
         run: |
           set -o pipefail
