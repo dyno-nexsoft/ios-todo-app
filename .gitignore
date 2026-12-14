@@ -11,6 +11,9 @@ Payload/
 /screenshots/
 ui-flow.mp4
 
+# SwiftPM: `swift build` / `swift test` (Package.swift, xem docs/test-tren-windows.md)
+.build/
+
 # Xcode / macOS
 xcuserdata/
 *.xcuserstate
