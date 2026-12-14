@@ -115,6 +115,7 @@ struct StatusView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
+    @Environment(\.locale) private var locale
 
     private func serverSection(_ health: ServerHealth) -> some View {
         Section {
@@ -130,7 +131,7 @@ struct StatusView: View {
             }
             if let uptime = health.uptimeSeconds {
                 LabeledContent("Đã chạy liên tục") {
-                    Text(verbatim: JobFormat.duration(TimeInterval(uptime)))
+                    Text(verbatim: JobFormat.duration(TimeInterval(uptime), locale: locale))
                         .foregroundStyle(Color.secondaryText)
                 }
             }

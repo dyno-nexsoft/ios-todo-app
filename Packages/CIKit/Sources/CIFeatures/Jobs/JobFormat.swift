@@ -32,8 +32,8 @@ public enum JobFormat {
     }
 
     /// 334 giây → "5 phút, 34 giây" (tiếng Việt) / "5 min, 34 sec" (tiếng Anh).
-    public static func duration(_ seconds: TimeInterval) -> String {
-        Duration.seconds(max(0, seconds.rounded()))
-            .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 2))
+    /// View truyền `@Environment(\.locale)`; xem `LocaleFormat` (Bài 28).
+    public static func duration(_ seconds: TimeInterval, locale: Locale = .autoupdatingCurrent) -> String {
+        LocaleFormat.duration(seconds, locale: locale)
     }
 }

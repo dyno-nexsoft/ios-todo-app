@@ -507,7 +507,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Running jobs: %lld. Queued jobs: %lld."
+            "value": "%#@running@ and %#@queued@."
+          },
+          "substitutions": {
+            "queued": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg job is queued"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg jobs are queued"
+                    }
+                  }
+                }
+              }
+            },
+            "running": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg job is running"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg jobs are running"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -637,9 +679,21 @@
     "Dựa trên %lld dòng cuối của log.": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on the last %lld lines of the log."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the last %lld line of the log."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the last %lld lines of the log."
+                }
+              }
+            }
           }
         }
       }
@@ -1191,9 +1245,21 @@
     "Lưu danh sách job và log của %lld job xem gần nhất để xem khi mất mạng. Đổi máy chủ hay ngắt kết nối thì dữ liệu cũ bị xoá.": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The job list and the logs of the %lld most recently viewed jobs are saved for offline viewing. Switching servers or disconnecting deletes the old data."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The job list and the log of the %lld most recently viewed job are saved for offline viewing. Switching servers or disconnecting deletes the old data."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The job list and the logs of the %lld most recently viewed jobs are saved for offline viewing. Switching servers or disconnecting deletes the old data."
+                }
+              }
+            }
           }
         }
       }
@@ -1798,9 +1864,21 @@
     "Số job: %lld": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jobs: %lld"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld job"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jobs"
+                }
+              }
+            }
           }
         }
       }
@@ -2039,9 +2117,21 @@
     "Tính trên %lld job gần nhất.": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Based on the latest %lld jobs."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the latest %lld job."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the latest %lld jobs."
+                }
+              }
+            }
           }
         }
       }

@@ -96,6 +96,8 @@ extension Job {
 /// Một dòng trong danh sách job: icon trạng thái, tên action, dòng log cuối, ai tạo, bao lâu.
 struct JobRow: View {
     let job: Job
+    /// Ngôn ngữ và vùng của View (Bài 28): thường là của máy, Preview/test có thể đặt khác.
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
@@ -139,11 +141,11 @@ struct JobRow: View {
             parts.append(createdBy)
         }
         if let createdAt = job.createdAt {
-            // .relative: "25 phút trước" / "25 minutes ago", theo ngôn ngữ và vùng của máy
-            parts.append(createdAt.formatted(.relative(presentation: .named)))
+            // "25 phút trước" / "25 minutes ago", theo ngôn ngữ và vùng của View
+            parts.append(LocaleFormat.relative(createdAt, locale: locale))
         }
         if let duration = job.duration() {
-            parts.append(JobFormat.duration(duration))
+            parts.append(JobFormat.duration(duration, locale: locale))
         }
         return parts.joined(separator: " · ")
     }
@@ -157,12 +159,14 @@ struct OfflineBanner: View {
     /// Lỗi khi tải bản mới, để người dùng biết vì sao.
     let message: String
     var retry: (() -> Void)?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Label {
-                    Text("Đang xem dữ liệu lưu lúc \(Self.savedTimeText(savedAt))")
+                    // "14:05" nếu lưu trong hôm nay, có cả ngày tháng nếu từ hôm trước (LocaleFormat.savedTime)
+                    Text("Đang xem dữ liệu lưu lúc \(LocaleFormat.savedTime(savedAt, now: .now, locale: locale))")
                 } icon: {
                     Image(systemName: "icloud.slash")
                         .foregroundStyle(Color.warningText)
@@ -182,13 +186,6 @@ struct OfflineBanner: View {
                     .buttonStyle(.bordered)
             }
         }
-    }
-
-    /// "14:05" nếu lưu trong hôm nay, "12 thg 12, 2026 lúc 14:05" nếu từ hôm trước (theo ngôn ngữ của máy).
-    static func savedTimeText(_ date: Date, now: Date = .now) -> String {
-        Calendar.current.isDate(date, inSameDayAs: now)
-            ? date.formatted(date: .omitted, time: .shortened)
-            : date.formatted(date: .abbreviated, time: .shortened)
     }
 }
 

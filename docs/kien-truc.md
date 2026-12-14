@@ -84,7 +84,8 @@ Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-modu
                                SeenJobs), Background (BackgroundRefresh), Spotlight (JobSpotlight), Lock (AppLock),
                                Widget (JobSummaryPublishing), LiveActivity (BuildActivityWatcher), Intents (IntentLogic),
                                Tips (TipState), Offline (OfflineCachePolicy, OfflineStore), Telemetry (Telemetry,
-                               FeatureFlags), Feedback (FeedbackRules)
+                               FeatureFlags), Feedback (FeedbackRules), Localization (LocaleFormat: ngày giờ, thời
+                               lượng, phần trăm, dung lượng theo Locale, Bài 28)
   Sources/CIWidgetUI/        ← SwiftUI dùng chung với widget: JobSummaryWidgetView (+ SeenButtonLabel), BuildActivityViews
                                (màn hình khoá, Dynamic Island)
   Sources/CISnapshot/        ← chỉ test dùng (Bài 22): SnapshotImage, PNGCodec, Inflate (DEFLATE), ImageDiff,
@@ -96,8 +97,8 @@ CIAppTests/                  ← unit test cần app đã build (Info.plist, Key
                                snapshot test (ComponentSnapshotTests, ViewSnapshot) và ảnh mẫu (__Snapshots__/)
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
                                chia sẻ, split view (iPad), hiệu ứng chuyển động, Firebase tắt khi UI test,
-                               tóm tắt bằng AI (bản giả), log trực tiếp và tìm trong log, chụp màn hình,
-                               kiểm tra trợ năng
+                               tóm tắt bằng AI (bản giả), log trực tiếp và tìm trong log, bố cục phải sang trái
+                               và ngôn ngữ giả (Bài 28), chụp màn hình, kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
                                Live Activity (ActivityConfiguration, Dynamic Island), control Trung tâm điều khiển
                                (OpenJobsControl, iOS 18), WidgetBundle (@main), PrivacyInfo.xcprivacy riêng của extension
@@ -110,3 +111,15 @@ Gemfile, fastlane/           ← fastlane (Bài 25): lane test, build_unsigned, 
 ## Đa ngôn ngữ
 
 Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `CIApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Dữ liệu từ máy chủ (tên action, log, mô tả tham số) và chữ do mô hình AI sinh ra hiển thị nguyên văn bằng `Text(verbatim:)`. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → CI → Ngôn ngữ**. Widget extension biên dịch chung file `Localizable.xcstrings` này (xem `project.yml`), nên không có catalog riêng. Chuỗi trong các module của `Packages/CIKit` cũng tra trong catalog này (bundle chính của app hay widget); Xcode không tự lấy chúng từ code package, nên chúng được thêm tay với `"extractionState": "manual"` (xem [Chia module](chia-module.md#đa-ngôn-ngữ-trong-module)).
+
+Bài 28 ([Bản địa hoá nâng cao](ban-dia-hoa.md)):
+
+- **Số nhiều**: chuỗi có số dùng `variations` → `plural` trong String Catalog (tiếng Anh `one`/`other`; tiếng Việt
+  chỉ có `other` nên khoá dùng cho mọi số); câu có hai số dùng `substitutions`. Code không đổi, vẫn là
+  `Text("Tính trên \(n) job gần nhất.")`.
+- **Định dạng theo vùng**: ngày giờ, thời lượng, phần trăm, dung lượng dùng `FormatStyle`, không ghép tay. Phần
+  định dạng thành chuỗi nằm trong `LocaleFormat` (module `CIFeatures`), nhận `Locale` làm tham số: View truyền
+  `@Environment(\.locale)`, unit test truyền `Locale` cố định và chạy được trên Windows.
+- **Phải sang trái**: bố cục chỉ dùng `.leading`/`.trailing` nên tự lật; log (chữ của terminal) luôn giữ chiều trái
+  sang phải bằng `.environment(\.layoutDirection, .leftToRight)`.
+- `ci/check-translations.py` kiểm tra mọi nhánh của bản dịch (dạng số nhiều, substitution), có test riêng.

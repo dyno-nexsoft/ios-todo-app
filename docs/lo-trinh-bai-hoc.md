@@ -27,13 +27,13 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 25 | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
 | 26 | Swift Concurrency nâng cao: log trực tiếp bằng `AsyncStream` qua `actor` dùng chung (reentrancy), `withTaskGroup` có giới hạn số task, huỷ task và debounce ô tìm trong log, đồng hồ giả trong test |
 | 27 | Widget tương tác: nút "Đã xem" (`Button(intent:)`, intent chạy trong tiến trình widget, `invalidatableContent`); control "Mở job CI" trong Trung tâm điều khiển (`ControlWidgetButton`, iOS 18, `if #available` trong `WidgetBundle`) |
+| 28 | Bản địa hoá nâng cao: số nhiều trong String Catalog (`variations`, `substitutions`, luật CLDR), định dạng theo `Locale` của View (`LocaleFormat`, test với `Locale` cố định trên Windows), bố cục phải sang trái (RTL), ngôn ngữ giả gấp đôi độ dài; script kiểm tra bản dịch hiểu variations |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
 
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
-| 28 | Bản địa hoá nâng cao | Số nhiều (variations trong String Catalog), định dạng theo vùng, bố cục phải sang trái (RTL), ngôn ngữ giả | ✅ |
 | 29 | Tối ưu theo số đo | Sửa chỗ chậm mà performance test Bài 22 tìm ra (`CIDate.parse`), đo lại trước và sau | ✅ |
 
 ## Làm tiếp, theo thứ tự

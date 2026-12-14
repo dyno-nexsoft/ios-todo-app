@@ -15,6 +15,7 @@ extension BuildOutcome {
 /// Mục "Thống kê" ở cuối tab Máy chủ: tỉ lệ thành công, thời gian trung bình và hai biểu đồ.
 struct BuildStatsSection: View {
     let stats: BuildStats
+    @Environment(\.locale) private var locale
 
     var body: some View {
         Section {
@@ -28,7 +29,7 @@ struct BuildStatsSection: View {
                 }
                 if let average = stats.averageDuration {
                     LabeledContent("Thời gian chạy trung bình") {
-                        Text(verbatim: JobFormat.duration(average))
+                        Text(verbatim: JobFormat.duration(average, locale: locale))
                             .foregroundStyle(Color.secondaryText)
                     }
                 }
@@ -45,9 +46,9 @@ struct BuildStatsSection: View {
         }
     }
 
-    /// "86%" (định dạng theo ngôn ngữ của máy). Chưa có job thành công hay lỗi thì "–".
+    /// "86%" ("86 %" ở vùng Pháp). Chưa có job thành công hay lỗi thì "–".
     private var successRateText: String {
-        stats.successRate.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–"
+        LocaleFormat.percent(stats.successRate, locale: locale)
     }
 }
 
@@ -83,6 +84,7 @@ private struct OutcomeLegend: View {
 private struct DurationChart: View {
     let runs: [BuildStats.Run]
     let average: TimeInterval?
+    @Environment(\.locale) private var locale
 
     /// Chiều cao lớn theo cỡ chữ, để chữ trên trục to ra vẫn còn chỗ cho cột.
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 180
@@ -103,14 +105,14 @@ private struct DurationChart: View {
                         .foregroundStyle(run.outcome.color)
                         // VoiceOver đọc từng cột: "Lần chạy #107, 5 phút, 30 giây, Lỗi"
                         .accessibilityLabel(label(for: run))
-                        .accessibilityValue(Text(verbatim: "\(JobFormat.duration(run.duration)), \(String(localized: run.outcome.state.title))"))
+                        .accessibilityValue(Text(verbatim: "\(JobFormat.duration(run.duration, locale: locale)), \(String(localized: run.outcome.state.title))"))
                 }
                 if let average {
                     RuleMark(y: .value("Trung bình", average / 60))
                         .foregroundStyle(Color.primary)
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                         .accessibilityLabel(Text("Thời gian chạy trung bình"))
-                        .accessibilityValue(Text(verbatim: JobFormat.duration(average)))
+                        .accessibilityValue(Text(verbatim: JobFormat.duration(average, locale: locale)))
                 }
             }
             .chartXAxis {
@@ -149,6 +151,7 @@ private struct DurationChart: View {
 /// Biểu đồ cột xếp chồng: mỗi ngày một cột, chia theo thành công / lỗi / huỷ.
 private struct DailyResultsChart: View {
     let days: [BuildStats.Day]
+    @Environment(\.locale) private var locale
 
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 160
 
@@ -196,12 +199,12 @@ private struct DailyResultsChart: View {
 
     /// Nhãn trục: thứ viết tắt ("Th 2" / "Mon"). 7 ngày liên tiếp nên không bao giờ trùng nhau.
     private func shortName(_ day: BuildStats.Day) -> String {
-        day.date.formatted(.dateTime.weekday(.abbreviated))
+        day.date.formatted(.dateTime.weekday(.abbreviated).locale(locale))
     }
 
     /// Cho VoiceOver: "Thứ Hai, 14 tháng 12".
     private func longName(_ day: BuildStats.Day) -> String {
-        day.date.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        day.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
     }
 }
 

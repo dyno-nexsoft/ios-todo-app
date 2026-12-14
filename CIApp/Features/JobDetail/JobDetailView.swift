@@ -16,6 +16,8 @@ struct JobDetailView: View {
     /// vào Environment thì nhận `nil` thay vì dừng app.
     @Environment(ServerStore.self) private var store: ServerStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Ngày giờ, thời lượng định dạng theo ngôn ngữ và vùng của View (Bài 28, LocaleFormat).
+    @Environment(\.locale) private var locale
     /// Job người dùng vừa tạo trong app (nút Build, "Chạy lại"): rung khi nó chạy xong (Bài 19).
     private let startedHere: Bool
 
@@ -189,16 +191,16 @@ struct JobDetailView: View {
                 row("Máy chạy", value: machine, isIdentifier: true)
             }
             if let createdAt = job.createdAt {
-                row("Tạo lúc", value: createdAt.formatted(date: .abbreviated, time: .shortened))
+                row("Tạo lúc", value: createdAt.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale)))
             }
             if let startedAt = job.startedAt {
-                row("Bắt đầu", value: startedAt.formatted(date: .omitted, time: .standard))
+                row("Bắt đầu", value: startedAt.formatted(Date.FormatStyle(date: .omitted, time: .standard, locale: locale)))
             }
             if let finishedAt = job.finishedAt {
-                row("Kết thúc", value: finishedAt.formatted(date: .omitted, time: .standard))
+                row("Kết thúc", value: finishedAt.formatted(Date.FormatStyle(date: .omitted, time: .standard, locale: locale)))
             }
             if let duration = job.duration() {
-                row("Thời gian chạy", value: JobFormat.duration(duration))
+                row("Thời gian chạy", value: JobFormat.duration(duration, locale: locale))
             }
             if let exitCode = job.exitCode {
                 row("Mã thoát", value: String(exitCode))

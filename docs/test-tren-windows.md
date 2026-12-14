@@ -52,7 +52,7 @@ swift test --package-path Packages/CIKit --filter BuildFormTests
 Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing); build
 sạch sau đó khoảng 30–40 giây; khi chỉ sửa vài file, cả build lẫn test xong trong khoảng 5–20 giây.
 Mỗi target test in một dòng kết quả, ví dụ `Test run with 278 tests in 61 suites passed`; cộng lại cả
-6 target Swift Testing là 380 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+6 target Swift Testing là 395 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
 riêng dòng `Executed 4 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
 chỉ cần kiểm tra nhanh:
 
@@ -70,11 +70,13 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `CINetworkingTests/NetworkingTests.swift`: địa chỉ máy chủ, decode JSON, dấu vân tay | ✅ | ✅ |
 | `CINetworkingTests/HTTPCIClientTests.swift`: HTTPCIClient thật qua `URLProtocol` giả | ✅ | ✅ |
 | `CIFeaturesTests/FeatureTests.swift`: form build, định dạng, gộp trang job, ViewModel + máy chủ demo | ✅ | ✅ |
+| `CIFeaturesTests/LocaleFormatTests.swift`: định dạng theo vùng (Bài 28) với `Locale` cố định (vi_VN, en_US, fr_FR, ar_EG), lịch và múi giờ cố định: thời lượng, phần trăm, giờ lưu offline, "25 phút trước", dung lượng. So chịu được khác biệt nhỏ giữa Foundation trên Windows/Linux và Apple (xem [Bản địa hoá nâng cao](ban-dia-hoa.md#foundation-trên-windowslinux-khác-apple-một-chút)) | ✅ | ✅ |
 | `CIFeaturesTests/DeepLinkRoutingTests.swift`: deep link mở đúng tab và job (`AppRouter`), theo dõi job xong (`JobWatcher`) | ✅ | ✅ |
 | `CIFeaturesTests/JobSummaryTests.swift`: bản tóm tắt job cho widget, kho App Group | ✅ | ✅ |
 | `CIFeaturesTests/WidgetTests.swift`: gửi bản tóm tắt cho widget, logic App Intents | ✅ | ✅ |
 | `CIAppTests/AppShellTests.swift`: giao diện sáng/tối, phiên bản app, ServerStore, Keychain, widget extension được nhúng | ❌ | ✅ |
-| `CIAppTests/LocalizationTests.swift`: bản dịch tiếng Anh trong String Catalog | ❌ | ✅ |
+| `CIAppTests/LocalizationTests.swift`: bản dịch tiếng Anh trong String Catalog, chọn đúng dạng số nhiều (Bài 28) | ❌ | ✅ |
+| `ci/test-check-translations.py`: script kiểm tra bản dịch (Python, không phải Swift): `python ci/test-check-translations.py` | ✅ | (Linux, nếu lint.yml gọi) |
 | `CIAppTests/WidgetSnapshotTests.swift`: vẽ widget thành ảnh 19, 20 bằng `ImageRenderer` (SwiftUI) | ❌ | ✅ |
 | `CIFeaturesTests/TipTests.swift`: logic mục Ủng hộ tác giả (xếp gói, thông báo sau khi mua) | ✅ | ✅ |
 | `CIAppTests/TipStoreKitTests.swift`: tải gói và mua với cửa hàng giả (StoreKitTest) | ❌ | ✅ |

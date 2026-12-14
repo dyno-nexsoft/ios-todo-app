@@ -46,6 +46,8 @@ struct LiveLogSection: View {
                                 .id(line.offset)
                         }
                     }
+                    // Log luôn trái sang phải, kể cả giao diện RTL (xem LogView)
+                    .environment(\.layoutDirection, .leftToRight)
                     .accessibilityIdentifier(AccessibilityID.liveLogText)
                 }
                 .frame(height: height)
