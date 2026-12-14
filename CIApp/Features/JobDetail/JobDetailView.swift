@@ -69,7 +69,9 @@ struct JobDetailView: View {
                 }
             }
         }
-        .navigationTitle(job.titleText)
+        // Tiêu đề ngắn: thanh điều hướng có nút ở hai bên, tên dài như "Build ứng dụng" bị cắt
+        // khi chữ lớn (audit báo "Text clipped"). Tên đầy đủ nằm trong thẻ đầu trang.
+        .navigationTitle(shortTitle)
         .hidesTabBarDuringAudit()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { actionsMenu }
@@ -91,6 +93,15 @@ struct JobDetailView: View {
         }
     }
 
+    /// "#107", hoặc tên job khi máy chủ không trả số lần chạy.
+    private var shortTitle: Text {
+        if let runNumber = job.runNumber {
+            Text(verbatim: "#\(runNumber)")
+        } else {
+            job.titleText
+        }
+    }
+
     // MARK: - Các phần của màn hình
 
     /// Thẻ đầu trang: icon lớn, trạng thái, số lần chạy.
@@ -107,6 +118,8 @@ struct JobDetailView: View {
                         .font(.title2.bold())
                         .foregroundStyle(job.state.color)
                         .accessibilityIdentifier("jobState")
+                    job.titleText
+                        .font(.headline)
                     if let runNumber = job.runNumber {
                         Text("Lần chạy #\(runNumber)")
                             .foregroundStyle(Color.secondaryText)
