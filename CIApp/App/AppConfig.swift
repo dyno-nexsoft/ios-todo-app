@@ -29,4 +29,13 @@ enum AppConfig {
         static let log: Duration = .seconds(2)
         static let status: Duration = .seconds(5)
     }
+
+    /// Mục "Thống kê" của tab Máy chủ (Bài 16).
+    enum Stats {
+        /// Tính trên bao nhiêu job gần nhất (một lần gọi `CIAPI.jobs`).
+        static let jobCount = 100
+        /// Tab Máy chủ tự làm mới mỗi 5 giây, nhưng thống kê thì 1 phút mới tải lại một lần:
+        /// 100 job mỗi 5 giây là quá nặng cho máy chủ, mà biểu đồ cũng ít khi đổi nhanh như vậy.
+        static let refreshInterval: TimeInterval = 60
+    }
 }

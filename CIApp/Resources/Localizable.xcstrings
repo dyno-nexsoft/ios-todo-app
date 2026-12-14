@@ -221,6 +221,16 @@
         }
       }
     },
+    "Chưa có job nào chạy xong.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No finished jobs yet."
+          }
+        }
+      }
+    },
     "Chưa cập nhật. Mở app CI để xem trạng thái mới.": {
       "localizations": {
         "en": {
@@ -881,6 +891,16 @@
         }
       }
     },
+    "Kết quả theo ngày": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Results by day"
+          }
+        }
+      }
+    },
     "Kết thúc": {
       "localizations": {
         "en": {
@@ -987,6 +1007,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save to Keychain"
+          }
+        }
+      }
+    },
+    "Lần chạy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run"
           }
         }
       }
@@ -1191,6 +1221,16 @@
         }
       }
     },
+    "Mỗi cột là một job đã xong, vạch đứt là thời gian trung bình.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each bar is a finished job; the dashed line is the average duration."
+          }
+        }
+      }
+    },
     "Mở Cài đặt": {
       "localizations": {
         "en": {
@@ -1271,6 +1311,16 @@
         }
       }
     },
+    "Ngày": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        }
+      }
+    },
     "Ngôn ngữ": {
       "localizations": {
         "en": {
@@ -1341,6 +1391,16 @@
         }
       }
     },
+    "Phút": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes"
+          }
+        }
+      }
+    },
     "Quá thời gian": {
       "localizations": {
         "en": {
@@ -1391,12 +1451,32 @@
         }
       }
     },
+    "Số job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jobs"
+          }
+        }
+      }
+    },
     "Số job đang chạy, đang chờ và job lỗi gần nhất.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Running and queued jobs, and the latest failed job."
+          }
+        }
+      }
+    },
+    "Số job: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jobs: %lld"
           }
         }
       }
@@ -1491,12 +1571,42 @@
         }
       }
     },
+    "Thống kê": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics"
+          }
+        }
+      }
+    },
     "Thời gian chạy": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Duration"
+          }
+        }
+      }
+    },
+    "Thời gian chạy (phút)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration (minutes)"
+          }
+        }
+      }
+    },
+    "Thời gian chạy trung bình": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average duration"
           }
         }
       }
@@ -1541,6 +1651,16 @@
         }
       }
     },
+    "Trung bình": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average"
+          }
+        }
+      }
+    },
     "Tuỳ chọn": {
       "localizations": {
         "en": {
@@ -1557,6 +1677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host name"
+          }
+        }
+      }
+    },
+    "Tính trên %lld job gần nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on the latest %lld jobs."
           }
         }
       }
@@ -1587,6 +1717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "All"
+          }
+        }
+      }
+    },
+    "Tỉ lệ thành công": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Success rate"
           }
         }
       }

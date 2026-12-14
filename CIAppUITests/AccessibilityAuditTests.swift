@@ -61,6 +61,19 @@ final class AccessibilityAuditTests: UITestCase {
         }
     }
 
+    /// Mục "Thống kê" ở cuối tab Máy chủ (Bài 16, biểu đồ Swift Charts). Audit chỉ kiểm phần đang
+    /// hiện trên màn hình, nên phải cuộn xuống cho biểu đồ hiện ra rồi mới kiểm.
+    @MainActor
+    func testAuditStatsCharts() throws {
+        let app = launchApp([LaunchArgument.demo, LaunchArgument.hideTabBar,
+                             LaunchArgument.tab, AppTab.status.rawValue])
+        XCTAssertTrue(element(containing: "Đang chạy (", in: app).waitForExistence(timeout: 10),
+                      "Màn Máy chủ chưa hiện ra")
+        scrollTo(AccessibilityID.durationChart, in: app)
+        scrollTo(AccessibilityID.dailyChart, in: app)
+        try audit(app, screen: "Thống kê")
+    }
+
     /// Chạy audit. Closure trả về `true` nghĩa là "bỏ qua lỗi này".
     /// Chỉ bỏ qua lỗi nằm trong control của hệ thống (thanh tab, segmented control),
     /// vì app không sửa được chúng. Mọi lỗi khác làm test đỏ.

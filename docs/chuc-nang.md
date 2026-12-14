@@ -10,11 +10,14 @@
 | | Huỷ, chạy lại, chạy ngay (bỏ qua hàng đợi) | `POST /jobs/{id}/cancel`, `retry`, `promote` | ✓ |
 | **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
 | **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
+| | Thống kê: tỉ lệ thành công, thời gian chạy trung bình, biểu đồ thời gian chạy 10 job gần nhất và kết quả theo ngày (7 ngày) | `GET /jobs?limit=100` | |
 | **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, bật Live Activity khi build, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app), dung lượng và nút xoá dữ liệu offline | | |
 
 Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md).
 
 Khoá app bằng Face ID (rời app thì che nội dung, mở lại phải xác thực): xem [Khoá app bằng Face ID](khoa-app-face-id.md).
+
+Mục **Thống kê** ở cuối tab Máy chủ vẽ bằng Swift Charts, tính từ 100 job gần nhất và tải lại mỗi phút: xem [Biểu đồ bằng Swift Charts](swift-charts.md).
 
 Danh sách job và log đã xem được lưu trên iPhone bằng SwiftData, mỗi máy chủ một kho riêng. Mất mạng thì app hiện bản đã lưu kèm dòng "Đang xem dữ liệu lưu lúc …". Ngắt kết nối hay đổi máy chủ thì dữ liệu của máy chủ cũ bị xoá: xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 
