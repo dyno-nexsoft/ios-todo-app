@@ -17,6 +17,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **Lưu offline**: ViewModel nhận `OfflineCache` (bộ nhớ của máy chủ đang kết nối) giống như nhận `any CIAPI`. View không gọi SwiftData; model `@Model` chỉ dùng trên main actor trong `SwiftDataOfflineStore` rồi đổi sang struct `Job` khi trả ra. Xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 - **Biểu đồ**: số liệu thống kê (nhóm theo ngày, trung bình, tỉ lệ) tính trong struct thuần `BuildStats`, View chỉ vẽ bằng Swift Charts. Xem [Biểu đồ bằng Swift Charts](swift-charts.md).
 - **Tìm kiếm và lọc**: ViewModel giữ chữ tìm kiếm và bộ lọc, `visibleJobs` lọc danh sách đã tải bằng hàm thuần `JobSearch.filter` (không import SwiftUI, test được trên Windows). Tên dễ đọc của job được dịch bằng `LocalizedStringResource` nên View truyền vào ViewModel dưới dạng closure. Chia sẻ log: `LogExport` (thuần) + `LogExport+Transferable` (CoreTransferable). Xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
+- **iPhone và iPad**: tab Job dùng `NavigationStack` khi màn hình hẹp và `NavigationSplitView` khi rộng (`horizontalSizeClass`). Cả hai đọc và ghi cùng `AppRouter.jobsPath`; job đang chọn ở cột trái là `AppRouter.selectedJobID`, chạm vào dòng gọi `AppRouter.selectJob` (logic thuần, test được trên Windows). Deep link, thông báo, Live Activity không cần biết đang ở kiểu nào. Xem [Giao diện iPad](ipad.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -32,7 +33,8 @@ Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 Config/Products.storekit     ← cửa hàng giả của StoreKit (3 gói ủng hộ) cho Simulator và test
 CIApp/
   App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
-                               AppRouter (tab và màn hình đang mở),
+                               AppRouter (tab, màn hình đang mở, job đang chọn trên iPad),
+                               ReadableWidth (độ rộng nội dung dễ đọc trên iPad),
                                AppConfig (tên Keychain, URL, thời gian làm mới…)
   Shared/                    ← dùng chung với UI test: LaunchArgument, AccessibilityID, AppTab, DeepLink, TipProduct
   Networking/                ← CIAPI, HTTPCIClient, TrustDelegate, KeychainStore, JSONValue, CIDate…
@@ -54,11 +56,12 @@ CIApp/
                                Jobs (+ JobSearch: tìm kiếm, lọc), JobDetail (+ Log, LogExport: file log
                                để chia sẻ), Build, Status (+ thống kê: BuildStats, BuildStatsSection),
                                Settings
-  DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
+  DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader,
+                               ReadableContentWidth (thu nội dung vào giữa trên iPad)
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
-                               chia sẻ, chụp màn hình, kiểm tra trợ năng
+                               chia sẻ, split view (iPad), chụp màn hình, kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
                                Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main)
 Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux

@@ -18,40 +18,119 @@ struct JobsView: View {
     /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.
     @Environment(AppRouter.self) private var router
 
+    /// Chiều ngang đang có: `.regular` = màn hình rộng (iPad toàn màn hình, dọc hay ngang),
+    /// `.compact` = hẹp (iPhone, iPad chia đôi màn hình với cửa sổ hẹp). Xem docs/ipad.md.
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Cột danh sách trên iPad đang hiện hay ẩn. Bắt đầu bằng `.all`: hiện cả hai cột, kể cả khi
+    /// iPad dựng dọc (mặc định `.automatic` giấu danh sách, chỉ còn "Chọn một job" trống trơn).
+    /// Người dùng bấm nút ẩn/hiện cột ở góc trên thì SwiftUI tự ghi giá trị mới vào đây.
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
+
+    /// Màn hình rộng: danh sách bên trái, chi tiết bên phải (Bài 18).
+    private var usesSplitView: Bool {
+        horizontalSizeClass == .regular || AppEnvironment.forcesSplitView
+    }
+
     var body: some View {
+        // Cả hai cách đều đọc và ghi cùng `router.jobsPath`: đổi cỡ cửa sổ iPad (rộng ↔ hẹp) vẫn
+        // mở đúng job đang xem. `model` là @State của JobsView nên danh sách đã tải được giữ nguyên.
+        if usesSplitView {
+            splitView
+        } else {
+            stackView
+        }
+    }
+
+    // MARK: - Màn hình hẹp (iPhone): NavigationStack
+
+    private var stackView: some View {
         @Bindable var router = router
         // NavigationStack(path:): ngăn xếp màn hình là mảng `router.jobsPath`. Chạm vào dòng thì
         // SwiftUI thêm phần tử vào mảng; deep link gán thẳng mảng mới (AppRouter.open).
-        NavigationStack(path: $router.jobsPath) {
-            List {
-                if let savedAt = model.cachedAt, let message = model.errorMessage {
-                    // Không tải được bản mới nhưng có danh sách đã lưu (Bài 15)
-                    OfflineBanner(savedAt: savedAt, message: message) {
-                        Task { await model.load() }
-                    }
-                } else if let message = model.errorMessage {
-                    ErrorRow(message: message) {
-                        Task { await model.load() }
-                    }
+        return NavigationStack(path: $router.jobsPath) {
+            jobList(inSplitView: false)
+                .navigationDestination(for: AppRouter.JobsRoute.self) { route in
+                    destination(for: route)
                 }
+        }
+    }
 
-                // `visibleJobs`: danh sách đã tải, lọc theo ô tìm kiếm và bộ lọc trạng thái (Bài 17)
-                ForEach(model.visibleJobs) { job in
-                    // NavigationLink(value:): chạm vào thì đẩy màn hình ứng với giá trị này
-                    // (khai báo ở .navigationDestination bên dưới).
-                    NavigationLink(value: AppRouter.JobsRoute.job(job)) {
-                        JobRow(job: job)
-                    }
-                    .accessibilityIdentifier(AccessibilityID.job(job.id))
-                    // .task chạy khi dòng xuất hiện trên màn hình → gần cuối danh sách thì tải thêm
-                    .task { await model.loadMoreIfNeeded(after: job) }
-                }
+    // MARK: - Màn hình rộng (iPad): NavigationSplitView
 
-                if model.isLoadingMore {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                }
+    /// Hai cột: danh sách job (sidebar) và chi tiết job (detail).
+    ///
+    /// `preferredCompactColumn` (iOS 17) chỉ có tác dụng khi split view thu lại thành một ngăn xếp
+    /// (iPhone, hoặc UI test mở với `LaunchArgument.splitView`): chọn cột nằm trên cùng.
+    private var splitView: some View {
+        NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: compactColumn) {
+            jobList(inSplitView: true)
+                // Đủ rộng cho tên job, số job và dòng log cuối; phần còn lại dành cho chi tiết
+                .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 460)
+        } detail: {
+            detailColumn
+        }
+        // `.balanced`: iPad dựng dọc vẫn đặt hai cột cạnh nhau, không cho danh sách đè lên chi tiết
+        .navigationSplitViewStyle(.balanced)
+    }
+
+    /// Dòng đang chọn ở cột trái = job cuối của `router.jobsPath` (xem AppRouter.selectedJobID).
+    /// Chạm vào dòng: List ghi id vào đây, router đổi `jobsPath`, cột phải đổi theo.
+    private var selection: Binding<String?> {
+        Binding(
+            get: { router.selectedJobID },
+            set: { router.selectJob(id: $0, in: model.jobs) })
+    }
+
+    /// Cột nằm trên cùng khi split view thu lại: có job đang mở thì chi tiết, không thì danh sách.
+    /// Bấm "Quay lại" thì SwiftUI ghi `.sidebar`: bỏ chọn job, nếu không lần đọc sau lại ra `.detail`.
+    private var compactColumn: Binding<NavigationSplitViewColumn> {
+        Binding(
+            get: { router.jobsPath.isEmpty ? NavigationSplitViewColumn.sidebar : NavigationSplitViewColumn.detail },
+            set: { column in
+                if column == .sidebar { router.resetJobs() }
+            })
+    }
+
+    /// Cột phải: chi tiết job đang chọn, hoặc lời nhắc chọn job.
+    private var detailColumn: some View {
+        // NavigationStack riêng cho cột phải: "Xem log", job vừa chạy lại được đẩy vào TRONG cột này,
+        // danh sách bên trái vẫn đứng yên.
+        NavigationStack {
+            if let route = router.jobsPath.last {
+                destination(for: route)
+                    .readableContentWidth()
+            } else {
+                ContentUnavailableView(
+                    "Chọn một job",
+                    systemImage: "list.bullet.rectangle",
+                    description: Text("Chọn một job trong danh sách để xem chi tiết."))
+                    .accessibilityIdentifier(AccessibilityID.noJobSelected)
             }
+        }
+        // Chọn job khác → ngăn xếp MỚI: màn log của job cũ đóng lại, và JobDetailView được tạo lại
+        // với job mới (@State chỉ nhận giá trị ban đầu một lần, cùng một View thì vẫn giữ job cũ).
+        .id(router.selectedJobID)
+    }
+
+    // MARK: - Phần dùng chung
+
+    /// Danh sách job với ô tìm kiếm, nút lọc, kéo để làm mới, tự làm mới định kỳ.
+    /// - Parameter inSplitView: cột trái của split view (dòng chọn được, tô sáng job đang mở).
+    @ViewBuilder
+    private func jobList(inSplitView: Bool) -> some View {
+        if inSplitView {
+            // List(selection:): dòng là NavigationLink(value: id) cùng kiểu với `selection`, nên chạm vào
+            // dòng thì List ghi id vào `selection` (cách Apple dùng trong tài liệu NavigationSplitView).
+            styled(List(selection: selection) { listContent(inSplitView: true) })
+        } else {
+            styled(List { listContent(inSplitView: false) })
+        }
+    }
+
+    /// Tiêu đề, ô tìm kiếm, nút lọc, màn trống, làm mới: giống nhau ở cả hai kiểu danh sách.
+    private func styled(_ list: some View) -> some View {
+        list
             .navigationTitle("Job")
             // Ô tìm kiếm (Bài 17). `.navigationBarDrawer(displayMode: .always)`: luôn hiện dưới tiêu đề,
             // không ẩn khi cuộn, và nằm ở đầu màn hình cả trên iOS 26 (mặc định iOS 26 có thể đưa ô
@@ -60,14 +139,6 @@ struct JobsView: View {
                         placement: .navigationBarDrawer(displayMode: .always),
                         prompt: Text("Tên job, số job, nhánh"))
             .hidesTabBarDuringAudit()
-            .navigationDestination(for: AppRouter.JobsRoute.self) { route in
-                switch route {
-                case .job(let job):
-                    JobDetailView(api: api, job: job)
-                case .jobID(let id):
-                    JobLoaderView(api: api, jobID: id)
-                }
-            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     filterMenu
@@ -85,6 +156,59 @@ struct JobsView: View {
                     await model.refreshHead()
                 }
             }
+    }
+
+    @ViewBuilder
+    private func listContent(inSplitView: Bool) -> some View {
+        if let savedAt = model.cachedAt, let message = model.errorMessage {
+            // Không tải được bản mới nhưng có danh sách đã lưu (Bài 15)
+            OfflineBanner(savedAt: savedAt, message: message) {
+                Task { await model.load() }
+            }
+        } else if let message = model.errorMessage {
+            ErrorRow(message: message) {
+                Task { await model.load() }
+            }
+        }
+
+        // `visibleJobs`: danh sách đã tải, lọc theo ô tìm kiếm và bộ lọc trạng thái (Bài 17)
+        ForEach(model.visibleJobs) { job in
+            jobLink(job, inSplitView: inSplitView)
+                .accessibilityIdentifier(AccessibilityID.job(job.id))
+                // .task chạy khi dòng xuất hiện trên màn hình → gần cuối danh sách thì tải thêm
+                .task { await model.loadMoreIfNeeded(after: job) }
+        }
+
+        if model.isLoadingMore {
+            ProgressView()
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    @ViewBuilder
+    private func jobLink(_ job: Job, inSplitView: Bool) -> some View {
+        if inSplitView {
+            // Giá trị là id: List(selection:) ghi id này vào `selection`
+            NavigationLink(value: job.id) {
+                JobRow(job: job)
+            }
+        } else {
+            // NavigationLink(value:): chạm vào thì đẩy màn hình ứng với giá trị này
+            // (khai báo ở .navigationDestination trong `stackView`).
+            NavigationLink(value: AppRouter.JobsRoute.job(job)) {
+                JobRow(job: job)
+            }
+        }
+    }
+
+    /// Màn chi tiết của một route: có sẵn dữ liệu job, hoặc mới có id (deep link, thông báo).
+    @ViewBuilder
+    private func destination(for route: AppRouter.JobsRoute) -> some View {
+        switch route {
+        case .job(let job):
+            JobDetailView(api: api, job: job)
+        case .jobID(let id):
+            JobLoaderView(api: api, jobID: id)
         }
     }
 

@@ -9,6 +9,11 @@ enum AppEnvironment {
     /// (control của hệ thống) để audit chỉ đo nội dung của app.
     static let hidesTabBar = isUITesting && ProcessInfo.processInfo.arguments.contains(LaunchArgument.hideTabBar)
 
+    /// Tab Job luôn dùng split view, kể cả trên màn hình hẹp (`LaunchArgument.splitView`, Bài 18).
+    /// Trên iPhone, `NavigationSplitView` tự thu lại thành một ngăn xếp: giao diện giống NavigationStack
+    /// nhưng chạy qua đúng code chọn job, cột chi tiết, deep link của iPad.
+    static let forcesSplitView = isUITesting && ProcessInfo.processInfo.arguments.contains(LaunchArgument.splitView)
+
     /// Tab mở sẵn khi khởi động (`LaunchArgument.tab`). Tham số dạng "-khoá giá trị" được iOS
     /// tự đưa vào UserDefaults, nên đọc bằng `UserDefaults.standard`.
     static var initialTab: AppTab {

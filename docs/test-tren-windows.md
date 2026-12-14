@@ -58,6 +58,8 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `OfflineSwiftDataTests.swift`: cùng các bài kiểm tra với bản SwiftData (container trong RAM) | ❌ | ✅ |
 | `BuildStatsTests.swift`: số liệu biểu đồ thống kê (nhóm theo ngày, trung bình, tỉ lệ), ViewModel tải lại mỗi phút | ✅ | ✅ |
 | `JobSearchTests.swift`: tìm kiếm không dấu, lọc theo trạng thái, ViewModel khi mất mạng, tên và nội dung file log | ✅ | ✅ |
+| `SplitViewTests.swift`: chọn job trong split view của iPad, deep link chọn đúng job, độ rộng nội dung dễ đọc | ✅ | ✅ |
+| `IPadInfoPlistTests.swift`: Info.plist của app đã build khai báo iPad và 4 hướng xoay | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,
@@ -74,8 +76,10 @@ CoreTransferable, cùng `LocalizedStringResource`. Simulator iOS cũng chỉ có
 - Vài phần logic đã được tách khỏi file giao diện để biên dịch được trên Windows:
   `LogViewModel.swift`, `StatusViewModel.swift`, `JobFormat.swift`, `JobState+Title.swift`,
   `TrustDelegate+Fingerprint.swift`, `BuildStats.swift` (số liệu của biểu đồ, Bài 16), `JobSearch.swift`
-  (tìm kiếm, tách khỏi `JobsView`) và `LogExport.swift` (phần `Transferable` nằm riêng ở
-  `LogExport+Transferable.swift`).
+  (tìm kiếm, tách khỏi `JobsView`), `LogExport.swift` (phần `Transferable` nằm riêng ở
+  `LogExport+Transferable.swift`) và `ReadableWidth.swift` (lề của nội dung trên iPad, phần SwiftUI nằm ở
+  `DesignSystem/Components/ReadableContentWidth.swift`). Logic chọn job của split view (Bài 18) nằm
+  trong `AppRouter.swift`.
 
 Thêm file Swift mới vào `CIApp/`: `swift build` sẽ cảnh báo file chưa được xếp loại. File logic
 (chỉ dùng Foundation/Observation) thêm vào `sources`, file dùng SwiftUI/UIKit/Security thêm vào

@@ -8,7 +8,9 @@ import Observation
 /// đó chuyển lên đây: đổi `selectedTab` hay `jobsPath` là giao diện đổi theo.
 ///
 /// - `TabView(selection: $router.selectedTab)` trong RootView
-/// - `NavigationStack(path: $router.jobsPath)` trong JobsView
+/// - `NavigationStack(path: $router.jobsPath)` trong JobsView (iPhone)
+/// - `NavigationSplitView` trong JobsView (iPad, Bài 18): job đang chọn là `selectedJobID`, đọc từ
+///   cùng `jobsPath`, nên deep link, thông báo, Live Activity mở job giống hệt trên iPhone.
 ///
 /// Không import SwiftUI: logic thuần, unit test chạy được cả bằng `swift test` trên Windows.
 @MainActor
@@ -20,6 +22,14 @@ final class AppRouter {
         case job(Job)
         /// Mở từ deep link hoặc thông báo: mới có id, màn hình tự tải job (JobLoaderView).
         case jobID(String)
+
+        /// Id của job mà màn hình này hiện, dù đã có dữ liệu hay mới có id.
+        var jobID: String {
+            switch self {
+            case .job(let job): job.id
+            case .jobID(let id): id
+            }
+        }
     }
 
     var selectedTab: AppTab
@@ -54,5 +64,35 @@ final class AppRouter {
     /// Đổi máy chủ: các màn đang mở thuộc máy chủ cũ, quay về danh sách.
     func resetJobs() {
         jobsPath = []
+    }
+
+    // MARK: - Chọn job trong split view (Bài 18)
+
+    /// Job đang mở (màn cuối của ngăn xếp), `nil` = chưa mở job nào.
+    ///
+    /// Trên iPad, cột trái tô sáng dòng có id này và cột phải hiện chi tiết của nó. Đọc từ `jobsPath`
+    /// chứ không giữ riêng một biến: chỉ có MỘT nguồn sự thật, nên chia đôi màn hình iPad (cửa sổ hẹp
+    /// lại thành iPhone và ngược lại) vẫn mở đúng job đang xem.
+    var selectedJobID: String? {
+        jobsPath.last?.jobID
+    }
+
+    /// Người dùng chọn (hoặc bỏ chọn) một job ở cột trái của split view.
+    /// - Parameters:
+    ///   - id: job vừa chọn, `nil` = bỏ chọn (cột phải hiện "Chọn một job").
+    ///   - jobs: danh sách đang có. Job nằm trong đó thì mở thẳng bằng dữ liệu sẵn có (`.job`),
+    ///     không thì màn chi tiết tự tải theo id (`.jobID`), như khi mở từ deep link.
+    func selectJob(id: String?, in jobs: [Job]) {
+        guard let id else {
+            jobsPath = []
+            return
+        }
+        // Chọn lại đúng job đang mở: giữ nguyên, để màn chi tiết không bị dựng lại từ đầu.
+        guard id != selectedJobID else { return }
+        if let job = jobs.first(where: { $0.id == id }) {
+            jobsPath = [.job(job)]
+        } else {
+            jobsPath = [.jobID(id)]
+        }
     }
 }

@@ -32,11 +32,16 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: CI
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # iPhone: chỉ dựng dọc (khoá UISupportedInterfaceOrientations).
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        # iPad (Bài 18): cả bốn hướng, ghi vào khoá riêng UISupportedInterfaceOrientations~ipad mà iPad
+        # đọc thay cho khoá trên. Đủ bốn hướng thì iPad mới cho chia đôi màn hình (Split View, Slide Over).
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1"
+        # 1 = iPhone, 2 = iPad (Bài 18). Trước đó chỉ "1": trên iPad app chạy ở khung iPhone phóng to.
+        TARGETED_DEVICE_FAMILY: "1,2"
         # App Group dùng chung với widget (Bài 11). File viết tay, không dùng khoá `entitlements:`
         # của XcodeGen: khoá đó sinh file lúc chạy xcodegen, mà job test trên CI không chạy xcodegen.
         CODE_SIGN_ENTITLEMENTS: Config/CIApp.entitlements
@@ -65,7 +70,9 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: CI
         CODE_SIGN_ENTITLEMENTS: Config/CIAppWidget.entitlements
-        TARGETED_DEVICE_FAMILY: "1"
+        # Cùng họ thiết bị với app: widget cũng thêm được lên màn hình chính của iPad.
+        # (Live Activity thì iPad không có: ActivityKit chỉ chạy trên iPhone.)
+        TARGETED_DEVICE_FAMILY: "1,2"
         # Extension không cài riêng mà đi theo app khi archive (như mẫu Widget Extension của Xcode).
         SKIP_INSTALL: YES
 

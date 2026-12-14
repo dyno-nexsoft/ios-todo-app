@@ -57,6 +57,8 @@ struct BuildView: View {
                     }
                 }
             }
+            // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
+            .readableContentWidth()
             .overlay {
                 if model.isLoadingForm {
                     ProgressView("Đang tải form…")

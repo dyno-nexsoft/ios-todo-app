@@ -49,6 +49,8 @@ struct StatusView: View {
                     BuildStatsSection(stats: stats)
                 }
             }
+            // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
+            .readableContentWidth()
             .overlay {
                 if model.health == nil, model.status == nil, model.errorMessage == nil {
                     ProgressView("Đang tải…")
