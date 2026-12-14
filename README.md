@@ -110,12 +110,15 @@ Vào tab **Actions**, chọn một run, kéo xuống phần **Artifacts**:
 - `ui-flow-video`: video toàn bộ quá trình UI test
 - `CIApp-unsigned-ipa`: file để cài lên iPhone thật. **Chỉ lấy từ run xanh**: file .ipa được build song song với test, nên run có test đỏ vẫn có file này.
 
+Cách dễ hơn để lấy file .ipa: mỗi lần merge vào `main` mà test xanh, CI tự tạo một bản trong tab **Releases** của repo, kèm file `CIApp-unsigned.ipa`. Link tải bản mới nhất luôn là:
+https://github.com/dyno-nexsoft/ios-todo-app/releases/latest/download/CIApp-unsigned.ipa
+
 ## Cài lên iPhone thật (Apple ID miễn phí, trên Windows)
 
 1. Cài **iTunes** và **iCloud** bản tải từ website Apple (không dùng bản Microsoft Store).
 2. Cài **Sideloadly** (sideloadly.io).
 3. Cắm iPhone vào máy tính bằng cáp, bấm **Tin cậy** trên iPhone.
-4. Tải artifact `CIApp-unsigned-ipa`, giải nén ra `CIApp-unsigned.ipa`, rồi kéo file vào Sideloadly.
+4. Tải `CIApp-unsigned.ipa` ở tab **Releases** (bản mới nhất, xem link ở mục trên), rồi kéo file vào Sideloadly. Không cần giải nén.
 5. Nhập Apple ID và bấm **Start**. Nên dùng một Apple ID phụ.
 6. Trên iPhone:
    - Vào **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên rồi khởi động lại máy.
