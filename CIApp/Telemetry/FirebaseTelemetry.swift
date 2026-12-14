@@ -9,6 +9,9 @@
 // Điều kiện để an toàn: KHÔNG kiểu nào của Firebase nằm trong thuộc tính lưu trữ hay chữ ký hàm của
 // file này, chỉ dùng bên trong thân hàm. Swift sẽ cảnh báo "using '@_implementationOnly' without
 // enabling library evolution": cảnh báo đó nói về trường hợp vi phạm điều kiện trên.
+//
+// File này cố ý KHÔNG import SwiftUI: SwiftUI có nhiều tên kiểu phổ biến (`Transaction`, `Animation`,
+// `Text`…), import chung với framework khác dễ bị trùng tên. Kiểu nào có thể trùng thì ghi rõ module.
 @_implementationOnly import FirebaseAnalytics
 @_implementationOnly import FirebaseCore
 @_implementationOnly import FirebaseCrashlytics
@@ -23,7 +26,8 @@ enum FirebaseTelemetry {
     static let configFileName = "GoogleService-Info"
 
     /// Log của app (xem bằng Console.app hoặc `log show` trên Simulator). Chỉ ghi bật hay tắt, không ghi khoá.
-    private static let log = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "firebase")
+    /// Ghi rõ `os.Logger`: file này import cả các module Firebase, tránh trùng tên kiểu giữa các framework.
+    private static let log = os.Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "firebase")
 
     /// Dịch vụ đã khởi động. Gọi MỘT lần trong `CIApp.init()`, trước khi dựng giao diện.
     @MainActor
