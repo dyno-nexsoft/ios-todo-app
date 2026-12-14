@@ -77,15 +77,12 @@ let package = Package(
                 "CIApp/Shared",
                 // Thay thế những phần chỉ có trên nền tảng Apple (xem chú thích trong từng file).
                 "SwiftPMShims",
-            ]
-        ),
+            ]),
         .testTarget(
             name: "CIAppTests",
             dependencies: ["CIApp"],
             path: "CIAppTests",
             // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app) và
             // LocalizationTests (String Catalog build vào app). File test mới tự được chạy ở đây.
-            exclude: ["AppShellTests.swift", "LocalizationTests.swift"]
-        ),
-    ]
-)
+            exclude: ["AppShellTests.swift", "LocalizationTests.swift"]),
+    ])

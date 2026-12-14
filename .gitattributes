@@ -1,0 +1,8 @@
+# Mọi file văn bản dùng xuống dòng LF, kể cả khi checkout trên Windows.
+# SwiftLint/SwiftFormat bản Windows đọc lệch vị trí khi file dùng CRLF và có chữ tiếng Việt,
+# và CI (macOS, Linux) vốn dùng LF: thống nhất một kiểu thì kết quả trên máy và trên CI giống nhau.
+* text=auto eol=lf
+
+*.png binary
+*.ipa binary
+*.pbxproj text eol=lf

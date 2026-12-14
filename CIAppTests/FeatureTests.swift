@@ -23,7 +23,7 @@ struct BuildFormTests {
     }
 
     @Test func prefillsDefaultsAndExamples() throws {
-        let values = BuildFormValues(fields: try demoFields())
+        let values = try BuildFormValues(fields: demoFields())
         #expect(values.text["branch"] == "main")              // từ "example"
         #expect(values.text["platform"] == "All platforms")   // từ "default"
         #expect(values.text["release_notes"] == "")
@@ -181,7 +181,7 @@ struct ViewModelTests {
 
     @Test func retryCreatesNewQueuedJob() async throws {
         let server = DemoCIServer()
-        let model = JobDetailViewModel(api: server, job: try await server.job(id: "j-demo-107"))
+        let model = try await JobDetailViewModel(api: server, job: server.job(id: "j-demo-107"))
 
         await model.perform(.retry)
 

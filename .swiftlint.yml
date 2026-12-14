@@ -1,0 +1,47 @@
+# Cấu hình SwiftLint (kiểm tra chất lượng code). Phiên bản ghim trong .github/workflows/lint.yml.
+# CI chạy `swiftlint lint --strict`: cảnh báo cũng làm CI đỏ. Chạy trên máy: docs/lint-va-dinh-dang.md
+included:
+  - CIApp
+  - CIAppTests
+  - CIAppUITests
+  - SwiftPMShims
+  - Package.swift
+excluded:
+  - .build
+  - DerivedData
+  - CIApp.xcodeproj
+
+disabled_rules:
+  - trailing_comma                    # SwiftFormat thêm dấu phẩy cuối danh sách nhiều dòng (diff gọn hơn)
+  - mark                              # báo nhầm comment có chữ "MARKETING_VERSION"; SwiftFormat đã định dạng MARK
+  - void_function_in_ternary          # báo nhầm biểu thức trả String/Text
+  - optional_data_string_conversion   # String(decoding:as:) cố ý: không bao giờ nil, byte lỗi thành "�" (hợp với log)
+
+line_length:
+  warning: 200        # chuỗi giao diện tiếng Việt cũng là khoá dịch, không cắt được
+  error: 250
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  excluded:
+    - id
+    - ok                # trường "ok" trong JSON của GET /health
+    - xxs               # token khoảng cách/bo góc trong DesignSystem/Tokens.swift
+    - xs
+    - sm
+    - md
+    - lg
+    - xl
+    - xxl
+
+large_tuple:
+  warning: 3          # (status, header, body) của máy chủ giả trong test
+  error: 4
+
+nesting:
+  type_level: 2       # struct giải mã lỗi khai báo ngay trong hàm dùng nó (CIAPI.swift)
+
+cyclomatic_complexity:
+  warning: 12
+  error: 20

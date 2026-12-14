@@ -207,7 +207,8 @@ actor DemoCIServer: CIAPI {
 // MARK: - Dữ liệu mẫu
 
 extension DemoCIServer {
-    static func sampleJobs(now: Date) -> [Job] {
+    // swiftlint:disable:next function_body_length
+    static func sampleJobs(now: Date) -> [Job] {   // dài vì toàn là dữ liệu mẫu
         func ago(_ minutes: Double) -> Date { now.addingTimeInterval(-minutes * 60) }
         func params(_ branch: String, _ platform: String, _ configuration: String = "Debug") -> [String: JSONValue] {
             ["branch": .string(branch), "platform": .string(platform), "configuration": .string(configuration)]
@@ -324,6 +325,7 @@ extension DemoCIServer {
         ]
     }
 
+    // swiftlint:disable line_length
     /// Tài liệu OpenAPI rút gọn: chỉ phần form build, đủ để app dựng form.
     static let openAPI = """
     {
@@ -361,4 +363,5 @@ extension DemoCIServer {
       }
     }
     """
+    // swiftlint:enable line_length
 }

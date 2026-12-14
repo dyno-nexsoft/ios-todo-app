@@ -1,0 +1,24 @@
+# Cấu hình SwiftFormat (định dạng code tự động). Phiên bản ghim trong .github/workflows/lint.yml.
+# Chạy trên máy: xem docs/lint-va-dinh-dang.md
+--swiftversion 6.0
+--indent 4
+--exclude .build,DerivedData,.claude,CIApp.xcodeproj
+
+# Giữ phong cách Swift của Apple và code hiện có:
+--ranges no-space          # 0..<40, không phải 0 ..< 40
+--patternlet inline        # case .server(let url), không đổi thành case let .server(url)
+--decimalgrouping ignore   # giữ 20_000 như người viết
+--ifdef no-indent          # không thụt lề code bên trong #if
+--closing-paren balanced   # khai báo hàm nhiều dòng: ") -> T {" ở dòng riêng, như Apple
+--call-site-paren same-line  # lời gọi hàm nhiều dòng: dấu ")" ở cuối dòng tham số cuối
+
+# Các quy tắc tắt, kèm lý do:
+#   linebreaks                   kiểu xuống dòng (CRLF trên Windows, LF trên CI) do git lo
+#   consecutiveSpaces            giữ các comment "// ..." căn thẳng cột ở cuối dòng
+#   redundantThrows              hàm test XCTest cố ý khai báo throws
+#   docComments                  khối comment giải thích (//) không phải tài liệu API (///)
+#   unusedArguments              giữ tên tham số dễ đọc trong hàm mẫu, hàm giả lập
+#   conditionalAssignment        switch gán giá trị từng nhánh dễ hiểu hơn cho người mới học
+#   wrapMultilineStatementBraces không đẩy dấu "{" xuống một dòng riêng
+--disable linebreaks,consecutiveSpaces,redundantThrows,docComments,unusedArguments,conditionalAssignment,wrapMultilineStatementBraces
+--importgrouping testable-last   # @testable import đặt sau các import thường

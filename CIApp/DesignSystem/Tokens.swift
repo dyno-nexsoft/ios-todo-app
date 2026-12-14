@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 // MARK: - Design tokens
+
 // Mọi khoảng cách, bo góc, màu, cỡ chữ trong app lấy từ đây.
 // Đổi một chỗ → cả app đổi theo, và designer với dev dùng chung "ngôn ngữ".
 
@@ -35,6 +36,7 @@ extension Color {
     static let cardBackground = Color(uiColor: .secondarySystemGroupedBackground)
 
     // MARK: Màu CHỮ đạt chuẩn tương phản WCAG AA (≥ 4,5:1)
+
     // `.green` / `.orange` của hệ thống đẹp cho icon nhưng quá nhạt khi làm chữ trên nền trắng
     // (accessibility audit báo "Contrast failed" ở Bài 7). Chữ thì dùng các token dưới đây.
 

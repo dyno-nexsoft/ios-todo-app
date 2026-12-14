@@ -79,8 +79,8 @@ struct JobsView: View {
             }
         } label: {
             Label("Lọc", systemImage: model.filter == nil
-                  ? "line.3.horizontal.decrease.circle"
-                  : "line.3.horizontal.decrease.circle.fill")
+                ? "line.3.horizontal.decrease.circle"
+                : "line.3.horizontal.decrease.circle.fill")
         }
         .accessibilityIdentifier(AccessibilityID.filterMenu)
     }
