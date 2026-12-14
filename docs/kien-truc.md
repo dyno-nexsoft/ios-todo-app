@@ -10,14 +10,15 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 
 - **MVVM**: View chỉ hiển thị; dữ liệu và logic tải trang, gộp trang, polling log nằm trong ViewModel.
 - **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng.
-- **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL. Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH).
+- **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH).
 
 ## Cấu trúc thư mục
 
 ```
 CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là chạy)
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
-Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://
+Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://,
+                               lý do xin quyền (mạng cục bộ, camera)
 CIApp/
   App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
                                AppRouter (tab và màn hình đang mở),
@@ -27,7 +28,8 @@ CIApp/
   Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
   Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu
   Notifications/             ← JobWatcher (theo dõi job), JobNotifier (thông báo, delegate)
-  Features/                  ← Onboarding, Jobs, JobDetail (+ Log), Build, Status, Settings
+  Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
+                               Jobs, JobDetail (+ Log), Build, Status, Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol

@@ -43,11 +43,14 @@ let package = Package(
                 "CIApp/Features/Jobs/JobComponents.swift",
                 "CIApp/Features/Jobs/JobsView.swift",
                 "CIApp/Features/Onboarding/ConnectView.swift",
+                "CIApp/Features/Onboarding/QRScannerView.swift",
                 "CIApp/Features/Settings/SettingsView.swift",
                 "CIApp/Features/Status/StatusView.swift",
                 // Keychain (module Security); ServerStore lưu API key bằng Keychain nên cũng loại
                 "CIApp/App/ServerStore.swift",
                 "CIApp/Networking/KeychainStore.swift",
+                // Vision + ImageIO (đọc mã QR trong ảnh)
+                "CIApp/Features/Onboarding/QRImageReader.swift",
                 // UserNotifications
                 "CIApp/Notifications/JobNotifier.swift",
                 // Security + CryptoKit + os: thay bằng SwiftPMShims/TrustDelegate.swift
@@ -65,6 +68,7 @@ let package = Package(
                 "CIApp/Features/JobDetail/LogViewModel.swift",
                 "CIApp/Features/Jobs/JobFormat.swift",
                 "CIApp/Features/Jobs/JobsViewModel.swift",
+                "CIApp/Features/Onboarding/ServerQRCode.swift",
                 "CIApp/Features/Status/StatusViewModel.swift",
                 "CIApp/Models/BuildForm.swift",
                 "CIApp/Models/Job.swift",
@@ -87,7 +91,8 @@ let package = Package(
             name: "CIAppTests",
             dependencies: ["CIApp"],
             path: "CIAppTests",
-            // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app) và
-            // LocalizationTests (String Catalog build vào app). File test mới tự được chạy ở đây.
-            exclude: ["AppShellTests.swift", "LocalizationTests.swift"]),
+            // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app),
+            // LocalizationTests (String Catalog build vào app) và QRImageReaderTests (Core Image,
+            // Vision). File test mới tự được chạy ở đây.
+            exclude: ["AppShellTests.swift", "LocalizationTests.swift", "QRImageReaderTests.swift"]),
     ])

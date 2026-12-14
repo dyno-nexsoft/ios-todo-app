@@ -12,6 +12,13 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kết nối tới máy chủ CI trong mạng nội bộ của bạn.</string>
 	<!--
+	Camera: quét mã QR chứa địa chỉ máy chủ ở màn Kết nối (VisionKit, xem docs/quet-qr.md).
+	iOS hỏi quyền camera lần đầu và hiện câu này. Thiếu khoá này mà app mở camera thì iOS tắt app ngay.
+	Chọn ảnh bằng PhotosPicker thì KHÔNG cần quyền Thư viện ảnh: người dùng chỉ đưa cho app ảnh họ chọn.
+	-->
+	<key>NSCameraUsageDescription</key>
+	<string>Quét mã QR chứa địa chỉ máy chủ CI.</string>
+	<!--
 	Deep link: iOS mở app này khi gặp URL bắt đầu bằng "ciapp://" (xem CIApp/Shared/DeepLink.swift).
 	CFBundleURLName: tên định danh, thường là Bundle ID đảo ngược.
 	-->

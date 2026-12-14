@@ -32,7 +32,7 @@ struct RootView: View {
         // iOS mở app bằng một URL `ciapp://…` (link trong Safari, Shortcuts, `simctl openurl`).
         // Link lạ hoặc sai dạng thì `DeepLink(url:)` trả về nil và app bỏ qua.
         .onOpenURL { url in
-            if let link = DeepLink(url: url) { router.open(link) }
+            if let link = DeepLink(url: url) { router.open(link, isConnected: store.isConnected) }
         }
         // Đổi máy chủ: màn chi tiết đang mở thuộc máy chủ cũ, quay về danh sách
         .onChange(of: store.connectionID) { router.resetJobs() }

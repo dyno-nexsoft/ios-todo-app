@@ -10,6 +10,8 @@ enum AccessibilityID {
     static let connectButton = "connectButton"
     static let connectError = "connectError"
     static let demoButton = "demoButton"
+    static let scanQRButton = "scanQRButton"
+    static let pickQRPhotoButton = "pickQRPhotoButton"
 
     // Danh sách job
     static let filterMenu = "filterMenu"
