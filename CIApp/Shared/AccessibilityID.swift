@@ -36,6 +36,10 @@ enum AccessibilityID {
     /// Ô nhập của một tham số build, ví dụ "field-app".
     static func field(_ name: String) -> String { "field-\(name)" }
 
+    // Máy chủ: biểu đồ thống kê (Bài 16)
+    static let durationChart = "durationChart"
+    static let dailyChart = "dailyChart"
+
     // Cài đặt
     static let notificationsToggle = "notificationsToggle"
     static let liveActivityToggle = "liveActivityToggle"

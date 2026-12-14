@@ -43,6 +43,11 @@ struct StatusView: View {
                         }
                     }
                 }
+
+                // Biểu đồ thống kê (Bài 16), ở cuối để phần trạng thái quan trọng nằm trên cùng.
+                if let stats = model.stats {
+                    BuildStatsSection(stats: stats)
+                }
             }
             .overlay {
                 if model.health == nil, model.status == nil, model.errorMessage == nil {
@@ -54,7 +59,8 @@ struct StatusView: View {
             .navigationDestination(for: Job.self) { job in
                 JobDetailView(api: api, job: job)
             }
-            .refreshable { await model.load() }
+            // Kéo để làm mới thì tải lại cả thống kê (bình thường 1 phút mới tải lại một lần)
+            .refreshable { await model.load(forceStats: true) }
             .task {
                 while !Task.isCancelled {
                     await model.load()

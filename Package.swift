@@ -5,7 +5,7 @@
 // sinh từ project.yml; XcodeGen lấy nguồn theo thư mục nên không đọc file này.
 //
 // Không di chuyển file: target liệt kê từng file/thư mục logic không phụ thuộc SwiftUI, UIKit,
-// Security/Keychain, LocalAuthentication, SwiftData hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
+// Security/Keychain, LocalAuthentication, SwiftData, Charts hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
 import Foundation
 import PackageDescription
 
@@ -47,6 +47,8 @@ let package = Package(
                 "CIApp/Features/Settings/SettingsView.swift",
                 "CIApp/Features/Settings/TipSection.swift",
                 "CIApp/Features/Status/StatusView.swift",
+                // Swift Charts (Bài 16)
+                "CIApp/Features/Status/BuildStatsSection.swift",
                 "CIApp/Lock/LockScreen.swift",
                 "CIApp/WidgetShared/JobSummaryWidgetView.swift",
                 "CIApp/WidgetShared/BuildActivityViews.swift",
@@ -85,6 +87,7 @@ let package = Package(
                 "CIApp/Features/Jobs/JobFormat.swift",
                 "CIApp/Features/Jobs/JobsViewModel.swift",
                 "CIApp/Features/Onboarding/ServerQRCode.swift",
+                "CIApp/Features/Status/BuildStats.swift",
                 "CIApp/Features/Status/StatusViewModel.swift",
                 "CIApp/Lock/AppLock.swift",
                 "CIApp/LiveActivity/BuildActivityWatcher.swift",

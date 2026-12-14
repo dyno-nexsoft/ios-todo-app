@@ -15,6 +15,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng. Khoá app cũng vậy: `AppLock` nhận `any AppAuthenticating`, app truyền Face ID thật (`BiometricAuthenticator`), UI test và unit test truyền Face ID giả (`FakeAuthenticator`).
 - **App và widget**: widget extension là một chương trình riêng, không gọi máy chủ. App ghi bản tóm tắt job vào **App Group** (vùng dữ liệu chung), widget đọc ra. Xem [Widget và App Intents](widget-va-app-intents.md).
 - **Lưu offline**: ViewModel nhận `OfflineCache` (bộ nhớ của máy chủ đang kết nối) giống như nhận `any CIAPI`. View không gọi SwiftData; model `@Model` chỉ dùng trên main actor trong `SwiftDataOfflineStore` rồi đổi sang struct `Job` khi trả ra. Xem [Xem offline bằng SwiftData](swiftdata-offline.md).
+- **Biểu đồ**: số liệu thống kê (nhóm theo ngày, trung bình, tỉ lệ) tính trong struct thuần `BuildStats`, View chỉ vẽ bằng Swift Charts. Xem [Biểu đồ bằng Swift Charts](swift-charts.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -49,7 +50,8 @@ CIApp/
   Offline/                   ← bộ nhớ offline: OfflineCachePolicy (logic), OfflineStore (protocol, bản RAM),
                                SwiftDataOfflineStore (@Model, ModelContainer)
   Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
-                               Jobs, JobDetail (+ Log), Build, Status, Settings
+                               Jobs, JobDetail (+ Log), Build, Status (+ thống kê: BuildStats, BuildStatsSection),
+                               Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol

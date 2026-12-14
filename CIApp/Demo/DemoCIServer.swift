@@ -272,19 +272,25 @@ extension DemoCIServer {
                 failure: "📦 App Store Connect answered 503. Try again in a few minutes."),
         ]
 
-        // Thêm job cũ để thử cuộn tải thêm trang (mỗi trang 30 job)
+        // Thêm job cũ để thử cuộn tải thêm trang (mỗi trang 30 job), trải đều 6 ngày trước.
+        // Thời gian chạy khác nhau (7–14 phút) và thỉnh thoảng có test lỗi, để biểu đồ thống kê
+        // (Bài 16) có nội dung. Tổng số job vẫn là 48 (ViewModelTests đếm).
         for offset in 0..<40 {
             let number = 101 - offset
             let start = ago(Double(1_500 + offset * 180))
             let isTest = offset.isMultiple(of: 3)
+            let failed = isTest && offset % 6 == 3   // job 98, 92, 86, 80, 74, 68, 62
+            let duration = TimeInterval(420 + offset * 37 % 11 * 45)
             list.append(Job(
-                id: "j-demo-\(number)", state: .succeeded,
+                id: "j-demo-\(number)", state: failed ? .failed : .succeeded,
                 command: isTest ? "ci_scripts/test.sh" : "ci_scripts/build.sh",
                 actionName: isTest ? "xcode.test" : "xcode.build",
                 actionParams: isTest ? params("main", "iPhone") : release,
                 createdBy: isTest ? "CI Bot" : "sam", promoted: false,
-                createdAt: start, startedAt: start, finishedAt: start.addingTimeInterval(600),
-                exitCode: 0, lastLine: "✅ Succeeded", runNumber: number, machine: "runner-1"))
+                createdAt: start, startedAt: start, finishedAt: start.addingTimeInterval(duration),
+                exitCode: failed ? 65 : 0, lastLine: failed ? "❌ Failed (exit 65)" : "✅ Succeeded",
+                runNumber: number, machine: "runner-1",
+                failure: failed ? "🧪 1 test failed on the iPhone simulator. Fix it on the branch, push, then run the job again." : nil))
         }
         return list
     }
