@@ -96,8 +96,17 @@ class UITestCase: XCTestCase {
     /// - Nếu CI đặt biến SCREENSHOT_DIR (qua TEST_RUNNER_SCREENSHOT_DIR) thì lưu thêm file PNG
     ///   vào thư mục đó để workflow upload thành artifact.
     @MainActor
+    /// Chờ hiệu ứng chuyển màn hình chạy xong.
+    ///
+    /// `waitForExistence` trả về ngay khi phần tử XUẤT HIỆN, lúc màn hình mới còn đang trượt vào.
+    /// Chụp ảnh hay kiểm tra trợ năng ngay lúc đó sẽ thấy thanh điều hướng đang co giãn dở dang
+    /// (audit báo "Text clipped" lúc có lúc không).
+    func waitForAnimations() {
+        Thread.sleep(forTimeInterval: 0.8)
+    }
+
     func snapshot(_ name: String) {
-        Thread.sleep(forTimeInterval: 0.8)   // chờ animation chạy xong
+        waitForAnimations()
         let shot = XCUIScreen.main.screenshot()
 
         let attachment = XCTAttachment(screenshot: shot)

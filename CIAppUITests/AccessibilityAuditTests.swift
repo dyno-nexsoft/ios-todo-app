@@ -68,6 +68,7 @@ final class AccessibilityAuditTests: UITestCase {
     private func audit(_ app: XCUIApplication, screen: String) throws {
         // Lỗi của chính công cụ (ví dụ "Audit failed to complete in time") cũng ghi kèm tên màn hình,
         // rồi kiểm tiếp các màn hình sau thay vì dừng cả test.
+        waitForAnimations()
         do {
             try runAudit(app, screen: screen)
         } catch {
