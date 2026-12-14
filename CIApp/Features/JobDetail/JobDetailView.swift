@@ -24,7 +24,7 @@ struct JobDetailView: View {
 
             if let failure = job.failure {
                 Section {
-                    Text(verbatim: failure)
+                    Text(verbatim: JobFormat.withoutLeadingSymbol(failure))
                         .copyMenu(failure)   // nhấn giữ để sao chép
                 } header: {
                     SectionHeader("Nguyên nhân lỗi")

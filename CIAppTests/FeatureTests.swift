@@ -88,6 +88,29 @@ struct BuildFormTests {
     }
 }
 
+// MARK: - Hiển thị
+
+struct JobFormatTests {
+    @Test(arguments: [
+        ("✅ Succeeded", "Succeeded"),
+        ("🔍 Analyzing: found 3 error(s)", "Analyzing: found 3 error(s)"),
+        ("▶ Building iOS", "Building iOS"),
+        ("❌ Failed (exit 1)", "Failed (exit 1)"),
+        ("42 tests passed", "42 tests passed"),     // chữ số không bị coi là emoji
+        ("Đã xong", "Đã xong"),                      // chữ tiếng Việt giữ nguyên
+        ("✅", "✅"),                                 // chỉ có ký hiệu thì giữ lại, không thành chuỗi rỗng
+    ])
+    func stripsLeadingStatusSymbol(input: String, expected: String) {
+        #expect(JobFormat.withoutLeadingSymbol(input) == expected)
+    }
+
+    @Test func spokenIdentifierReplacesPunctuation() {
+        #expect(spokenIdentifier("linh.pham") == "linh pham")
+        #expect(spokenIdentifier("ci.build") == "ci build")
+        #expect(spokenIdentifier("builder-2") == "builder 2")
+    }
+}
+
 // MARK: - Gộp trang job
 
 struct JobListTests {

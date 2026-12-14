@@ -128,15 +128,33 @@ struct FormFieldRow: View {
             Toggle(isOn: flagBinding) { title }
                 .accessibilityIdentifier("field-\(field.id)")
         case .choice(let options):
-            Picker(selection: textBinding) {
-                if !field.isRequired, field.initialValue == nil {
-                    Text("Mặc định").tag("")
-                }
-                ForEach(options, id: \.self) { option in
-                    Text(verbatim: option).tag(option)
+            // Menu chứa Picker thay vì Picker dạng menu mặc định: giá trị đang chọn của Picker
+            // mặc định có màu xám hệ thống quá nhạt (audit báo "Contrast failed").
+            // Tự vẽ nhãn thì chọn được màu từ Design System.
+            Menu {
+                Picker(selection: textBinding) {
+                    if !field.isRequired, field.initialValue == nil {
+                        Text("Mặc định").tag("")
+                    }
+                    ForEach(options, id: \.self) { option in
+                        Text(verbatim: option).tag(option)
+                    }
+                } label: {
+                    title
                 }
             } label: {
-                title
+                LabeledContent {
+                    HStack(spacing: Spacing.xxs) {
+                        choiceText
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.footnote)
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(Color.secondaryText)
+                } label: {
+                    title
+                }
+                .foregroundStyle(Color.primary)   // nhãn của Menu mặc định có màu nhấn (xanh)
             }
             .accessibilityIdentifier("field-\(field.id)")
         case .text, .integer, .list:
@@ -153,6 +171,12 @@ struct FormFieldRow: View {
                 title
             }
         }
+    }
+
+    /// Giá trị đang chọn; ô trống nghĩa là "Mặc định" (máy chủ tự chọn).
+    private var choiceText: Text {
+        let value = values.text[field.id, default: ""]
+        return value.isEmpty ? Text("Mặc định") : Text(verbatim: value)
     }
 
     private var title: some View {

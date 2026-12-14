@@ -58,7 +58,7 @@ final class JobsViewModel {
         do {
             let page = try await api.jobs(state: filter, before: nil, limit: pageSize)
             let merged = JobList.merge(head: page.jobs, into: jobs)
-            jobs = merged.jobs
+            if jobs != merged.jobs { jobs = merged.jobs }   // không đổi thì không vẽ lại
             if !merged.keptTail { nextCursor = page.nextCursor }
             errorMessage = nil
         } catch {

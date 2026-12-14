@@ -43,7 +43,8 @@ final class JobDetailViewModel {
 
     func reload() async {
         do {
-            job = try await api.job(id: job.id)
+            let latest = try await api.job(id: job.id)
+            if latest != job { job = latest }   // không đổi thì không vẽ lại
             errorMessage = nil
         } catch {
             errorMessage = describe(error)

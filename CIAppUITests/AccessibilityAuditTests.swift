@@ -52,6 +52,17 @@ final class AccessibilityAuditTests: UITestCase {
     /// vì app không sửa được chúng. Mọi lỗi khác làm test đỏ.
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
+        // Lỗi của chính công cụ (ví dụ "Audit failed to complete in time") cũng ghi kèm tên màn hình,
+        // rồi kiểm tiếp các màn hình sau thay vì dừng cả test.
+        do {
+            try runAudit(app, screen: screen)
+        } catch {
+            XCTFail("[\(screen)] audit không chạy xong: \(error.localizedDescription)")
+        }
+    }
+
+    @MainActor
+    private func runAudit(_ app: XCUIApplication, screen: String) throws {
         try app.performAccessibilityAudit { issue in
             MainActor.assumeIsolated {
                 if self.shouldIgnore(issue, in: app) { return true }
@@ -97,14 +108,24 @@ final class AccessibilityAuditTests: UITestCase {
             if navigationBar.exists, frame.minY < navigationBar.frame.maxY + 30 { return true }
 
         case .dynamicType:
-            // 4. Giới hạn của công cụ: để đo Dynamic Type, audit phóng to chữ rồi đo lại phần tử.
-            //    Phần tử ở nửa dưới bị đẩy ra ngoài màn hình nên đo không được.
-            if frame.midY > app.frame.height / 2 { return true }
+            // 4. Giới hạn của công cụ: để đo Dynamic Type, audit phóng to chữ (tới khoảng 3 lần) rồi
+            //    đo lại phần tử. Phần tử nằm dưới 1/3 đầu của vùng nội dung bị nội dung phía trên
+            //    to ra đẩy khỏi màn hình, nên đo không được và bị báo nhầm.
+            let contentTop = navigationBar.exists ? navigationBar.frame.maxY : 0
+            if frame.midY > contentTop + (app.frame.height - contentTop) / 3 { return true }
             // 5. Ô nhập của SwiftUI tự đổi font theo cỡ chữ, nhưng ô UIKit bên dưới không bật
             //    `adjustsFontForContentSizeCategory` nên audit tưởng là không co giãn.
             let textInputs: [XCUIElement.ElementType] = [.textField, .secureTextField]
             if textInputs.contains(element.elementType) { return true }
             // Mục 4 và 5 kiểm chứng bằng mắt qua ảnh 13–15 (chữ lớn) trong ScreenshotTests.
+
+        case .textClipped:
+            // 6. Dòng log là dữ liệu thô của máy chủ, giữ nguyên emoji. Emoji màu cao hơn dòng chữ
+            //    đơn cách, audit tính nhầm là bị cắt. Ảnh 04 cho thấy dòng hiển thị đủ.
+            //    (Ở danh sách và chi tiết, app đã bỏ emoji đầu dòng, xem JobFormat.withoutLeadingSymbol.)
+            if element.label.unicodeScalars.contains(where: { $0.properties.isEmojiPresentation }) {
+                return true
+            }
 
         default:
             break
