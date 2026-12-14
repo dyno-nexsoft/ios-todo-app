@@ -44,11 +44,12 @@ struct TipStoreKitTests {
     }
 
     /// Mua thành công: giao dịch hợp lệ được `finish()`, không còn trong `Transaction.unfinished`.
-    @Test func verifiedPurchaseIsFinished() async {
+    @Test func verifiedPurchaseIsFinished() async throws {
         // Xcode 26.6 có báo cáo `buyProduct` ném `StoreKitError.notEntitled` dù cửa hàng giả đúng
         // (Apple Developer Forums, thread 836842). Chỉ lỗi ĐÚNG loại đó được ghi là "lỗi đã biết";
         // mọi lỗi khác và mọi #expect sai vẫn làm test đỏ. Hết lỗi thì test vẫn xanh như thường.
-        await withKnownIssue("SKTestSession.buyProduct báo notEntitled trên Xcode 26.6", isIntermittent: true) {
+        // `try`: bản `withKnownIssue` có `matching:` là hàm `rethrows`, phải gọi bằng `try` vì closure ném lỗi.
+        try await withKnownIssue("SKTestSession.buyProduct báo notEntitled trên Xcode 26.6", isIntermittent: true) {
             let transaction = try await session.buyProduct(identifier: TipProduct.medium)
             #expect(transaction.productID == TipProduct.medium)
 
