@@ -20,6 +20,10 @@ xcuserdata/
 .DS_Store
 .swiftpm/
 
+# Cấu hình Firebase (Bài 20): có khoá API của dự án, KHÔNG commit (repo public). CI ghi file này từ
+# GitHub Secret FIREBASE_PLIST_BASE64; trên máy thì tải từ Firebase Console nếu cần.
+GoogleService-Info.plist
+
 # Artifact tải về từ CI để xem ở máy
 ci-artifacts/
 
