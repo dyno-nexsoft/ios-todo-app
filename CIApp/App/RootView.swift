@@ -1,3 +1,4 @@
+import os
 import SwiftUI
 
 /// Khung chính: chưa chọn máy chủ thì hiện màn Kết nối, có rồi thì hiện 4 tab.
@@ -40,7 +41,9 @@ struct RootView: View {
         // tắt/bật công tắc, đổi máy chủ. Rời app (iOS tạm dừng app) thì vòng lặp cũng ngừng.
         .task(id: watchID) {
             guard notifiesWhenFinished, store.isConnected else { return }
+            notificationLog.notice("Bắt đầu theo dõi job")
             await JobWatcher(api: store.api, notifier: JobNotifier()).run()
+            notificationLog.notice("Ngừng theo dõi job")
         }
     }
 

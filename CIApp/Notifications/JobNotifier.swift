@@ -1,5 +1,11 @@
 import Foundation
+import os
 import UserNotifications
+
+/// Ghi lại đường đi của thông báo vào unified log của iOS (xem bằng app Console trên Mac, hoặc
+/// `xcrun simctl spawn <máy> log show` như CI làm). Mức `.notice` để iOS lưu xuống đĩa.
+/// `privacy: .public`: mặc định iOS che chuỗi động thành `<private>`.
+let notificationLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "notifications")
 
 /// Gửi thông báo cục bộ (local notification) khi job xong, bằng framework UserNotifications.
 ///
@@ -20,7 +26,14 @@ struct JobNotifier: JobFinishNotifying {
     /// luôn lựa chọn cũ. Người dùng đã từ chối thì chỉ bật lại được trong app Cài đặt của iPhone.
     func requestAuthorization() async -> Bool {
         let center = UNUserNotificationCenter.current()
-        return await (try? center.requestAuthorization(options: [.alert, .sound])) ?? false
+        do {
+            let granted = try await center.requestAuthorization(options: [.alert, .sound])
+            notificationLog.notice("Xin quyền thông báo: granted=\(granted, privacy: .public)")
+            return granted
+        } catch {
+            notificationLog.error("Xin quyền thông báo lỗi: \(String(describing: error), privacy: .public)")
+            return false
+        }
     }
 
     /// Quyền hiện tại (người dùng có thể tắt trong Cài đặt của iPhone bất cứ lúc nào).
@@ -43,7 +56,16 @@ struct JobNotifier: JobFinishNotifying {
 
         // trigger nil = hiện ngay. Cùng identifier thì thông báo mới thay thông báo cũ của job đó.
         let request = UNNotificationRequest(identifier: "job-finished-\(job.id)", content: content, trigger: nil)
-        try? await UNUserNotificationCenter.current().add(request)
+        let center = UNUserNotificationCenter.current()
+        let settings = await center.notificationSettings()
+        notificationLog.notice(
+            "Job \(job.id, privacy: .public) xong. Quyền: \(settings.authorizationStatus.rawValue, privacy: .public), alert: \(settings.alertSetting.rawValue, privacy: .public)")
+        do {
+            try await center.add(request)
+            notificationLog.notice("Đã thêm thông báo \(request.identifier, privacy: .public)")
+        } catch {
+            notificationLog.error("Thêm thông báo \(request.identifier, privacy: .public) lỗi: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// "#111 · Thành công". Job không có số lần chạy thì dùng id.
@@ -71,12 +93,14 @@ final class JobNotificationDelegate: NSObject, UNUserNotificationCenterDelegate,
     /// banner trên đầu màn hình (job xong lúc bạn đang xem tab khác).
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .list, .sound]
+        notificationLog.notice("Thông báo đến khi app đang mở: \(notification.request.identifier, privacy: .public)")
+        return [.banner, .list, .sound]
     }
 
     /// Người dùng bấm vào thông báo: mở deep link đi kèm.
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse) async {
+        notificationLog.notice("Người dùng bấm thông báo: \(response.notification.request.identifier, privacy: .public)")
         guard let text = response.notification.request.content.userInfo[JobNotifier.linkKey] as? String,
               let url = URL(string: text),
               let link = DeepLink(url: url)
