@@ -112,6 +112,18 @@ final class AccessibilityAuditTests: UITestCase {
         if tabBar.exists, tabBar.frame.contains(frame) { return true }
         if navigationBar.exists, navigationBar.frame.contains(frame) { return true }
 
+        // 7. Dòng log (màn Log) là output thô của máy: đường dẫn file như "SyncServiceTests.swift:42"
+        //    bị báo "Label not human-readable". Log lại có hàng chục dòng chữ nhỏ xếp sát nhau,
+        //    phóng to 3 lần thì cả dòng ở giữa màn hình cũng bị đẩy ra ngoài (giới hạn như mục 4).
+        //    Font log là kiểu chữ chuẩn `.caption.monospaced()` nên vẫn co giãn theo cỡ chữ.
+        //    Chỉ bỏ qua 2 loại này; tương phản và chữ bị cắt vẫn được kiểm tra như thường.
+        if [.dynamicType, .sufficientElementDescription].contains(issue.auditType)
+            || issue.compactDescription.contains("human-readable") {
+            let log = app.descendants(matching: .any)[AccessibilityID.logText].firstMatch
+            if element.identifier == AccessibilityID.logText { return true }
+            if log.exists, log.frame.contains(frame) { return true }
+        }
+
         switch issue.auditType {
         case .contrast:
             // 2. Control đang bị vô hiệu hoá (nút "Kết nối" khi chưa nhập địa chỉ) cố ý có màu mờ.
