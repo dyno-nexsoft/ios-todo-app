@@ -142,6 +142,47 @@ struct JobRow: View {
 
 // MARK: - Thông báo lỗi
 
+/// Dòng báo đang xem dữ liệu đã lưu vì không tải được bản mới (mất mạng…), thay cho `ErrorRow` (Bài 15).
+struct OfflineBanner: View {
+    let savedAt: Date
+    /// Lỗi khi tải bản mới, để người dùng biết vì sao.
+    let message: String
+    var retry: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Label {
+                    Text("Đang xem dữ liệu lưu lúc \(Self.savedTimeText(savedAt))")
+                } icon: {
+                    Image(systemName: "icloud.slash")
+                        .foregroundStyle(Color.warningText)
+                }
+                .foregroundStyle(Color.primary)
+
+                Text(verbatim: message)
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondaryText)
+            }
+            // VoiceOver đọc một lần cả hai dòng; UI test tìm dòng báo theo identifier này
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.offlineBanner)
+
+            if let retry {
+                Button("Thử lại", action: retry)
+                    .buttonStyle(.bordered)
+            }
+        }
+    }
+
+    /// "14:05" nếu lưu trong hôm nay, "12 thg 12, 2026 lúc 14:05" nếu từ hôm trước (theo ngôn ngữ của máy).
+    static func savedTimeText(_ date: Date, now: Date = .now) -> String {
+        Calendar.current.isDate(date, inSameDayAs: now)
+            ? date.formatted(date: .omitted, time: .shortened)
+            : date.formatted(date: .abbreviated, time: .shortened)
+    }
+}
+
 /// Dòng báo lỗi dùng chung (mất mạng, sai API key…), có nút thử lại.
 struct ErrorRow: View {
     let message: String
@@ -172,5 +213,6 @@ struct ErrorRow: View {
             JobRow(job: job)
         }
         ErrorRow(message: "Không kết nối được máy chủ.") {}
+        OfflineBanner(savedAt: .now.addingTimeInterval(-600), message: "Không kết nối được máy chủ.") {}
     }
 }

@@ -54,10 +54,12 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `TipStoreKitTests.swift`: tải gói và mua với cửa hàng giả (StoreKitTest) | ❌ | ✅ |
 | `LiveActivityTests.swift`: dữ liệu Live Activity, dismissal policy, watcher + máy chủ demo | ✅ | ✅ |
 | `LiveActivitySnapshotTests.swift`: vẽ Live Activity thành ảnh 23, 24 bằng `ImageRenderer` | ❌ | ✅ |
+| `OfflineCacheTests.swift`: bộ nhớ offline (giới hạn, cắt log, khoá máy chủ), ViewModel khi mất mạng | ✅ | ✅ |
+| `OfflineSwiftDataTests.swift`: cùng các bài kiểm tra với bản SwiftData (container trong RAM) | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,
-Keychain (module `Security`), Info.plist và String Catalog được build vào app, StoreKit, cùng
+Keychain (module `Security`), Info.plist và String Catalog được build vào app, StoreKit, SwiftData, cùng
 `LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
 
 ## Package.swift hoạt động thế nào

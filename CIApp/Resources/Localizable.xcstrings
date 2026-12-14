@@ -451,6 +451,16 @@
         }
       }
     },
+    "Dung lượng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage used"
+          }
+        }
+      }
+    },
     "Dán API key": {
       "localizations": {
         "en": {
@@ -497,6 +507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Builder cleanup"
+          }
+        }
+      }
+    },
+    "Dữ liệu offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline data"
           }
         }
       }
@@ -677,6 +697,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Job is running, the log updates by itself"
+          }
+        }
+      }
+    },
+    "Job đã lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved jobs"
           }
         }
       }
@@ -921,12 +951,32 @@
         }
       }
     },
+    "Log đã lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved logs"
+          }
+        }
+      }
+    },
     "Loại job": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Job type"
+          }
+        }
+      }
+    },
+    "Lưu danh sách job và log của %lld job xem gần nhất để xem khi mất mạng. Đổi máy chủ hay ngắt kết nối thì dữ liệu cũ bị xoá.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The job list and the logs of the %lld most recently viewed jobs are saved for offline viewing. Switching servers or disconnecting deletes the old data."
           }
         }
       }
@@ -1601,6 +1651,16 @@
         }
       }
     },
+    "Xoá dữ liệu đã lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear saved data"
+          }
+        }
+      }
+    },
     "Xác nhận khoá app bằng Face ID": {
       "localizations": {
         "en": {
@@ -1697,6 +1757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading…"
+          }
+        }
+      }
+    },
+    "Đang xem dữ liệu lưu lúc %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing data saved at %@"
           }
         }
       }

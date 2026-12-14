@@ -106,7 +106,8 @@ struct RootView: View {
         @Bindable var router = router
         // TabView(selection:): thanh tab ở đáy màn hình. Mỗi View con là một tab.
         return TabView(selection: $router.selectedTab) {
-            JobsView(api: store.api)
+            // Bộ nhớ offline của máy chủ đang kết nối (Bài 15): danh sách hiện ngay khi mở app, xem được khi mất mạng
+            JobsView(api: store.api, cache: store.offlineCache)
                 // .tabItem: icon và chữ hiển thị trên thanh tab
                 .tabItem { Label("Job", systemImage: "list.bullet.rectangle") }
                 // .tag: giá trị ứng với tab này, phải cùng kiểu với `selectedTab`

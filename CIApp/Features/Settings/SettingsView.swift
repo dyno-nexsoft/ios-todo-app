@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Tab "Cài đặt": máy chủ, thông báo, Live Activity, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ,
-/// ủng hộ tác giả, thông tin phiên bản.
+/// ủng hộ tác giả, dữ liệu offline, thông tin phiên bản.
 struct SettingsView: View {
     @Environment(ServerStore.self) private var store
     @Environment(TipStore.self) private var tips
@@ -39,6 +39,9 @@ struct SettingsView: View {
     /// Xác thực lúc bật công tắc không thành công (sai, hoặc bấm Huỷ).
     @State private var lockConfirmFailed = false
 
+    /// Job và log đã lưu để xem offline (Bài 15). Đọc lại mỗi lần mở tab và sau khi xoá.
+    @State private var offlineUsage = OfflineUsage()
+
     var body: some View {
         NavigationStack {
             Form {
@@ -74,6 +77,8 @@ struct SettingsView: View {
 
                 TipSection()
 
+                offlineSection
+
                 Section {
                     LabeledContent("Phiên bản") {
                         Text(AppInfo.versionString())
@@ -90,6 +95,9 @@ struct SettingsView: View {
             .hidesTabBarDuringAudit()
             // Tải các gói ủng hộ mỗi lần mở tab (đã tải được thì TipStore bỏ qua)
             .task { await tips.loadProducts() }
+            // Đọc lại dung lượng offline mỗi lần mở tab: tab Job vừa lưu thêm job, log. Đặt ở Form chứ
+            // không ở Section: Form chỉ tạo các dòng sắp hiện lên, mục này nằm cuối nên tạo muộn.
+            .task { refreshOfflineUsage() }
             .confirmationDialog("Ngắt kết nối máy chủ?", isPresented: $confirmingDisconnect,
                                 titleVisibility: .visible) {
                 Button("Ngắt kết nối", role: .destructive) { store.disconnect() }
@@ -177,44 +185,6 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Live Activity
-
-    private var liveActivitySection: some View {
-        Section {
-            Toggle("Live Activity khi build", isOn: $showsLiveActivity)
-                .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
-            if liveActivitiesDisabled {
-                Button("Mở Cài đặt") {
-                    openURL(URL(string: UIApplication.openSettingsURLString)!)
-                }
-            }
-        } header: {
-            SectionHeader("Live Activity")
-        } footer: {
-            if liveActivitiesDisabled {
-                SectionHeader("Live Activity của app đang bị tắt trong Cài đặt của iPhone.", isFooter: true)
-            } else {
-                SectionHeader("Bắt đầu build thì màn hình khoá và Dynamic Island hiện trạng thái và thời gian chạy của job. App chỉ cập nhật được khi đang mở.", isFooter: true)
-            }
-        }
-        // Live Activity không cần hỏi quyền như thông báo, nhưng người dùng có thể đã tắt nó cho app
-        // trong Cài đặt của iPhone. Khi đó tắt lại công tắc và chỉ đường vào Cài đặt.
-        .onChange(of: showsLiveActivity) { _, isOn in
-            if isOn {
-                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
-                if liveActivitiesDisabled { showsLiveActivity = false }
-            } else {
-                // Tắt công tắc: gỡ luôn các Live Activity đang hiện, vì app sẽ không cập nhật chúng nữa
-                Task { await LiveBuildActivities().endAll() }
-            }
-        }
-        .task {
-            if showsLiveActivity {
-                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
-            }
-        }
-    }
-
     // MARK: - Khoá bằng Face ID
 
     private var lockSection: some View {
@@ -296,6 +266,88 @@ struct SettingsView: View {
         let code = Bundle.main.preferredLocalizations.first ?? "vi"
         let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
         return name.capitalized(with: Locale(identifier: code))
+    }
+}
+
+// Hai mục thêm sau (Bài 14, Bài 15) nằm trong extension để thân struct không quá dài (SwiftLint
+// `type_body_length`). Cùng file nên vẫn đọc được các thuộc tính `private` ở trên.
+extension SettingsView {
+    // MARK: - Live Activity
+
+    private var liveActivitySection: some View {
+        Section {
+            Toggle("Live Activity khi build", isOn: $showsLiveActivity)
+                .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
+            if liveActivitiesDisabled {
+                Button("Mở Cài đặt") {
+                    openURL(URL(string: UIApplication.openSettingsURLString)!)
+                }
+            }
+        } header: {
+            SectionHeader("Live Activity")
+        } footer: {
+            if liveActivitiesDisabled {
+                SectionHeader("Live Activity của app đang bị tắt trong Cài đặt của iPhone.", isFooter: true)
+            } else {
+                SectionHeader("Bắt đầu build thì màn hình khoá và Dynamic Island hiện trạng thái và thời gian chạy của job. App chỉ cập nhật được khi đang mở.", isFooter: true)
+            }
+        }
+        // Live Activity không cần hỏi quyền như thông báo, nhưng người dùng có thể đã tắt nó cho app
+        // trong Cài đặt của iPhone. Khi đó tắt lại công tắc và chỉ đường vào Cài đặt.
+        .onChange(of: showsLiveActivity) { _, isOn in
+            if isOn {
+                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
+                if liveActivitiesDisabled { showsLiveActivity = false }
+            } else {
+                // Tắt công tắc: gỡ luôn các Live Activity đang hiện, vì app sẽ không cập nhật chúng nữa
+                Task { await LiveBuildActivities().endAll() }
+            }
+        }
+        .task {
+            if showsLiveActivity {
+                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
+            }
+        }
+    }
+
+    // MARK: - Dữ liệu offline
+
+    private var offlineSection: some View {
+        Section {
+            // `.combine`: VoiceOver đọc "Job đã lưu, 30" một lần; UI test đọc con số từ phần tử này
+            LabeledContent("Job đã lưu") {
+                Text(offlineUsage.jobCount, format: .number)
+                    .foregroundStyle(Color.secondaryText)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.offlineJobCount)
+
+            LabeledContent("Log đã lưu") {
+                Text(offlineUsage.logCount, format: .number)
+                    .foregroundStyle(Color.secondaryText)
+            }
+
+            LabeledContent("Dung lượng") {
+                // .byteCount: "12 KB", theo ngôn ngữ của máy
+                Text(Int64(offlineUsage.bytes), format: .byteCount(style: .file))
+                    .foregroundStyle(Color.secondaryText)
+            }
+
+            Button("Xoá dữ liệu đã lưu", role: .destructive) {
+                store.offlineCache?.removeAll()
+                refreshOfflineUsage()
+            }
+            .foregroundStyle(Color.dangerText)
+            .accessibilityIdentifier(AccessibilityID.clearOfflineDataButton)
+        } header: {
+            SectionHeader("Dữ liệu offline")
+        } footer: {
+            SectionHeader("Lưu danh sách job và log của \(OfflineCachePolicy.maxLogs) job xem gần nhất để xem khi mất mạng. Đổi máy chủ hay ngắt kết nối thì dữ liệu cũ bị xoá.", isFooter: true)
+        }
+    }
+
+    private func refreshOfflineUsage() {
+        offlineUsage = store.offlineCache?.usage() ?? OfflineUsage()
     }
 }
 

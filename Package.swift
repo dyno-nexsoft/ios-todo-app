@@ -5,7 +5,7 @@
 // sinh từ project.yml; XcodeGen lấy nguồn theo thư mục nên không đọc file này.
 //
 // Không di chuyển file: target liệt kê từng file/thư mục logic không phụ thuộc SwiftUI, UIKit,
-// Security/Keychain, LocalAuthentication hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
+// Security/Keychain, LocalAuthentication, SwiftData hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
 import Foundation
 import PackageDescription
 
@@ -71,6 +71,8 @@ let package = Package(
                 "CIApp/Models/JobState+Title.swift",
                 // StoreKit
                 "CIApp/Tips/TipStore.swift",
+                // SwiftData
+                "CIApp/Offline/SwiftDataOfflineStore.swift",
             ],
             sources: [
                 "CIApp/App/AppConfig.swift",
@@ -100,6 +102,8 @@ let package = Package(
                 "CIApp/Networking/ServerAddress.swift",
                 "CIApp/Networking/TrustDelegate+Fingerprint.swift",
                 "CIApp/Notifications/JobWatcher.swift",
+                "CIApp/Offline/OfflineCachePolicy.swift",
+                "CIApp/Offline/OfflineStore.swift",
                 "CIApp/Shared",
                 "CIApp/Widget/JobSummaryPublishing.swift",
                 "CIApp/WidgetShared/BuildActivity.swift",
@@ -115,9 +119,10 @@ let package = Package(
             path: "CIAppTests",
             // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app),
             // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget),
-            // QRImageReaderTests (Core Image, Vision), TipStoreKitTests (StoreKitTest) và
-            // LiveActivitySnapshotTests (SwiftUI vẽ ảnh Live Activity).
+            // QRImageReaderTests (Core Image, Vision), TipStoreKitTests (StoreKitTest),
+            // LiveActivitySnapshotTests (SwiftUI vẽ ảnh Live Activity) và OfflineSwiftDataTests (SwiftData).
             // File test mới tự được chạy ở đây.
             exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift",
-                      "QRImageReaderTests.swift", "TipStoreKitTests.swift", "LiveActivitySnapshotTests.swift"]),
+                      "QRImageReaderTests.swift", "TipStoreKitTests.swift", "LiveActivitySnapshotTests.swift",
+                      "OfflineSwiftDataTests.swift"]),
     ])

@@ -16,6 +16,8 @@ enum AccessibilityID {
     // Danh sách job
     static let filterMenu = "filterMenu"
     static let errorRow = "errorRow"
+    /// Dòng "Đang xem dữ liệu lưu lúc …" khi mất mạng (danh sách job và log).
+    static let offlineBanner = "offlineBanner"
     /// Một dòng job trong danh sách, ví dụ "job-j-demo-107".
     static func job(_ id: String) -> String { "job-\(id)" }
 
@@ -46,6 +48,9 @@ enum AccessibilityID {
     static let deleteAPIKeyButton = "deleteAPIKeyButton"
     static let disconnectButton = "disconnectButton"
     static let confirmDisconnectButton = "confirmDisconnectButton"
+    /// Dòng "Job đã lưu" trong Cài đặt (nhãn gồm cả con số).
+    static let offlineJobCount = "offlineJobCount"
+    static let clearOfflineDataButton = "clearOfflineDataButton"
 
     // Màn khoá (Face ID)
     static let lockScreen = "lockScreen"

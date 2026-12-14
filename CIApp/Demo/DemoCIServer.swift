@@ -12,9 +12,11 @@ import Foundation
 /// (iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro). Không chứa thông tin của máy chủ thật.
 actor DemoCIServer: CIAPI {
     /// Máy chủ giả lập dùng chung trong app. UI test thông báo mở app với `LaunchArgument.fastDemoJobs`
-    /// để job mới chạy xong sau vài giây.
+    /// để job mới chạy xong sau vài giây; UI test offline mở với `LaunchArgument.offline` để giả lập mất mạng.
     static let shared = DemoCIServer(
-        jobDuration: ProcessInfo.processInfo.arguments.contains(LaunchArgument.fastDemoJobs) ? 3 : 40)
+        jobDuration: ProcessInfo.processInfo.arguments.contains(LaunchArgument.fastDemoJobs) ? 3 : 40,
+        isOffline: ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting)
+            && ProcessInfo.processInfo.arguments.contains(LaunchArgument.offline))
 
     private var jobs: [Job]
     private var logs: [String: String]
@@ -25,11 +27,14 @@ actor DemoCIServer: CIAPI {
     /// Job mới tạo: chờ `queueDelay` giây rồi chạy `jobDuration` giây.
     private let queueDelay: TimeInterval
     private let jobDuration: TimeInterval
+    /// Giả lập mất mạng: mọi yêu cầu đều ném lỗi giống `HTTPCIClient` khi không có mạng.
+    private let isOffline: Bool
 
-    init(now: Date = .now, queueDelay: TimeInterval = 4, jobDuration: TimeInterval = 40) {
+    init(now: Date = .now, queueDelay: TimeInterval = 4, jobDuration: TimeInterval = 40, isOffline: Bool = false) {
         bootedAt = now
         self.queueDelay = queueDelay
         self.jobDuration = jobDuration
+        self.isOffline = isOffline
         jobs = Self.sampleJobs(now: now)
         logs = Self.sampleLogs()
     }
@@ -152,6 +157,10 @@ actor DemoCIServer: CIAPI {
     /// Chậm một chút như mạng thật, để thấy được trạng thái "đang tải".
     private func latency() async throws {
         try await Task.sleep(for: .milliseconds(120))
+        if isOffline {
+            // Cùng dạng lỗi `HTTPCIClient` ném khi URLSession báo mất mạng
+            throw CIError.transport(URLError(.notConnectedToInternet).localizedDescription)
+        }
     }
 
     private func notFound(_ id: String) -> CIError {

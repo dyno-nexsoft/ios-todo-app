@@ -6,6 +6,9 @@ struct JobDetailView: View {
     @State private var model: JobDetailViewModel
     @State private var confirmingCancel = false
     private let api: any CIAPI
+    /// Để lấy bộ nhớ offline cho màn log (Bài 15). Dạng Optional: Xcode Preview không đặt store
+    /// vào Environment thì nhận `nil` thay vì dừng app.
+    @Environment(ServerStore.self) private var store: ServerStore?
 
     init(api: any CIAPI, job: Job) {
         self.api = api
@@ -34,7 +37,7 @@ struct JobDetailView: View {
             Section {
                 // NavigationLink(destination:) đẩy thẳng một View, không cần navigationDestination
                 NavigationLink {
-                    LogView(api: api, jobID: job.id, isFinished: job.state.isFinished)
+                    LogView(api: api, jobID: job.id, isFinished: job.state.isFinished, cache: store?.offlineCache)
                 } label: {
                     Label("Xem log", systemImage: "text.alignleft")
                 }
