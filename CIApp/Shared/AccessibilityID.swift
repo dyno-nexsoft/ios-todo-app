@@ -33,6 +33,7 @@ enum AccessibilityID {
     static func field(_ name: String) -> String { "field-\(name)" }
 
     // Cài đặt
+    static let notificationsToggle = "notificationsToggle"
     static let apiKeyField = "apiKeyField"
     static let saveAPIKeyButton = "saveAPIKeyButton"
     static let apiKeySaved = "apiKeySaved"

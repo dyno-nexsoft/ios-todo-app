@@ -10,8 +10,14 @@ struct JobsView: View {
         _model = State(initialValue: JobsViewModel(api: api))
     }
 
+    /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.
+    @Environment(AppRouter.self) private var router
+
     var body: some View {
-        NavigationStack {
+        @Bindable var router = router
+        // NavigationStack(path:): ngăn xếp màn hình là mảng `router.jobsPath`. Chạm vào dòng thì
+        // SwiftUI thêm phần tử vào mảng; deep link gán thẳng mảng mới (AppRouter.open).
+        NavigationStack(path: $router.jobsPath) {
             List {
                 if let message = model.errorMessage {
                     ErrorRow(message: message) {
@@ -20,9 +26,9 @@ struct JobsView: View {
                 }
 
                 ForEach(model.jobs) { job in
-                    // NavigationLink(value:): chạm vào thì đẩy màn hình ứng với `job`
+                    // NavigationLink(value:): chạm vào thì đẩy màn hình ứng với giá trị này
                     // (khai báo ở .navigationDestination bên dưới).
-                    NavigationLink(value: job) {
+                    NavigationLink(value: AppRouter.JobsRoute.job(job)) {
                         JobRow(job: job)
                     }
                     .accessibilityIdentifier(AccessibilityID.job(job.id))
@@ -37,8 +43,13 @@ struct JobsView: View {
             }
             .navigationTitle("Job")
             .hidesTabBarDuringAudit()
-            .navigationDestination(for: Job.self) { job in
-                JobDetailView(api: api, job: job)
+            .navigationDestination(for: AppRouter.JobsRoute.self) { route in
+                switch route {
+                case .job(let job):
+                    JobDetailView(api: api, job: job)
+                case .jobID(let id):
+                    JobLoaderView(api: api, jobID: id)
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -104,4 +115,5 @@ struct JobsView: View {
 #Preview {
     JobsView(api: DemoCIServer.shared)
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
+        .environment(AppRouter())
 }

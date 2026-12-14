@@ -61,6 +61,16 @@
         }
       }
     },
+    "Báo khi job xong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notify when a job finishes"
+          }
+        }
+      }
+    },
     "Bắt buộc": {
       "localizations": {
         "en": {
@@ -431,6 +441,16 @@
         }
       }
     },
+    "Khi app đang mở, app hỏi máy chủ mỗi 5 giây. Muốn được báo cả khi app đã đóng, máy chủ cần gửi push.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While the app is open, it checks the server every 5 seconds. To be notified when the app is closed, the server needs to send push notifications."
+          }
+        }
+      }
+    },
     "Không": {
       "localizations": {
         "en": {
@@ -487,6 +507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Could not save to the Keychain."
+          }
+        }
+      }
+    },
+    "Không mở được job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open job"
           }
         }
       }
@@ -927,6 +957,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Succeeded"
+          }
+        }
+      }
+    },
+    "Thông báo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        }
+      }
+    },
+    "Thông báo của app đang bị tắt trong Cài đặt của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications for this app are turned off in iPhone Settings."
           }
         }
       }

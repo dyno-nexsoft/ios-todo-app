@@ -11,6 +11,21 @@
 	<!-- iOS hỏi quyền "Mạng cục bộ" lần đầu app gọi tới máy trong LAN; đây là lý do hiển thị -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kết nối tới máy chủ CI trong mạng nội bộ của bạn.</string>
+	<!--
+	Deep link: iOS mở app này khi gặp URL bắt đầu bằng "ciapp://" (xem CIApp/Shared/DeepLink.swift).
+	CFBundleURLName: tên định danh, thường là Bundle ID đảo ngược.
+	-->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.dynonexsoft.ciapp.deeplink</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ciapp</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

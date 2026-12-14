@@ -17,14 +17,16 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 ```
 CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là chạy)
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
-Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ)
+Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://
 CIApp/
   App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
+                               AppRouter (tab và màn hình đang mở),
                                AppConfig (tên Keychain, URL, thời gian làm mới…)
-  Shared/                    ← dùng chung với UI test: LaunchArgument, AccessibilityID, AppTab
+  Shared/                    ← dùng chung với UI test: LaunchArgument, AccessibilityID, AppTab, DeepLink
   Networking/                ← CIAPI, HTTPCIClient, TrustDelegate, KeychainStore, JSONValue, CIDate…
   Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
   Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu
+  Notifications/             ← JobWatcher (theo dõi job), JobNotifier (thông báo, delegate)
   Features/                  ← Onboarding, Jobs, JobDetail (+ Log), Build, Status, Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)

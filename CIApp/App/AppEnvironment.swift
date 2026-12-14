@@ -9,6 +9,16 @@ enum AppEnvironment {
     /// (control của hệ thống) để audit chỉ đo nội dung của app.
     static let hidesTabBar = isUITesting && ProcessInfo.processInfo.arguments.contains(LaunchArgument.hideTabBar)
 
+    /// Nơi lưu cài đặt mới của app (ví dụ công tắc thông báo, xem `@AppStorage(..., store:)`).
+    /// Khi UI test: kho riêng mà `ServerStore.forLaunch` xoá sạch mỗi lần mở app, nên một test
+    /// bật công tắc không làm thay đổi các test sau. Bình thường: UserDefaults chuẩn.
+    /// Computed (không phải `static let`): Swift 6 không cho giữ object không `Sendable` trong biến
+    /// toàn cục. Mỗi lần gọi tạo object mới nhưng cùng một kho dữ liệu, nên không tốn kém.
+    static var settingsDefaults: UserDefaults {
+        guard isUITesting, let suite = UserDefaults(suiteName: AppConfig.uiTestDefaultsSuite) else { return .standard }
+        return suite
+    }
+
     /// Tab mở sẵn khi khởi động (`LaunchArgument.tab`). Tham số dạng "-khoá giá trị" được iOS
     /// tự đưa vào UserDefaults, nên đọc bằng `UserDefaults.standard`.
     static var initialTab: AppTab {

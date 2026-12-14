@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Tab "Cài đặt": máy chủ, API key, chế độ màu, ngôn ngữ, thông tin phiên bản.
+/// Tab "Cài đặt": máy chủ, thông báo, API key, chế độ màu, ngôn ngữ, thông tin phiên bản.
 struct SettingsView: View {
     @Environment(ServerStore.self) private var store
 
@@ -17,10 +17,17 @@ struct SettingsView: View {
     @State private var keyError: String?
     @State private var confirmingDisconnect = false
 
+    /// Công tắc "Báo khi job xong". RootView đọc cùng khoá để bật/tắt vòng theo dõi job.
+    @AppStorage(JobNotifier.enabledKey, store: AppEnvironment.settingsDefaults)
+    private var notifiesWhenFinished = false
+    /// Người dùng đã từ chối quyền thông báo (hộp thoại của iOS, hoặc tắt trong Cài đặt của iPhone).
+    @State private var notificationsDenied = false
+
     var body: some View {
         NavigationStack {
             Form {
                 serverSection
+                notificationSection
                 apiKeySection
 
                 Section {
@@ -108,6 +115,44 @@ struct SettingsView: View {
         let parts = fingerprint.split(separator: ":")
         guard parts.count > 8 else { return fingerprint }
         return parts.prefix(4).joined(separator: ":") + " … " + parts.suffix(4).joined(separator: ":")
+    }
+
+    // MARK: - Thông báo
+
+    private var notificationSection: some View {
+        Section {
+            Toggle("Báo khi job xong", isOn: $notifiesWhenFinished)
+                .accessibilityIdentifier(AccessibilityID.notificationsToggle)
+            if notificationsDenied {
+                // Mở thẳng trang Thông báo của app trong Cài đặt của iPhone
+                Button("Mở Cài đặt") {
+                    openURL(URL(string: UIApplication.openNotificationSettingsURLString)!)
+                }
+            }
+        } header: {
+            SectionHeader("Thông báo")
+        } footer: {
+            if notificationsDenied {
+                SectionHeader("Thông báo của app đang bị tắt trong Cài đặt của iPhone.", isFooter: true)
+            } else {
+                SectionHeader("Khi app đang mở, app hỏi máy chủ mỗi 5 giây. Muốn được báo cả khi app đã đóng, máy chủ cần gửi push.", isFooter: true)
+            }
+        }
+        // Vừa bật công tắc: xin quyền. Bị từ chối thì tắt lại và chỉ đường vào Cài đặt của iPhone.
+        .onChange(of: notifiesWhenFinished) { _, isOn in
+            guard isOn else { return }
+            Task {
+                let granted = await JobNotifier().requestAuthorization()
+                notificationsDenied = !granted
+                if !granted { notifiesWhenFinished = false }
+            }
+        }
+        // Mở tab Cài đặt: kiểm tra lại, phòng khi người dùng đã tắt thông báo trong Cài đặt của iPhone
+        .task {
+            if notifiesWhenFinished {
+                notificationsDenied = await !JobNotifier().isAuthorized()
+            }
+        }
     }
 
     // MARK: - API key

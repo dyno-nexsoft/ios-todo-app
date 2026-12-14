@@ -38,6 +38,7 @@ let package = Package(
                 "CIApp/DesignSystem",
                 "CIApp/Features/Build/BuildView.swift",
                 "CIApp/Features/JobDetail/JobDetailView.swift",
+                "CIApp/Features/JobDetail/JobLoaderView.swift",
                 "CIApp/Features/JobDetail/LogView.swift",
                 "CIApp/Features/Jobs/JobComponents.swift",
                 "CIApp/Features/Jobs/JobsView.swift",
@@ -47,6 +48,8 @@ let package = Package(
                 // Keychain (module Security); ServerStore lưu API key bằng Keychain nên cũng loại
                 "CIApp/App/ServerStore.swift",
                 "CIApp/Networking/KeychainStore.swift",
+                // UserNotifications
+                "CIApp/Notifications/JobNotifier.swift",
                 // Security + CryptoKit + os: thay bằng SwiftPMShims/TrustDelegate.swift
                 "CIApp/Networking/TrustDelegate.swift",
                 // LocalizedStringResource
@@ -55,6 +58,7 @@ let package = Package(
             sources: [
                 "CIApp/App/AppConfig.swift",
                 "CIApp/App/AppInfo.swift",
+                "CIApp/App/AppRouter.swift",
                 "CIApp/Demo/DemoCIServer.swift",
                 "CIApp/Features/Build/BuildViewModel.swift",
                 "CIApp/Features/JobDetail/JobDetailViewModel.swift",
@@ -74,6 +78,7 @@ let package = Package(
                 "CIApp/Networking/LogText.swift",
                 "CIApp/Networking/ServerAddress.swift",
                 "CIApp/Networking/TrustDelegate+Fingerprint.swift",
+                "CIApp/Notifications/JobWatcher.swift",
                 "CIApp/Shared",
                 // Thay thế những phần chỉ có trên nền tảng Apple (xem chú thích trong từng file).
                 "SwiftPMShims",

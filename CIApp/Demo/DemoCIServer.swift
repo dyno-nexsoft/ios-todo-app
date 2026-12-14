@@ -11,7 +11,10 @@ import Foundation
 /// Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes" chạy trên mọi nền tảng của Apple
 /// (iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro). Không chứa thông tin của máy chủ thật.
 actor DemoCIServer: CIAPI {
-    static let shared = DemoCIServer()
+    /// Máy chủ giả lập dùng chung trong app. UI test thông báo mở app với `LaunchArgument.fastDemoJobs`
+    /// để job mới chạy xong sau vài giây.
+    static let shared = DemoCIServer(
+        jobDuration: ProcessInfo.processInfo.arguments.contains(LaunchArgument.fastDemoJobs) ? 3 : 40)
 
     private var jobs: [Job]
     private var logs: [String: String]
@@ -19,9 +22,14 @@ actor DemoCIServer: CIAPI {
     private var simulated: Set<String> = []
     private var nextRun = 110
     private let bootedAt: Date
+    /// Job mới tạo: chờ `queueDelay` giây rồi chạy `jobDuration` giây.
+    private let queueDelay: TimeInterval
+    private let jobDuration: TimeInterval
 
-    init(now: Date = .now) {
+    init(now: Date = .now, queueDelay: TimeInterval = 4, jobDuration: TimeInterval = 40) {
         bootedAt = now
+        self.queueDelay = queueDelay
+        self.jobDuration = jobDuration
         jobs = Self.sampleJobs(now: now)
         logs = Self.sampleLogs()
     }
@@ -174,15 +182,15 @@ actor DemoCIServer: CIAPI {
         }
     }
 
-    /// Job tạo trong phiên demo: chờ 4 giây → chạy 40 giây → thành công.
+    /// Job tạo trong phiên demo: chờ `queueDelay` (4 giây) → chạy `jobDuration` (40 giây) → thành công.
     private func currentJobs(now: Date = .now) -> [Job] {
         for id in simulated {
             guard let index = jobs.firstIndex(where: { $0.id == id }),
                   let createdAt = jobs[index].createdAt
             else { continue }
             var job = jobs[index]
-            let startAt = job.startedAt ?? createdAt.addingTimeInterval(4)
-            let finishAt = startAt.addingTimeInterval(40)
+            let startAt = job.startedAt ?? createdAt.addingTimeInterval(queueDelay)
+            let finishAt = startAt.addingTimeInterval(jobDuration)
             if now >= finishAt {
                 job.state = .succeeded
                 job.startedAt = startAt

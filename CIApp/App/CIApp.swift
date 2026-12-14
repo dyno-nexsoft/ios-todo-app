@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 /// Điểm khởi động của app.
 ///
@@ -9,6 +10,21 @@ struct CIApp: App {
     /// Kho kết nối máy chủ, tạo MỘT lần khi app khởi động.
     /// `@State` giữ nó sống suốt vòng đời app (struct App có thể bị tạo lại nhiều lần).
     @State private var store = ServerStore.forLaunch()
+    /// Tab và màn hình đang mở. Deep link và thông báo đổi nó để mở đúng màn hình.
+    @State private var router: AppRouter
+
+    /// iOS chỉ giữ tham chiếu YẾU (weak) tới delegate, nên app phải tự giữ nó.
+    private let notificationDelegate: JobNotificationDelegate
+
+    init() {
+        let router = AppRouter(selectedTab: AppEnvironment.initialTab)
+        _router = State(initialValue: router)
+        // Bấm vào thông báo → mở deep link đi kèm (xem JobNotificationDelegate).
+        // Đặt delegate ngay trong init: app đang tắt mà được mở lên vì người dùng bấm thông báo
+        // thì iOS báo cú bấm đó ngay sau khi app khởi động xong.
+        notificationDelegate = JobNotificationDelegate { link in router.open(link) }
+        UNUserNotificationCenter.current().delegate = notificationDelegate
+    }
 
     var body: some Scene {
         // WindowGroup: cửa sổ chính của app (trên iPad có thể mở nhiều cửa sổ cùng lúc).
@@ -16,6 +32,7 @@ struct CIApp: App {
             RootView()
                 // Đặt store vào Environment: mọi View con đọc được bằng @Environment(ServerStore.self)
                 .environment(store)
+                .environment(router)
         }
     }
 }

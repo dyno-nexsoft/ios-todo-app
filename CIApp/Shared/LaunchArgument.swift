@@ -16,6 +16,9 @@ enum LaunchArgument {
     /// Tham số dạng "-khoá giá trị" được iOS đưa vào UserDefaults với khoá "tab".
     static let tab = "-tab"
     static let tabDefaultsKey = String(tab.dropFirst())
+    /// Job mới trong máy chủ giả lập chạy 3 giây thay vì 40 giây, để UI test thông báo
+    /// không phải chờ lâu (xem `DemoCIServer.shared`).
+    static let fastDemoJobs = "-fast-demo-jobs"
     /// Ép chế độ màu: `[LaunchArgument.appearance, "dark"]`. Ghi đè @AppStorage của Cài đặt,
     /// nên phải khớp `AppAppearance.storageKey` (unit test LaunchArgumentTests kiểm tra điều này).
     static let appearance = "-appearance"
