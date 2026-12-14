@@ -44,7 +44,7 @@ final class AccessibilityAuditTests: UITestCase {
     func testAuditOtherTabs() throws {
         let screens: [(tab: String, name: String, ready: String)] = [
             ("build", "Build", "field-app"),
-            ("status", "Máy chủ", "Dịch vụ"),
+            ("status", "Máy chủ", "Đang chạy (1)"),
             ("settings", "Cài đặt", "disconnectButton"),
         ]
         for screen in screens {

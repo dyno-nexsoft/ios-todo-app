@@ -29,7 +29,9 @@ final class ScreenshotTests: UITestCase {
         snapshot("05-build")
 
         openTab("Máy chủ", in: app)
-        XCTAssertTrue(app.staticTexts["Dịch vụ"].waitForExistence(timeout: 10))
+        // Chờ tiêu đề mục ở ĐẦU màn hình. Mục "Dịch vụ" nằm cuối, sát thanh tab: List chưa chắc
+        // đã tạo nó trong cây trợ năng, nên chờ nó thì test lúc được lúc không (flaky).
+        XCTAssertTrue(element(containing: "Đang chạy (", in: app).waitForExistence(timeout: 10))
         snapshot("06-may-chu")
 
         openTab("Cài đặt", in: app)
