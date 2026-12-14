@@ -110,7 +110,11 @@ struct AISummarySection: View {
         } icon: {
             Image(systemName: systemImage)
                 .foregroundStyle(Color.secondaryText)
+                .accessibilityHidden(true)   // trang trí; VoiceOver đọc câu giải thích là đủ
         }
+        // Gộp thành MỘT phần tử mang identifier. Không gộp thì identifier gắn vào cả biểu tượng lẫn chữ,
+        // UI test lấy nhầm biểu tượng "sparkles" (nhãn "Tia Lửa") thay cho câu giải thích.
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.aiSummaryUnavailable)
     }
 

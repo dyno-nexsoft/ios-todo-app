@@ -93,11 +93,20 @@ final class SearchAndShareTests: UITestCase {
         } else {
             sheet.swipeDown(velocity: .fast)
         }
-        if !isGone(sheet, timeout: 5) {
+        // Đóng xong thì bảng không còn che màn Log: nút Chia sẻ bấm được lại. Kiểm điều này thay vì chờ
+        // phần tử của bảng biến mất: iOS 26 có thể giữ cây phần tử của bảng chia sẻ thêm một lúc sau khi
+        // đóng (CI run 49373621450: ảnh 29 có bảng, nhưng sau khi bấm Đóng vẫn "thấy" phần tử của bảng).
+        if !isHittable(share, timeout: 5) {
             sheet.swipeDown(velocity: .fast)   // lần đầu chưa đóng (đang hiệu ứng): vuốt thêm lần nữa
         }
-        XCTAssertTrue(isGone(sheet, timeout: 5), "Bảng chia sẻ không đóng")
-        XCTAssertTrue(share.isHittable)
+        guard isHittable(share, timeout: 5) else {
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "cay-phan-tu-sau-khi-dong-chia-se"
+            tree.lifetime = .keepAlways
+            add(tree)
+            XCTFail("Bảng chia sẻ không đóng: nút Chia sẻ vẫn bị che")
+            return
+        }
     }
 
     /// Chi tiết job: menu "Thao tác" có mục chia sẻ link `ciapp://job/…`.
@@ -117,6 +126,11 @@ final class SearchAndShareTests: UITestCase {
 
     /// Chờ phần tử biến mất, trả về `true` nếu đã mất trước khi hết giờ (không tự làm test đỏ).
     @MainActor
+    private func isHittable(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
+        let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: element)
+        return XCTWaiter().wait(for: [hittable], timeout: timeout) == .completed
+    }
+
     private func isGone(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         return XCTWaiter().wait(for: [gone], timeout: timeout) == .completed

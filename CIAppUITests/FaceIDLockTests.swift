@@ -122,14 +122,20 @@ final class FaceIDLockTests: UITestCase {
     }
 
     /// Chờ app rời hẳn màn hình (đã vào nền), tối đa 10 giây.
+    ///
+    /// Không chờ bằng vòng lặp `Thread.sleep`: XCTest nhận thay đổi `app.state` qua run loop của tiến trình
+    /// test, mà `Thread.sleep` chặn run loop, nên `state` đứng yên ở `.runningForeground` dù app đã vào nền
+    /// (CI run 49373621450, cả 3 test của lớp này). `XCTWaiter` vừa chờ vừa chạy run loop. Vào nền có thể là
+    /// `.runningBackground` hoặc đã bị tạm dừng (`.runningBackgroundSuspended`), nên chờ "khác foreground".
     @MainActor
     private func waitUntilInBackground(_ app: XCUIApplication) {
-        let deadline = Date().addingTimeInterval(10)
-        while app.state == .runningForeground, Date() < deadline {
-            Thread.sleep(forTimeInterval: 0.2)
+        let inBackground = NSPredicate { _, _ in
+            MainActor.assumeIsolated { app.state != .runningForeground }
         }
-        XCTAssertNotEqual(app.state, .runningForeground, "App không vào nền sau khi bấm Home")
+        let result = XCTWaiter().wait(
+            for: [XCTNSPredicateExpectation(predicate: inBackground, object: nil)], timeout: 10)
+        XCTAssertEqual(result, .completed, "App không vào nền sau khi bấm Home (state: \(app.state.rawValue))")
         // Cho SwiftUI chạy xong `.onChange(of: scenePhase)` trước khi mở lại app
-        Thread.sleep(forTimeInterval: 1)
+        waitForAnimations()
     }
 }

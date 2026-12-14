@@ -96,7 +96,9 @@ jobs:
     name: Test (${{ matrix.name }})
     needs: xcodeproj
     runs-on: macos-latest
-    timeout-minutes: 40
+    # Máy flows (unit test + mọi UI test còn lại) mất khoảng 42 phút sau Bài 31 (run 49373621450 bị huỷ
+    # vì quá 40 phút, ngay sau khi chạy xong test)
+    timeout-minutes: 60
     strategy:
       # Một máy đỏ thì vẫn chạy hết các máy còn lại: một lần chạy CI thấy được toàn bộ lỗi
       fail-fast: false
