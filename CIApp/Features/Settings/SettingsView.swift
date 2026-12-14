@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Tab "Cài đặt": máy chủ, thông báo, Live Activity, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ,
-/// ủng hộ tác giả, dữ liệu offline, thông tin phiên bản.
+/// ủng hộ tác giả, dữ liệu offline, báo cáo lỗi, thông tin phiên bản.
 struct SettingsView: View {
     @Environment(ServerStore.self) private var store
     @Environment(TipStore.self) private var tips
@@ -42,6 +42,11 @@ struct SettingsView: View {
     /// Job và log đã lưu để xem offline (Bài 15). Đọc lại mỗi lần mở tab và sau khi xoá.
     @State private var offlineUsage = OfflineUsage()
 
+    /// Công tắc "Gửi báo cáo lỗi ẩn danh" (Bài 20). Firebase đọc cùng khoá (`TelemetryConsent`).
+    @AppStorage(TelemetryConsent.enabledKey) private var sendsReports = TelemetryConsent.defaultValue
+    /// Analytics và Crashlytics: bật/tắt thu thập khi đổi công tắc.
+    @Environment(\.telemetry) private var telemetry
+
     var body: some View {
         NavigationStack {
             Form {
@@ -78,6 +83,8 @@ struct SettingsView: View {
                 TipSection()
 
                 offlineSection
+
+                reportSection
 
                 Section {
                     LabeledContent("Phiên bản") {
@@ -350,6 +357,31 @@ extension SettingsView {
 
     private func refreshOfflineUsage() {
         offlineUsage = store.offlineCache?.usage() ?? OfflineUsage()
+    }
+
+    // MARK: - Báo cáo lỗi (Bài 20)
+
+    private var reportSection: some View {
+        Section {
+            Toggle("Gửi báo cáo lỗi ẩn danh", isOn: $sendsReports)
+                .accessibilityIdentifier(AccessibilityID.crashReportsToggle)
+        } header: {
+            SectionHeader("Báo cáo lỗi")
+        } footer: {
+            Group {
+                if telemetry.isFirebaseEnabled {
+                    SectionHeader("Gửi báo cáo khi app bị lỗi và số lần dùng các chức năng (mở tab, bắt đầu build) lên Firebase. Không gửi địa chỉ máy chủ, API key, tên job hay log.", isFooter: true)
+                } else {
+                    SectionHeader("Bản app này không bật Firebase nên không gửi gì.", isFooter: true)
+                }
+            }
+            .accessibilityIdentifier(AccessibilityID.crashReportsFooter)
+        }
+        // Có hiệu lực ngay với Analytics. Crashlytics ngừng gửi ngay, và từ lần mở app sau thì
+        // không ghi crash nữa (xem FirebaseCrashReporter).
+        .onChange(of: sendsReports) { _, isOn in
+            telemetry.setCollectionEnabled(isOn)
+        }
     }
 }
 

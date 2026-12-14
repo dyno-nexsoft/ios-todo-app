@@ -101,12 +101,32 @@
         }
       }
     },
+    "Báo cáo lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error reports"
+          }
+        }
+      }
+    },
     "Báo khi job xong": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Notify when a job finishes"
+          }
+        }
+      }
+    },
+    "Bản app này không bật Firebase nên không gửi gì.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firebase is not enabled in this build of the app, so nothing is sent."
           }
         }
       }
@@ -587,6 +607,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Down"
+          }
+        }
+      }
+    },
+    "Gửi báo cáo khi app bị lỗi và số lần dùng các chức năng (mở tab, bắt đầu build) lên Firebase. Không gửi địa chỉ máy chủ, API key, tên job hay log.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends error reports and how often features are used (opening tabs, starting builds) to Firebase. Server addresses, API keys, job names and logs are never sent."
+          }
+        }
+      }
+    },
+    "Gửi báo cáo lỗi ẩn danh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send anonymous error reports"
           }
         }
       }

@@ -14,9 +14,12 @@ final class BuildViewModel {
     var createdJob: Job?
 
     private let api: any CIAPI
+    /// Analytics (Bài 20): đếm số lần bắt đầu build. Mặc định không gửi gì (unit test cũ, Preview).
+    private let telemetry: Telemetry
 
-    init(api: any CIAPI) {
+    init(api: any CIAPI, telemetry: Telemetry = .disabled) {
         self.api = api
+        self.telemetry = telemetry
     }
 
     var requiredFields: [FormField] { fields.filter(\.isRequired) }
@@ -50,6 +53,8 @@ final class BuildViewModel {
             let parameters = try BuildForm.parameters(fields: fields, values: values)
             createdJob = try await api.startBuild(parameters)
             errorMessage = nil
+            // Chỉ báo "đã bắt đầu build", không kèm tham số build hay tên nhánh
+            telemetry.track(.buildStarted)
         } catch {
             errorMessage = describe(error)
         }

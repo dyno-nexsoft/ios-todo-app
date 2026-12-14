@@ -65,11 +65,12 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `BackgroundInfoPlistTests.swift`: Info.plist của app đã build cho phép làm mới nền (identifier, chế độ `fetch`) | ❌ | ✅ |
 | `SpotlightTests.swift`: Job → nội dung tìm kiếm (không có địa chỉ máy chủ), id của mục ↔ deep link, chỉ ghi job mới hoặc đã đổi | ✅ | ✅ |
 | `SpotlightActivityTests.swift`: đọc job từ `NSUserActivity` của kết quả Spotlight (Core Spotlight) | ❌ | ✅ |
+| `TelemetryTests.swift`: Firebase qua protocol (Bài 20): tên sự kiện Analytics, lọc dữ liệu nhạy cảm khỏi lỗi non-fatal, đếm lỗi liền nhau, cờ Remote Config với bản giả, ViewModel gửi sự kiện | ✅ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,
 Keychain (module `Security`), Info.plist và String Catalog được build vào app, StoreKit, SwiftData, Charts,
-CoreTransferable, BackgroundTasks, Core Spotlight, cùng `LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
+CoreTransferable, BackgroundTasks, Core Spotlight, Firebase, cùng `LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
 
 ## Package.swift hoạt động thế nào
 
@@ -87,6 +88,9 @@ CoreTransferable, BackgroundTasks, Core Spotlight, cùng `LocalizedStringResourc
   ứng, Bài 19; phần SwiftUI nằm riêng ở `Feedback+SwiftUI.swift`). Logic chọn job của split view (Bài 18)
   nằm trong `AppRouter.swift`. Bài 23 viết sẵn theo cách này: `BackgroundRefresh.swift`, `SeenJobs.swift`,
   `JobSpotlight.swift` là logic; `AppRefresh.swift` (BackgroundTasks) và `CoreSpotlightIndex.swift` nằm trong `exclude`.
+  Firebase (Bài 20): `Telemetry.swift` và `FeatureFlags.swift` (protocol,
+  logic) chạy trên Windows; `FirebaseTelemetry.swift` (gọi Firebase) và `Telemetry+Environment.swift`
+  (SwiftUI) nằm trong `exclude`.
 
 Thêm file Swift mới vào `CIApp/`: `swift build` sẽ cảnh báo file chưa được xếp loại. File logic
 (chỉ dùng Foundation/Observation) thêm vào `sources`, file dùng SwiftUI/UIKit/Security thêm vào

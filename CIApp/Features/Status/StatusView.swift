@@ -7,6 +7,8 @@ import SwiftUI
 struct StatusView: View {
     @State private var model: StatusViewModel
     private let api: any CIAPI
+    /// Cờ Remote Config (Bài 20): `stats_enabled` bật/tắt mục Thống kê từ Firebase Console.
+    @Environment(\.featureFlags) private var featureFlags
 
     init(api: any CIAPI) {
         self.api = api
@@ -45,7 +47,8 @@ struct StatusView: View {
                 }
 
                 // Biểu đồ thống kê (Bài 16), ở cuối để phần trạng thái quan trọng nằm trên cùng.
-                if let stats = model.stats {
+                // Tắt được từ xa bằng cờ `stats_enabled` (Bài 20), mặc định bật.
+                if featureFlags.statsEnabled, let stats = model.stats {
                     BuildStatsSection(stats: stats)
                 }
             }

@@ -5,7 +5,7 @@
 // sinh từ project.yml; XcodeGen lấy nguồn theo thư mục nên không đọc file này.
 //
 // Không di chuyển file: target liệt kê từng file/thư mục logic không phụ thuộc SwiftUI, UIKit,
-// Security/Keychain, LocalAuthentication, SwiftData, Charts hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
+// Security/Keychain, LocalAuthentication, SwiftData, Charts, Firebase hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
 import Foundation
 import PackageDescription
 
@@ -83,6 +83,10 @@ let package = Package(
                 "CIApp/Background/AppRefresh.swift",
                 // Core Spotlight (Bài 23)
                 "CIApp/Spotlight/CoreSpotlightIndex.swift",
+                // Firebase iOS SDK (Bài 20): chỉ có trên Apple. Lớp trừu tượng ở Telemetry.swift, FeatureFlags.swift
+                "CIApp/Telemetry/FirebaseTelemetry.swift",
+                // SwiftUI: EnvironmentKey cho Telemetry và cờ Remote Config (Bài 20)
+                "CIApp/Telemetry/Telemetry+Environment.swift",
             ],
             sources: [
                 "CIApp/App/AppConfig.swift",
@@ -123,6 +127,8 @@ let package = Package(
                 "CIApp/Offline/OfflineStore.swift",
                 "CIApp/Shared",
                 "CIApp/Spotlight/JobSpotlight.swift",
+                "CIApp/Telemetry/FeatureFlags.swift",
+                "CIApp/Telemetry/Telemetry.swift",
                 "CIApp/Widget/JobSummaryPublishing.swift",
                 "CIApp/WidgetShared/BuildActivity.swift",
                 "CIApp/WidgetShared/JobSummary.swift",

@@ -11,7 +11,7 @@
 | **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
 | **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
 | | Thống kê: tỉ lệ thành công, thời gian chạy trung bình, biểu đồ thời gian chạy 10 job gần nhất và kết quả theo ngày (7 ngày) | `GET /jobs?limit=100` | |
-| **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, bật Live Activity khi build, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app), dung lượng và nút xoá dữ liệu offline | | |
+| **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, bật Live Activity khi build, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app), dung lượng và nút xoá dữ liệu offline, gửi báo cáo lỗi ẩn danh | | |
 
 Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md). App đã đóng thì iOS thỉnh thoảng đánh thức app để hỏi máy chủ: có job vừa xong thì vẫn báo, và widget được cập nhật. iOS tự quyết giờ chạy (sớm nhất 15 phút sau khi rời app), nên đây không phải báo ngay: xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
 
@@ -24,6 +24,8 @@ Tìm kiếm chạy ngay trên máy với các job đã tải, không phân biệ
 Trên **iPad** (toàn màn hình, dọc hay ngang) tab Job chia hai cột: danh sách bên trái, chi tiết job bên phải; chưa chọn job thì cột phải hiện "Chọn một job". Deep link, thông báo, Live Activity, widget mở job vào cột phải. Các tab khác giữ nội dung ở giữa màn hình cho dễ đọc. iPad chia đôi màn hình với cửa sổ hẹp thì giao diện giống iPhone: xem [Giao diện iPad](ipad.md).
 
 Trạng thái job đổi mượt (icon và màu chuyển dần, job mới trượt vào danh sách, chữ số cuộn). Build mình vừa bắt đầu chạy xong thì iPhone rung báo thành công hoặc lỗi; đổi bộ lọc và kéo làm mới cũng rung nhẹ. Bật Giảm chuyển động thì chỉ còn mờ dần, không có gì di chuyển: xem [Animation và haptics](animation-va-haptics.md).
+
+Bản app có cấu hình Firebase (bản `.ipa` của CI) gửi báo cáo crash, lỗi lặp lại khi tải danh sách job, và vài sự kiện chung (mở tab, bắt đầu build, kết nối demo hay máy chủ thật) lên Firebase; không gửi địa chỉ máy chủ, API key hay log. Tắt được trong **Cài đặt → Báo cáo lỗi**. Mục Thống kê và thời gian tự làm mới tab Job đổi được từ Firebase Console (Remote Config). Bản không có Firebase (người khác clone repo, UI test) chạy y hệt, chỉ không gửi gì: xem [Firebase](firebase.md).
 
 Danh sách job và log đã xem được lưu trên iPhone bằng SwiftData, mỗi máy chủ một kho riêng. Mất mạng thì app hiện bản đã lưu kèm dòng "Đang xem dữ liệu lưu lúc …". Ngắt kết nối hay đổi máy chủ thì dữ liệu của máy chủ cũ bị xoá: xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 

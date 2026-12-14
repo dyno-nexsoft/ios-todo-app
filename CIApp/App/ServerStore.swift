@@ -208,12 +208,15 @@ extension ServerStore {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         // Cài đặt lưu bằng @AppStorage nằm ở UserDefaults.standard: xoá khoá các công tắc (thông báo,
-        // Live Activity, khoá Face ID) để test nào bật chúng cũng không làm thay đổi các test sau.
+        // Live Activity, khoá Face ID, báo cáo lỗi) để test nào bật chúng cũng không làm thay đổi các test sau.
         UserDefaults.standard.removeObject(forKey: JobNotifier.enabledKey)
         UserDefaults.standard.removeObject(forKey: BuildActivityAttributes.enabledKey)
         UserDefaults.standard.removeObject(forKey: AppLock.enabledKey)
         // "Lần thấy" job của lần chạy nền (Bài 23): mỗi test bắt đầu như lần đầu mở app
         SeenJobsStore.standard.clear()
+        // Công tắc "Gửi báo cáo lỗi ẩn danh" (Bài 20). UI test không bật Firebase, nhưng test bấm
+        // công tắc thì vẫn ghi khoá này: xoá để test sau luôn thấy giá trị mặc định.
+        UserDefaults.standard.removeObject(forKey: TelemetryConsent.enabledKey)
         let keychain = KeychainStore(service: AppConfig.uiTestKeychainService)
         keychain.delete(keyAccount(for: nil))
 

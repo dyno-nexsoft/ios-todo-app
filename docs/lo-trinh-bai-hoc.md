@@ -19,6 +19,7 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 17 | Tìm kiếm, lọc job, chia sẻ log (`.searchable`, `ShareLink`, `Transferable`) |
 | 18 | Giao diện iPad (`NavigationSplitView`, size class) |
 | 19 | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
+| 20 | Vận hành app với Firebase: Crashlytics, Analytics, Remote Config (🔑 dự án Firebase `ciapp-bai-hoc`) |
 | 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
@@ -26,17 +27,16 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
-| 20 | Vận hành app với Firebase | Crashlytics, Analytics, Remote Config | 🔑 |
+| 24 | AI trên máy: tóm tắt log lỗi | Foundation Models | ✅ nếu máy hỗ trợ Apple Intelligence |
 
 ## Làm tiếp, theo thứ tự
 
-Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài chạy song song. Dự án Firebase `ciapp-bai-hoc` và secret `FIREBASE_PLIST_BASE64` đã sẵn sàng cho Bài 20.
+Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài chạy song song. Bài 20 cần làm thêm vài việc trên Firebase Console (bật Crashlytics, tạo tham số Remote Config): xem [Firebase](firebase.md).
 
 | Bài | Nội dung | Công nghệ | | Ghi chú |
 | --- | --- | --- | --- | --- |
 | 21 | Chia module | Swift Package nội bộ (Models, Networking, DesignSystem…) | ✅ | Chỉ làm khi không còn bài nào chờ gộp, vì đụng gần hết các file |
 | 22 | Kiểm tra giao diện và hiệu năng | Snapshot test so với ảnh mẫu, performance test (`measure`) thay cho Instruments | ✅ | Làm khi giao diện đã ổn định |
-| 24 | AI trên máy | Foundation Models: tóm tắt log lỗi | ✅ nếu máy hỗ trợ Apple Intelligence | Cần kiểm tra Simulator trên CI có hỗ trợ không |
 | 25 | Chuẩn bị phát hành | Privacy Manifest, Fastlane, quy trình TestFlight (giải thích) | ✅ / 🟡 (TestFlight) | |
 
 ## Không làm, hoặc chỉ giải thích
