@@ -20,6 +20,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **iPhone và iPad**: tab Job dùng `NavigationStack` khi màn hình hẹp và `NavigationSplitView` khi rộng (`horizontalSizeClass`). Cả hai đọc và ghi cùng `AppRouter.jobsPath`; job đang chọn ở cột trái là `AppRouter.selectedJobID`, chạm vào dòng gọi `AppRouter.selectJob` (logic thuần, test được trên Windows). Deep link, thông báo, Live Activity không cần biết đang ở kiểu nào. Xem [Giao diện iPad](ipad.md).
 - **Animation và haptics**: quy tắc "khi nào rung" (`HapticRules`) và mức hiệu ứng (`MotionLevel`: đầy đủ, chỉ mờ khi Giảm chuyển động, tắt trong UI test) là code thuần, test được trên Windows. View chỉ đổi kết quả sang `SensoryFeedback`, `Animation`, `ContentTransition`. ViewModel không gọi `withAnimation`: View gắn `.animation(_:value:)` theo giá trị ViewModel đổi. Xem [Animation và haptics](animation-va-haptics.md).
 - **Chạy nền và Spotlight**: logic so sánh "lần thấy" cũ và mới (`SeenJobs`), chọn job cần báo, giờ lên lịch, đổi Job thành nội dung tìm kiếm (`JobSpotlight`) là code thuần, test được trên Windows. Chỉ `AppRefresh` (BackgroundTasks, UIKit) và `CoreSpotlightIndex` (Core Spotlight) gọi iOS. Vòng theo dõi lúc app mở (`JobWatcher`) và lần chạy nền (`BackgroundRefresher`) dùng chung một "lần thấy" lưu trên máy, nên không job nào bị báo hai lần. Kết quả Spotlight mở job qua cùng `AppRouter.open` với deep link. Xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
+- **AI trên máy**: `LogSummaryViewModel` nhận `any LogSummarizing` giống như nhận `any CIAPI`: bản thật `FoundationModelsLogSummarizer` (Foundation Models, chỉ iOS 26, file riêng không import SwiftUI), bản giả `FakeLogSummarizer` cho UI test và Preview, `UnsupportedLogSummarizer` cho iOS cũ. Cắt log theo context window (`LogExcerpt`), dựng instructions và prompt (`LogSummaryPrompt`), chọn ngôn ngữ trả lời là code thuần, test được trên Windows. Mô hình chạy trên máy, log không được gửi đi đâu. Xem [Tóm tắt log lỗi bằng AI trên máy](ai-tren-may.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -39,6 +40,9 @@ CIApp/
                                AppRouter (tab, màn hình đang mở, job đang chọn trên iPad),
                                ReadableWidth (độ rộng nội dung dễ đọc trên iPad),
                                AppConfig (tên Keychain, URL, thời gian làm mới…)
+  AI/                        ← tóm tắt log lỗi bằng AI: LogSummary (protocol, cắt log, prompt: logic),
+                               LogSummaryViewModel, FakeLogSummarizer (bản giả),
+                               FoundationModelsLogSummarizer (@Generable, LanguageModelSession, iOS 26)
   Shared/                    ← dùng chung với UI test: LaunchArgument, AccessibilityID, AppTab, DeepLink, TipProduct
   Networking/                ← CIAPI, HTTPCIClient, TrustDelegate, KeychainStore, JSONValue, CIDate…
   Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
@@ -62,14 +66,15 @@ CIApp/
                                (đổi sang SensoryFeedback, Animation, ContentTransition)
   Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
                                Jobs (+ JobSearch: tìm kiếm, lọc), JobDetail (+ Log, LogExport: file log
-                               để chia sẻ), Build, Status (+ thống kê: BuildStats, BuildStatsSection),
+                               để chia sẻ, AISummarySection: mục tóm tắt bằng AI), Build, Status (+ thống kê: BuildStats, BuildStatsSection),
                                Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader,
                                ReadableContentWidth (thu nội dung vào giữa trên iPad)
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
-                               chia sẻ, split view (iPad), hiệu ứng chuyển động, chụp màn hình, kiểm tra trợ năng
+                               chia sẻ, split view (iPad), hiệu ứng chuyển động, tóm tắt bằng AI (bản giả),
+                               chụp màn hình, kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
                                Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main)
 Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux
@@ -79,4 +84,4 @@ Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift tes
 
 ## Đa ngôn ngữ
 
-Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `CIApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Dữ liệu từ máy chủ (tên action, log, mô tả tham số) hiển thị nguyên văn bằng `Text(verbatim:)`. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → CI → Ngôn ngữ**. Widget extension biên dịch chung file `Localizable.xcstrings` này (xem `project.yml`), nên không có catalog riêng.
+Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `CIApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Dữ liệu từ máy chủ (tên action, log, mô tả tham số) và chữ do mô hình AI sinh ra hiển thị nguyên văn bằng `Text(verbatim:)`. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → CI → Ngôn ngữ**. Widget extension biên dịch chung file `Localizable.xcstrings` này (xem `project.yml`), nên không có catalog riêng.

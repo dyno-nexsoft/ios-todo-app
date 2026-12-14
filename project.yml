@@ -45,6 +45,9 @@ targets:
         # App Group dùng chung với widget (Bài 11). File viết tay, không dùng khoá `entitlements:`
         # của XcodeGen: khoá đó sinh file lúc chạy xcodegen, mà job test trên CI không chạy xcodegen.
         CODE_SIGN_ENTITLEMENTS: Config/CIApp.entitlements
+        # Bài 24: FoundationModels chỉ có từ iOS 26, app chạy từ iOS 17. Liên kết dạng "weak": máy iOS
+        # cũ không có framework này vẫn mở được app (code dùng nó nằm sau `if #available(iOS 26, *)`).
+        OTHER_LDFLAGS: ["$(inherited)", "-weak_framework", "FoundationModels"]
     dependencies:
       # App phụ thuộc vào widget extension: Xcode build extension trước, rồi nhúng nó vào
       # CIApp.app/PlugIns/ (XcodeGen mặc định `embed: true` khi target là application).

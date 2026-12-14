@@ -20,6 +20,7 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 18 | Giao diện iPad (`NavigationSplitView`, size class) |
 | 19 | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
 | 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
+| 24 | Tóm tắt log lỗi bằng AI trên máy (Foundation Models, `@Generable`); CI dùng bản giả vì Simulator trên máy ảo không có Apple Intelligence |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
@@ -36,7 +37,6 @@ Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài 
 | --- | --- | --- | --- | --- |
 | 21 | Chia module | Swift Package nội bộ (Models, Networking, DesignSystem…) | ✅ | Chỉ làm khi không còn bài nào chờ gộp, vì đụng gần hết các file |
 | 22 | Kiểm tra giao diện và hiệu năng | Snapshot test so với ảnh mẫu, performance test (`measure`) thay cho Instruments | ✅ | Làm khi giao diện đã ổn định |
-| 24 | AI trên máy | Foundation Models: tóm tắt log lỗi | ✅ nếu máy hỗ trợ Apple Intelligence | Cần kiểm tra Simulator trên CI có hỗ trợ không |
 | 25 | Chuẩn bị phát hành | Privacy Manifest, Fastlane, quy trình TestFlight (giải thích) | ✅ / 🟡 (TestFlight) | |
 
 ## Không làm, hoặc chỉ giải thích

@@ -37,6 +37,13 @@ enum AccessibilityID {
     /// Nút chia sẻ log thành file .txt và nút sao chép log (Bài 17).
     static let shareLogButton = "shareLogButton"
     static let copyLogButton = "copyLogButton"
+    /// Mục "Tóm tắt bằng AI" (Bài 24): nút bắt đầu, dòng giải thích khi mô hình chưa dùng được,
+    /// dòng "đang đọc log / đang tóm tắt", kết quả (tóm tắt) và nút tóm tắt lại.
+    static let aiSummaryButton = "aiSummaryButton"
+    static let aiSummaryUnavailable = "aiSummaryUnavailable"
+    static let aiSummaryProgress = "aiSummaryProgress"
+    static let aiSummaryResult = "aiSummaryResult"
+    static let aiSummaryAgainButton = "aiSummaryAgainButton"
 
     // Build
     static let startBuildButton = "startBuildButton"
