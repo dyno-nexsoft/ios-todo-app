@@ -49,10 +49,11 @@ Chỉ chạy một nhóm test:
 swift test --package-path Packages/CIKit --filter BuildFormTests
 ```
 
-Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing); build
-sạch sau đó khoảng 30–40 giây; khi chỉ sửa vài file, cả build lẫn test xong trong khoảng 5–20 giây.
-Mỗi target test in một dòng kết quả, ví dụ `Test run with 278 tests in 61 suites passed`; cộng lại cả
-6 target Swift Testing là 429 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing, tải swift-syntax cho
+macro của Bài 31); build sạch sau đó khoảng 1 phút, trong đó swift-syntax chiếm khoảng 10 giây trên máy 16 luồng,
+gần 1,5 phút nếu chỉ có 4 nhân (xem [Tự viết Swift macro](swift-macro.md#thời-gian-build)); khi chỉ sửa vài
+file, cả build lẫn test xong trong khoảng 5–20 giây. Mỗi target test in một dòng kết quả, ví dụ `Test run with 293 tests in 62 suites passed`; cộng
+lại cả 7 target Swift Testing là 443 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
 riêng dòng `Executed 5 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
 chỉ cần kiểm tra nhanh:
 
@@ -103,6 +104,7 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `PrivacyManifestTests/PrivacyManifestTests.swift`: Privacy Manifest của app và widget (Bài 25): reason code và loại dữ liệu nằm trong danh sách của Apple, quét code của app và package để không sót required reason API, `ITSAppUsesNonExemptEncryption` trong Info.plist. Đọc file trong repo nên chạy được trên Windows | ✅ | ✅ |
 | `CIAppTests/PrivacyManifestBundleTests.swift`: Privacy Manifest nằm đúng trong CIApp.app và CIAppWidget.appex đã build, Info.plist đã build có khoá mã hoá | ❌ | ✅ |
 | `CIAppTests/QRImageReaderTests.swift`: đọc mã QR từ ảnh (Vision) | ❌ | ✅ |
+| `CIMacrosTests/URLMacroTests.swift`: macro `#URL` (Bài 31): code sinh ra, từng lỗi biên dịch (dòng, cột, mã, câu chữ), đề xuất sửa, gọi `#URL` thật qua tiến trình plugin. Không có trong scheme Xcode: target macro chỉ build cho máy build, không cho Simulator | ✅ | ❌ (job Lint trên Linux chạy) |
 | `CISnapshotTests/`: bộ so ảnh của snapshot test (Bài 22): đọc/ghi PNG (file do zlib thật tạo), giải nén DEFLATE, CRC-32, Adler-32, đếm pixel khác và ngưỡng, quy trình ảnh mẫu (ghi lần đầu, ghi lại, báo đỏ) trong thư mục tạm | ✅ | ✅ |
 | `CIPerformanceTests/HotPathPerformanceTests.swift`: thời gian lọc 10 000 job, thống kê 5 000 job, đọc JSON 5 000 job, đọc 10 000 chuỗi thời gian (Bài 29), cắt log 50 000 dòng; ngưỡng thô (XCTest). Trên Apple thêm `measure(metrics:)` | ✅ | ✅ |
 | `CIAppTests/ComponentSnapshotTests.swift`: vẽ dòng job, icon trạng thái, widget, widget tương tác (Bài 27), Live Activity, mục Thống kê (sáng + tối) bằng `ImageRenderer` và so với ảnh mẫu trong `CIAppTests/__Snapshots__/` | ❌ | ✅ |
@@ -118,7 +120,9 @@ CoreTransferable, BackgroundTasks, Core Spotlight, Firebase, Foundation Models, 
 ## Package.swift hoạt động thế nào
 
 - `Packages/CIKit/Package.swift` khai báo 5 module của app (`CIShared`, `CIModels`, `CINetworking`, `CIFeatures`,
-  `CIWidgetUI`), module `CISnapshot` chỉ test dùng (Bài 22), và 7 target test. Mỗi module lấy mọi file trong `Sources/<tên module>/`, không cần liệt kê
+  `CIWidgetUI`), module `CISnapshot` chỉ test dùng (Bài 22), macro `#URL` (Bài 31: `CIMacros` và target macro
+  `CIMacrosPlugin`, phụ thuộc swift-syntax ghim trong `Package.resolved`), và 8 target test. Macro chạy được
+  trên Windows: SwiftPM build `CIMacrosPlugin` thành chương trình `.exe` và trình biên dịch gọi nó khi gặp `#URL`. Mỗi module lấy mọi file trong `Sources/<tên module>/`, không cần liệt kê
   từng file. App, widget và UI test trong Xcode dùng chính các module này (`project.yml`, mục `packages:`).
 - Vài thứ Windows/Linux không có được thay ngay trong module, bằng `#if canImport(...)`:
   `TrustDelegate` rút gọn khi không có Security/CryptoKit (không kiểm tra chứng chỉ HTTPS),

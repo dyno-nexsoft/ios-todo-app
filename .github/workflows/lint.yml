@@ -72,6 +72,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Giữ thư mục build giữa các lần chạy: swift-syntax (macro, Bài 31) build từ mã nguồn mất vài phút.
+      # Khoá theo Package.resolved: đổi phiên bản swift-syntax thì build lại từ đầu.
+      - uses: actions/cache@v6
+        with:
+          path: Packages/CIKit/.build
+          key: swiftpm-${{ runner.os }}-swift-6.4.3-${{ hashFiles('Packages/CIKit/Package.resolved') }}
+          restore-keys: swiftpm-${{ runner.os }}-swift-6.4.3-
+
       # Code logic nằm trong package Packages/CIKit (chia module, Bài 21), không còn Package.swift ở gốc
       # Performance test (Bài 22) ghi bảng số đo vào PERF_REPORT_FILE. Dùng $RUNNER_TEMP trong lệnh (không
       # dùng ${{ runner.temp }}): job chạy trong container nên đường dẫn trong container khác với máy chủ.

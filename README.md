@@ -38,6 +38,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Swift Concurrency nâng cao](docs/swift-concurrency.md) | Log trực tiếp bằng `AsyncStream`, `actor` dùng chung và reentrancy, `withTaskGroup` có giới hạn số task, huỷ task và debounce ô tìm kiếm, `Sendable` trong Swift 6, test bằng đồng hồ giả (không chờ thời gian thật) |
 | [Bản địa hoá nâng cao](docs/ban-dia-hoa.md) | String Catalog, số nhiều theo luật CLDR (`variations`, `substitutions`), định dạng ngày giờ, thời lượng, phần trăm theo `Locale` của View, bố cục phải sang trái (RTL), ngôn ngữ giả gấp đôi độ dài, kiểm tra bản dịch trên CI |
 | [Chia module](docs/chia-module.md) | Package Swift nội bộ `CIKit` (5 module): sơ đồ phụ thuộc, `public`/`package`/`internal`, package nội bộ trong XcodeGen, test theo module, được và mất gì |
+| [Tự viết Swift macro](docs/swift-macro.md) | Macro `#URL("…")` kiểm tra URL lúc biên dịch: các loại macro, cây cú pháp và swift-syntax, lỗi biên dịch tiếng Việt kèm đề xuất sửa, sandbox, test bằng `assertMacroExpansion`, cái giá (thời gian build swift-syntax, phải tin macro trong Xcode) |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |

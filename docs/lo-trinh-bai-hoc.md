@@ -30,19 +30,22 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 28 | Bản địa hoá nâng cao: số nhiều trong String Catalog (`variations`, `substitutions`, luật CLDR), định dạng theo `Locale` của View (`LocaleFormat`, test với `Locale` cố định trên Windows), bố cục phải sang trái (RTL), ngôn ngữ giả gấp đôi độ dài; script kiểm tra bản dịch hiểu variations |
 | 29 | Tối ưu theo số đo: đọc JSON 5 000 job từ khoảng 1,9 giây xuống 0,14 giây (Windows, debug) nhờ tự đọc ngày giờ định dạng cố định của máy chủ; thống kê nhanh hơn 5 lần; test so với cách cũ |
 | 30 | Khôi phục trạng thái và Handoff: mỗi cửa sổ một `AppRouter`, `@SceneStorage` lưu tab, id job đang mở (JSON có phiên bản) và chữ tìm kiếm, bỏ qua an toàn bản lưu hỏng, của máy chủ khác, job đã xoá; Handoff màn chi tiết job bằng `NSUserActivity`, nhận chung đường với Spotlight và deep link; UI test dùng bản lưu giả lập |
+| 31 | Tự viết Swift macro: `#URL("…")` kiểm tra URL lúc biên dịch, trả `URL` không optional (target `.macro` với swift-syntax, lỗi biên dịch tiếng Việt kèm đề xuất sửa, test bằng `assertMacroExpansion` với Swift Testing chạy trên Windows); CI và fastlane cần `-skipMacroValidation` |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
 
-| Bài | Nội dung | Công nghệ | |
-| --- | --- | --- | --- |
-| 31 | Tự viết Swift macro | Package macro với swift-syntax, kiểm tra lúc biên dịch (ví dụ URL hợp lệ), test macro trên Windows | ✅ |
+Chưa có bài nào.
 
-## Làm tiếp, theo thứ tự
+## Làm tiếp
 
-Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài chạy song song. Bài 20 cần làm thêm vài việc trên Firebase Console (bật Crashlytics, tạo tham số Remote Config): xem [Firebase](firebase.md). Bài 22 còn một việc sau khi CI chạy lần đầu: tải ảnh mẫu snapshot từ artifact rồi commit (xem [Snapshot test và performance test](snapshot-va-hieu-nang.md#quy-trình-ảnh-mẫu)).
+Đã làm hết các bài làm được trên Windows (Bài 9–31). Còn vài việc nhỏ, không thành bài riêng:
 
-Không còn bài nào chờ. Bài 31 là bài cuối làm được trên Windows. Tiếp theo là các bài M ở dưới, khi có Mac.
+- Bài 20: bật Crashlytics và tạo tham số Remote Config trên Firebase Console (xem [Firebase](firebase.md)).
+- Bài 22: sau khi CI chạy xanh lần đầu, tải ảnh mẫu snapshot từ artifact rồi commit (xem [Snapshot test và performance test](snapshot-va-hieu-nang.md#quy-trình-ảnh-mẫu)).
+- Bài 25: cân nhắc đổi sang product `FirebaseAnalyticsCore` (không kéo theo thư viện quảng cáo), chụp ảnh đúng cỡ App Store, viết trang chính sách quyền riêng tư (xem [Chuẩn bị phát hành](phat-hanh.md)).
+
+Tiếp theo là các bài M ở dưới, khi có Mac.
 
 ## Không làm, hoặc chỉ giải thích
 

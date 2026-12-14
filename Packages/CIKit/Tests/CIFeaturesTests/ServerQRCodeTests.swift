@@ -1,3 +1,4 @@
+import CIMacros
 import Foundation
 import Testing
 @testable import CIFeatures
@@ -93,9 +94,8 @@ struct ServerQRCodeTests {
 }
 
 struct ConnectLinkTests {
-    @Test func parsesConnectLink() throws {
-        let url = try #require(URL(string: "ciapp://connect?server=demo.local"))
-        #expect(DeepLink(url: url) == .connect(server: "demo.local"))
+    @Test func parsesConnectLink() {
+        #expect(DeepLink(url: #URL("ciapp://connect?server=demo.local")) == .connect(server: "demo.local"))
     }
 
     @Test func buildsExpectedURL() {

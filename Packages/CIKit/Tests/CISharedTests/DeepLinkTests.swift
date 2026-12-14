@@ -1,3 +1,4 @@
+import CIMacros
 import Foundation
 import Testing
 @testable import CIShared
@@ -6,15 +7,13 @@ import Testing
 // Toàn logic thuần nên chạy được cả bằng `swift test` trên Windows.
 
 struct DeepLinkTests {
-    @Test func parsesJobLink() throws {
-        let url = try #require(URL(string: "ciapp://job/j-demo-107"))
-        #expect(DeepLink(url: url) == .job(id: "j-demo-107"))
+    @Test func parsesJobLink() {
+        #expect(DeepLink(url: #URL("ciapp://job/j-demo-107")) == .job(id: "j-demo-107"))
     }
 
     /// Scheme và host không phân biệt chữ hoa (iOS cũng vậy), id thì giữ nguyên.
-    @Test func ignoresCaseOfSchemeAndHost() throws {
-        let url = try #require(URL(string: "CIApp://JOB/J-Demo-107"))
-        #expect(DeepLink(url: url) == .job(id: "J-Demo-107"))
+    @Test func ignoresCaseOfSchemeAndHost() {
+        #expect(DeepLink(url: #URL("CIApp://JOB/J-Demo-107")) == .job(id: "J-Demo-107"))
     }
 
     @Test(arguments: AppTab.allCases)
