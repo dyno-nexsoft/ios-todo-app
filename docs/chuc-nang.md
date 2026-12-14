@@ -6,6 +6,7 @@
 | --- | --- | --- | :---: |
 | **Job** | Danh sách mới nhất, tìm theo tên, số job, nhánh (gõ không dấu cũng được), lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, tự cập nhật mỗi 5 giây. Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem, tìm và lọc được | `GET /jobs` | |
 | | Chi tiết: trạng thái, nguyên nhân lỗi, máy chạy, thời gian, tham số, lệnh, chia sẻ link `ciapp://job/…` | `GET /jobs/{id}` | |
+| | Job lỗi: **tóm tắt lỗi bằng AI** chạy trên máy (tóm tắt, bước lỗi, nguyên nhân có thể, gợi ý sửa), cần iOS 26 và máy bật Apple Intelligence | `GET /jobs/{id}/log?offset=` | |
 | | Log chạy trực tiếp, tự cuộn, sao chép, chia sẻ thành file `log-job-107.txt`. Log của 10 job xem gần nhất xem được khi mất mạng | `GET /jobs/{id}/log?offset=` | |
 | | Huỷ, chạy lại, chạy ngay (bỏ qua hàng đợi) | `POST /jobs/{id}/cancel`, `retry`, `promote` | ✓ |
 | **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
@@ -14,6 +15,8 @@
 | **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, bật Live Activity khi build, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app), dung lượng và nút xoá dữ liệu offline, gửi báo cáo lỗi ẩn danh | | |
 
 Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md). App đã đóng thì iOS thỉnh thoảng đánh thức app để hỏi máy chủ: có job vừa xong thì vẫn báo, và widget được cập nhật. iOS tự quyết giờ chạy (sớm nhất 15 phút sau khi rời app), nên đây không phải báo ngay: xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
+
+Job lỗi có nút **Tóm tắt lỗi bằng AI**: mô hình ngôn ngữ của Apple chạy ngay trên iPhone/iPad (Foundation Models) đọc phần cuối của log rồi trả về tóm tắt, bước lỗi, nguyên nhân có thể và tối đa 3 gợi ý sửa, hiện dần trong lúc sinh. Log không được gửi đi đâu. Máy chưa bật Apple Intelligence thì có lời nhắc thay cho nút; máy không hỗ trợ hoặc iOS cũ hơn 26 thì không có mục này. Trả lời bằng ngôn ngữ của app; bản iOS chưa hỗ trợ tiếng Việt thì trả lời bằng tiếng Anh: xem [Tóm tắt log lỗi bằng AI trên máy](ai-tren-may.md).
 
 Khoá app bằng Face ID (rời app thì che nội dung, mở lại phải xác thực): xem [Khoá app bằng Face ID](khoa-app-face-id.md).
 

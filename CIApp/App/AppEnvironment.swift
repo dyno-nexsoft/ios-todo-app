@@ -38,6 +38,21 @@ enum AppEnvironment {
         return AppTab(rawValue: name) ?? .jobs
     }
 
+    /// Thứ tóm tắt log lỗi bằng AI (Bài 24). UI test mở app với `LaunchArgument.fakeAISummary` thì
+    /// dùng bản giả (Simulator trên máy ảo của CI không có Apple Intelligence). Bình thường: iOS 26 trở
+    /// lên dùng mô hình trên máy (Foundation Models); iOS cũ hơn thì không có, mục AI bị ẩn.
+    static var logSummarizer: any LogSummarizing {
+        if isUITesting,
+           let value = LaunchArgument.value(after: LaunchArgument.fakeAISummary, in: ProcessInfo.processInfo.arguments),
+           let mode = FakeAISummary(rawValue: value) {
+            return FakeLogSummarizer(mode: mode)
+        }
+        if #available(iOS 26, *) {
+            return FoundationModelsLogSummarizer()
+        }
+        return UnsupportedLogSummarizer()
+    }
+
     /// Cách xác thực chủ máy để mở khoá app. UI test mở app với `LaunchArgument.fakeBiometrics`
     /// thì dùng Face ID giả (Simulator trên CI chưa đăng ký khuôn mặt); bình thường dùng LAContext.
     /// Đây là Dependency Injection: `AppLock` chỉ biết protocol `AppAuthenticating`, không biết bản nào.

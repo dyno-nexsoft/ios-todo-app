@@ -5,7 +5,7 @@
 // sinh từ project.yml; XcodeGen lấy nguồn theo thư mục nên không đọc file này.
 //
 // Không di chuyển file: target liệt kê từng file/thư mục logic không phụ thuộc SwiftUI, UIKit,
-// Security/Keychain, LocalAuthentication, SwiftData, Charts, Firebase hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
+// Security/Keychain, LocalAuthentication, SwiftData, Charts, Firebase, FoundationModels hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
 import Foundation
 import PackageDescription
 
@@ -87,8 +87,14 @@ let package = Package(
                 "CIApp/Telemetry/FirebaseTelemetry.swift",
                 // SwiftUI: EnvironmentKey cho Telemetry và cờ Remote Config (Bài 20)
                 "CIApp/Telemetry/Telemetry+Environment.swift",
+                // Foundation Models (Bài 24) và mục AI trên màn chi tiết job (SwiftUI)
+                "CIApp/AI/FoundationModelsLogSummarizer.swift",
+                "CIApp/Features/JobDetail/AISummarySection.swift",
             ],
             sources: [
+                "CIApp/AI/FakeLogSummarizer.swift",
+                "CIApp/AI/LogSummary.swift",
+                "CIApp/AI/LogSummaryViewModel.swift",
                 "CIApp/App/AppConfig.swift",
                 "CIApp/App/AppInfo.swift",
                 "CIApp/App/AppRouter.swift",

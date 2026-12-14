@@ -54,8 +54,10 @@ targets:
         # App Group dùng chung với widget (Bài 11). File viết tay, không dùng khoá `entitlements:`
         # của XcodeGen: khoá đó sinh file lúc chạy xcodegen, mà job test trên CI không chạy xcodegen.
         CODE_SIGN_ENTITLEMENTS: Config/CIApp.entitlements
-        # Firebase Analytics cần cờ -ObjC khi thêm bằng Swift Package (tài liệu SwiftPackageManager.md của Firebase)
-        OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+        # Firebase Analytics cần cờ -ObjC khi thêm bằng Swift Package (tài liệu SwiftPackageManager.md của Firebase).
+        # Bài 24: FoundationModels chỉ có từ iOS 26, app chạy từ iOS 17. Liên kết dạng "weak": máy iOS
+        # cũ không có framework này vẫn mở được app (code dùng nó nằm sau `if #available(iOS 26, *)`).
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC", "-weak_framework", "FoundationModels"]
         # Script "Chép GoogleService-Info.plist" ở dưới ghi file vào trong app mà không khai báo inputFiles
         # (file có thể không tồn tại). Sandbox của Xcode cho script chỉ cho đọc/ghi file đã khai báo, nên tắt.
         ENABLE_USER_SCRIPT_SANDBOXING: NO

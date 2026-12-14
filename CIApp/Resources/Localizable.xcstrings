@@ -121,6 +121,16 @@
         }
       }
     },
+    "Bước lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed step"
+          }
+        }
+      }
+    },
     "Bản app này không bật Firebase nên không gửi gì.": {
       "localizations": {
         "en": {
@@ -137,6 +147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Security"
+          }
+        }
+      }
+    },
+    "Bật Apple Intelligence trong Cài đặt để tóm tắt lỗi bằng AI ngay trên máy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Apple Intelligence in Settings to summarize failures with on-device AI."
           }
         }
       }
@@ -177,6 +197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "When you start a build, the Lock Screen and Dynamic Island show the job's status and running time. The app can only update them while it's open."
+          }
+        }
+      }
+    },
+    "Bộ lọc an toàn của Apple đã chặn câu trả lời cho log này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple's safety guardrails blocked the answer for this log."
           }
         }
       }
@@ -581,6 +611,16 @@
         }
       }
     },
+    "Dựa trên %lld dòng cuối của log.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Based on the last %lld lines of the log."
+          }
+        }
+      }
+    },
     "Giao diện": {
       "localizations": {
         "en": {
@@ -607,6 +647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Down"
+          }
+        }
+      }
+    },
+    "Gợi ý sửa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested fixes"
           }
         }
       }
@@ -931,6 +981,26 @@
         }
       }
     },
+    "Không tóm tắt được: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't summarize: %@"
+          }
+        }
+      }
+    },
+    "Không đọc được log: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the log: %@"
+          }
+        }
+      }
+    },
     "Không đọc được ảnh này.": {
       "localizations": {
         "en": {
@@ -1031,12 +1101,32 @@
         }
       }
     },
+    "Log quá dài so với mô hình AI trên máy, kể cả khi chỉ đọc phần cuối.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The log is too long for the on-device AI model, even when reading only the end."
+          }
+        }
+      }
+    },
     "Log trống": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Empty log"
+          }
+        }
+      }
+    },
+    "Log trống, không có gì để tóm tắt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The log is empty, there's nothing to summarize."
           }
         }
       }
@@ -1281,6 +1371,76 @@
         }
       }
     },
+    "Mô hình AI chạy ngay trên máy này, log không được gửi đi đâu. AI có thể sai, hãy đối chiếu với log.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model runs right on this device, and the log is never sent anywhere. AI can make mistakes, so check against the log."
+          }
+        }
+      }
+    },
+    "Mô hình AI không trả lời.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model didn't answer."
+          }
+        }
+      }
+    },
+    "Mô hình AI trên máy chưa hỗ trợ ngôn ngữ của log hoặc của app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device AI model doesn't support the language of the log or the app yet."
+          }
+        }
+      }
+    },
+    "Mô hình AI trên máy hiện không dùng được.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device AI model isn't available right now."
+          }
+        }
+      }
+    },
+    "Mô hình AI trên máy này chưa hỗ trợ tiếng Việt nên trả lời bằng tiếng Anh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device AI model doesn't support Vietnamese yet, so it answered in English."
+          }
+        }
+      }
+    },
+    "Mô hình AI đang bận. Thử lại sau giây lát.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model is busy. Try again in a moment."
+          }
+        }
+      }
+    },
+    "Mô hình AI đang được tải về máy. Mở lại màn hình này sau ít phút.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model is downloading to this device. Open this screen again in a few minutes."
+          }
+        }
+      }
+    },
     "Mặc định": {
       "localizations": {
         "en": {
@@ -1367,6 +1527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unlock to see your CI data"
+          }
+        }
+      }
+    },
+    "Nguyên nhân có thể": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Likely cause"
           }
         }
       }
@@ -1781,6 +1951,46 @@
         }
       }
     },
+    "Tóm tắt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary"
+          }
+        }
+      }
+    },
+    "Tóm tắt bằng AI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI summary"
+          }
+        }
+      }
+    },
+    "Tóm tắt lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summarize again"
+          }
+        }
+      }
+    },
+    "Tóm tắt lỗi bằng AI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summarize failure with AI"
+          }
+        }
+      }
+    },
     "Tạo lúc": {
       "localizations": {
         "en": {
@@ -1961,6 +2171,16 @@
         }
       }
     },
+    "Đang tóm tắt…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summarizing…"
+          }
+        }
+      }
+    },
     "Đang tải các gói…": {
       "localizations": {
         "en": {
@@ -2007,6 +2227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Showing data saved at %@"
+          }
+        }
+      }
+    },
+    "Đang đọc log…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading log…"
           }
         }
       }

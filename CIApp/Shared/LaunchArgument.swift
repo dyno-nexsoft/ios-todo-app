@@ -42,6 +42,10 @@ enum LaunchArgument {
     /// Giả lập chạm vào một kết quả Spotlight (Bài 23): `[LaunchArgument.spotlightResult, "j-demo-105"]`.
     /// App dựng đúng `NSUserActivity` iOS đưa cho app rồi mở nó như khi người dùng chạm thật.
     static let spotlightResult = "-ui-test-spotlight-result"
+    /// Thay mô hình AI trên máy (Foundation Models, Bài 24) bằng bản giả:
+    /// `[LaunchArgument.fakeAISummary, FakeAISummary.ready.rawValue]`. Simulator trên máy ảo của CI
+    /// không có Apple Intelligence, mô hình thật luôn báo không khả dụng.
+    static let fakeAISummary = "-fake-ai-summary"
 
     /// Giá trị đứng ngay sau `flag`: `["-fake-biometrics", "match"]` → "match".
     /// Không có `flag`, hoặc `flag` nằm cuối danh sách, thì trả về nil.
@@ -69,4 +73,16 @@ enum OfflineStoreMode: String, CaseIterable, Sendable {
     case fresh
     /// File riêng của UI test, giữ nguyên dữ liệu lần mở trước.
     case reuse
+}
+
+/// Chế độ của mô hình AI giả (`LaunchArgument.fakeAISummary`, Bài 24).
+enum FakeAISummary: String, CaseIterable, Sendable {
+    /// Dùng được: trả về kết quả cố định, hiện dần như stream thật.
+    case ready
+    /// Máy hỗ trợ nhưng chưa bật Apple Intelligence.
+    case notEnabled
+    /// Máy không hỗ trợ Apple Intelligence.
+    case notEligible
+    /// Mô hình chưa tải xong về máy.
+    case modelNotReady
 }

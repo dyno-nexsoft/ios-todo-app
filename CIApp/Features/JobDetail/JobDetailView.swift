@@ -4,6 +4,8 @@ import UIKit
 /// Màn chi tiết một job: trạng thái, lỗi, thông tin, tham số, lệnh, nút xem log và các thao tác.
 struct JobDetailView: View {
     @State private var model: JobDetailViewModel
+    /// Mục "Tóm tắt bằng AI" của job lỗi (Bài 24). Bản thật hay bản giả do AppEnvironment chọn.
+    @State private var aiSummary: LogSummaryViewModel
     @State private var confirmingCancel = false
     private let api: any CIAPI
     /// Để lấy bộ nhớ offline cho màn log (Bài 15). Dạng Optional: Xcode Preview không đặt store
@@ -18,6 +20,8 @@ struct JobDetailView: View {
         self.api = api
         self.startedHere = startedHere
         _model = State(initialValue: JobDetailViewModel(api: api, job: job))
+        _aiSummary = State(initialValue: LogSummaryViewModel(api: api, jobID: job.id,
+                                                             summarizer: AppEnvironment.logSummarizer))
     }
 
     private var job: Job { model.job }
@@ -37,6 +41,11 @@ struct JobDetailView: View {
                 } header: {
                     SectionHeader("Nguyên nhân lỗi")
                 }
+            }
+
+            // Tóm tắt log bằng mô hình AI chạy trên máy (Bài 24). Mục tự ẩn khi máy không dùng được.
+            if job.state == .failed {
+                AISummarySection(model: aiSummary, job: job)
             }
 
             Section {
@@ -87,6 +96,8 @@ struct JobDetailView: View {
         .refreshable { await model.reload() }
         // Theo dõi tới khi job xong. `.task` tự huỷ vòng lặp khi rời màn hình.
         .task { await model.followUntilFinished() }
+        // Người dùng có thể vừa bật Apple Intelligence hay mô hình vừa tải xong: đọc lại mỗi lần hiện
+        .onAppear { aiSummary.refreshAvailability() }
         // Job mình vừa bắt đầu chạy xong: rung báo thành công / lỗi (Bài 19). Quy tắc ở FeedbackRules.swift.
         .sensoryFeedback(trigger: job.state) { old, new in
             HapticRules.jobStateChanged(from: old, to: new, isOwnJob: startedHere)?.sensoryFeedback
