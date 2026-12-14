@@ -22,4 +22,25 @@ enum LaunchArgument {
     /// Ép chế độ màu: `[LaunchArgument.appearance, "dark"]`. Ghi đè @AppStorage của Cài đặt,
     /// nên phải khớp `AppAppearance.storageKey` (unit test LaunchArgumentTests kiểm tra điều này).
     static let appearance = "-appearance"
+    /// Thay Face ID thật bằng bản giả: `[LaunchArgument.fakeBiometrics, FakeBiometrics.match.rawValue]`.
+    /// Simulator trên CI chưa đăng ký khuôn mặt, gọi LAContext thật thì không bao giờ qua được.
+    static let fakeBiometrics = "-fake-biometrics"
+
+    /// Giá trị đứng ngay sau `flag`: `["-fake-biometrics", "match"]` → "match".
+    /// Không có `flag`, hoặc `flag` nằm cuối danh sách, thì trả về nil.
+    static func value(after flag: String, in arguments: [String]) -> String? {
+        guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }
+}
+
+/// Kết quả của Face ID giả (`LaunchArgument.fakeBiometrics`). Chỉ dùng chữ cái cho giá trị:
+/// iOS cũng đọc các tham số "-khoá giá trị" theo cú pháp plist, ký tự lạ dễ bị hiểu sai.
+enum FakeBiometrics: String, CaseIterable, Sendable {
+    /// Lần nào cũng nhận ra khuôn mặt.
+    case match
+    /// Lần nào cũng sai.
+    case nomatch
+    /// Lần đầu đúng (để bật công tắc trong Cài đặt), các lần sau đều sai.
+    case matchOnce
 }

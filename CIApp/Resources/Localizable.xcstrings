@@ -71,6 +71,16 @@
         }
       }
     },
+    "Bảo mật": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security"
+          }
+        }
+      }
+    },
     "Bắt buộc": {
       "localizations": {
         "en": {
@@ -101,6 +111,16 @@
         }
       }
     },
+    "CI đang khoá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI is locked"
+          }
+        }
+      }
+    },
     "Chia sẻ log": {
       "localizations": {
         "en": {
@@ -117,6 +137,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "No CI server selected."
+          }
+        }
+      }
+    },
+    "Chưa mở khoá được. Hãy thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't unlock. Please try again."
+          }
+        }
+      }
+    },
+    "Chưa xác thực được nên chưa bật khoá.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentication didn't succeed, so the lock is still off."
           }
         }
       }
@@ -267,6 +307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Paste the API key"
+          }
+        }
+      }
+    },
+    "Dùng Face ID hoặc mật mã của iPhone để xem tiếp.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Face ID or the iPhone's passcode to continue."
           }
         }
       }
@@ -447,6 +497,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "While the app is open, it checks the server every 5 seconds. To be notified when the app is closed, the server needs to send push notifications."
+          }
+        }
+      }
+    },
+    "Khoá bằng Face ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock with Face ID"
           }
         }
       }
@@ -791,6 +851,26 @@
         }
       }
     },
+    "Mở khoá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        }
+      }
+    },
+    "Mở khoá để xem dữ liệu CI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock to see your CI data"
+          }
+        }
+      }
+    },
     "Nguyên nhân lỗi": {
       "localizations": {
         "en": {
@@ -877,6 +957,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timed out"
+          }
+        }
+      }
+    },
+    "Rời app thì nội dung được che lại. Mở lại app cần Face ID hoặc mật mã của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The content is hidden when you leave the app. Opening it again requires Face ID or the iPhone's passcode."
           }
         }
       }
@@ -1137,6 +1227,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Delete API key"
+          }
+        }
+      }
+    },
+    "Xác nhận khoá app bằng Face ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm locking the app with Face ID"
+          }
+        }
+      }
+    },
+    "iPhone chưa đặt mật mã nên chưa khoá được app. Hãy đặt mật mã trong Cài đặt của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone has no passcode, so the app can't be locked. Set a passcode in the iPhone's Settings."
           }
         }
       }

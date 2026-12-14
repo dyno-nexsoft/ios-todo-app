@@ -34,10 +34,18 @@ enum AccessibilityID {
 
     // Cài đặt
     static let notificationsToggle = "notificationsToggle"
+    static let appLockToggle = "appLockToggle"
+    /// Lời báo dưới công tắc khi xác thực để bật khoá không thành công.
+    static let appLockFailed = "appLockFailed"
     static let apiKeyField = "apiKeyField"
     static let saveAPIKeyButton = "saveAPIKeyButton"
     static let apiKeySaved = "apiKeySaved"
     static let deleteAPIKeyButton = "deleteAPIKeyButton"
     static let disconnectButton = "disconnectButton"
     static let confirmDisconnectButton = "confirmDisconnectButton"
+
+    // Màn khoá (Face ID)
+    static let lockScreen = "lockScreen"
+    static let unlockButton = "unlockButton"
+    static let unlockFailed = "unlockFailed"
 }

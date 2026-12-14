@@ -5,7 +5,7 @@
 // sinh từ project.yml; XcodeGen lấy nguồn theo thư mục nên không đọc file này.
 //
 // Không di chuyển file: target liệt kê từng file/thư mục logic không phụ thuộc SwiftUI, UIKit,
-// Security/Keychain hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
+// Security/Keychain, LocalAuthentication hay `LocalizedStringResource`. Thêm file logic mới thì thêm vào đây.
 import Foundation
 import PackageDescription
 
@@ -45,9 +45,12 @@ let package = Package(
                 "CIApp/Features/Onboarding/ConnectView.swift",
                 "CIApp/Features/Settings/SettingsView.swift",
                 "CIApp/Features/Status/StatusView.swift",
+                "CIApp/Lock/LockScreen.swift",
                 // Keychain (module Security); ServerStore lưu API key bằng Keychain nên cũng loại
                 "CIApp/App/ServerStore.swift",
                 "CIApp/Networking/KeychainStore.swift",
+                // LocalAuthentication (Face ID)
+                "CIApp/Lock/BiometricAuthenticator.swift",
                 // UserNotifications
                 "CIApp/Notifications/JobNotifier.swift",
                 // Security + CryptoKit + os: thay bằng SwiftPMShims/TrustDelegate.swift
@@ -66,6 +69,7 @@ let package = Package(
                 "CIApp/Features/Jobs/JobFormat.swift",
                 "CIApp/Features/Jobs/JobsViewModel.swift",
                 "CIApp/Features/Status/StatusViewModel.swift",
+                "CIApp/Lock/AppLock.swift",
                 "CIApp/Models/BuildForm.swift",
                 "CIApp/Models/Job.swift",
                 "CIApp/Models/JobList.swift",

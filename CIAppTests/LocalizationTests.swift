@@ -27,6 +27,8 @@ struct LocalizationTests {
         ("Lỗi", "Failed"),
         ("Kết nối máy chủ CI", "Connect to CI server"),
         ("Báo khi job xong", "Notify when a job finishes"),
+        ("Khoá bằng Face ID", "Lock with Face ID"),
+        ("Mở khoá", "Unlock"),
     ])
     func translatesToEnglish(key: String, expected: String) throws {
         let bundle = try englishBundle()

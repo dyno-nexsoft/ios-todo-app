@@ -12,6 +12,13 @@
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kết nối tới máy chủ CI trong mạng nội bộ của bạn.</string>
 	<!--
+	Face ID: lần đầu app dùng Face ID (bật "Khoá bằng Face ID" trong Cài đặt), iOS hỏi quyền và
+	hiện câu này. THIẾU khoá này mà gọi Face ID thì iOS dừng app ngay (crash), dù trên Simulator
+	hay iPhone thật. Xem CIApp/Lock/BiometricAuthenticator.swift.
+	-->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Dùng Face ID để mở khoá app CI, để người khác cầm iPhone của bạn không xem được job và log.</string>
+	<!--
 	Deep link: iOS mở app này khi gặp URL bắt đầu bằng "ciapp://" (xem CIApp/Shared/DeepLink.swift).
 	CFBundleURLName: tên định danh, thường là Bundle ID đảo ngược.
 	-->

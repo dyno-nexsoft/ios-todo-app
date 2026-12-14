@@ -2,13 +2,20 @@ import os
 import SwiftUI
 
 /// Khung chính: chưa chọn máy chủ thì hiện màn Kết nối, có rồi thì hiện 4 tab.
-/// Cũng là nơi nhận deep link (`onOpenURL`) và chạy vòng theo dõi job để gửi thông báo.
+/// Cũng là nơi nhận deep link (`onOpenURL`), chạy vòng theo dõi job để gửi thông báo, và khoá
+/// app bằng Face ID khi rời app (`scenePhase`).
 struct RootView: View {
     /// Lấy store từ Environment (đặt ở CIApp.swift bằng `.environment(store)`).
     @Environment(ServerStore.self) private var store
 
     /// Tab và màn hình đang mở. Nằm ngoài `.id` nên đổi API key xong vẫn ở lại tab Cài đặt.
     @Environment(AppRouter.self) private var router
+
+    /// Khoá app bằng Face ID (đặt ở CIApp.swift bằng `.environment(lock)`).
+    @Environment(AppLock.self) private var lock
+
+    /// App đang được dùng (`.active`), đang bị che một phần (`.inactive`) hay đã vào nền (`.background`).
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Cùng khoá với `SettingsView`: đổi trong Cài đặt thì View này nhận giá trị mới ngay.
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
@@ -30,6 +37,28 @@ struct RootView: View {
                     .id(store.connectionID)
             } else {
                 ConnectView()
+            }
+        }
+        // Đang khoá: VoiceOver không đọc nội dung bên dưới màn khoá.
+        .accessibilityHidden(lock.hidesContent)
+        // Màn khoá nằm ĐÈ lên nội dung thay vì thay thế nó: mở khoá xong vẫn ở đúng màn hình cũ,
+        // các ViewModel bên dưới không bị tạo lại.
+        .overlay {
+            if lock.hidesContent {
+                LockScreen()
+            }
+        }
+        // Rời app thì che nội dung, vào hẳn nền thì khoá (xem AppLock). Công tắc tắt thì không làm gì.
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                lock.sceneBecameActive()
+            case .background:
+                lock.sceneEnteredBackground()
+            case .inactive:
+                lock.sceneBecameInactive()
+            @unknown default:
+                lock.sceneBecameInactive()
             }
         }
         // Ép chế độ sáng/tối cho toàn bộ cây View bên dưới. `nil` = theo cài đặt của iPhone.
@@ -86,4 +115,5 @@ struct RootView: View {
     RootView()
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
         .environment(AppRouter())
+        .environment(AppLock(authenticator: FakeAuthenticator(.match)) { false })
 }

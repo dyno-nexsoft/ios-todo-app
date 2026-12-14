@@ -17,6 +17,18 @@ enum AppEnvironment {
         else { return .jobs }
         return AppTab(rawValue: name) ?? .jobs
     }
+
+    /// Cách xác thực chủ máy để mở khoá app. UI test mở app với `LaunchArgument.fakeBiometrics`
+    /// thì dùng Face ID giả (Simulator trên CI chưa đăng ký khuôn mặt); bình thường dùng LAContext.
+    /// Đây là Dependency Injection: `AppLock` chỉ biết protocol `AppAuthenticating`, không biết bản nào.
+    static var authenticator: any AppAuthenticating {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard isUITesting,
+              let value = LaunchArgument.value(after: LaunchArgument.fakeBiometrics, in: arguments),
+              let mode = FakeBiometrics(rawValue: value)
+        else { return BiometricAuthenticator() }
+        return FakeAuthenticator(mode)
+    }
 }
 
 extension View {

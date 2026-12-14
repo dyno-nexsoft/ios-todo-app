@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Tab "Cài đặt": máy chủ, thông báo, API key, chế độ màu, ngôn ngữ, thông tin phiên bản.
+/// Tab "Cài đặt": máy chủ, thông báo, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ, phiên bản.
 struct SettingsView: View {
     @Environment(ServerStore.self) private var store
 
@@ -22,12 +22,23 @@ struct SettingsView: View {
     /// Người dùng đã từ chối quyền thông báo (hộp thoại của iOS, hoặc tắt trong Cài đặt của iPhone).
     @State private var notificationsDenied = false
 
+    /// Khoá app bằng Face ID: xác thực khi bật công tắc (xem `lockSection`).
+    @Environment(AppLock.self) private var lock
+    /// Công tắc "Khoá bằng Face ID". `AppLock` đọc cùng khoá mỗi khi app vào nền.
+    @AppStorage(AppLock.enabledKey, store: AppEnvironment.settingsDefaults)
+    private var locksWithFaceID = false
+    /// iPhone chưa đặt mật mã: không khoá được, công tắc bị tắt lại.
+    @State private var lockUnavailable = false
+    /// Xác thực lúc bật công tắc không thành công (sai, hoặc bấm Huỷ).
+    @State private var lockConfirmFailed = false
+
     var body: some View {
         NavigationStack {
             Form {
                 serverSection
                 notificationSection
                 apiKeySection
+                lockSection
 
                 Section {
                     // Picker dạng .inline: mỗi lựa chọn là một dòng, có dấu ✓ ở dòng đang chọn.
@@ -154,6 +165,37 @@ struct SettingsView: View {
         }
     }
 
+    // MARK: - Khoá bằng Face ID
+
+    private var lockSection: some View {
+        Section {
+            Toggle("Khoá bằng Face ID", isOn: $locksWithFaceID)
+                .accessibilityIdentifier(AccessibilityID.appLockToggle)
+        } header: {
+            SectionHeader("Bảo mật")
+        } footer: {
+            if lockUnavailable {
+                SectionHeader("iPhone chưa đặt mật mã nên chưa khoá được app. Hãy đặt mật mã trong Cài đặt của iPhone.", isFooter: true)
+            } else if lockConfirmFailed {
+                SectionHeader("Chưa xác thực được nên chưa bật khoá.", isFooter: true)
+                    .accessibilityIdentifier(AccessibilityID.appLockFailed)
+            } else {
+                SectionHeader("Rời app thì nội dung được che lại. Mở lại app cần Face ID hoặc mật mã của iPhone.", isFooter: true)
+            }
+        }
+        // Vừa bật công tắc: xác thực một lần để xác nhận. Không thành công thì tắt lại, để không
+        // bật một chức năng khoá mà chính người bật cũng không mở được.
+        .onChange(of: locksWithFaceID) { _, isOn in
+            guard isOn else { return }
+            Task {
+                let result = await lock.confirmEnabling()
+                lockUnavailable = result == .unavailable
+                lockConfirmFailed = result == .failure
+                if result != .success { locksWithFaceID = false }
+            }
+        }
+    }
+
     // MARK: - API key
 
     private var apiKeySection: some View {
@@ -210,4 +252,5 @@ struct SettingsView: View {
 #Preview {
     SettingsView()
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
+        .environment(AppLock(authenticator: FakeAuthenticator(.match)) { false })
 }
