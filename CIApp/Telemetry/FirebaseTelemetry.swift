@@ -1,5 +1,3 @@
-import CIFeatures
-
 // Bài 20: bản gọi Firebase thật của `AnalyticsTracking`, `CrashReporting` và `FeatureFlags`.
 // Chỉ có trên Apple, và chỉ target app có Firebase (project.yml): Firebase iOS SDK không có cho
 // Windows/Linux, nên không đưa vào package CIKit.
@@ -15,6 +13,7 @@ import CIFeatures
 //
 // File này cố ý KHÔNG import SwiftUI: SwiftUI có nhiều tên kiểu phổ biến (`Transaction`, `Animation`,
 // `Text`…), import chung với framework khác dễ bị trùng tên. Kiểu nào có thể trùng thì ghi rõ module.
+import CIFeatures
 @_implementationOnly import FirebaseAnalytics
 @_implementationOnly import FirebaseCore
 @_implementationOnly import FirebaseCrashlytics

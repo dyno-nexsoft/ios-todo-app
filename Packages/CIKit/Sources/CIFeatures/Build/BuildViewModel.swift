@@ -1,7 +1,7 @@
-import Foundation
-import Observation
 import CIModels
 import CINetworking
+import Foundation
+import Observation
 
 /// ViewModel form build: tải mô tả form từ `openapi.json`, kiểm tra dữ liệu nhập, gửi yêu cầu build.
 @MainActor
