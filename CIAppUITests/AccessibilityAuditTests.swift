@@ -54,7 +54,7 @@ final class AccessibilityAuditTests: UITestCase {
     private func audit(_ app: XCUIApplication, screen: String) throws {
         try app.performAccessibilityAudit { issue in
             MainActor.assumeIsolated {
-                if shouldIgnore(issue, in: app) { return true }
+                if self.shouldIgnore(issue, in: app) { return true }
 
                 // Tự báo lỗi kèm chi tiết phần tử (nhãn, loại, vị trí) và mô tả đầy đủ của Apple,
                 // vì thông báo mặc định chỉ có tên lỗi, đọc log CI không biết phần tử nào bị bắt.
