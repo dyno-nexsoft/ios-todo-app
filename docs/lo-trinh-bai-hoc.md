@@ -29,6 +29,7 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 27 | Widget tương tác: nút "Đã xem" (`Button(intent:)`, intent chạy trong tiến trình widget, `invalidatableContent`); control "Mở job CI" trong Trung tâm điều khiển (`ControlWidgetButton`, iOS 18, `if #available` trong `WidgetBundle`) |
 | 28 | Bản địa hoá nâng cao: số nhiều trong String Catalog (`variations`, `substitutions`, luật CLDR), định dạng theo `Locale` của View (`LocaleFormat`, test với `Locale` cố định trên Windows), bố cục phải sang trái (RTL), ngôn ngữ giả gấp đôi độ dài; script kiểm tra bản dịch hiểu variations |
 | 29 | Tối ưu theo số đo: đọc JSON 5 000 job từ khoảng 1,9 giây xuống 0,14 giây (Windows, debug) nhờ tự đọc ngày giờ định dạng cố định của máy chủ; thống kê nhanh hơn 5 lần; test so với cách cũ |
+| 31 | Tự viết Swift macro: `#URL("…")` kiểm tra URL lúc biên dịch, trả `URL` không optional (target `.macro` với swift-syntax, lỗi biên dịch tiếng Việt kèm đề xuất sửa, test bằng `assertMacroExpansion` với Swift Testing chạy trên Windows); CI và fastlane cần `-skipMacroValidation` |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
@@ -36,7 +37,6 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
 | 30 | Khôi phục trạng thái và Handoff | `@SceneStorage`, `NavigationPath` lưu được (`Codable`), `NSUserActivity` | ✅ |
-| 31 | Tự viết Swift macro | Package macro với swift-syntax, kiểm tra lúc biên dịch (ví dụ URL hợp lệ), test macro trên Windows | ✅ |
 
 ## Làm tiếp, theo thứ tự
 

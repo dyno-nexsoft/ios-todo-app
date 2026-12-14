@@ -12,6 +12,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 ```
 
 - **Module (Bài 21)**: phần không phụ thuộc giao diện nằm trong package nội bộ `Packages/CIKit`, chia thành 5 module: `CIShared` (tên gọi dùng chung với UI test) ← `CIModels` (dữ liệu) ← `CINetworking` (máy chủ) ← `CIFeatures` (ViewModel, logic), và `CIWidgetUI` (giao diện widget) dựa trên `CIModels`. Module ở dưới không biết module ở trên; app chỉ thấy phần `public`. Target app giữ View SwiftUI và code gọi framework chỉ có trên Apple. Xem [Chia module](chia-module.md).
+- **Macro (Bài 31)**: `#URL("…")` (module `CIMacros`) kiểm tra URL viết sẵn lúc biên dịch và trả `URL` không optional, thay `URL(string: "…")!`. Phần cài đặt là target macro `CIMacrosPlugin` (swift-syntax) chạy trên máy build, không có trong app; `CIShared` dùng nó nên mọi target build nó mà không sửa `project.yml`. Lệnh `xcodebuild` trên CI và fastlane cần `-skipMacroValidation`. Xem [Tự viết Swift macro](swift-macro.md).
 - **MVVM**: View chỉ hiển thị; dữ liệu và logic tải trang, gộp trang, polling log nằm trong ViewModel.
 - **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng. Khoá app cũng vậy: `AppLock` nhận `any AppAuthenticating`, app truyền Face ID thật (`BiometricAuthenticator`), UI test và unit test truyền Face ID giả (`FakeAuthenticator`).
 - **App và widget**: widget extension là một chương trình riêng, không gọi máy chủ. App ghi bản tóm tắt job vào **App Group** (vùng dữ liệu chung), widget đọc ra. Xem [Widget và App Intents](widget-va-app-intents.md).
@@ -69,7 +70,7 @@ CIApp/                       ← target app: View SwiftUI và code cần framewo
   Resources/                 ← Assets, Localizable.xcstrings (vi + en), PrivacyInfo.xcprivacy (Privacy
                                Manifest: lý do dùng UserDefaults, dữ liệu Firebase thu thập)
 Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-module.md); Package.swift khai báo 5 module của
-                               app và CISnapshot (chỉ test dùng, Bài 22)
+                               app, CISnapshot (chỉ test dùng, Bài 22) và macro (Bài 31); Package.resolved ghim swift-syntax
   Sources/CIShared/          ← dùng chung với UI test và widget: LaunchArgument, AccessibilityID, AppTab, DeepLink,
                                TipProduct, AppConfig (tên Keychain, URL, thời gian làm mới…), AppInfo
   Sources/CIModels/          ← Job, ServerInfo, JSONValue, CIDate, LogText, LogBuffer, JobList, BuildForm;
@@ -90,9 +91,11 @@ Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-modu
                                (màn hình khoá, Dynamic Island)
   Sources/CISnapshot/        ← chỉ test dùng (Bài 22): SnapshotImage, PNGCodec, Inflate (DEFLATE), ImageDiff,
                                SnapshotVerifier (ảnh mẫu: ghi lần đầu, ghi lại, so sánh)
+  Sources/CIMacros/          ← khai báo macro #URL (Bài 31, xem docs/swift-macro.md)
+  Sources/CIMacrosPlugin/    ← cài đặt macro (URLMacro, swift-syntax): chạy trên máy build lúc biên dịch, không vào app
   Tests/                     ← unit test (Swift Testing) theo module: CISharedTests, CIModelsTests, CINetworkingTests,
-                               CIFeaturesTests, PrivacyManifestTests, CISnapshotTests; performance test (XCTest)
-                               CIPerformanceTests; chạy bằng `swift test` trên Windows/Linux
+                               CIFeaturesTests, PrivacyManifestTests, CISnapshotTests, CIMacrosTests (chỉ swift test);
+                               performance test (XCTest) CIPerformanceTests; chạy bằng `swift test` trên Windows/Linux
 CIAppTests/                  ← unit test cần app đã build (Info.plist, Keychain, SwiftData, StoreKit, vẽ ảnh widget),
                                snapshot test (ComponentSnapshotTests, ViewSnapshot) và ảnh mẫu (__Snapshots__/)
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và

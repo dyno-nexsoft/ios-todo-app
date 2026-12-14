@@ -1,3 +1,4 @@
+import CIMacros
 import Foundation
 
 /// Các giá trị cấu hình của app, gom một chỗ để dễ tìm và dễ đổi.
@@ -13,8 +14,9 @@ public enum AppConfig {
     public static let uiTestKeychainService = "ciapp.api-keys.ui-testing"
     public static let uiTestDefaultsSuite = "ciapp.ui-testing"
 
-    /// Mã nguồn của app (nút "Mã nguồn trên GitHub" trong Cài đặt).
-    public static let sourceCodeURL = URL(string: "https://github.com/dyno-nexsoft/ios-todo-app")!
+    /// Mã nguồn của app (nút "Mã nguồn trên GitHub" trong Cài đặt). `#URL` (Bài 31) kiểm tra địa chỉ lúc
+    /// biên dịch và trả `URL` không optional: gõ sai là lỗi đỏ trong Xcode, không còn dấu `!` có thể crash.
+    public static let sourceCodeURL = #URL("https://github.com/dyno-nexsoft/ios-todo-app")
 
     /// Số job mỗi lần tải (máy chủ cho phép 1–200).
     public static let jobPageSize = 30

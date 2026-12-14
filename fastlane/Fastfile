@@ -38,6 +38,14 @@ def ci_scheme
   "CIApp"
 end
 
+# Bài 31: package CIKit có macro (`#URL`, target CIMacrosPlugin). Xcode chỉ chạy macro của package khi
+# người dùng đã bấm "Trust & Enable"; trên máy không có ai bấm (CI, dòng lệnh) thì build báo lỗi
+# "Macro … must be enabled before it can be used". Cờ này bỏ qua bước hỏi đó. Chỉ an toàn vì macro nằm
+# ngay trong repo (không tải từ nơi khác về): xem docs/swift-macro.md.
+def skip_macro_validation
+  "-skipMacroValidation"
+end
+
 # Bundle ID của app và widget extension (khớp PRODUCT_BUNDLE_IDENTIFIER trong project.yml)
 def app_bundle_id
   "io.github.dynonexsoft.ciapp"
@@ -86,6 +94,8 @@ def run_simulator_tests(only_testing: nil, skip_testing: nil)
     # Gói kết quả .xcresult (mở bằng Xcode), cùng báo cáo HTML và JUnit, trong fastlane/test_output/
     result_bundle: true,
     output_directory: "fastlane/test_output",
+    # Tham số thêm cho xcodebuild (scan không có tuỳ chọn riêng cho macro)
+    xcargs: skip_macro_validation,
     # nil nghĩa là không đặt: chạy mọi test trong scheme (CIAppTests và CIAppUITests)
     only_testing: only_testing,
     skip_testing: skip_testing
@@ -132,6 +142,7 @@ platform :ios do
       "-configuration", "Release",
       "-destination", "generic/platform=iOS",
       "-derivedDataPath", "build",
+      skip_macro_validation,
       # Không ký: không cần certificate hay provisioning profile. File .ipa này chỉ cài được bằng
       # Sideloadly (ký lại bằng Apple ID miễn phí), không nộp lên App Store được.
       "CODE_SIGNING_ALLOWED=NO",
@@ -212,7 +223,7 @@ platform :ios do
       export_method: "app-store",
       output_directory: "build/fastlane",
       output_name: "CIApp.ipa",
-      xcargs: "CURRENT_PROJECT_VERSION=#{build_number}"
+      xcargs: "CURRENT_PROJECT_VERSION=#{build_number} #{skip_macro_validation}"
     )
 
     # pilot: tải lên TestFlight. Không chờ Apple xử lý xong (tốn phút máy macOS của CI). Nhóm thử nội bộ

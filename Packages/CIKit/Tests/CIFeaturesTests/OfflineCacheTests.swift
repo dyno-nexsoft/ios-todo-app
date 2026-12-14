@@ -1,3 +1,4 @@
+import CIMacros
 import Foundation
 import Testing
 @testable import CIFeatures
@@ -8,21 +9,21 @@ import Testing
 // Bản SwiftData chạy cùng các bài kiểm tra `OfflineStoreContract` ở OfflineSwiftDataTests.swift (chỉ trên CI).
 
 struct OfflineServerKeyTests {
-    @Test func sameServerWithDifferentSpellingSharesKey() throws {
-        let plain = try #require(URL(string: "https://ci.local:8443"))
-        let slashed = try #require(URL(string: "HTTPS://CI.local:8443/"))
+    @Test func sameServerWithDifferentSpellingSharesKey() {
+        let plain = #URL("https://ci.local:8443")
+        let slashed = #URL("HTTPS://CI.local:8443/")
         #expect(OfflineServerKey.server(plain) == OfflineServerKey.server(slashed))
     }
 
-    @Test func differentServersHaveDifferentKeys() throws {
-        let first = try #require(URL(string: "https://ci.local:8443"))
-        let second = try #require(URL(string: "https://ci.local:9443"))
+    @Test func differentServersHaveDifferentKeys() {
+        let first = #URL("https://ci.local:8443")
+        let second = #URL("https://ci.local:9443")
         #expect(OfflineServerKey.server(first) != OfflineServerKey.server(second))
     }
 
     /// Máy chủ thật không bao giờ trùng ngăn với demo, kể cả khi tên máy là "demo".
-    @Test func serverNeverCollidesWithDemo() throws {
-        let url = try #require(URL(string: "http://demo"))
+    @Test func serverNeverCollidesWithDemo() {
+        let url = #URL("http://demo")
         #expect(OfflineServerKey.server(url) != OfflineServerKey.demo)
         #expect(OfflineServerKey.server(url).hasPrefix("server:"))
     }

@@ -20,9 +20,14 @@ CIShared ◄── CIModels ◄── CINetworking ◄── CIFeatures ◄─�
    │                     ▲
    │                     └──── widget extension CIAppWidget (cùng với CIShared, CIModels)
    └──── UI test CIAppUITests
+
+CIMacrosPlugin (macro, dùng swift-syntax) ◄┄┄ CIMacros ◄── CIShared          (Bài 31: macro #URL)
 ```
 
-Mũi tên `A ◄── B` nghĩa là **B import A**. Module ở dưới không biết gì về module ở trên: `CIModels` không
+Mũi tên `A ◄── B` nghĩa là **B import A**. Mũi tên chấm `◄┄┄` của Bài 31 nghĩa là `CIMacros` gọi macro trong
+`CIMacrosPlugin` lúc biên dịch (`#externalMacro`), không import nó.
+
+Module ở dưới không biết gì về module ở trên: `CIModels` không
 import `CINetworking`, `CIFeatures` không biết có app hay widget. Trình biên dịch giữ quy tắc này giúp ta:
 lỡ dùng một kiểu của module trên là báo lỗi "cannot find type", và SwiftPM không cho hai module import vòng
 qua nhau.
@@ -34,6 +39,11 @@ qua nhau.
 | `CINetworking` | `CIAPI` (protocol), `HTTPCIClient`, `ServerAddress`, `TrustDelegate`, `DemoCIServer` (máy chủ giả lập) | app |
 | `CIFeatures` | ViewModel (`@MainActor @Observable`) và logic thuần của từng tính năng: `JobsViewModel`, `AppRouter`, `AppLock`, `JobWatcher`, `OfflineCache`, `Telemetry`, `LogSummaryViewModel`… | app |
 | `CIWidgetUI` | View SwiftUI của widget (`JobSummaryWidgetView`) và Live Activity (`BuildActivityLockScreenView`, `BuildActivityIslandRegion`) | widget, app (ảnh chụp trong unit test) |
+
+Bài 31 thêm `CIMacros`: khai báo macro `#URL("…")` (URL viết sẵn, kiểm tra lúc biên dịch). Phần cài đặt là
+target macro `CIMacrosPlugin`, dùng thư viện ngoài swift-syntax, build cho **máy build** và chạy lúc biên dịch,
+không nằm trong app. `CIShared` import `CIMacros` (cho `AppConfig.sourceCodeURL`), nên app, widget và UI test
+build macro mà không phải khai báo thêm gì trong `project.yml`. Xem [Tự viết Swift macro](swift-macro.md).
 
 Bài 22 thêm module thứ sáu, `CISnapshot` (đọc/ghi PNG, so ảnh với ảnh mẫu), đứng riêng, không phụ thuộc
 module nào. App không dùng nó, chỉ `CIAppTests` (snapshot test) dùng. Xem
@@ -144,6 +154,7 @@ Mỗi module có một target test trong `Packages/CIKit/Tests/`:
 | `PrivacyManifestTests` | Privacy Manifest của app và widget (đọc file trong repo) |
 | `CISnapshotTests` | Bộ so ảnh của snapshot test: PNG, giải nén DEFLATE, ngưỡng sai lệch, quy trình ảnh mẫu (Bài 22) |
 | `CIPerformanceTests` | Thời gian các đường nóng: lọc job, thống kê, đọc JSON, cắt log (XCTest, Bài 22) |
+| `CIMacrosTests` | Macro `#URL`: code sinh ra, lỗi biên dịch và đề xuất sửa (Bài 31). Chỉ chạy bằng `swift test`, không có trong scheme Xcode (target macro không build cho Simulator) |
 
 ```powershell
 swift test --package-path Packages/CIKit
@@ -179,6 +190,7 @@ mới trong module thì thêm tay vào catalog, cũng với `"extractionState": 
 | Tên gọi UI test cần biết | `Packages/CIKit/Sources/CIShared/` |
 | Giao diện widget hoặc Live Activity | `Packages/CIKit/Sources/CIWidgetUI/` |
 | Test của logic | `Packages/CIKit/Tests/<Module>Tests/` (chạy cả trên Windows) |
+| Macro mới (Bài 31) | Cài đặt trong `Packages/CIKit/Sources/CIMacrosPlugin/` (thêm vào `providingMacros`), khai báo `public macro` trong `Packages/CIKit/Sources/CIMacros/` |
 | Test cần app đã build (Info.plist, SwiftData, StoreKit, vẽ ảnh) | `CIAppTests/` (chỉ CI macOS) |
 
 Không cần sửa `Package.swift` hay `project.yml`: SwiftPM lấy mọi file trong `Sources/<tên module>/`, XcodeGen lấy
