@@ -17,14 +17,14 @@ final class StatusViewModel {
 
     /// Gọi hai API CÙNG LÚC bằng `async let`, nhanh gấp đôi so với gọi lần lượt.
     func load() async {
-        async let health = api.health()
-        async let status = api.status()
+        async let healthRequest = api.health()   // đặt tên khác thuộc tính `health` để khỏi nhầm
+        async let statusRequest = api.status()
         do {
-            let (newHealth, newStatus) = try await (health, status)
+            let (newHealth, newStatus) = try await (healthRequest, statusRequest)
             // Chỉ gán khi dữ liệu thật sự đổi: gán giá trị bằng hệt vẫn làm @Observable báo
             // "đã đổi" và SwiftUI vẽ lại cả màn hình mỗi 5 giây (tốn pin, VoiceOver bị giật).
-            if health != newHealth { self.health = newHealth }
-            if status != newStatus { self.status = newStatus }
+            if self.health != newHealth { self.health = newHealth }
+            if self.status != newStatus { self.status = newStatus }
             errorMessage = nil
         } catch {
             errorMessage = describe(error)
