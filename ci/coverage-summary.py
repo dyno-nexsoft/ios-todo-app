@@ -15,10 +15,15 @@ from collections import defaultdict
 
 APP_TARGET = "CIApp.app"
 SOURCE_ROOT = "/CIApp/"
+# Module của package nội bộ (Bài 21): Packages/CIKit/Sources/<Module>/…
+PACKAGE_ROOT = "/Packages/CIKit/Sources/"
 
 
 def folder(path):
-    """"…/CIApp/Features/Jobs/JobsView.swift" → "Features/Jobs"; file nằm thẳng trong CIApp/ → "(gốc)"."""
+    """"…/CIApp/Features/Jobs/JobsView.swift" → "Features/Jobs"; file nằm thẳng trong CIApp/ → "(gốc)";
+    file của package nội bộ → "CIKit/<Module>"."""
+    if PACKAGE_ROOT in path:
+        return "CIKit/" + path.split(PACKAGE_ROOT, 1)[1].split("/", 1)[0]
     relative = path.split(SOURCE_ROOT, 1)[-1]
     parts = relative.split("/")[:-1]
     if not parts:
@@ -36,21 +41,32 @@ def main():
     with open(sys.argv[1], encoding="utf-8") as file:
         report = json.load(file)
 
-    target = next((t for t in report.get("targets", []) if t.get("name") == APP_TARGET), None)
-    if target is None:
-        names = ", ".join(t.get("name", "?") for t in report.get("targets", []))
-        print(f"_Không thấy target {APP_TARGET} trong báo cáo coverage (có: {names or 'không có'})._")
+    targets = report.get("targets", [])
+    # Code của app (CIApp.app) và của package nội bộ (Bài 21: có thể nằm trong CIApp.app hoặc thành target
+    # riêng tuỳ cách Xcode liên kết). Bỏ target test (.xctest); mỗi file chỉ tính một lần.
+    files = {}
+    for target in targets:
+        name = target.get("name", "")
+        if name.endswith(".xctest"):
+            continue
+        for item in target.get("files", []):
+            path = item.get("path", item.get("name", ""))
+            if name == APP_TARGET or PACKAGE_ROOT in path:
+                files.setdefault(path, item)
+    if not files:
+        names = ", ".join(t.get("name", "?") for t in targets)
+        print(f"_Không thấy code của {APP_TARGET} trong báo cáo coverage (có: {names or 'không có'})._")
         return 0
 
     covered = defaultdict(int)
     executable = defaultdict(int)
-    for item in target.get("files", []):
-        key = folder(item.get("path", item.get("name", "")))
+    for path, item in files.items():
+        key = folder(path)
         covered[key] += item.get("coveredLines", 0)
         executable[key] += item.get("executableLines", 0)
 
-    total_covered = target.get("coveredLines", sum(covered.values()))
-    total_executable = target.get("executableLines", sum(executable.values()))
+    total_covered = sum(covered.values())
+    total_executable = sum(executable.values())
     total = total_covered / total_executable if total_executable else 0
 
     print(f"### Độ phủ code: {total:.0%} ({total_covered}/{total_executable} dòng)")

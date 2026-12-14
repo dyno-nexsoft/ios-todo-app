@@ -3,7 +3,7 @@ name: Lint
 # Kiểm tra nhanh trên Linux (khoảng 1 phút), chạy song song với ci.yml (macOS, 10–15 phút):
 #   format     : SwiftFormat --lint, code chưa định dạng thì đỏ (sửa bằng cách chạy swiftformat .)
 #   swiftlint  : SwiftLint --strict, cảnh báo cũng làm đỏ
-#   swift-test : swift test cho phần logic (Package.swift), giống lệnh chạy trên Windows
+#   swift-test : swift test cho phần logic (package Packages/CIKit, Bài 21), giống lệnh chạy trên Windows
 #   translations: mọi chuỗi trong String Catalog có bản tiếng Anh (ci/check-translations.py)
 # Phiên bản công cụ ghim ở đây và khớp với hướng dẫn chạy trên máy: docs/lint-va-dinh-dang.md
 on:
@@ -72,8 +72,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Code logic nằm trong package Packages/CIKit (chia module, Bài 21), không còn Package.swift ở gốc
       - name: swift test
-        run: swift test
+        run: swift test --package-path Packages/CIKit
 
   translations:
     name: Bản dịch tiếng Anh
