@@ -31,6 +31,32 @@ enum AppEnvironment {
         return LaunchArgument.value(after: LaunchArgument.spotlightResult, in: ProcessInfo.processInfo.arguments)
     }
 
+    /// Job mà UI test giả lập nhận qua Handoff từ máy khác (`LaunchArgument.handoffJob`, Bài 30).
+    static var handoffJobIDForUITest: String? {
+        guard isUITesting else { return nil }
+        return LaunchArgument.value(after: LaunchArgument.handoffJob, in: ProcessInfo.processInfo.arguments)
+    }
+
+    /// Bản lưu trạng thái cửa sổ mà UI test giả lập (`LaunchArgument.savedScene`, Bài 30), dùng thay cho
+    /// bản iOS giữ trong `@SceneStorage`.
+    static var savedSceneForUITest: String? {
+        guard isUITesting,
+              let value = LaunchArgument.value(after: LaunchArgument.savedScene, in: ProcessInfo.processInfo.arguments),
+              let fixture = SavedSceneFixture(rawValue: value)
+        else { return nil }
+        return SceneRestoration.fixture(fixture)
+    }
+
+    /// Có lưu và khôi phục trạng thái cửa sổ không (Bài 30). Luôn có khi người dùng dùng app. UI test thì
+    /// chỉ khi test xin (`LaunchArgument.restoreState` hoặc `LaunchArgument.savedScene`): iOS giữ bản lưu
+    /// giữa các lần mở app trên cùng Simulator, test trước để app ở màn chi tiết job thì test sau sẽ mở
+    /// ra màn đó thay vì danh sách.
+    static let restoresSceneState: Bool = {
+        guard isUITesting else { return true }
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains(LaunchArgument.restoreState) || arguments.contains(LaunchArgument.savedScene)
+    }()
+
     /// Tab mở sẵn khi khởi động (`LaunchArgument.tab`). Tham số dạng "-khoá giá trị" được iOS
     /// tự đưa vào UserDefaults, nên đọc bằng `UserDefaults.standard`.
     static var initialTab: AppTab {

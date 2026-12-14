@@ -223,8 +223,8 @@ struct OpenJobsIntent: AppIntent {
 - Widget không phụ thuộc `CIFeatures` (nơi có `IntentNavigator`). Target widget đặt cờ biên dịch
   `WIDGET_EXTENSION` (`SWIFT_ACTIVE_COMPILATION_CONDITIONS` trong `project.yml`), nên bản biên dịch cho widget bỏ
   phần mở màn hình. Bản đó không bao giờ chạy `perform()`, chỉ để widget biết intent nào gắn vào nút.
-- `IntentNavigator` là đường của Bài 11: app mở lạnh bởi nút thì link được giữ lại và mở ngay khi `CIApp.swift`
-  đăng ký hàm mở link.
+- `IntentNavigator` là đường của Bài 11: app mở lạnh bởi nút thì link được giữ lại và mở ngay khi cửa sổ của app
+  (`SceneRoot.swift`, Bài 30) đăng ký hàm mở link.
 - `isDiscoverable = false`: intent có ở hai target, không cho hiện trong app Phím tắt (ở đó đã có "Mở job lỗi
   gần nhất").
 - Apple còn gợi ý `OpenIntent` (intent có tham số `target` là một `AppEnum`) cho control mở app ở một màn hình.

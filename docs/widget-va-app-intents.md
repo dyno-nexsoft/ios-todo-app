@@ -92,7 +92,7 @@ Xcode đọc các struct intent lúc build (bước *Extract App Intents metadat
 
 Dữ liệu: chế độ demo thì intent hỏi thẳng `DemoCIServer`, không thì đọc bản tóm tắt trong App Group. Intent không gọi máy chủ thật, giống widget.
 
-Mở màn hình từ intent: intent không phải View nên không có `AppRouter` trong Environment. `CIApp.swift` đăng ký hàm mở link vào `IntentNavigator` lúc khởi động (`Packages/CIKit/Sources/CIFeatures/Intents/IntentLogic.swift`); intent gọi `IntentNavigator.open(link)`. Nếu intent chạy trước khi app đăng ký xong, link được giữ lại và mở ngay sau đó.
+Mở màn hình từ intent: intent không phải View nên không có `AppRouter` trong Environment. Cửa sổ đang dùng đăng ký hàm mở link vào `IntentNavigator` (`Packages/CIKit/Sources/CIFeatures/Intents/IntentLogic.swift`; từ Bài 30 mỗi cửa sổ có router riêng, xem `CIApp/App/SceneRoot.swift`); intent gọi `IntentNavigator.open(link)`. Nếu intent chạy trước khi app đăng ký xong, link được giữ lại và mở ngay sau đó.
 
 Swift 6:
 

@@ -27,6 +27,8 @@ Mục **Thống kê** ở cuối tab Máy chủ vẽ bằng Swift Charts, tính 
 
 Tìm kiếm chạy ngay trên máy với các job đã tải, không phân biệt hoa thường và dấu tiếng Việt; bộ lọc trạng thái lọc ngay trên máy rồi hỏi lại máy chủ. Log chia sẻ thành file `.txt`, link job chỉ chứa mã job (không có địa chỉ máy chủ hay API key): xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
 
+iOS tắt app ở nền (thiếu bộ nhớ, lâu không dùng) rồi người dùng mở lại: app về đúng tab, đúng job đang xem và chữ trong ô tìm kiếm của lần trước; trên iPad mỗi cửa sổ nhớ chỗ của riêng nó. Job đã bị xoá hay đã đổi máy chủ thì về danh sách. Đang xem job trên iPhone thì iPad, Mac cùng Apple ID mở tiếp được đúng job đó bằng **Handoff**: xem [Khôi phục trạng thái và Handoff](khoi-phuc-trang-thai.md).
+
 Trên **iPad** (toàn màn hình, dọc hay ngang) tab Job chia hai cột: danh sách bên trái, chi tiết job bên phải; chưa chọn job thì cột phải hiện "Chọn một job". Deep link, thông báo, Live Activity, widget mở job vào cột phải. Các tab khác giữ nội dung ở giữa màn hình cho dễ đọc. iPad chia đôi màn hình với cửa sổ hẹp thì giao diện giống iPhone: xem [Giao diện iPad](ipad.md).
 
 Trạng thái job đổi mượt (icon và màu chuyển dần, job mới trượt vào danh sách, chữ số cuộn). Build mình vừa bắt đầu chạy xong thì iPhone rung báo thành công hoặc lỗi; đổi bộ lọc và kéo làm mới cũng rung nhẹ. Bật Giảm chuyển động thì chỉ còn mờ dần, không có gì di chuyển: xem [Animation và haptics](animation-va-haptics.md).
@@ -42,6 +44,7 @@ Ngoài app:
 | **Widget** trên màn hình chính (cỡ nhỏ, vừa) | Số job đang chạy, đang chờ, job lỗi gần nhất (`#107 · Lỗi`). Chạm vào thì mở job lỗi đó, không có thì mở tab Job. Nút **Đã xem** (✓) đánh dấu job lỗi đó ngay trên widget, không mở app: dòng lỗi chuyển xám (`#107 · Đã xem`) cho tới khi có job lỗi mới (iOS 17) |
 | **Trung tâm điều khiển**, màn hình khoá, nút Tác vụ (iOS 18) | Control **Mở job CI**: mở app ở tab Job |
 | **Siri, Phím tắt, Spotlight** | "Mở job lỗi gần nhất", "Xem số job đang chạy" |
+| **Handoff** (iPad, Mac cùng Apple ID) | Đang xem job #105 trên iPhone: chạm biểu tượng app CI trên máy kia là mở job #105. Chỉ chuyển id của job, không có địa chỉ máy chủ hay API key |
 | **Tìm kiếm Spotlight** (vuốt xuống ở màn hình chính) | Gõ "Chạy test", "#107", "Lỗi" hay tên nhánh: ra các job app đã tải (`#107 · Chạy test`, `Lỗi · feature/sync`). Chạm vào thì mở chi tiết job. Ngắt kết nối hay đổi máy chủ thì các job cũ biến khỏi Spotlight. Chỉ mục không chứa địa chỉ máy chủ hay API key |
 | **Live Activity** trên màn hình khoá và Dynamic Island | Build vừa bắt đầu (`#111 · Build ứng dụng`): trạng thái, dòng log cuối, thời gian chạy tự đếm. Chạm vào thì mở chi tiết job. Bật trong Cài đặt; chỉ cập nhật khi app đang mở |
 

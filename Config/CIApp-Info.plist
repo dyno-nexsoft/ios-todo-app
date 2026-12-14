@@ -49,6 +49,17 @@
 		</dict>
 	</array>
 	<!--
+	Handoff (Bài 30): loại NSUserActivity app quảng bá ở màn chi tiết job và nhận từ máy khác cùng Apple ID.
+	Trùng `JobHandoff.activityType` (Packages/CIKit/Sources/CIFeatures/Restoration/JobHandoff.swift). Thiếu
+	khoá này thì máy kia không biết app nào mở được activity, biểu tượng Handoff không hiện.
+	Kết quả Spotlight (CSSearchableItemActionType, Bài 23) không ghi ở đây, giữ như Bài 23: đó là loại
+	activity của hệ thống, không phải loại app tự đặt. Xem docs/khoi-phuc-trang-thai.md.
+	-->
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>io.github.dynonexsoft.ciapp.view-job</string>
+	</array>
+	<!--
 	Làm mới nền (Bài 23): iOS thỉnh thoảng đánh thức app để hỏi máy chủ, báo job vừa xong và cập nhật
 	widget. Xem docs/chay-nen-va-spotlight.md.
 	BGTaskSchedulerPermittedIdentifiers: danh sách tên tác vụ nền app được phép lên lịch. Tên phải trùng

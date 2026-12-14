@@ -43,6 +43,10 @@ struct JobsView: View {
     /// Người dùng bấm nút ẩn/hiện cột ở góc trên thì SwiftUI tự ghi giá trị mới vào đây.
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
+    /// Chữ trong ô tìm kiếm của cửa sổ này, giữ lại khi iOS tắt app ở nền rồi người dùng mở lại (Bài 30).
+    /// `@SceneStorage` chứ không `@AppStorage`: hai cửa sổ iPad tìm hai thứ khác nhau.
+    @SceneStorage(SceneRestoration.searchStorageKey) private var savedSearchText = ""
+
     /// Màn hình rộng: danh sách bên trái, chi tiết bên phải (Bài 18).
     private var usesSplitView: Bool {
         horizontalSizeClass == .regular || AppEnvironment.forcesSplitView
@@ -158,6 +162,12 @@ struct JobsView: View {
             .searchable(text: $model.searchText,
                         placement: .navigationBarDrawer(displayMode: .always),
                         prompt: Text("Tên job, số job, nhánh"))
+            // Khôi phục chữ tìm kiếm của lần trước, và lưu lại mỗi lần đổi (Bài 30)
+            .onAppear { restoreSearchText() }
+            .onChange(of: model.searchText) { _, text in
+                guard AppEnvironment.restoresSceneState else { return }
+                savedSearchText = SceneRestoration.searchText(text)
+            }
             .hidesTabBarDuringAudit()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -182,6 +192,12 @@ struct JobsView: View {
                     await model.refreshHead()
                 }
             }
+    }
+
+    /// Điền lại chữ tìm kiếm đã lưu. Ô đang có chữ (người dùng vừa gõ, quay lại từ màn chi tiết) thì giữ nguyên.
+    private func restoreSearchText() {
+        guard AppEnvironment.restoresSceneState, model.searchText.isEmpty, !savedSearchText.isEmpty else { return }
+        model.searchText = SceneRestoration.searchText(savedSearchText)
     }
 
     @ViewBuilder

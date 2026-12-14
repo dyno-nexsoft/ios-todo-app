@@ -25,8 +25,8 @@ struct OpenJobsIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         #if !WIDGET_EXTENSION
-        // Cùng đường với intent của Bài 11: CIApp.swift đăng ký hàm mở link vào IntentNavigator. App vừa được
-        // mở lạnh bởi nút này thì link được giữ lại và mở ngay khi app đăng ký xong.
+        // Cùng đường với intent của Bài 11: cửa sổ đang dùng (SceneRoot.swift) đăng ký hàm mở link vào
+        // IntentNavigator. App vừa được mở lạnh bởi nút này thì link được giữ lại và mở ngay khi cửa sổ đăng ký xong.
         IntentNavigator.open(.tab(.jobs))
         #endif
         return .result()

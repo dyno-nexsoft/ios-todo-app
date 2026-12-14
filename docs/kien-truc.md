@@ -22,6 +22,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **iPhone và iPad**: tab Job dùng `NavigationStack` khi màn hình hẹp và `NavigationSplitView` khi rộng (`horizontalSizeClass`). Cả hai đọc và ghi cùng `AppRouter.jobsPath`; job đang chọn ở cột trái là `AppRouter.selectedJobID`, chạm vào dòng gọi `AppRouter.selectJob` (logic thuần, test được trên Windows). Deep link, thông báo, Live Activity không cần biết đang ở kiểu nào. Xem [Giao diện iPad](ipad.md).
 - **Animation và haptics**: quy tắc "khi nào rung" (`HapticRules`) và mức hiệu ứng (`MotionLevel`: đầy đủ, chỉ mờ khi Giảm chuyển động, tắt trong UI test) là code thuần, test được trên Windows. View chỉ đổi kết quả sang `SensoryFeedback`, `Animation`, `ContentTransition`. ViewModel không gọi `withAnimation`: View gắn `.animation(_:value:)` theo giá trị ViewModel đổi. Xem [Animation và haptics](animation-va-haptics.md).
 - **Chạy nền và Spotlight**: logic so sánh "lần thấy" cũ và mới (`SeenJobs`), chọn job cần báo, giờ lên lịch, đổi Job thành nội dung tìm kiếm (`JobSpotlight`) là code thuần, test được trên Windows. Chỉ `AppRefresh` (BackgroundTasks, UIKit) và `CoreSpotlightIndex` (Core Spotlight) gọi iOS. Vòng theo dõi lúc app mở (`JobWatcher`) và lần chạy nền (`BackgroundRefresher`) dùng chung một "lần thấy" lưu trên máy, nên không job nào bị báo hai lần. Kết quả Spotlight mở job qua cùng `AppRouter.open` với deep link. Xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
+- **Cửa sổ, khôi phục trạng thái và Handoff (Bài 30)**: mỗi cửa sổ (scene) có `AppRouter` riêng, tạo trong `SceneRoot`; máy chủ, khoá Face ID… vẫn dùng chung cho cả app. Cửa sổ lưu tab, id các job đang mở (`SceneState`, JSON có số phiên bản) và chữ tìm kiếm vào `@SceneStorage`; iOS trả lại khi chính nó đã tắt app ở nền. Đọc, kiểm tra bản lưu (hỏng, phiên bản lạ, máy chủ khác, job đã xoá) và `userInfo` của Handoff là code thuần trong `CIFeatures/Restoration`, test được trên Windows. Link không đi qua View (thông báo, App Intent) đi qua `IntentNavigator` tới router của cửa sổ đang dùng. Handoff và Spotlight vào app qua cùng `JobActivity.deepLink` → `AppRouter.open`; link luôn thắng trạng thái đã lưu. Xem [Khôi phục trạng thái và Handoff](khoi-phuc-trang-thai.md).
 - **Firebase (Crashlytics, Analytics, Remote Config)**: ViewModel nhận `Telemetry` (gồm `any AnalyticsTracking` và `any CrashReporting`) qua `init`, View đọc nó và các cờ Remote Config từ Environment. Protocol, giá trị mặc định của cờ, cách lọc dữ liệu nhạy cảm khỏi lỗi nằm trong file thuần (test được trên Windows); chỉ `FirebaseTelemetry.swift` import Firebase. Thiếu file cấu hình, đang UI test hay unit test thì dùng bản không làm gì. Xem [Firebase](firebase.md).
 - **AI trên máy**: `LogSummaryViewModel` nhận `any LogSummarizing` giống như nhận `any CIAPI`: bản thật `FoundationModelsLogSummarizer` (Foundation Models, chỉ iOS 26, file riêng không import SwiftUI), bản giả `FakeLogSummarizer` cho UI test và Preview, `UnsupportedLogSummarizer` cho iOS cũ. Cắt log theo context window (`LogExcerpt`), dựng instructions và prompt (`LogSummaryPrompt`), chọn ngôn ngữ trả lời là code thuần, test được trên Windows. Mô hình chạy trên máy, log không được gửi đi đâu. Xem [Tóm tắt log lỗi bằng AI trên máy](ai-tren-may.md).
 - **Snapshot test và performance test (Bài 22)**: phần so ảnh (đọc/ghi PNG, giải nén DEFLATE, đếm pixel khác, quyết định ghi ảnh mẫu hay báo đỏ) là module thuần `CISnapshot` trong package, chỉ test dùng, có unit test chạy trên Windows. Chỉ bước vẽ view thành ảnh (`ImageRenderer`, `CGContext`) nằm ở `CIAppTests/ViewSnapshot.swift`. Ảnh mẫu ở `CIAppTests/__Snapshots__/`. Performance test đo các hàm thuần (`JobSearch`, `BuildStats`, `CIDate`, `LogExcerpt`) trong target test riêng `CIPerformanceTests`. Xem [Snapshot test và performance test](snapshot-va-hieu-nang.md).
@@ -37,13 +38,15 @@ project.yml                  ← cấu hình project dạng văn bản (XcodeGen
 Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://,
                                lý do xin quyền (mạng cục bộ, camera, Face ID), NSSupportsLiveActivities,
                                làm mới nền (BGTaskSchedulerPermittedIdentifiers, UIBackgroundModes),
+                               Handoff (NSUserActivityTypes, Bài 30),
                                chỉ dùng mã hoá được miễn khai báo (ITSAppUsesNonExemptEncryption = NO)
 Config/*.entitlements        ← App Group chung của app và widget
 Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 Config/Products.storekit     ← cửa hàng giả của StoreKit (3 gói ủng hộ) cho Simulator và test
 Config/GoogleService-Info.plist ← cấu hình Firebase: KHÔNG có trong repo, CI ghi từ GitHub Secret
 CIApp/                       ← target app: View SwiftUI và code cần framework chỉ có trên Apple
-  App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
+  App/                       ← CIApp (điểm khởi động), SceneRoot (gốc mỗi cửa sổ: router riêng, @SceneStorage, Bài 30),
+                               RootView (tab), ServerStore (kết nối, API key),
                                AppEnvironment (đang UI test hay không, đọc tham số khởi động)
   AI/                        ← FoundationModelsLogSummarizer (@Generable, LanguageModelSession, iOS 26)
   Networking/                ← KeychainStore (lưu API key trong Keychain)
@@ -51,6 +54,7 @@ CIApp/                       ← target app: View SwiftUI và code cần framewo
   Notifications/             ← JobNotifier (thông báo, delegate)
   Background/                ← AppRefresh (BGTaskScheduler, chạy khi iOS đánh thức)
   Spotlight/                 ← CoreSpotlightIndex (CSSearchableIndex)
+  Handoff/                   ← JobActivity (NSUserActivity của Handoff, đường mở chung với Spotlight, Bài 30)
   Lock/                      ← BiometricAuthenticator (Face ID), LockScreen (màn khoá)
   Widget/                    ← WidgetSummaryPublisher (ghi bản tóm tắt vào App Group, báo widget vẽ lại)
   LiveActivity/              ← LiveBuildActivities (ActivityKit)
@@ -80,6 +84,7 @@ Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-modu
                                JobDetail (JobDetailViewModel, LogViewModel, LiveLogHub, LogSearch, LogExport),
                                Concurrency (Concurrently: TaskGroup có giới hạn), Build, Status (StatusViewModel,
                                BuildStats), Onboarding (ServerQRCode), Navigation (AppRouter, ReadableWidth),
+                               Restoration (SceneRestoration: bản lưu của cửa sổ, JobHandoff, Bài 30),
                                AI (LogSummary, LogSummaryViewModel, FakeLogSummarizer), Notifications (JobWatcher,
                                SeenJobs), Background (BackgroundRefresh), Spotlight (JobSpotlight), Lock (AppLock),
                                Widget (JobSummaryPublishing), LiveActivity (BuildActivityWatcher), Intents (IntentLogic),
@@ -98,7 +103,8 @@ CIAppTests/                  ← unit test cần app đã build (Info.plist, Key
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
                                chia sẻ, split view (iPad), hiệu ứng chuyển động, Firebase tắt khi UI test,
                                tóm tắt bằng AI (bản giả), log trực tiếp và tìm trong log, bố cục phải sang trái
-                               và ngôn ngữ giả (Bài 28), chụp màn hình, kiểm tra trợ năng
+                               và ngôn ngữ giả (Bài 28), khôi phục trạng thái và Handoff (Bài 30), chụp màn
+                               hình, kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
                                Live Activity (ActivityConfiguration, Dynamic Island), control Trung tâm điều khiển
                                (OpenJobsControl, iOS 18), WidgetBundle (@main), PrivacyInfo.xcprivacy riêng của extension

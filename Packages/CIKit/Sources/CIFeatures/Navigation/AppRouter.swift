@@ -14,6 +14,9 @@ import Observation
 /// - `NavigationSplitView` trong JobsView (iPad, Bài 18): job đang chọn là `selectedJobID`, đọc từ
 ///   cùng `jobsPath`, nên deep link, thông báo, Live Activity mở job giống hệt trên iPhone.
 ///
+/// Mỗi cửa sổ một router (Bài 30, SceneRoot.swift): trên iPad hai cửa sổ của app mở hai tab, hai job khác
+/// nhau, và mỗi cửa sổ lưu, khôi phục trạng thái của riêng nó (`SceneState`, `@SceneStorage`).
+///
 /// Không import SwiftUI: logic thuần, unit test chạy được cả bằng `swift test` trên Windows.
 @MainActor
 @Observable
@@ -41,6 +44,13 @@ public final class AppRouter {
     /// địa chỉ. Màn Kết nối điền xong thì đặt lại `nil`.
     public var pendingServerAddress: String?
 
+    /// Đã mở một link từ ngoài vào (deep link, thông báo, Spotlight, Handoff, App Intent). Khi đó không
+    /// khôi phục trạng thái cũ của cửa sổ đè lên chỗ link chỉ tới (Bài 30, `restore(from:serverIdentity:)`).
+    public private(set) var hasOpenedLink = false
+    /// Job vừa mở lại từ trạng thái đã lưu (Bài 30), chưa chắc còn trên máy chủ. Người dùng tự mở job
+    /// khác, hay link mở job, thì danh sách này trống lại.
+    public internal(set) var restoredJobIDs: Set<String> = []
+
     public init(selectedTab: AppTab = .jobs) {
         self.selectedTab = selectedTab
     }
@@ -48,6 +58,7 @@ public final class AppRouter {
     /// Mở màn hình mà link chỉ tới.
     /// - Parameter isConnected: app đang kết nối máy chủ (đang hiện các tab, không hiện màn Kết nối).
     public func open(_ link: DeepLink, isConnected: Bool = true) {
+        hasOpenedLink = true
         switch link {
         case .tab(let tab):
             selectedTab = tab
@@ -55,6 +66,7 @@ public final class AppRouter {
             selectedTab = .jobs
             // Thay cả ngăn xếp: nút Quay lại đưa về danh sách, không về màn cũ không liên quan.
             jobsPath = [.jobID(id)]
+            restoredJobIDs = []
         case .connect(let server):
             pendingServerAddress = server
             // Đang kết nối thì màn Kết nối không hiện: mở Cài đặt, nơi có nút "Ngắt kết nối".
@@ -66,6 +78,7 @@ public final class AppRouter {
     /// Đổi máy chủ: các màn đang mở thuộc máy chủ cũ, quay về danh sách.
     public func resetJobs() {
         jobsPath = []
+        restoredJobIDs = []
     }
 
     // MARK: - Chọn job trong split view (Bài 18)
@@ -86,11 +99,12 @@ public final class AppRouter {
     ///     không thì màn chi tiết tự tải theo id (`.jobID`), như khi mở từ deep link.
     public func selectJob(id: String?, in jobs: [Job]) {
         guard let id else {
-            jobsPath = []
+            resetJobs()
             return
         }
         // Chọn lại đúng job đang mở: giữ nguyên, để màn chi tiết không bị dựng lại từ đầu.
         guard id != selectedJobID else { return }
+        restoredJobIDs = []
         if let job = jobs.first(where: { $0.id == id }) {
             jobsPath = [.job(job)]
         } else {

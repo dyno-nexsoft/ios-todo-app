@@ -63,6 +63,16 @@ final class ServerStore {
 
     var isConnected: Bool { connection != .disconnected }
 
+    /// Máy chủ đang kết nối, để so với bản lưu trạng thái của cửa sổ (Bài 30, SceneRoot). Bản lưu chỉ
+    /// giữ dấu của chuỗi này (`SceneRestoration.serverFingerprint`), không giữ địa chỉ hay API key.
+    var restorationIdentity: String? {
+        switch connection {
+        case .disconnected: nil
+        case .demo: SceneRestoration.demoServerIdentity
+        case .server(let url): url.absoluteString
+        }
+    }
+
     /// Địa chỉ để hiển thị trong Cài đặt.
     var serverURL: URL? {
         if case .server(let url) = connection { return url }
