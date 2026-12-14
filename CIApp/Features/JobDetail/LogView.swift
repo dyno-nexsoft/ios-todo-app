@@ -9,6 +9,7 @@ import UIKit
 
 /// Màn hình log: chữ đơn cách (monospaced), tự cuộn xuống cuối khi có dòng mới.
 /// Chia sẻ log thành file `.txt` hoặc sao chép cả log (Bài 17).
+/// Job đang chạy thì log cập nhật trực tiếp; ô tìm kiếm chỉ hiện các dòng có chữ cần tìm (Bài 26).
 struct LogView: View {
     @State private var model: LogViewModel
     /// Bật thì tự cuộn theo dòng mới nhất (giống `tail -f`).
@@ -21,10 +22,19 @@ struct LogView: View {
     /// - Parameters:
     ///   - runNumber: số lần chạy ("#107"), để đặt tên file log khi chia sẻ.
     ///   - cache: bộ nhớ offline của máy chủ đang kết nối (Bài 15), `nil` = không lưu.
-    init(api: any CIAPI, jobID: String, runNumber: Int? = nil, isFinished: Bool, cache: OfflineCache? = nil) {
+    ///   - liveLogs: log trực tiếp dùng chung của máy chủ (Bài 26), `nil` = tạo riêng (Preview).
+    init(
+        api: any CIAPI,
+        jobID: String,
+        runNumber: Int? = nil,
+        isFinished: Bool,
+        cache: OfflineCache? = nil,
+        liveLogs: LiveLogHub? = nil
+    ) {
         self.jobID = jobID
         self.runNumber = runNumber
-        _model = State(initialValue: LogViewModel(api: api, jobID: jobID, isFinished: isFinished, cache: cache))
+        _model = State(initialValue: LogViewModel(api: api, jobID: jobID, isFinished: isFinished, cache: cache,
+                                                  liveLogs: liveLogs))
     }
 
     /// Log đang hiện, đóng gói thành file để chia sẻ (tên file, nội dung: xem LogExport.swift).
@@ -33,8 +43,12 @@ struct LogView: View {
     }
 
     /// Mỗi dòng log kèm số thứ tự, để `ForEach` và `scrollTo` nhận diện.
+    /// Đang tìm kiếm thì chỉ còn các dòng khớp, vẫn giữ số thứ tự gốc.
     private var lines: [(offset: Int, element: String)] {
-        Array(model.buffer.displayLines.enumerated())
+        let all = model.buffer.displayLines
+        guard let matches = model.matchingLines else { return Array(all.enumerated()) }
+        // Số thứ tự tính trên log lúc tìm; log có thể vừa đổi, nên bỏ số nằm ngoài log hiện tại
+        return matches.filter { $0 < all.count }.map { (offset: $0, element: all[$0]) }
     }
 
     var body: some View {
@@ -71,9 +85,10 @@ struct LogView: View {
                         .accessibilityLabel(Text("Job đang chạy, log tự cập nhật"))
                 }
             }
-            .onChange(of: model.buffer.displayLines.count) { _, count in
-                guard followsTail, count > 0 else { return }
-                withAnimation { proxy.scrollTo(count - 1, anchor: .bottom) }
+            // `updateCount` chứ không phải số dòng: chạm giới hạn 20.000 dòng thì số dòng đứng yên
+            .onChange(of: model.updateCount) {
+                guard followsTail, let last = lines.last else { return }
+                withAnimation { proxy.scrollTo(last.offset, anchor: .bottom) }
             }
         }
         .overlay {
@@ -82,9 +97,17 @@ struct LogView: View {
             } else if model.hasLoaded, model.buffer.displayLines.isEmpty {
                 ContentUnavailableView("Log trống", systemImage: "doc.plaintext",
                                        description: Text("Job chưa in ra dòng nào."))
+            } else if model.matchingLines?.isEmpty == true {
+                // Màn "Không có kết quả cho “…”" chuẩn của iOS 17, chữ đã được Apple dịch sẵn
+                ContentUnavailableView.search(text: model.searchText.trimmingCharacters(in: .whitespaces))
             }
         }
         .navigationTitle("Log")
+        // Tìm trong log (Bài 26). Ô tìm kiếm luôn hiện dưới tiêu đề, như danh sách job (Bài 17).
+        // ViewModel chờ người dùng ngừng gõ 300 ms rồi mới tìm, tìm trên luồng nền (`LogSearch`).
+        .searchable(text: $model.searchText,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text("Tìm trong log"))
         .hidesTabBarDuringAudit()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

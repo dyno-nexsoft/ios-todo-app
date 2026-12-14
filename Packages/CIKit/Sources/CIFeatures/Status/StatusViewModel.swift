@@ -26,38 +26,70 @@ public final class StatusViewModel {
         self.api = api
     }
 
-    /// Gọi hai API CÙNG LÚC bằng `async let`, nhanh gấp đôi so với gọi lần lượt.
-    /// Sau đó tải thống kê nếu đã quá `AppConfig.Stats.refreshInterval` (hoặc `forceStats`: kéo để làm mới).
-    public func load(now: Date = .now, forceStats: Bool = false) async {
-        async let healthRequest = api.health()   // đặt tên khác thuộc tính `health` để khỏi nhầm
-        async let statusRequest = api.status()
-        do {
-            let (newHealth, newStatus) = try await (healthRequest, statusRequest)
-            // Chỉ gán khi dữ liệu thật sự đổi: gán giá trị bằng hệt vẫn làm @Observable báo
-            // "đã đổi" và SwiftUI vẽ lại cả màn hình mỗi 5 giây (tốn pin, VoiceOver bị giật).
-            if health != newHealth { health = newHealth }
-            if status != newStatus { status = newStatus }
-            errorMessage = nil
-        } catch {
-            errorMessage = describe(error)
-        }
-        await loadStatsIfNeeded(now: now, force: forceStats)
+    /// Một phần của màn hình, tải song song với các phần khác (Bài 26).
+    /// Mỗi phần mang kết quả RIÊNG: phần này lỗi không làm mất dữ liệu của phần kia.
+    private enum Part: Sendable {
+        case health(Result<ServerHealth, any Error>)
+        case status(Result<ServerStatus, any Error>)
+        case stats(Result<JobPage, any Error>)
     }
 
-    /// Tải các job gần nhất rồi tính số liệu cho biểu đồ (`BuildStats`).
-    func loadStatsIfNeeded(now: Date = .now, force: Bool = false) async {
-        if !force, let statsLoadedAt, now.timeIntervalSince(statsLoadedAt) < AppConfig.Stats.refreshInterval {
-            return
+    /// Tải tình trạng máy chủ, job đang chạy và (nếu đến hạn) thống kê, CẢ BA CÙNG LÚC.
+    ///
+    /// Trước Bài 26 dùng `async let` cho health và status rồi mới tải thống kê. `async let` hợp khi số
+    /// việc cố định và cần tất cả cùng thành công; ở đây số việc thay đổi (thống kê chỉ tải mỗi phút)
+    /// và mỗi phần được hiện độc lập, nên dùng `withTaskGroup`: task con nào xong trước thì nhận trước,
+    /// lỗi của từng phần được gom lại thay vì làm hỏng cả lần tải.
+    ///
+    /// Thống kê tải lại khi đã quá `AppConfig.Stats.refreshInterval` (hoặc `forceStats`: kéo để làm mới).
+    public func load(now: Date = .now, forceStats: Bool = false) async {
+        let includeStats = forceStats || statsLoadedAt.map { now.timeIntervalSince($0) >= AppConfig.Stats.refreshInterval } ?? true
+        let api = api
+        // Task con chạy song song, ngoài main actor. Chúng chỉ trả dữ liệu (`Sendable`); gán vào
+        // thuộc tính của ViewModel thì làm ở đây, trên main actor, sau khi nhận kết quả.
+        let parts = await withTaskGroup(of: Part.self) { group in
+            group.addTask { await .health(Concurrently.capture { try await api.health() }) }
+            group.addTask { await .status(Concurrently.capture { try await api.status() }) }
+            if includeStats {
+                group.addTask {
+                    await .stats(Concurrently.capture {
+                        try await api.jobs(state: nil, before: nil, limit: AppConfig.Stats.jobCount)
+                    })
+                }
+            }
+            var parts: [Part] = []
+            for await part in group {
+                parts.append(part)
+            }
+            return parts
         }
-        do {
-            let page = try await api.jobs(state: nil, before: nil, limit: AppConfig.Stats.jobCount)
-            let newStats = BuildStats(jobs: page.jobs, now: now)
-            if stats != newStats { stats = newStats }   // như trên: không vẽ lại khi không đổi
-            statsLoadedAt = now
-        } catch {
-            // Giữ số liệu cũ (nếu có). Không ghi đè `errorMessage`: mất mạng thì health/status
-            // cũng lỗi và dòng báo lỗi đã hiện; thống kê chỉ là phần phụ của màn hình.
+
+        var healthError: (any Error)?
+        var statusError: (any Error)?
+        for part in parts {
+            switch part {
+            case .health(.success(let newHealth)):
+                // Chỉ gán khi dữ liệu thật sự đổi: gán giá trị bằng hệt vẫn làm @Observable báo
+                // "đã đổi" và SwiftUI vẽ lại cả màn hình mỗi 5 giây (tốn pin, VoiceOver bị giật).
+                if health != newHealth { health = newHealth }
+            case .health(.failure(let error)):
+                healthError = error
+            case .status(.success(let newStatus)):
+                if status != newStatus { status = newStatus }
+            case .status(.failure(let error)):
+                statusError = error
+            case .stats(.success(let page)):
+                let newStats = BuildStats(jobs: page.jobs, now: now)
+                if stats != newStats { stats = newStats }   // như trên: không vẽ lại khi không đổi
+                statsLoadedAt = now
+            case .stats(.failure):
+                // Giữ số liệu cũ (nếu có). Không ghi đè `errorMessage`: mất mạng thì health/status
+                // cũng lỗi và dòng báo lỗi đã hiện; thống kê chỉ là phần phụ của màn hình.
+                break
+            }
         }
+        // Thứ tự cố định (health trước), không theo task nào xong trước: cùng lỗi thì cùng câu báo.
+        errorMessage = (healthError ?? statusError).map(describe)
     }
 
     public func promote(_ job: Job) async {

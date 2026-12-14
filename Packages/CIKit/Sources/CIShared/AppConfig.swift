@@ -22,6 +22,9 @@ public enum AppConfig {
     /// Chờ tối đa cho mỗi request (giây). Máy chủ ở mạng nội bộ nên trả lời nhanh.
     package static let requestTimeout: TimeInterval = 20
 
+    /// Gửi tối đa chừng này request cùng lúc khi làm mới nhiều job một lượt (Bài 26, `Concurrently`).
+    package static let maxConcurrentRequests = 4
+
     /// Bao lâu tự hỏi lại máy chủ một lần (polling).
     public enum Refresh {
         public static let jobList: Duration = .seconds(5)

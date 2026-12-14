@@ -24,6 +24,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **Firebase (Crashlytics, Analytics, Remote Config)**: ViewModel nhận `Telemetry` (gồm `any AnalyticsTracking` và `any CrashReporting`) qua `init`, View đọc nó và các cờ Remote Config từ Environment. Protocol, giá trị mặc định của cờ, cách lọc dữ liệu nhạy cảm khỏi lỗi nằm trong file thuần (test được trên Windows); chỉ `FirebaseTelemetry.swift` import Firebase. Thiếu file cấu hình, đang UI test hay unit test thì dùng bản không làm gì. Xem [Firebase](firebase.md).
 - **AI trên máy**: `LogSummaryViewModel` nhận `any LogSummarizing` giống như nhận `any CIAPI`: bản thật `FoundationModelsLogSummarizer` (Foundation Models, chỉ iOS 26, file riêng không import SwiftUI), bản giả `FakeLogSummarizer` cho UI test và Preview, `UnsupportedLogSummarizer` cho iOS cũ. Cắt log theo context window (`LogExcerpt`), dựng instructions và prompt (`LogSummaryPrompt`), chọn ngôn ngữ trả lời là code thuần, test được trên Windows. Mô hình chạy trên máy, log không được gửi đi đâu. Xem [Tóm tắt log lỗi bằng AI trên máy](ai-tren-may.md).
 - **Snapshot test và performance test (Bài 22)**: phần so ảnh (đọc/ghi PNG, giải nén DEFLATE, đếm pixel khác, quyết định ghi ảnh mẫu hay báo đỏ) là module thuần `CISnapshot` trong package, chỉ test dùng, có unit test chạy trên Windows. Chỉ bước vẽ view thành ảnh (`ImageRenderer`, `CGContext`) nằm ở `CIAppTests/ViewSnapshot.swift`. Ảnh mẫu ở `CIAppTests/__Snapshots__/`. Performance test đo các hàm thuần (`JobSearch`, `BuildStats`, `CIDate`, `LogExcerpt`) trong target test riêng `CIPerformanceTests`. Xem [Snapshot test và performance test](snapshot-va-hieu-nang.md).
+- **Swift Concurrency (Bài 26)**: log của job đang chạy đến qua `AsyncStream` từ `LiveLogHub`, một `actor` dùng chung của máy chủ đang kết nối (`ServerStore.liveLogs`): mỗi job một vòng hỏi máy chủ dù nhiều màn hình cùng xem; View gắn việc nghe vào vòng đời bằng `.task(id:)`, rời màn hình là stream kết thúc và vòng hỏi dừng. Việc chạy song song dùng structured concurrency (`withTaskGroup`, `Concurrently.results` giới hạn số task, gom lỗi từng phần). Code cần chờ (chu kỳ đọc log, debounce ô tìm kiếm) nhận `any Clock<Duration>` qua `init` như nhận `any CIAPI`, nên test dùng đồng hồ giả, không chờ thời gian thật. Xem [Swift Concurrency nâng cao](swift-concurrency.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -58,7 +59,8 @@ CIApp/                       ← target app: View SwiftUI và code cần framewo
   Telemetry/                 ← FirebaseTelemetry (bản Firebase thật), Telemetry+Environment (Environment của SwiftUI)
   Feedback/                  ← Feedback+SwiftUI (đổi sang SensoryFeedback, Animation, ContentTransition)
   Features/                  ← màn hình: Onboarding (+ QRScannerView, QRImageReader), Jobs, JobDetail (+ Log,
-                               LogExport+Transferable, AISummarySection), Build, Status (+ BuildStatsSection), Settings
+                               LiveLogSection, LogExport+Transferable, AISummarySection), Build, Status
+                               (+ BuildStatsSection), Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader,
                                ReadableContentWidth (thu nội dung vào giữa trên iPad)
   Resources/                 ← Assets, Localizable.xcstrings (vi + en), PrivacyInfo.xcprivacy (Privacy
@@ -72,7 +74,8 @@ Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-modu
                                (dữ liệu Live Activity)
   Sources/CINetworking/      ← CIAPI, HTTPCIClient, ServerAddress, TrustDelegate, DemoCIServer (máy chủ giả lập)
   Sources/CIFeatures/        ← ViewModel và logic thuần theo tính năng: Jobs (JobsViewModel, JobSearch, JobFormat),
-                               JobDetail (JobDetailViewModel, LogViewModel, LogExport), Build, Status (StatusViewModel,
+                               JobDetail (JobDetailViewModel, LogViewModel, LiveLogHub, LogSearch, LogExport),
+                               Concurrency (Concurrently: TaskGroup có giới hạn), Build, Status (StatusViewModel,
                                BuildStats), Onboarding (ServerQRCode), Navigation (AppRouter, ReadableWidth),
                                AI (LogSummary, LogSummaryViewModel, FakeLogSummarizer), Notifications (JobWatcher,
                                SeenJobs), Background (BackgroundRefresh), Spotlight (JobSpotlight), Lock (AppLock),
@@ -90,7 +93,8 @@ CIAppTests/                  ← unit test cần app đã build (Info.plist, Key
                                snapshot test (ComponentSnapshotTests, ViewSnapshot) và ảnh mẫu (__Snapshots__/)
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
                                chia sẻ, split view (iPad), hiệu ứng chuyển động, Firebase tắt khi UI test,
-                               tóm tắt bằng AI (bản giả), chụp màn hình, kiểm tra trợ năng
+                               tóm tắt bằng AI (bản giả), log trực tiếp và tìm trong log, chụp màn hình,
+                               kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
                                Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main),
                                PrivacyInfo.xcprivacy riêng của extension

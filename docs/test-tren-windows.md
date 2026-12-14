@@ -51,8 +51,8 @@ swift test --package-path Packages/CIKit --filter BuildFormTests
 
 Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing); build
 sạch sau đó khoảng 30–40 giây; khi chỉ sửa vài file, cả build lẫn test xong trong khoảng 5–20 giây.
-Mỗi target test in một dòng kết quả, ví dụ `Test run with 261 tests in 56 suites passed`; cộng lại cả
-6 target Swift Testing là 352 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+Mỗi target test in một dòng kết quả, ví dụ `Test run with 278 tests in 61 suites passed`; cộng lại cả
+6 target Swift Testing là 369 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
 riêng dòng `Executed 4 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
 chỉ cần kiểm tra nhanh:
 
@@ -92,6 +92,7 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `CIAppTests/SpotlightActivityTests.swift`: đọc job từ `NSUserActivity` của kết quả Spotlight (Core Spotlight) | ❌ | ✅ |
 | `CIFeaturesTests/TelemetryTests.swift`: Firebase qua protocol (Bài 20): tên sự kiện Analytics, lọc dữ liệu nhạy cảm khỏi lỗi non-fatal, đếm lỗi liền nhau, cờ Remote Config với bản giả, ViewModel gửi sự kiện | ✅ | ✅ |
 | `CIFeaturesTests/LogSummaryTests.swift`: tóm tắt log bằng AI (Bài 24): cắt log theo context window, instructions và prompt, chọn ngôn ngữ trả lời, bản giả, ViewModel (thử lại khi vượt context window, đổi lỗi). Mô hình thật không chạy trong test | ✅ | ✅ |
+| `CIFeaturesTests/LiveLogHubTests.swift`, `ConcurrencyTests.swift`: Swift Concurrency (Bài 26): log trực tiếp (`AsyncStream`, actor dùng chung, reentrancy, dừng khi hết người nghe), TaskGroup có giới hạn số task, huỷ, debounce ô tìm trong log, tải song song tab Máy chủ; chạy bằng đồng hồ giả (`Support/ManualClock.swift`), không chờ thời gian thật | ✅ | ✅ |
 | `CIFeaturesTests/AppLockTests.swift`, `ServerQRCodeTests.swift`: khoá và mở app (Face ID giả), đọc nội dung mã QR | ✅ | ✅ |
 | `PrivacyManifestTests/PrivacyManifestTests.swift`: Privacy Manifest của app và widget (Bài 25): reason code và loại dữ liệu nằm trong danh sách của Apple, quét code của app và package để không sót required reason API, `ITSAppUsesNonExemptEncryption` trong Info.plist. Đọc file trong repo nên chạy được trên Windows | ✅ | ✅ |
 | `CIAppTests/PrivacyManifestBundleTests.swift`: Privacy Manifest nằm đúng trong CIApp.app và CIAppWidget.appex đã build, Info.plist đã build có khoá mã hoá | ❌ | ✅ |

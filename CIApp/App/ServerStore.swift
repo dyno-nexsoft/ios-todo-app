@@ -23,6 +23,9 @@ final class ServerStore {
 
     private(set) var connection: Connection = .disconnected
     private(set) var api: any CIAPI = UnconfiguredCIAPI()
+    /// Log trực tiếp dùng chung cho mọi màn hình của máy chủ đang kết nối (Bài 26): màn chi tiết job và
+    /// màn Log cùng xem một job thì chỉ có một vòng hỏi máy chủ. Dựng lại cùng lúc với `api`.
+    private(set) var liveLogs = LiveLogHub(api: UnconfiguredCIAPI())
     private(set) var hasAPIKey = false
     /// Dấu vân tay chứng chỉ tự ký người dùng đã đồng ý tin cậy (nếu có).
     private(set) var pinnedFingerprint: String?
@@ -183,6 +186,7 @@ final class ServerStore {
         case .server(let url):
             api = HTTPCIClient(baseURL: url, apiKey: apiKey, pinnedFingerprint: pinnedFingerprint)
         }
+        liveLogs = LiveLogHub(api: api)
         // Client mới (máy chủ mới hoặc API key mới) → các màn hình dựng lại với client này.
         connectionID = UUID()
     }
