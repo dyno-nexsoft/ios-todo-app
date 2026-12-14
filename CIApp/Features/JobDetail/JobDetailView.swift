@@ -205,13 +205,12 @@ struct JobDetailView: View {
                     .accessibilityIdentifier("cancelJobButton")
                 }
             } label: {
-                if model.runningAction != nil {
-                    ProgressView()
-                } else {
-                    Label("Thao tác", systemImage: "ellipsis.circle")
-                }
+                // Nhãn luôn là MỘT Label cố định. Nếu đổi qua lại giữa ProgressView và Label, SwiftUI
+                // phải nhúng view tuỳ biến vào thanh điều hướng: chữ "Thao tác" vẫn nằm trong cây
+                // trợ năng nhưng bị ẩn, và audit báo "Text clipped".
+                Label("Thao tác", systemImage: "ellipsis.circle")
             }
-            .disabled(model.runningAction != nil)
+            .disabled(model.runningAction != nil)   // đang chạy thao tác: làm mờ nút, tránh bấm hai lần
             .accessibilityIdentifier("jobActionsMenu")
         }
     }
