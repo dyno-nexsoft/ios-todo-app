@@ -22,9 +22,9 @@ name: iOS CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", "ci/test-check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   pull_request:
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", "ci/test-check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   # Chạy tay ở tab Actions. Tick "record_snapshots" khi giao diện thay đổi có chủ đích: snapshot test
   # ghi lại toàn bộ ảnh mẫu vào artifact screenshots-flows/snapshots-new/ thay vì so (Bài 22).
   workflow_dispatch:

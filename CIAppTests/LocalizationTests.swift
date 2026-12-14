@@ -69,6 +69,42 @@ struct LocalizationTests {
         #expect(String(format: format, "14:05") == "Showing data saved at 14:05")
     }
 
+    // MARK: - Số nhiều (Bài 28)
+
+    /// `String(localized:)` với số trong câu: Foundation chọn dạng "one" hay "other" theo luật số nhiều
+    /// của tiếng Anh (CLDR), từ variations "plural" trong String Catalog (Xcode biên dịch thành
+    /// `Localizable.stringsdict` trong `en.lproj`).
+    private func english(_ value: String.LocalizationValue) throws -> String {
+        try String(localized: value, bundle: englishBundle(), locale: Locale(identifier: "en_US"))
+    }
+
+    @Test(arguments: [
+        (1, "Based on the latest 1 job."),
+        (100, "Based on the latest 100 jobs."),
+    ])
+    func pluralizesStatsFooter(count: Int, expected: String) throws {
+        #expect(try english("Tính trên \(count) job gần nhất.") == expected)
+    }
+
+    @Test(arguments: [
+        (1, "1 job"),
+        (0, "0 jobs"),   // tiếng Anh: 0 cũng là "other"
+        (3, "3 jobs"),
+    ])
+    func pluralizesChartValue(count: Int, expected: String) throws {
+        #expect(try english("Số job: \(count)") == expected)
+    }
+
+    /// Hai số trong một câu: mỗi số một substitution, chọn dạng riêng.
+    @Test(arguments: [
+        (1, 1, "1 job is running and 1 job is queued."),
+        (1, 2, "1 job is running and 2 jobs are queued."),
+        (3, 0, "3 jobs are running and 0 jobs are queued."),
+    ])
+    func pluralizesEachNumberSeparately(running: Int, queued: Int, expected: String) throws {
+        #expect(try english("Có \(running) job đang chạy và \(queued) job đang chờ.") == expected)
+    }
+
     /// Mọi trạng thái job đều có bản dịch (thêm trạng thái mới mà quên dịch thì test đỏ).
     @Test(arguments: [JobState.running, .queued, .succeeded, .failed, .cancelled])
     func everyJobStateIsTranslated(state: JobState) throws {

@@ -9,9 +9,9 @@ name: Lint
 on:
   push:
     branches: [main]
-    paths: ["**/*.swift", "**/*.xcstrings", "ci/check-translations.py", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths: ["**/*.swift", "**/*.xcstrings", "ci/check-translations.py", "ci/test-check-translations.py", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   pull_request:
-    paths: ["**/*.swift", "**/*.xcstrings", "ci/check-translations.py", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths: ["**/*.swift", "**/*.xcstrings", "ci/check-translations.py", "ci/test-check-translations.py", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -95,3 +95,7 @@ jobs:
       # không phải đợi ảnh tiếng Anh trên máy macOS. Chạy trên máy: python ci/check-translations.py
       - name: Kiểm tra Localizable.xcstrings
         run: python3 ci/check-translations.py
+
+      # Test của chính script kiểm tra bản dịch (số nhiều, substitutions: Bài 28)
+      - name: Test script kiểm tra bản dịch
+        run: python3 ci/test-check-translations.py
