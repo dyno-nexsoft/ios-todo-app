@@ -185,7 +185,9 @@ jobs:
         run: |
           UDID="${{ steps.sim.outputs.udid }}"
           xcrun simctl push "$UDID" io.github.dynonexsoft.ciapp ci/push-demo.apns
-          sleep 3
+          # iOS 26 giữ push hơn 5 giây ở bước xử lý trên máy (log: "IntelligenceActor … Waiting for
+          # inference") rồi mới hiện banner: chụp sau 3 giây thì ảnh chưa có banner.
+          sleep 10
           mkdir -p screenshots
           xcrun simctl io "$UDID" screenshot screenshots/17-push-simctl.png
 
