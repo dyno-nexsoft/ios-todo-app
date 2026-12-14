@@ -35,7 +35,7 @@ final class AccessibilityAuditTests: UITestCase {
         try audit(app, screen: "Chi tiết job")
 
         element(AccessibilityID.openLogButton, in: app).tap()
-        XCTAssertTrue(element(containing: "undefined_identifier", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(containing: "testMergeKeepsNewest", in: app).waitForExistence(timeout: 10))
         try audit(app, screen: "Log")
     }
 
@@ -44,7 +44,7 @@ final class AccessibilityAuditTests: UITestCase {
     func testAuditOtherTabs() throws {
         // ready: identifier hoặc nhãn của một phần tử cho biết màn hình đã hiện xong
         let screens: [(tab: AppTab, name: String, ready: String)] = [
-            (.build, "Build", AccessibilityID.field("app")),
+            (.build, "Build", AccessibilityID.field("branch")),
             (.status, "Máy chủ", "Đang chạy (1)"),
             (.settings, "Cài đặt", AccessibilityID.disconnectButton),
         ]
@@ -68,6 +68,7 @@ final class AccessibilityAuditTests: UITestCase {
     private func audit(_ app: XCUIApplication, screen: String) throws {
         // Lỗi của chính công cụ (ví dụ "Audit failed to complete in time") cũng ghi kèm tên màn hình,
         // rồi kiểm tiếp các màn hình sau thay vì dừng cả test.
+        waitForAnimations()
         do {
             try runAudit(app, screen: screen)
         } catch {
@@ -110,6 +111,18 @@ final class AccessibilityAuditTests: UITestCase {
         if systemTypes.contains(element.elementType) { return true }
         if tabBar.exists, tabBar.frame.contains(frame) { return true }
         if navigationBar.exists, navigationBar.frame.contains(frame) { return true }
+
+        // 7. Dòng log (màn Log) là output thô của máy: đường dẫn file như "SyncServiceTests.swift:42"
+        //    bị báo "Label not human-readable". Log lại có hàng chục dòng chữ nhỏ xếp sát nhau,
+        //    phóng to 3 lần thì cả dòng ở giữa màn hình cũng bị đẩy ra ngoài (giới hạn như mục 4).
+        //    Font log là kiểu chữ chuẩn `.caption.monospaced()` nên vẫn co giãn theo cỡ chữ.
+        //    Chỉ bỏ qua 2 loại này; tương phản và chữ bị cắt vẫn được kiểm tra như thường.
+        if [.dynamicType, .sufficientElementDescription].contains(issue.auditType)
+            || issue.compactDescription.contains("human-readable") {
+            let log = app.descendants(matching: .any)[AccessibilityID.logText].firstMatch
+            if element.identifier == AccessibilityID.logText { return true }
+            if log.exists, log.frame.contains(frame) { return true }
+        }
 
         switch issue.auditType {
         case .contrast:

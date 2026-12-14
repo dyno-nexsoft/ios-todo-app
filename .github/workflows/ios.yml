@@ -4,15 +4,23 @@ name: iOS CI
 #   nhánh bài học → Pull Request vào main
 #     1. xcodeproj : sinh lại CIApp.xcodeproj từ project.yml; nếu khác thì commit vào nhánh PR
 #     2. test      : chạy unit test + UI test trên Simulator, chụp màn hình, quay video
-#     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật
+#     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật (chạy SONG SONG với test,
+#                    nên chỉ cài .ipa của run có job test xanh)
 #     4. screenshots: đăng ảnh giao diện vào comment của PR (và cập nhật ảnh cho README khi vào main)
 #     5. commit-screenshots: chép ảnh vào docs/screenshots/ và commit vào nhánh PR,
 #        để khi merge thì source trên main có luôn ảnh mới nhất
+#   merge vào main
+#     6. release   : test VÀ build .ipa đều xanh thì tạo GitHub Release kèm file .ipa
+#                    (tab Releases của repo, link tải bản mới nhất không bao giờ đổi)
 
+# Chỉ sửa tài liệu (README, docs/, ảnh) thì không cần build lại app trên máy macOS
+# (máy macOS là loại runner đắt và chậm nhất của GitHub Actions).
 on:
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
   pull_request:
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
   workflow_dispatch:
 
 concurrency:
@@ -82,6 +90,9 @@ jobs:
       - name: Thông tin Xcode
         run: xcodebuild -version
 
+      # Bật simulator XONG rồi mới build. Đã thử build trong lúc simulator khởi động: máy macOS
+      # của GitHub chỉ có vài nhân CPU, hai việc giành CPU của nhau nên build chậm gấp đôi
+      # (2 → 5,8 phút) và test cũng chậm hơn khoảng 40%, tổng thời gian còn lâu hơn.
       - name: Bật iPhone Simulator
         id: sim
         run: |
@@ -98,6 +109,20 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
+      # Build và test tách hai bước: log và thời gian của từng bước hiện riêng trên GitHub,
+      # nhìn là biết hỏng ở lúc biên dịch hay lúc chạy test.
+      - name: Build app và test
+        run: |
+          set -o pipefail
+          FORMATTER=cat
+          if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
+          xcodebuild build-for-testing \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
+            2>&1 | $FORMATTER
+
       - name: Bắt đầu quay video màn hình
         run: |
           nohup xcrun simctl io "${{ steps.sim.outputs.udid }}" recordVideo --codec=h264 --force ui-flow.mp4 > record.log 2>&1 &
@@ -112,10 +137,12 @@ jobs:
           set -o pipefail
           FORMATTER=cat
           if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
-          xcodebuild test \
+          # test-without-building: dùng lại bản build ở bước trước (cùng -derivedDataPath)
+          xcodebuild test-without-building \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
             -resultBundlePath TestResults.xcresult \
             2>&1 | $FORMATTER
 
@@ -171,9 +198,14 @@ jobs:
 
   build-ipa:
     name: Build IPA chưa ký (cho iPhone thật)
-    needs: [xcodeproj, test]
+    # Không chờ job test: hai job chạy trên hai máy khác nhau cùng lúc, tiết kiệm gần 2 phút.
+    # Đổi lại, run có test đỏ vẫn có file .ipa: chỉ cài .ipa của run xanh (job release lo việc này).
+    needs: xcodeproj
     runs-on: macos-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      build: ${{ steps.package.outputs.build }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -190,17 +222,24 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath build \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             2>&1 | $FORMATTER
 
+      # Số build = số thứ tự run của workflow (CURRENT_PROJECT_VERSION ở bước trên):
+      # tăng dần, nên màn Cài đặt hiện "2.0.0 (57)" khớp với tên bản Release.
       - name: Đóng gói .ipa
+        id: package
         run: |
+          APP=build/Build/Products/Release-iphoneos/CIApp.app
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/CIApp.app Payload/
+          cp -R "$APP" Payload/
           zip -qry CIApp-unsigned.ipa Payload
           ls -la CIApp-unsigned.ipa
+          echo "version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")" >> "$GITHUB_OUTPUT"
+          echo "build=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" >> "$GITHUB_OUTPUT"
 
       - name: Upload IPA
         uses: actions/upload-artifact@v7
@@ -220,7 +259,10 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
     steps:
+      # Test hỏng từ lúc build thì không có ảnh nào: bỏ qua các bước sau thay vì báo lỗi lần nữa
       - name: Tải ảnh từ job test
+        id: download
+        continue-on-error: true
         uses: actions/download-artifact@v8
         with:
           name: screenshots
@@ -228,6 +270,7 @@ jobs:
 
       - name: Đẩy ảnh lên nhánh ci-screenshots
         id: push
+        if: ${{ steps.download.outcome == 'success' }}
         run: |
           # Nhánh ci-screenshots chỉ chứa ảnh, tách khỏi lịch sử của main để main luôn gọn
           git init -q store && cd store
@@ -258,7 +301,7 @@ jobs:
           echo "dest=$DEST" >> "$GITHUB_OUTPUT"
 
       - name: Comment ảnh vào PR
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' && steps.download.outcome == 'success' }}
         run: |
           BASE="https://raw.githubusercontent.com/${REPO}/ci-screenshots/${{ steps.push.outputs.dest }}"
           MARKER="<!-- ci-screenshots -->"
@@ -327,3 +370,40 @@ jobs:
             git pull --rebase   # có người vừa push vào nhánh PR: lấy về rồi thử lại
           done
           echo "::notice::Đã commit ảnh mới vào nhánh ${{ github.head_ref }}"
+
+  release:
+    name: Tạo Release kèm .ipa
+    # Chỉ khi merge vào main, và CẢ test lẫn build .ipa đều xanh
+    needs: [test, build-ipa]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build-ipa.outputs.version }}
+      BUILD: ${{ needs.build-ipa.outputs.build }}
+    steps:
+      - name: Tải .ipa từ job build-ipa
+        uses: actions/download-artifact@v8
+        with:
+          name: CIApp-unsigned-ipa
+
+      - name: Tạo Release
+        run: |
+          TAG="v${VERSION}-build.${BUILD}"
+          {
+            echo "File cài lên iPhone thật: **CIApp-unsigned.ipa** (chưa ký, cài bằng Sideloadly)."
+            echo
+            echo "Phiên bản trong app (Cài đặt → Thông tin): **${VERSION} (${BUILD})**."
+          } > notes.md
+          # --generate-notes: GitHub tự liệt kê các PR đã merge kể từ bản Release trước.
+          # Tên file .ipa luôn giống nhau, nên link .../releases/latest/download/CIApp-unsigned.ipa
+          # luôn trỏ tới bản mới nhất.
+          gh release create "$TAG" CIApp-unsigned.ipa \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "CIApp ${VERSION} (build ${BUILD})" \
+            --notes-file notes.md \
+            --generate-notes \
+            --latest
+          echo "::notice::Đã tạo Release ${TAG}"

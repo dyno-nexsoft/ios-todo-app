@@ -91,13 +91,23 @@ class UITestCase: XCTestCase {
         field.typeText(text)
     }
 
+    /// Chờ hiệu ứng chuyển màn hình chạy xong.
+    ///
+    /// `waitForExistence` trả về ngay khi phần tử XUẤT HIỆN, lúc màn hình mới còn đang trượt vào.
+    /// Chụp ảnh hay kiểm tra trợ năng ngay lúc đó sẽ thấy thanh điều hướng đang co giãn dở dang
+    /// (audit báo "Text clipped" lúc có lúc không).
+    @MainActor
+    func waitForAnimations() {
+        Thread.sleep(forTimeInterval: 0.8)
+    }
+
     /// Chụp toàn màn hình Simulator.
     /// - Đính kèm vào kết quả test (.xcresult).
     /// - Nếu CI đặt biến SCREENSHOT_DIR (qua TEST_RUNNER_SCREENSHOT_DIR) thì lưu thêm file PNG
     ///   vào thư mục đó để workflow upload thành artifact.
     @MainActor
     func snapshot(_ name: String) {
-        Thread.sleep(forTimeInterval: 0.8)   // chờ animation chạy xong
+        waitForAnimations()
         let shot = XCUIScreen.main.screenshot()
 
         let attachment = XCTAttachment(screenshot: shot)

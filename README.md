@@ -34,7 +34,7 @@ Repo chứa sẵn project Xcode hoàn chỉnh (`CIApp.xcodeproj`). **GitHub Acti
 | **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
 | **Cài đặt** | Đổi máy chủ, API key (lưu trong Keychain), chế độ màu, ngôn ngữ | | |
 
-Chưa có máy chủ? Bấm **Dùng thử với dữ liệu mẫu**: app dùng máy chủ giả lập chạy ngay trong app.
+Chưa có máy chủ? Bấm **Dùng thử với dữ liệu mẫu**: app dùng máy chủ giả lập chạy ngay trong app. Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes": build, test, phân tích, archive cho iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro rồi gửi lên TestFlight.
 
 ### Kết nối máy chủ thật
 
@@ -89,7 +89,7 @@ nhánh bai-8-...  ──push──►  Pull Request vào main
                               ├─ 1. Đồng bộ project: sinh CIApp.xcodeproj từ project.yml,
                               │     nếu khác bản đã commit thì CI tự commit vào nhánh PR
                               ├─ 2. Test: unit test + UI test trên iPhone Simulator, quay video
-                              ├─ 3. Build .ipa chưa ký
+                              ├─ 3. Build .ipa chưa ký (chạy cùng lúc với bước 2, trên máy khác)
                               ├─ 4. Comment ảnh giao diện vào PR
                               └─ 5. Commit ảnh vào docs/screenshots/ của nhánh PR (nếu ảnh đổi)
                               │
@@ -97,6 +97,8 @@ nhánh bai-8-...  ──push──►  Pull Request vào main
 ```
 
 **Quy tắc quan trọng:** cấu hình project (target, Bundle ID, phiên bản, Info.plist…) được sửa trong **`project.yml`**, không sửa trong Xcode. Thêm hoặc xoá file `.swift` thì không cần sửa gì, CI tự cập nhật project. Nếu sửa thẳng trong Xcode, thay đổi sẽ bị ghi đè ở lần đồng bộ sau.
+
+PR chỉ sửa tài liệu (file `.md`, thư mục `docs/`) thì CI không chạy, vì không có gì cần build lại.
 
 Sau khi merge, nhớ cập nhật code ở máy bằng `git pull`. Nếu CI vừa commit vào nhánh PR thì cũng cần `git pull` trước khi push tiếp.
 
@@ -106,14 +108,17 @@ Vào tab **Actions**, chọn một run, kéo xuống phần **Artifacts**:
 
 - `screenshots`: ảnh PNG của từng màn hình
 - `ui-flow-video`: video toàn bộ quá trình UI test
-- `CIApp-unsigned-ipa`: file để cài lên iPhone thật
+- `CIApp-unsigned-ipa`: file để cài lên iPhone thật. **Chỉ lấy từ run xanh**: file .ipa được build song song với test, nên run có test đỏ vẫn có file này.
+
+Cách dễ hơn để lấy file .ipa: mỗi lần merge vào `main` mà test xanh, CI tự tạo một bản trong tab **Releases** của repo, kèm file `CIApp-unsigned.ipa`. Link tải bản mới nhất luôn là:
+https://github.com/dyno-nexsoft/ios-todo-app/releases/latest/download/CIApp-unsigned.ipa
 
 ## Cài lên iPhone thật (Apple ID miễn phí, trên Windows)
 
 1. Cài **iTunes** và **iCloud** bản tải từ website Apple (không dùng bản Microsoft Store).
 2. Cài **Sideloadly** (sideloadly.io).
 3. Cắm iPhone vào máy tính bằng cáp, bấm **Tin cậy** trên iPhone.
-4. Tải artifact `CIApp-unsigned-ipa`, giải nén ra `CIApp-unsigned.ipa`, rồi kéo file vào Sideloadly.
+4. Tải `CIApp-unsigned.ipa` ở tab **Releases** (bản mới nhất, xem link ở mục trên), rồi kéo file vào Sideloadly. Không cần giải nén.
 5. Nhập Apple ID và bấm **Start**. Nên dùng một Apple ID phụ.
 6. Trên iPhone:
    - Vào **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, bật lên rồi khởi động lại máy.

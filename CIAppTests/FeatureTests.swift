@@ -12,49 +12,51 @@ struct BuildFormTests {
     @Test func readsFieldsInStableOrder() throws {
         let fields = try demoFields()
         #expect(fields.map(\.id) == [
-            "app", "backend",                               // bắt buộc
-            "environment", "platform", "runs_on",            // chọn
-            "release_notes", "build_number", "tickets",     // chữ, số, danh sách
-            "skip_distribution",                            // bật/tắt
+            "branch",                                               // bắt buộc
+            "configuration", "platform", "xcode",                   // chọn
+            "release_notes", "build_number", "testflight_groups",   // chữ, số, danh sách
+            "run_tests", "upload_testflight",                       // bật/tắt
         ])
         #expect(fields.first?.isRequired == true)
-        #expect(fields.first { $0.id == "platform" }?.kind == .choice(["android", "ios", "android,ios"]))
-        #expect(fields.first { $0.id == "tickets" }?.kind == .list)
+        #expect(fields.first { $0.id == "configuration" }?.kind == .choice(["Debug", "Release"]))
+        #expect(fields.first { $0.id == "testflight_groups" }?.kind == .list)
     }
 
     @Test func prefillsDefaultsAndExamples() throws {
         let values = BuildFormValues(fields: try demoFields())
-        #expect(values.text["app"] == "develop")              // từ "example"
-        #expect(values.text["platform"] == "android,ios")     // từ "default"
-        #expect(values.text["runs_on"] == "")
-        #expect(values.flags["skip_distribution"] == false)
+        #expect(values.text["branch"] == "main")              // từ "example"
+        #expect(values.text["platform"] == "All platforms")   // từ "default"
+        #expect(values.text["release_notes"] == "")
+        #expect(values.flags["run_tests"] == true)
+        #expect(values.flags["upload_testflight"] == false)
     }
 
     @Test func buildsParametersSkippingEmptyFields() throws {
         let fields = try demoFields()
         var values = BuildFormValues(fields: fields)
-        values.text["tickets"] = "bug-1, task-2,"
+        values.text["testflight_groups"] = "Internal, Beta,"
         values.text["build_number"] = "42"
-        values.flags["skip_distribution"] = true
+        values.flags["upload_testflight"] = true
 
         let parameters = try BuildForm.parameters(fields: fields, values: values)
 
         #expect(parameters == [
-            "app": .string("develop"),
-            "backend": .string("develop"),
-            "environment": .string("dev"),
-            "platform": .string("android,ios"),
-            "tickets": .array([.string("bug-1"), .string("task-2")]),
+            "branch": .string("main"),
+            "platform": .string("All platforms"),
+            "configuration": .string("Release"),
+            "xcode": .string("Latest release"),
+            "testflight_groups": .array([.string("Internal"), .string("Beta")]),
             "build_number": .number(42),
-            "skip_distribution": .bool(true),
+            // run_tests vẫn là mặc định (bật) nên không gửi; chỉ gửi bật/tắt đã đổi so với mặc định
+            "upload_testflight": .bool(true),
         ])
     }
 
     @Test func requiresMandatoryFields() throws {
         let fields = try demoFields()
         var values = BuildFormValues(fields: fields)
-        values.text["app"] = "   "
-        #expect(throws: BuildFormError.required("app")) {
+        values.text["branch"] = "   "
+        #expect(throws: BuildFormError.required("branch")) {
             try BuildForm.parameters(fields: fields, values: values)
         }
     }
@@ -93,7 +95,7 @@ struct BuildFormTests {
 struct JobFormatTests {
     @Test(arguments: [
         ("✅ Succeeded", "Succeeded"),
-        ("🔍 Analyzing: found 3 error(s)", "Analyzing: found 3 error(s)"),
+        ("🧪 2 tests failed", "2 tests failed"),
         ("▶ Building iOS", "Building iOS"),
         ("❌ Failed (exit 1)", "Failed (exit 1)"),
         ("42 tests passed", "42 tests passed"),     // chữ số không bị coi là emoji
@@ -105,9 +107,9 @@ struct JobFormatTests {
     }
 
     @Test func spokenIdentifierReplacesPunctuation() {
-        #expect(spokenIdentifier("linh.pham") == "linh pham")
-        #expect(spokenIdentifier("ci.build") == "ci build")
-        #expect(spokenIdentifier("builder-2") == "builder 2")
+        #expect(spokenIdentifier("sam.lee") == "sam lee")
+        #expect(spokenIdentifier("xcode.build") == "xcode build")
+        #expect(spokenIdentifier("runner-2") == "runner 2")
     }
 }
 
@@ -202,20 +204,20 @@ struct ViewModelTests {
     @Test func startsBuildFromForm() async throws {
         let model = BuildViewModel(api: DemoCIServer())
         await model.loadForm()
-        #expect(model.requiredFields.map(\.id) == ["app", "backend"])
+        #expect(model.requiredFields.map(\.id) == ["branch"])
         #expect(model.canSubmit)
 
         await model.submit()
 
         let job = try #require(model.createdJob)
-        #expect(job.actionName == "ci.build")
-        #expect(job.actionParams?["app"] == .string("develop"))
+        #expect(job.actionName == "xcode.build")
+        #expect(job.actionParams?["branch"] == .string("main"))
     }
 
     @Test func cannotSubmitWithoutRequiredField() async {
         let model = BuildViewModel(api: DemoCIServer())
         await model.loadForm()
-        model.values.text["backend"] = ""
+        model.values.text["branch"] = ""
         #expect(!model.canSubmit)
     }
 
@@ -224,7 +226,7 @@ struct ViewModelTests {
         await model.follow()   // job đã xong: đọc một lần rồi dừng
         #expect(model.buffer.lines.last == "✅ Succeeded")
         // Dòng có mã màu ANSI đã được làm sạch
-        #expect(model.buffer.lines.contains("✔ No issues found! (ran in 18.2s)"))
+        #expect(model.buffer.lines.contains("✔ No issues found (84 files)"))
         #expect(!model.buffer.text.contains("\u{1B}"))
     }
 

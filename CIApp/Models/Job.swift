@@ -107,7 +107,7 @@ struct Job: Codable, Identifiable, Hashable, Sendable {
         case timedOut = "timed_out"
     }
 
-    /// Tên ngắn để hiển thị, ví dụ "ci.build".
+    /// Tên ngắn để hiển thị, ví dụ "xcode.build".
     var title: String { actionName ?? id }
 
     /// Thời gian chạy: từ lúc bắt đầu tới lúc xong (hoặc tới `now` nếu đang chạy).

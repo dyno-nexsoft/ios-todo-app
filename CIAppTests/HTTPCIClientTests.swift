@@ -122,10 +122,10 @@ struct HTTPCIClientTests {
 
     @Test func sendsAPIKeyHeaderAndBodyForBuild() async throws {
         let (client, log) = makeClient(apiKey: "secret") { _ in
-            Self.json(#"{"id":"j-9","state":"queued","action_name":"ci.build"}"#, status: 202)
+            Self.json(#"{"id":"j-9","state":"queued","action_name":"xcode.build"}"#, status: 202)
         }
 
-        let job = try await client.startBuild(["app": .string("develop")])
+        let job = try await client.startBuild(["branch": .string("main")])
 
         #expect(job.id == "j-9")
         let request = try #require(log.all.first)
@@ -135,7 +135,7 @@ struct HTTPCIClientTests {
         // API key chỉ nằm trong header, không bao giờ trong URL
         #expect(request.url?.absoluteString.contains("secret") == false)
         let body = try JSONDecoder().decode([String: JSONValue].self, from: bodyData(of: request))
-        #expect(body == ["app": .string("develop")])
+        #expect(body == ["branch": .string("main")])
     }
 
     @Test func actionWithoutKeyFailsBeforeSending() async {

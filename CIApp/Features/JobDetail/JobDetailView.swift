@@ -170,7 +170,7 @@ struct JobDetailView: View {
     }
 
     /// Một dòng "nhãn — giá trị". Nhãn dịch được (`LocalizedStringKey`), giá trị là dữ liệu.
-    /// - Parameter isIdentifier: giá trị là mã kỹ thuật ("linh.pham", "ci.build"):
+    /// - Parameter isIdentifier: giá trị là mã kỹ thuật ("sam.lee", "xcode.build"):
     ///   cho VoiceOver đọc bản đã thay dấu chấm, gạch bằng khoảng trắng.
     private func row(_ title: LocalizedStringKey, value: String, isIdentifier: Bool = false) -> some View {
         LabeledContent {
