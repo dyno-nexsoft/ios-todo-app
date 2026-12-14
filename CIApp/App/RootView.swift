@@ -2,8 +2,9 @@ import os
 import SwiftUI
 
 /// Khung chính: chưa chọn máy chủ thì hiện màn Kết nối, có rồi thì hiện 4 tab.
-/// Cũng là nơi nhận deep link (`onOpenURL`), chạy vòng theo dõi job để gửi thông báo và cập nhật
-/// Live Activity, và khoá app bằng Face ID khi rời app (`scenePhase`).
+/// Cũng là nơi nhận deep link (`onOpenURL`) và kết quả Spotlight (`onContinueUserActivity`), chạy vòng
+/// theo dõi job để gửi thông báo và cập nhật Live Activity, khoá app bằng Face ID khi rời app và lên
+/// lịch làm mới nền khi app vào nền (`scenePhase`).
 struct RootView: View {
     /// Lấy store từ Environment (đặt ở CIApp.swift bằng `.environment(store)`).
     @Environment(ServerStore.self) private var store
@@ -58,6 +59,8 @@ struct RootView: View {
                 lock.sceneBecameActive()
             case .background:
                 lock.sceneEnteredBackground()
+                // Bài 23: xin iOS lần làm mới nền tới, ghi lại job đang thấy để lần đó so sánh
+                AppRefresh.sceneEnteredBackground(store: store)
             case .inactive:
                 lock.sceneBecameInactive()
             @unknown default:
@@ -71,14 +74,39 @@ struct RootView: View {
         .onOpenURL { url in
             if let link = DeepLink(url: url) { router.open(link, isConnected: store.isConnected) }
         }
+        // Người dùng chạm vào một job trong kết quả Spotlight (Bài 23): iOS mở app với một
+        // NSUserActivity chứa id của mục, mà id đó chính là deep link của job. Loại activity
+        // (`CSSearchableItemActionType`) lấy qua CoreSpotlightIndex.swift: file này không import
+        // CoreSpotlight để tránh trùng tên giữa SwiftUI và framework khác.
+        .onContinueUserActivity(JobSpotlight.openActivityType) { activity in
+            openSpotlightResult(activity)
+        }
+        // UI test giả lập chạm vào kết quả Spotlight (XCTest không điều khiển được Spotlight)
+        .task {
+            if let id = AppEnvironment.spotlightJobIDForUITest {
+                openSpotlightResult(JobSpotlight.activity(forJobID: id))
+            }
+        }
         // Đổi máy chủ: màn chi tiết đang mở thuộc máy chủ cũ, quay về danh sách
         .onChange(of: store.connectionID) { router.resetJobs() }
+        // Đổi máy chủ hoặc ngắt kết nối (Bài 23): job của máy cũ không còn mở được, xoá khỏi Spotlight,
+        // và quên "lần thấy" cũ để lần chạy nền không so job của hai máy với nhau.
+        .onChange(of: store.connection) {
+            CoreSpotlightIndex().removeAll()
+            SeenJobsStore.standard.clear()
+        }
+        // Vừa bật "Báo khi job xong": quên "lần thấy" cũ, để không báo dồn các job đã xong trong lúc tắt.
+        .onChange(of: notifiesWhenFinished) { _, isOn in
+            if isOn { SeenJobsStore.standard.clear() }
+        }
         // Theo dõi job để báo khi xong. `.task(id:)` huỷ vòng lặp cũ và chạy lại khi `id` đổi:
-        // tắt/bật công tắc, đổi máy chủ. Rời app (iOS tạm dừng app) thì vòng lặp cũng ngừng.
+        // tắt/bật công tắc, đổi máy chủ, app vào nền hay trở lại. Ở nền thì việc báo do làm mới nền đảm
+        // nhận (Bài 23, AppRefresh). Hai bên dùng chung "lần thấy" lưu trên máy (`SeenJobsStore`), nên
+        // vòng lặp tạo lại vẫn biết job nào lần trước còn đang chạy, và không bên nào báo lại job bên kia đã báo.
         .task(id: watchID) {
-            guard notifiesWhenFinished, store.isConnected else { return }
+            guard watchesJobs else { return }
             notificationLog.notice("Bắt đầu theo dõi job")
-            await JobWatcher(api: store.api, notifier: JobNotifier()).run()
+            await JobWatcher(api: store.api, notifier: JobNotifier(), seenJobs: .standard).run()
             notificationLog.notice("Ngừng theo dõi job")
         }
         // Cập nhật Live Activity của các build đang chạy (BuildView bắt đầu chúng). Cũng chạy lại khi
@@ -91,9 +119,20 @@ struct RootView: View {
         }
     }
 
-    /// Đổi khi máy chủ hoặc công tắc thông báo đổi (xem `.task(id:)` ở trên).
+    /// Có chạy vòng theo dõi job không: bật thông báo, đã kết nối, app không ở nền.
+    private var watchesJobs: Bool {
+        notifiesWhenFinished && store.isConnected && scenePhase != .background
+    }
+
+    /// Đổi khi máy chủ, công tắc thông báo hoặc việc app ở nền đổi (xem `.task(id:)` ở trên).
     private var watchID: String {
-        "\(store.connectionID)-\(notifiesWhenFinished && store.isConnected)"
+        "\(store.connectionID)-\(watchesJobs)"
+    }
+
+    /// Mở job của kết quả Spotlight, qua đúng đường của deep link (`AppRouter.open`).
+    private func openSpotlightResult(_ activity: NSUserActivity) {
+        guard let link = JobSpotlight.deepLink(from: activity) else { return }
+        router.open(link, isConnected: store.isConnected)
     }
 
     /// Đổi khi máy chủ hoặc công tắc Live Activity đổi.

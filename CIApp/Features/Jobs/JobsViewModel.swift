@@ -39,7 +39,12 @@ final class JobsViewModel {
 
     /// Danh sách đã tải về (trang đầu, các trang đã cuộn tới, hoặc bản đã lưu offline).
     /// Màn hình hiện `visibleJobs`, không hiện thẳng mảng này.
-    private(set) var jobs: [Job] = []
+    /// Đổi thì cập nhật chỉ mục Spotlight (Bài 23): mọi đường tải (trang đầu, tự làm mới, cuộn thêm,
+    /// bản đã lưu) đều đi qua đây.
+    private(set) var jobs: [Job] = [] {
+        didSet { spotlight?.update(with: jobs) }
+    }
+
     private(set) var nextCursor: String?
     private(set) var isLoading = false
     private(set) var isLoadingMore = false
@@ -57,6 +62,8 @@ final class JobsViewModel {
     private let summaryPublisher: (any JobSummaryPublishing)?
     /// Bộ nhớ offline của máy chủ đang kết nối (Bài 15). `nil` = không lưu (unit test cũ, Preview).
     private let cache: OfflineCache?
+    /// Chỉ mục Spotlight (Bài 23). `nil` = không ghi (unit test cũ, Preview).
+    private let spotlight: JobSpotlightIndexer?
     /// Lần cuối ghi danh sách xuống máy, để tự làm mới mỗi 5 giây không ghi liên tục.
     private var lastSavedAt: Date?
     /// Bộ lọc máy chủ đã dùng để trả `jobs`. `nil` = danh sách đầy đủ (hoặc bản đã lưu, cũng đầy đủ).
@@ -71,13 +78,15 @@ final class JobsViewModel {
         pageSize: Int = AppConfig.jobPageSize,
         summaryPublisher: (any JobSummaryPublishing)? = nil,
         cache: OfflineCache? = nil,
-        displayName: @escaping (Job) -> String? = { _ in nil }
+        displayName: @escaping (Job) -> String? = { _ in nil },
+        spotlight: JobSpotlightIndexer? = nil
     ) {
         self.api = api
         self.pageSize = pageSize
         self.summaryPublisher = summaryPublisher
         self.cache = cache
         self.displayName = displayName
+        self.spotlight = spotlight
     }
 
     // MARK: - Tìm kiếm và lọc (Bài 17)

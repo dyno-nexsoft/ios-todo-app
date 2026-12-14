@@ -79,12 +79,17 @@ let package = Package(
                 "CIApp/Features/JobDetail/LogExport+Transferable.swift",
                 // SwiftUI: SensoryFeedback, Animation, ContentTransition (Bài 19)
                 "CIApp/Feedback/Feedback+SwiftUI.swift",
+                // BackgroundTasks + UIKit (làm mới nền, Bài 23)
+                "CIApp/Background/AppRefresh.swift",
+                // Core Spotlight (Bài 23)
+                "CIApp/Spotlight/CoreSpotlightIndex.swift",
             ],
             sources: [
                 "CIApp/App/AppConfig.swift",
                 "CIApp/App/AppInfo.swift",
                 "CIApp/App/AppRouter.swift",
                 "CIApp/App/ReadableWidth.swift",
+                "CIApp/Background/BackgroundRefresh.swift",
                 "CIApp/Demo/DemoCIServer.swift",
                 "CIApp/Feedback/FeedbackRules.swift",
                 "CIApp/Features/Build/BuildViewModel.swift",
@@ -113,9 +118,11 @@ let package = Package(
                 "CIApp/Networking/ServerAddress.swift",
                 "CIApp/Networking/TrustDelegate+Fingerprint.swift",
                 "CIApp/Notifications/JobWatcher.swift",
+                "CIApp/Notifications/SeenJobs.swift",
                 "CIApp/Offline/OfflineCachePolicy.swift",
                 "CIApp/Offline/OfflineStore.swift",
                 "CIApp/Shared",
+                "CIApp/Spotlight/JobSpotlight.swift",
                 "CIApp/Widget/JobSummaryPublishing.swift",
                 "CIApp/WidgetShared/BuildActivity.swift",
                 "CIApp/WidgetShared/JobSummary.swift",
@@ -132,8 +139,10 @@ let package = Package(
             // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget),
             // QRImageReaderTests (Core Image, Vision), TipStoreKitTests (StoreKitTest),
             // LiveActivitySnapshotTests (SwiftUI vẽ ảnh Live Activity), OfflineSwiftDataTests (SwiftData)
-            // và IPadInfoPlistTests (Info.plist của app đã build). File test mới tự được chạy ở đây.
+            // IPadInfoPlistTests, BackgroundInfoPlistTests (Info.plist của app đã build) và
+            // SpotlightActivityTests (Core Spotlight). File test mới tự được chạy ở đây.
             exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift",
                       "QRImageReaderTests.swift", "TipStoreKitTests.swift", "LiveActivitySnapshotTests.swift",
-                      "OfflineSwiftDataTests.swift", "IPadInfoPlistTests.swift"]),
+                      "OfflineSwiftDataTests.swift", "IPadInfoPlistTests.swift", "BackgroundInfoPlistTests.swift",
+                      "SpotlightActivityTests.swift"]),
     ])

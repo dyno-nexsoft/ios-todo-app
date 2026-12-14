@@ -19,6 +19,16 @@ enum AppEnvironment {
     static let showsAnimationsInUITest = isUITesting
         && ProcessInfo.processInfo.arguments.contains(LaunchArgument.animations)
 
+    /// UI test giả lập iOS đánh thức app để làm mới nền (`LaunchArgument.backgroundRefresh`, Bài 23).
+    static let simulatesBackgroundRefresh = isUITesting
+        && ProcessInfo.processInfo.arguments.contains(LaunchArgument.backgroundRefresh)
+
+    /// Job mà UI test giả lập chạm vào trong kết quả Spotlight (`LaunchArgument.spotlightResult`, Bài 23).
+    static var spotlightJobIDForUITest: String? {
+        guard isUITesting else { return nil }
+        return LaunchArgument.value(after: LaunchArgument.spotlightResult, in: ProcessInfo.processInfo.arguments)
+    }
+
     /// Tab mở sẵn khi khởi động (`LaunchArgument.tab`). Tham số dạng "-khoá giá trị" được iOS
     /// tự đưa vào UserDefaults, nên đọc bằng `UserDefaults.standard`.
     static var initialTab: AppTab {

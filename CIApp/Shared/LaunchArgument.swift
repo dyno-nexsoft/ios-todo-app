@@ -36,6 +36,12 @@ enum LaunchArgument {
     /// Bật hiệu ứng chuyển động của Bài 19 trong UI test (mặc định UI test tắt chúng để ảnh chụp và
     /// kiểm tra trợ năng không bắt được khung hình đang chuyển dở). Xem docs/animation-va-haptics.md.
     static let animations = "-ui-test-animations"
+    /// Giả lập làm mới nền (Bài 23): app vào nền thì chờ vài giây rồi tự gọi hàm iOS sẽ gọi khi đánh
+    /// thức app (`AppRefresh.handle`). Simulator không tự chạy `BGAppRefreshTask` khi UI test.
+    static let backgroundRefresh = "-ui-test-background-refresh"
+    /// Giả lập chạm vào một kết quả Spotlight (Bài 23): `[LaunchArgument.spotlightResult, "j-demo-105"]`.
+    /// App dựng đúng `NSUserActivity` iOS đưa cho app rồi mở nó như khi người dùng chạm thật.
+    static let spotlightResult = "-ui-test-spotlight-result"
 
     /// Giá trị đứng ngay sau `flag`: `["-fake-biometrics", "match"]` → "match".
     /// Không có `flag`, hoặc `flag` nằm cuối danh sách, thì trả về nil.

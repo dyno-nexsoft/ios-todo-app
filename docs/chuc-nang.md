@@ -13,7 +13,7 @@
 | | Thống kê: tỉ lệ thành công, thời gian chạy trung bình, biểu đồ thời gian chạy 10 job gần nhất và kết quả theo ngày (7 ngày) | `GET /jobs?limit=100` | |
 | **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, bật Live Activity khi build, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app), dung lượng và nút xoá dữ liệu offline | | |
 
-Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md).
+Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md). App đã đóng thì iOS thỉnh thoảng đánh thức app để hỏi máy chủ: có job vừa xong thì vẫn báo, và widget được cập nhật. iOS tự quyết giờ chạy (sớm nhất 15 phút sau khi rời app), nên đây không phải báo ngay: xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
 
 Khoá app bằng Face ID (rời app thì che nội dung, mở lại phải xác thực): xem [Khoá app bằng Face ID](khoa-app-face-id.md).
 
@@ -33,9 +33,10 @@ Ngoài app:
 | --- | --- |
 | **Widget** trên màn hình chính (cỡ nhỏ, vừa) | Số job đang chạy, đang chờ, job lỗi gần nhất (`#107 · Lỗi`). Chạm vào thì mở job lỗi đó, không có thì mở tab Job |
 | **Siri, Phím tắt, Spotlight** | "Mở job lỗi gần nhất", "Xem số job đang chạy" |
+| **Tìm kiếm Spotlight** (vuốt xuống ở màn hình chính) | Gõ "Chạy test", "#107", "Lỗi" hay tên nhánh: ra các job app đã tải (`#107 · Chạy test`, `Lỗi · feature/sync`). Chạm vào thì mở chi tiết job. Ngắt kết nối hay đổi máy chủ thì các job cũ biến khỏi Spotlight. Chỉ mục không chứa địa chỉ máy chủ hay API key |
 | **Live Activity** trên màn hình khoá và Dynamic Island | Build vừa bắt đầu (`#111 · Build ứng dụng`): trạng thái, dòng log cuối, thời gian chạy tự đếm. Chạm vào thì mở chi tiết job. Bật trong Cài đặt; chỉ cập nhật khi app đang mở |
 
-Xem [Widget và App Intents](widget-va-app-intents.md) và [Live Activity](live-activities.md).
+Xem [Widget và App Intents](widget-va-app-intents.md), [Live Activity](live-activities.md) và [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
 
 Điền địa chỉ máy chủ bằng mã QR (camera hoặc ảnh), link `ciapp://connect?server=…`: xem [Quét mã QR](quet-qr.md).
 

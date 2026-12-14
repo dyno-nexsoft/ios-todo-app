@@ -19,6 +19,7 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 17 | Tìm kiếm, lọc job, chia sẻ log (`.searchable`, `ShareLink`, `Transferable`) |
 | 18 | Giao diện iPad (`NavigationSplitView`, size class) |
 | 19 | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
+| 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
@@ -26,7 +27,6 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
 | 20 | Vận hành app với Firebase | Crashlytics, Analytics, Remote Config | 🔑 |
-| 23 | Chạy nền và tìm kiếm hệ thống | `BGAppRefreshTask`, Core Spotlight | ✅ |
 
 ## Làm tiếp, theo thứ tự
 

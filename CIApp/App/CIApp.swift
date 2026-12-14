@@ -1,3 +1,8 @@
+// BackgroundTasks: `.backgroundTask(.appRefresh(…))` bên dưới là của SwiftUI, nhưng gắn với lịch chạy nền
+// của framework này (Bài 23). Import cả hai: kiểu dùng chung giữa hai framework chỉ thấy được khi file
+// import đủ cả hai. File này không gõ tên kiểu nào của BackgroundTasks (`.appRefresh` do Swift tự suy ra
+// kiểu), nên không có chỗ nào trùng tên với SwiftUI.
+import BackgroundTasks
 import SwiftUI
 import UserNotifications
 
@@ -50,6 +55,16 @@ struct CIApp: App {
                 .environment(router)
                 .environment(lock)
                 .environment(tipStore)
+        }
+        // Làm mới nền (Bài 23): iOS đánh thức app (kể cả khi app đã bị tắt) để chạy closure này, theo
+        // lịch app xin bằng `BGTaskScheduler` (AppRefresh.schedule). Identifier phải có trong
+        // `BGTaskSchedulerPermittedIdentifiers` của Config/CIApp-Info.plist.
+        //
+        // Swift 6: closure là `@Sendable` và KHÔNG chạy trên main actor (khác `.task` của View). Vì vậy
+        // chỉ giữ `store` (class `@MainActor`, tự là Sendable) chứ không giữ `self`, rồi `await` sang
+        // main actor bằng `AppRefresh.handle`. SwiftUI coi tác vụ xong khi closure trả về.
+        .backgroundTask(.appRefresh(BackgroundRefresh.taskIdentifier)) { [store] in
+            await AppRefresh.handle(store: store)
         }
     }
 }
