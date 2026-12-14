@@ -66,14 +66,21 @@ final class AccessibilityAuditTests: UITestCase {
     /// vì app không sửa được chúng. Mọi lỗi khác làm test đỏ.
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
-        // Lỗi của chính công cụ (ví dụ "Audit failed to complete in time") cũng ghi kèm tên màn hình,
-        // rồi kiểm tiếp các màn hình sau thay vì dừng cả test.
-        waitForAnimations()
-        do {
-            try runAudit(app, screen: screen)
-        } catch {
-            XCTFail("[\(screen)] audit không chạy xong: \(error.localizedDescription)")
+        // Lỗi của chính công cụ (ví dụ "Audit failed to complete in time" khi máy CI chậm) không phải lỗi
+        // của app: chạy lại một lần. Lần hai vẫn lỗi thì báo kèm tên màn hình, rồi kiểm tiếp các màn hình
+        // sau thay vì dừng cả test. Lỗi trợ năng thật được báo bằng XCTFail trong runAudit, không ném ra
+        // đây, nên không bị lần chạy lại che mất.
+        var toolError: Error?
+        for _ in 1...2 {
+            waitForAnimations()
+            do {
+                try runAudit(app, screen: screen)
+                return
+            } catch {
+                toolError = error
+            }
         }
+        XCTFail("[\(screen)] audit không chạy xong sau 2 lần: \(toolError?.localizedDescription ?? "?")")
     }
 
     @MainActor
