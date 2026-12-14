@@ -38,13 +38,13 @@ final class TipStore {
         // trạng thái. `Transaction.updates` là AsyncSequence không bao giờ kết thúc.
         // `[weak self]`: vòng lặp không giữ store sống mãi.
         updatesTask = Task.detached { [weak self] in
-            for await update in Transaction.updates {
+            for await update in StoreKit.Transaction.updates {
                 await self?.handle(update)
             }
         }
     }
 
-    private func handle(_ update: VerificationResult<Transaction>) async {
+    private func handle(_ update: VerificationResult<StoreKit.Transaction>) async {
         switch update {
         case .verified(let transaction):
             state.receiveUpdate(productID: transaction.productID, isVerified: true,

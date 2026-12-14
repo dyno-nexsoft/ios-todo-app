@@ -73,7 +73,7 @@ struct TipStoreKitTests {
 
     private func unfinishedTransactionIDs() async -> [UInt64] {
         var ids: [UInt64] = []
-        for await result in Transaction.unfinished {
+        for await result in StoreKit.Transaction.unfinished {
             ids.append(result.unsafePayloadValue.id)
         }
         return ids
