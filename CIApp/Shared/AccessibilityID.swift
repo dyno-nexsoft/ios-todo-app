@@ -62,6 +62,9 @@ enum AccessibilityID {
     /// Dòng "Job đã lưu" trong Cài đặt (nhãn gồm cả con số).
     static let offlineJobCount = "offlineJobCount"
     static let clearOfflineDataButton = "clearOfflineDataButton"
+    /// Công tắc "Gửi báo cáo lỗi ẩn danh" và dòng giải thích bên dưới (Bài 20).
+    static let crashReportsToggle = "crashReportsToggle"
+    static let crashReportsFooter = "crashReportsFooter"
 
     // Màn khoá (Face ID)
     static let lockScreen = "lockScreen"

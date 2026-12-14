@@ -31,6 +31,12 @@ struct RootView: View {
     /// Công tắc "Live Activity khi build" trong Cài đặt (cùng khoá, cùng `UserDefaults.standard`).
     @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
 
+    /// Analytics và Crashlytics (Bài 20), CIApp.swift đặt vào Environment.
+    @Environment(\.telemetry) private var telemetry
+
+    /// Cờ Remote Config (Bài 20): tải giá trị mới khi mở app, rồi đưa xuống các màn hình.
+    @Environment(FeatureFlagStore.self) private var featureFlags
+
     var body: some View {
         Group {
             if store.isConnected {
@@ -62,6 +68,18 @@ struct RootView: View {
                 lock.sceneBecameInactive()
             @unknown default:
                 lock.sceneBecameInactive()
+            }
+        }
+        // Cờ Remote Config cho mọi màn hình bên dưới (`@Environment(\.featureFlags)`), tải mới khi mở app.
+        // Không có Firebase thì `refresh()` không làm gì, các cờ giữ giá trị mặc định.
+        .environment(\.featureFlags, featureFlags.values)
+        .task { await featureFlags.refresh() }
+        // Analytics: vừa kết nối demo hay máy chủ thật (Bài 20). Không gửi địa chỉ máy chủ.
+        .onChange(of: store.connection) { _, connection in
+            switch connection {
+            case .demo: telemetry.track(.serverConnected(.demo))
+            case .server: telemetry.track(.serverConnected(.server))
+            case .disconnected: break
             }
         }
         // Ép chế độ sáng/tối cho toàn bộ cây View bên dưới. `nil` = theo cài đặt của iPhone.
@@ -107,13 +125,13 @@ struct RootView: View {
         // TabView(selection:): thanh tab ở đáy màn hình. Mỗi View con là một tab.
         return TabView(selection: $router.selectedTab) {
             // Bộ nhớ offline của máy chủ đang kết nối (Bài 15): danh sách hiện ngay khi mở app, xem được khi mất mạng
-            JobsView(api: store.api, cache: store.offlineCache)
+            JobsView(api: store.api, cache: store.offlineCache, telemetry: telemetry)
                 // .tabItem: icon và chữ hiển thị trên thanh tab
                 .tabItem { Label("Job", systemImage: "list.bullet.rectangle") }
                 // .tag: giá trị ứng với tab này, phải cùng kiểu với `selectedTab`
                 .tag(AppTab.jobs)
 
-            BuildView(api: store.api, selectedTab: $router.selectedTab)
+            BuildView(api: store.api, selectedTab: $router.selectedTab, telemetry: telemetry)
                 .tabItem { Label("Build", systemImage: "hammer") }
                 .tag(AppTab.build)
 
@@ -125,6 +143,10 @@ struct RootView: View {
                 .tabItem { Label("Cài đặt", systemImage: "gearshape") }
                 .tag(AppTab.settings)
         }
+        // Analytics: mở tab nào (Bài 20). `initial: true`: tính cả tab mở sẵn lúc khởi động.
+        .onChange(of: router.selectedTab, initial: true) { _, tab in
+            telemetry.track(.tabOpened(tab))
+        }
     }
 }
 
@@ -134,4 +156,5 @@ struct RootView: View {
         .environment(AppRouter())
         .environment(AppLock(authenticator: FakeAuthenticator(.match)) { false })
         .environment(TipStore())
+        .environment(FeatureFlagStore(source: DefaultFeatureFlags()))
 }

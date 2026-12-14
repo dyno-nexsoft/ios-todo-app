@@ -19,18 +19,18 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 17 | Tìm kiếm, lọc job, chia sẻ log (`.searchable`, `ShareLink`, `Transferable`) |
 | 18 | Giao diện iPad (`NavigationSplitView`, size class) |
 | 19 | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
+| 20 | Vận hành app với Firebase: Crashlytics, Analytics, Remote Config (🔑 dự án Firebase `ciapp-bai-hoc`) |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
 
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
-| 20 | Vận hành app với Firebase | Crashlytics, Analytics, Remote Config | 🔑 |
 | 23 | Chạy nền và tìm kiếm hệ thống | `BGAppRefreshTask`, Core Spotlight | ✅ |
 
 ## Làm tiếp, theo thứ tự
 
-Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài chạy song song. Dự án Firebase `ciapp-bai-hoc` và secret `FIREBASE_PLIST_BASE64` đã sẵn sàng cho Bài 20.
+Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài chạy song song. Bài 20 cần làm thêm vài việc trên Firebase Console (bật Crashlytics, tạo tham số Remote Config): xem [Firebase](firebase.md).
 
 | Bài | Nội dung | Công nghệ | | Ghi chú |
 | --- | --- | --- | --- | --- |

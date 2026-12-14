@@ -5,14 +5,17 @@ struct JobsView: View {
     /// `@State` giữ ViewModel suốt vòng đời của View (không bị tạo lại mỗi lần vẽ).
     @State private var model: JobsViewModel
 
-    /// - Parameter cache: bộ nhớ offline của máy chủ đang kết nối (Bài 15), `nil` = không lưu.
-    init(api: any CIAPI, cache: OfflineCache? = nil) {
+    /// - Parameters:
+    ///   - cache: bộ nhớ offline của máy chủ đang kết nối (Bài 15), `nil` = không lưu.
+    ///   - telemetry: báo lên Crashlytics khi không tải được danh sách nhiều lần liền (Bài 20).
+    init(api: any CIAPI, cache: OfflineCache? = nil, telemetry: Telemetry = .disabled) {
         // `_model`: gán giá trị ban đầu cho property wrapper @State trong init.
         // Mỗi lần tải danh sách, ViewModel gửi bản tóm tắt cho widget (Bài 11).
         // `displayName`: tìm theo đúng tên đang hiện trên màn hình ("Chạy test"), theo ngôn ngữ của app.
         _model = State(initialValue: JobsViewModel(
             api: api, summaryPublisher: WidgetSummaryPublisher(), cache: cache,
-            displayName: { job in job.displayName.map { String(localized: $0) } }))
+            displayName: { job in job.displayName.map { String(localized: $0) } },
+            telemetry: telemetry))
     }
 
     /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.
@@ -21,6 +24,9 @@ struct JobsView: View {
     /// Chiều ngang đang có: `.regular` = màn hình rộng (iPad toàn màn hình, dọc hay ngang),
     /// `.compact` = hẹp (iPhone, iPad chia đôi màn hình với cửa sổ hẹp). Xem docs/ipad.md.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    /// Cờ Remote Config (Bài 20): `jobRefreshSeconds` quyết định bao lâu tự làm mới một lần.
+    @Environment(\.featureFlags) private var featureFlags
 
     /// Cột danh sách trên iPad đang hiện hay ẩn. Bắt đầu bằng `.all`: hiện cả hai cột, kể cả khi
     /// iPad dựng dọc (mặc định `.automatic` giấu danh sách, chỉ còn "Chọn một job" trống trơn).
@@ -159,9 +165,10 @@ struct JobsView: View {
             // `.task`: chạy khi View xuất hiện, TỰ HUỶ khi View biến mất (chuyển tab, đóng app).
             .task {
                 if !model.hasLoaded { await model.load() }
-                // Tự làm mới định kỳ để thấy job đổi trạng thái
+                // Tự làm mới định kỳ để thấy job đổi trạng thái. Khoảng chờ đọc từ Remote Config
+                // (`job_refresh_seconds`, Bài 20), mặc định 5 giây.
                 while !Task.isCancelled {
-                    try? await Task.sleep(for: AppConfig.Refresh.jobList)
+                    try? await Task.sleep(for: featureFlags.jobRefreshInterval)
                     await model.refreshHead()
                 }
             }

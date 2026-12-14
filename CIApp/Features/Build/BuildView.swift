@@ -9,10 +9,10 @@ struct BuildView: View {
     @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
     private let api: any CIAPI
 
-    init(api: any CIAPI, selectedTab: Binding<AppTab>) {
+    init(api: any CIAPI, selectedTab: Binding<AppTab>, telemetry: Telemetry = .disabled) {
         self.api = api
         _selectedTab = selectedTab
-        _model = State(initialValue: BuildViewModel(api: api))
+        _model = State(initialValue: BuildViewModel(api: api, telemetry: telemetry))
     }
 
     var body: some View {

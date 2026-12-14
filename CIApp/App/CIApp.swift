@@ -26,7 +26,18 @@ struct CIApp: App {
     /// iOS chỉ giữ tham chiếu YẾU (weak) tới delegate, nên app phải tự giữ nó.
     private let notificationDelegate: JobNotificationDelegate
 
+    /// Firebase Analytics và Crashlytics (Bài 20). Không có Firebase thì là bản không làm gì.
+    private let telemetry: Telemetry
+    /// Cờ Remote Config (Bài 20). RootView tải giá trị mới khi mở app.
+    @State private var featureFlags: FeatureFlagStore
+
     init() {
+        // Firebase khởi động TRƯỚC mọi thứ khác, để Crashlytics bắt được cả crash lúc khởi động.
+        // Thiếu GoogleService-Info.plist, đang UI test hay unit test thì Firebase tắt hẳn (xem docs/firebase.md).
+        let firebase = FirebaseTelemetry.start(isUITesting: AppEnvironment.isUITesting)
+        telemetry = firebase.telemetry
+        _featureFlags = State(initialValue: FeatureFlagStore(source: firebase.flags))
+
         let router = AppRouter(selectedTab: AppEnvironment.initialTab)
         _router = State(initialValue: router)
         let tipStore = TipStore()
@@ -50,6 +61,8 @@ struct CIApp: App {
                 .environment(router)
                 .environment(lock)
                 .environment(tipStore)
+                .environment(featureFlags)
+                .environment(\.telemetry, telemetry)
         }
     }
 }

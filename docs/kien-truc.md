@@ -19,6 +19,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **Tìm kiếm và lọc**: ViewModel giữ chữ tìm kiếm và bộ lọc, `visibleJobs` lọc danh sách đã tải bằng hàm thuần `JobSearch.filter` (không import SwiftUI, test được trên Windows). Tên dễ đọc của job được dịch bằng `LocalizedStringResource` nên View truyền vào ViewModel dưới dạng closure. Chia sẻ log: `LogExport` (thuần) + `LogExport+Transferable` (CoreTransferable). Xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
 - **iPhone và iPad**: tab Job dùng `NavigationStack` khi màn hình hẹp và `NavigationSplitView` khi rộng (`horizontalSizeClass`). Cả hai đọc và ghi cùng `AppRouter.jobsPath`; job đang chọn ở cột trái là `AppRouter.selectedJobID`, chạm vào dòng gọi `AppRouter.selectJob` (logic thuần, test được trên Windows). Deep link, thông báo, Live Activity không cần biết đang ở kiểu nào. Xem [Giao diện iPad](ipad.md).
 - **Animation và haptics**: quy tắc "khi nào rung" (`HapticRules`) và mức hiệu ứng (`MotionLevel`: đầy đủ, chỉ mờ khi Giảm chuyển động, tắt trong UI test) là code thuần, test được trên Windows. View chỉ đổi kết quả sang `SensoryFeedback`, `Animation`, `ContentTransition`. ViewModel không gọi `withAnimation`: View gắn `.animation(_:value:)` theo giá trị ViewModel đổi. Xem [Animation và haptics](animation-va-haptics.md).
+- **Firebase (Crashlytics, Analytics, Remote Config)**: ViewModel nhận `Telemetry` (gồm `any AnalyticsTracking` và `any CrashReporting`) qua `init`, View đọc nó và các cờ Remote Config từ Environment. Protocol, giá trị mặc định của cờ, cách lọc dữ liệu nhạy cảm khỏi lỗi nằm trong file thuần (test được trên Windows); chỉ `FirebaseTelemetry.swift` import Firebase. Thiếu file cấu hình, đang UI test hay unit test thì dùng bản không làm gì. Xem [Firebase](firebase.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -32,6 +33,7 @@ Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy tr
 Config/*.entitlements        ← App Group chung của app và widget
 Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 Config/Products.storekit     ← cửa hàng giả của StoreKit (3 gói ủng hộ) cho Simulator và test
+Config/GoogleService-Info.plist ← cấu hình Firebase: KHÔNG có trong repo, CI ghi từ GitHub Secret
 CIApp/
   App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
                                AppRouter (tab, màn hình đang mở, job đang chọn trên iPad),
@@ -53,6 +55,8 @@ CIApp/
   Tips/                      ← TipStore (StoreKit 2: tải gói, mua, Transaction.updates), TipState (logic)
   Offline/                   ← bộ nhớ offline: OfflineCachePolicy (logic), OfflineStore (protocol, bản RAM),
                                SwiftDataOfflineStore (@Model, ModelContainer)
+  Telemetry/                 ← Firebase (Bài 20): Telemetry, FeatureFlags (protocol, logic), FirebaseTelemetry
+                               (bản Firebase thật), Telemetry+Environment (Environment của SwiftUI)
   Feedback/                  ← FeedbackRules (khi nào rung, mức hiệu ứng: logic), Feedback+SwiftUI
                                (đổi sang SensoryFeedback, Animation, ContentTransition)
   Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
@@ -64,7 +68,8 @@ CIApp/
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
-                               chia sẻ, split view (iPad), hiệu ứng chuyển động, chụp màn hình, kiểm tra trợ năng
+                               chia sẻ, split view (iPad), hiệu ứng chuyển động, Firebase tắt khi UI test,
+                               chụp màn hình, kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
                                Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main)
 Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux

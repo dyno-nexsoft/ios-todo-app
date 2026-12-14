@@ -65,19 +65,25 @@ final class JobsViewModel {
     /// Tên dễ đọc của job ("Chạy test") để tìm kiếm. View truyền vào vì tên này được dịch
     /// bằng `LocalizedStringResource`, chỉ có trên Apple (xem JobSearch.swift).
     private let displayName: (Job) -> String?
+    /// Báo lỗi lên Crashlytics (Bài 20). Mặc định không gửi gì (unit test cũ, Preview).
+    private let telemetry: Telemetry
+    /// Số lần liền không tải được danh sách. Chạm ngưỡng thì báo Crashlytics một lần (non-fatal).
+    private(set) var failureStreak = FailureStreak()
 
     init(
         api: any CIAPI,
         pageSize: Int = AppConfig.jobPageSize,
         summaryPublisher: (any JobSummaryPublishing)? = nil,
         cache: OfflineCache? = nil,
-        displayName: @escaping (Job) -> String? = { _ in nil }
+        displayName: @escaping (Job) -> String? = { _ in nil },
+        telemetry: Telemetry = .disabled
     ) {
         self.api = api
         self.pageSize = pageSize
         self.summaryPublisher = summaryPublisher
         self.cache = cache
         self.displayName = displayName
+        self.telemetry = telemetry
     }
 
     // MARK: - Tìm kiếm và lọc (Bài 17)
@@ -115,8 +121,10 @@ final class JobsViewModel {
             cachedAt = nil
             publishSummary(of: page.jobs)
             saveToCache(force: true)
+            failureStreak.recordSuccess()
         } catch {
             errorMessage = describe(error)
+            reportIfRepeated(error)
         }
         hasLoaded = true
     }
@@ -155,9 +163,11 @@ final class JobsViewModel {
             }
             errorMessage = nil
             publishSummary(of: page.jobs)
+            failureStreak.recordSuccess()
         } catch {
             // Lỗi khi tự làm mới: giữ dữ liệu cũ, chỉ hiện thông báo
             errorMessage = describe(error)
+            reportIfRepeated(error)
         }
     }
 
@@ -179,6 +189,19 @@ final class JobsViewModel {
             saveToCache(force: true)
         } catch {
             errorMessage = describe(error)
+        }
+    }
+
+    // MARK: - Báo lỗi (Bài 20)
+
+    /// Không tải được danh sách: đếm, lỗi lặp lại tới ngưỡng thì báo Crashlytics MỘT lần (non-fatal).
+    /// Chỉ gửi loại lỗi và mã lỗi (`NonFatalReport`), không gửi địa chỉ máy chủ hay câu lỗi.
+    private func reportIfRepeated(_ error: any Error) {
+        // Bị huỷ (rời màn hình giữa chừng) thì không phải lỗi mạng: URLSession báo huỷ cũng thành lỗi
+        guard !(error is CancellationError), !Task.isCancelled else { return }
+        if failureStreak.recordFailure() {
+            telemetry.record(NonFatalReport(error, context: NonFatalReport.Context.jobList,
+                                            consecutiveFailures: failureStreak.count))
         }
     }
 

@@ -26,6 +26,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Biểu đồ bằng Swift Charts](docs/swift-charts.md) | Mục "Thống kê" của tab Máy chủ: `BarMark`, `RuleMark`, cột xếp chồng, VoiceOver cho từng cột, màu đủ tương phản |
 | [Tìm kiếm, lọc và chia sẻ](docs/tim-kiem-va-chia-se.md) | `.searchable`, lọc không dấu, `ContentUnavailableView.search`; chia sẻ log thành file (`ShareLink`, `Transferable`), chia sẻ link job |
 | [Giao diện iPad](docs/ipad.md) | Size class, `NavigationSplitView` (danh sách và chi tiết cạnh nhau), chọn job qua `AppRouter`, giới hạn độ rộng nội dung |
+| [Firebase: Crashlytics, Analytics, Remote Config](docs/firebase.md) | Báo cáo crash và lỗi non-fatal, sự kiện sử dụng, cờ tính năng đổi từ xa; file cấu hình trong GitHub Secret, app vẫn chạy khi không có Firebase |
 | [Animation và haptics](docs/animation-va-haptics.md) | Huy hiệu trạng thái đổi mượt (`symbolEffect`, `contentTransition`), chữ số cuộn, rung bằng `.sensoryFeedback`, tôn trọng Giảm chuyển động, UI test ổn định với animation |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |

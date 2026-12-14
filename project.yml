@@ -11,6 +11,15 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+# Thư viện Swift Package bên ngoài. Ghim đúng một phiên bản (exactVersion): build hôm nay và tháng sau ra
+# cùng một kết quả, nâng cấp thì sửa số ở đây qua Pull Request.
+packages:
+  # Firebase iOS SDK (Bài 20): Crashlytics, Analytics, Remote Config. Bản 13.x cần Xcode 26.2 trở lên.
+  # Tên "Firebase" chỉ là tên gọi trong file này; `product:` ở dưới là tên thư viện trong Package.swift của Firebase.
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    exactVersion: 13.3.0
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -45,10 +54,44 @@ targets:
         # App Group dùng chung với widget (Bài 11). File viết tay, không dùng khoá `entitlements:`
         # của XcodeGen: khoá đó sinh file lúc chạy xcodegen, mà job test trên CI không chạy xcodegen.
         CODE_SIGN_ENTITLEMENTS: Config/CIApp.entitlements
+        # Firebase Analytics cần cờ -ObjC khi thêm bằng Swift Package (tài liệu SwiftPackageManager.md của Firebase)
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+        # Script "Chép GoogleService-Info.plist" ở dưới ghi file vào trong app mà không khai báo inputFiles
+        # (file có thể không tồn tại). Sandbox của Xcode cho script chỉ cho đọc/ghi file đã khai báo, nên tắt.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
     dependencies:
       # App phụ thuộc vào widget extension: Xcode build extension trước, rồi nhúng nó vào
       # CIApp.app/PlugIns/ (XcodeGen mặc định `embed: true` khi target là application).
       - target: CIAppWidget
+      # Firebase (Bài 20). Chỉ app dùng; widget extension không có Firebase.
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Firebase
+        product: FirebaseCrashlytics
+      - package: Firebase
+        product: FirebaseRemoteConfig
+    # Cấu hình Firebase (Bài 20): Config/GoogleService-Info.plist KHÔNG có trong repo (repo public), CI ghi nó
+    # từ GitHub Secret. Không khai báo file này trong `sources` (kể cả `optional: true`): XcodeGen vẫn đưa nó vào
+    # Copy Bundle Resources, và thiếu file thì Xcode báo "Build input file cannot be found". Script này chép
+    # file vào app NẾU CÓ; không có thì app chạy không Firebase (FirebaseTelemetry.swift tự kiểm tra).
+    postBuildScripts:
+      - name: Chép GoogleService-Info.plist (nếu có)
+        # Chạy mọi lần build: file có thể vừa được thêm hay xoá mà Xcode không biết
+        basedOnDependencyAnalysis: false
+        showEnvVars: false
+        script: |
+          SRC="$SRCROOT/Config/GoogleService-Info.plist"
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          if [ -f "$SRC" ]; then
+            cp "$SRC" "$DEST"
+            echo "Đã chép GoogleService-Info.plist: app có Firebase"
+          else
+            # Xoá bản cũ từ lần build trước (nếu có), để app thật sự không có Firebase
+            rm -f "$DEST"
+            echo "Không có Config/GoogleService-Info.plist: app chạy không có Firebase"
+          fi
 
   # Widget extension (Bài 11): chương trình riêng nằm trong app, iOS chạy khi vẽ widget.
   CIAppWidget:
