@@ -6,7 +6,8 @@ import Testing
 import UIKit
 @testable import CIApp
 
-/// Vẽ widget thành ảnh PNG (19-widget-nho.png, 20-widget-vua.png) để xem giao diện trên CI.
+/// Vẽ widget thành ảnh PNG (19-widget-nho.png, 20-widget-vua.png; Bài 27: 37-widget-nut-nho.png,
+/// 38-widget-nut-vua.png có nút "Đã xem") để xem giao diện trên CI.
 ///
 /// UI test khó thêm widget lên màn hình chính của Simulator, nên ở đây vẽ thẳng view của widget
 /// (module CIWidgetUI, cùng view widget extension dùng) bằng
@@ -35,10 +36,46 @@ struct WidgetSnapshotTests {
         #expect(picture.size.width > 0)
     }
 
+    // MARK: - Widget tương tác (Bài 27)
+
+    /// Widget nhỏ có nút "Đã xem" (chỉ biểu tượng) cạnh dòng job lỗi.
+    @Test func rendersSmallWidgetWithSeenButton() throws {
+        let summary = JobSummary(jobs: DemoCIServer.sampleJobs(now: now), now: now)
+        try renderView(interactiveWidget(summary, layout: .small, seenFailureID: nil), layout: .small, name: "37-widget-nut-nho")
+    }
+
+    /// Widget vừa có nút "Đã xem" ở dòng dưới cùng.
+    @Test func rendersMediumWidgetWithSeenButton() throws {
+        let summary = JobSummary(jobs: DemoCIServer.sampleJobs(now: now), now: now)
+        try renderView(interactiveWidget(summary, layout: .medium, seenFailureID: nil), layout: .medium, name: "38-widget-nut-vua")
+    }
+
+    /// Đã bấm "Đã xem": vẫn vẽ được, và không còn nút (vẽ thử với nút làm hỏng test nếu nút còn hiện).
+    @Test func rendersSeenState() throws {
+        let summary = JobSummary(jobs: DemoCIServer.sampleJobs(now: now), now: now)
+        let failure = try #require(summary.latestFailure)
+        #expect(!SeenFailureStatus(summary: summary, seenFailureID: failure.id).showsSeenButton)
+        let picture = try renderImage(ofView: interactiveWidget(summary, layout: .medium, seenFailureID: failure.id), layout: .medium)
+        #expect(picture.size.width > 0)
+    }
+
+    /// Widget như trong CIAppWidget/JobSummaryWidget.swift, nhưng nút là `Button` thường thay cho
+    /// `Button(intent:)` (ImageRenderer chỉ vẽ, không bấm). Cùng `SeenButtonLabel` nên ảnh giống nút thật.
+    private func interactiveWidget(_ summary: JobSummary, layout: JobSummaryWidgetLayout, seenFailureID: String?) -> some View {
+        JobSummaryWidgetView(summary: summary, layout: layout, seenFailureID: seenFailureID) { _ in
+            Button {} label: { SeenButtonLabel(layout: layout) }
+                .buttonStyle(.plain)
+        }
+    }
+
     // MARK: - Vẽ
 
     private func render(_ summary: JobSummary?, layout: JobSummaryWidgetLayout, name: String) throws {
-        let picture = try renderImage(of: summary, layout: layout)
+        try renderView(JobSummaryWidgetView(summary: summary, layout: layout), layout: layout, name: name)
+    }
+
+    private func renderView(_ content: some View, layout: JobSummaryWidgetLayout, name: String) throws {
+        let picture = try renderImage(ofView: content, layout: layout)
         let png = try #require(picture.pngData())
         #expect(!png.isEmpty)
 
@@ -50,8 +87,12 @@ struct WidgetSnapshotTests {
     }
 
     private func renderImage(of summary: JobSummary?, layout: JobSummaryWidgetLayout) throws -> UIImage {
+        try renderImage(ofView: JobSummaryWidgetView(summary: summary, layout: layout), layout: layout)
+    }
+
+    private func renderImage(ofView content: some View, layout: JobSummaryWidgetLayout) throws -> UIImage {
         let utc = try #require(TimeZone(identifier: "UTC"))
-        let widget = JobSummaryWidgetView(summary: summary, layout: layout)
+        let widget = content
             .padding(16)
             .frame(width: layout.size.width, height: layout.size.height)
             .background(Color.white)

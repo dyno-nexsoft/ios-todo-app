@@ -39,12 +39,13 @@ Ngoài app:
 
 | Ở đâu | Làm được gì |
 | --- | --- |
-| **Widget** trên màn hình chính (cỡ nhỏ, vừa) | Số job đang chạy, đang chờ, job lỗi gần nhất (`#107 · Lỗi`). Chạm vào thì mở job lỗi đó, không có thì mở tab Job |
+| **Widget** trên màn hình chính (cỡ nhỏ, vừa) | Số job đang chạy, đang chờ, job lỗi gần nhất (`#107 · Lỗi`). Chạm vào thì mở job lỗi đó, không có thì mở tab Job. Nút **Đã xem** (✓) đánh dấu job lỗi đó ngay trên widget, không mở app: dòng lỗi chuyển xám (`#107 · Đã xem`) cho tới khi có job lỗi mới (iOS 17) |
+| **Trung tâm điều khiển**, màn hình khoá, nút Tác vụ (iOS 18) | Control **Mở job CI**: mở app ở tab Job |
 | **Siri, Phím tắt, Spotlight** | "Mở job lỗi gần nhất", "Xem số job đang chạy" |
 | **Tìm kiếm Spotlight** (vuốt xuống ở màn hình chính) | Gõ "Chạy test", "#107", "Lỗi" hay tên nhánh: ra các job app đã tải (`#107 · Chạy test`, `Lỗi · feature/sync`). Chạm vào thì mở chi tiết job. Ngắt kết nối hay đổi máy chủ thì các job cũ biến khỏi Spotlight. Chỉ mục không chứa địa chỉ máy chủ hay API key |
 | **Live Activity** trên màn hình khoá và Dynamic Island | Build vừa bắt đầu (`#111 · Build ứng dụng`): trạng thái, dòng log cuối, thời gian chạy tự đếm. Chạm vào thì mở chi tiết job. Bật trong Cài đặt; chỉ cập nhật khi app đang mở |
 
-Xem [Widget và App Intents](widget-va-app-intents.md), [Live Activity](live-activities.md) và [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
+Xem [Widget và App Intents](widget-va-app-intents.md), [Widget tương tác và Trung tâm điều khiển](widget-tuong-tac.md), [Live Activity](live-activities.md) và [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
 
 Điền địa chỉ máy chủ bằng mã QR (camera hoặc ảnh), link `ciapp://connect?server=…`: xem [Quét mã QR](quet-qr.md).
 

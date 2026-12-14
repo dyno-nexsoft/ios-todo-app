@@ -108,6 +108,7 @@ Chọn những thành phần ổn định, ít phụ thuộc thời gian và d�
 | `dong-job-sang/toi` | `JobRow` ở 5 trạng thái: đang chạy, đang chờ, thành công, lỗi, đã huỷ | 390 × 520 |
 | `huy-hieu-trang-thai-sang/toi` | `JobStateIcon` và tên của 6 trạng thái (kể cả trạng thái lạ) | 260 × 300 |
 | `widget-vua-sang/toi` | Widget cỡ vừa (`JobSummaryWidgetView`) với dữ liệu mẫu | 412 × 218 |
+| `widget-tuong-tac-sang/toi` | Bài 27: widget nhỏ có nút "Đã xem", cạnh widget vừa đã bấm nút | 598 × 218 |
 | `live-activity-sang/toi` | Live Activity trên màn hình khoá, job lỗi đã xong | 412 × 220 |
 | `thong-ke-sang/toi` | Mục Thống kê (`BuildStatsSection`, Swift Charts) với dữ liệu mẫu | 390 × 760 |
 

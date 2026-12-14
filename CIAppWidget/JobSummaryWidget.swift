@@ -1,3 +1,4 @@
+import AppIntents
 import CIModels
 import CIWidgetUI
 import SwiftUI
@@ -13,6 +14,8 @@ struct JobSummaryEntry: TimelineEntry, Sendable {
     let date: Date
     /// `nil` = chưa có dữ liệu.
     let summary: JobSummary?
+    /// Id job lỗi người dùng đã bấm "Đã xem" trên widget (Bài 27, xem MarkFailureSeenIntent.swift).
+    var seenFailureID: String?
 }
 
 /// Cung cấp các khung hình cho widget.
@@ -28,14 +31,22 @@ struct JobSummaryProvider: TimelineProvider {
 
     /// Hình hiện trong bộ chọn widget. Chưa có dữ liệu thật thì dùng dữ liệu mẫu cho dễ hình dung.
     func getSnapshot(in context: Context, completion: @escaping @Sendable (JobSummaryEntry) -> Void) {
-        let summary = JobSummaryStore.appGroup()?.load()
-        completion(JobSummaryEntry(date: .now, summary: summary ?? (context.isPreview ? Self.sample : nil)))
+        guard let summary = JobSummaryStore.appGroup()?.load() else {
+            completion(JobSummaryEntry(date: .now, summary: context.isPreview ? Self.sample : nil))
+            return
+        }
+        completion(JobSummaryEntry(date: .now, summary: summary, seenFailureID: SeenFailureStore.appGroup()?.load()))
     }
 
     /// Dòng thời gian: một khung hình duy nhất, `.never` = không tự hỏi lại. App gọi
     /// `WidgetCenter.shared.reloadAllTimelines()` mỗi khi bản tóm tắt đổi (WidgetSummaryPublisher.swift).
+    /// Bấm nút "Đã xem" (Bài 27): iOS chạy MarkFailureSeenIntent rồi tự gọi lại hàm này, nên khung hình mới
+    /// đọc được id vừa ghi.
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<JobSummaryEntry>) -> Void) {
-        let entry = JobSummaryEntry(date: .now, summary: JobSummaryStore.appGroup()?.load())
+        let entry = JobSummaryEntry(
+            date: .now,
+            summary: JobSummaryStore.appGroup()?.load(),
+            seenFailureID: SeenFailureStore.appGroup()?.load())
         completion(Timeline(entries: [entry], policy: .never))
     }
 
@@ -46,27 +57,39 @@ struct JobSummaryProvider: TimelineProvider {
         updatedAt: .now)
 }
 
-/// Gắn phần riêng của widget vào view dùng chung: nền, link khi chạm, cỡ widget.
+/// Gắn phần riêng của widget vào view dùng chung: nền, link khi chạm, cỡ widget, nút "Đã xem".
 struct JobSummaryWidgetEntryView: View {
     let entry: JobSummaryEntry
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        JobSummaryWidgetView(summary: entry.summary, layout: family == .systemMedium ? .medium : .small)
-            // Từ iOS 17 widget phải khai báo nền bằng containerBackground (iOS tự bỏ nền khi cần,
-            // ví dụ ở màn hình khoá hay chế độ StandBy).
-            .containerBackground(.background, for: .widget)
-            // Chạm vào widget: iOS mở app bằng URL này (deep link của Bài 9).
-            .widgetURL(JobSummary.link(for: entry.summary).url)
+        let layout: JobSummaryWidgetLayout = family == .systemMedium ? .medium : .small
+        JobSummaryWidgetView(summary: entry.summary, layout: layout, seenFailureID: entry.seenFailureID) { failure in
+            // Widget tương tác (Bài 27, iOS 17): bấm nút thì iOS chạy intent trong tiến trình của widget,
+            // KHÔNG mở app và không dùng `widgetURL`. Chạm vào chỗ khác của widget vẫn mở app như cũ.
+            Button(intent: MarkFailureSeenIntent(jobID: failure.id)) {
+                SeenButtonLabel(layout: layout)
+            }
+            // Kiểu mặc định của nút trong widget tô nền theo màu nhấn; `.plain` giữ đúng hình của SeenButtonLabel
+            .buttonStyle(.plain)
+        }
+        // Từ iOS 17 widget phải khai báo nền bằng containerBackground (iOS tự bỏ nền khi cần,
+        // ví dụ ở màn hình khoá hay chế độ StandBy).
+        .containerBackground(.background, for: .widget)
+        // Chạm vào widget: iOS mở app bằng URL này (deep link của Bài 9).
+        .widgetURL(JobSummary.link(for: entry.summary).url)
     }
 }
 
 /// Widget màn hình chính. Điểm khởi động (`@main`) của extension là `CIAppWidgetBundle`, gom widget này
 /// với Live Activity của Bài 14.
 struct JobSummaryWidget: Widget {
+    /// Tên loại widget. Đổi tên thì widget người dùng đã thêm lên màn hình chính sẽ mất.
+    static let kind = "JobSummaryWidget"
+
     var body: some WidgetConfiguration {
         // StaticConfiguration: widget không có tuỳ chọn cho người dùng chỉnh.
-        StaticConfiguration(kind: "JobSummaryWidget", provider: JobSummaryProvider()) { entry in
+        StaticConfiguration(kind: Self.kind, provider: JobSummaryProvider()) { entry in
             JobSummaryWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("Job CI")

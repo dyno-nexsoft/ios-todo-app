@@ -19,6 +19,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Thông báo và deep link](docs/thong-bao-va-deep-link.md) | Báo khi job xong, link `ciapp://` mở thẳng màn hình, push giả lập |
 | [Khoá app bằng Face ID](docs/khoa-app-face-id.md) | LocalAuthentication, `scenePhase`, che nội dung khi rời app, Face ID giả cho UI test |
 | [Widget và App Intents](docs/widget-va-app-intents.md) | Widget màn hình chính, App Group, Siri và Phím tắt |
+| [Widget tương tác và Trung tâm điều khiển](docs/widget-tuong-tac.md) | Nút trong widget (`Button(intent:)`, intent chạy trong tiến trình widget, `invalidatableContent`), control iOS 18 (`ControlWidgetButton`) mở app, intent có mặt ở cả app lẫn widget, vì sao không có nút "Làm mới" |
 | [Quét mã QR](docs/quet-qr.md) | Điền địa chỉ máy chủ bằng camera (VisionKit) hoặc ảnh (Vision), tạo mã QR cho máy chủ |
 | [Mua trong app (StoreKit 2)](docs/storekit.md) | Mục "Ủng hộ tác giả": consumable, xác minh giao dịch, file `.storekit` |
 | [Live Activity](docs/live-activities.md) | Theo dõi build trên màn hình khoá và Dynamic Island (ActivityKit), push của ActivityKit |

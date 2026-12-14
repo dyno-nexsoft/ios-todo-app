@@ -30,7 +30,7 @@ qua nhau.
 | Module | Chứa gì | Ai dùng |
 | --- | --- | --- |
 | `CIShared` | `LaunchArgument`, `AccessibilityID`, `AppTab`, `DeepLink`, `TipProduct`, `AppConfig`, `AppInfo` | app, widget, **UI test** |
-| `CIModels` | `Job`, `JobState`, `ServerInfo`, `JSONValue`, `LogBuffer`, `BuildForm`, `JobSummary` + `JobSummaryStore` (App Group), `BuildActivityAttributes` (dữ liệu Live Activity) | app, widget |
+| `CIModels` | `Job`, `JobState`, `ServerInfo`, `JSONValue`, `LogBuffer`, `BuildForm`, `JobSummary` + `JobSummaryStore` (App Group), `SeenFailureStatus` + `SeenFailureStore` (nút "Đã xem" của widget, Bài 27), `BuildActivityAttributes` (dữ liệu Live Activity) | app, widget |
 | `CINetworking` | `CIAPI` (protocol), `HTTPCIClient`, `ServerAddress`, `TrustDelegate`, `DemoCIServer` (máy chủ giả lập) | app |
 | `CIFeatures` | ViewModel (`@MainActor @Observable`) và logic thuần của từng tính năng: `JobsViewModel`, `AppRouter`, `AppLock`, `JobWatcher`, `OfflineCache`, `Telemetry`, `LogSummaryViewModel`… | app |
 | `CIWidgetUI` | View SwiftUI của widget (`JobSummaryWidgetView`) và Live Activity (`BuildActivityLockScreenView`, `BuildActivityIslandRegion`) | widget, app (ảnh chụp trong unit test) |

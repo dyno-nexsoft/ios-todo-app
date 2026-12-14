@@ -15,6 +15,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **MVVM**: View chỉ hiển thị; dữ liệu và logic tải trang, gộp trang, polling log nằm trong ViewModel.
 - **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng. Khoá app cũng vậy: `AppLock` nhận `any AppAuthenticating`, app truyền Face ID thật (`BiometricAuthenticator`), UI test và unit test truyền Face ID giả (`FakeAuthenticator`).
 - **App và widget**: widget extension là một chương trình riêng, không gọi máy chủ. App ghi bản tóm tắt job vào **App Group** (vùng dữ liệu chung), widget đọc ra. Xem [Widget và App Intents](widget-va-app-intents.md).
+- **Widget tương tác và control (Bài 27)**: nút "Đã xem" trên widget chạy App Intent **trong tiến trình của widget**: ghi id job lỗi vào App Group (khoá riêng, không đụng bản tóm tắt app ghi), rồi iOS vẽ lại widget. Control trong Trung tâm điều khiển (iOS 18) chạy intent có `openAppWhenRun` **trong tiến trình của app**. Intent của cả hai biên dịch vào cả app lẫn widget; phần chỉ app có nằm trong `#if !WIDGET_EXTENSION`. Quyết định hiện gì và kho App Group là logic thuần trong `CIModels` (`SeenFailure.swift`). Xem [Widget tương tác và Trung tâm điều khiển](widget-tuong-tac.md).
 - **Lưu offline**: ViewModel nhận `OfflineCache` (bộ nhớ của máy chủ đang kết nối) giống như nhận `any CIAPI`. View không gọi SwiftData; model `@Model` chỉ dùng trên main actor trong `SwiftDataOfflineStore` rồi đổi sang struct `Job` khi trả ra. Xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 - **Biểu đồ**: số liệu thống kê (nhóm theo ngày, trung bình, tỉ lệ) tính trong struct thuần `BuildStats`, View chỉ vẽ bằng Swift Charts. Xem [Biểu đồ bằng Swift Charts](swift-charts.md).
 - **Tìm kiếm và lọc**: ViewModel giữ chữ tìm kiếm và bộ lọc, `visibleJobs` lọc danh sách đã tải bằng hàm thuần `JobSearch.filter` (không import SwiftUI, test được trên Windows). Tên dễ đọc của job được dịch bằng `LocalizedStringResource` nên View truyền vào ViewModel dưới dạng closure. Chia sẻ log: `LogExport` (thuần) + `LogExport+Transferable` (CoreTransferable). Xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
@@ -53,7 +54,9 @@ CIApp/                       ← target app: View SwiftUI và code cần framewo
   Lock/                      ← BiometricAuthenticator (Face ID), LockScreen (màn khoá)
   Widget/                    ← WidgetSummaryPublisher (ghi bản tóm tắt vào App Group, báo widget vẽ lại)
   LiveActivity/              ← LiveBuildActivities (ActivityKit)
-  Intents/                   ← App Intents (Siri, Phím tắt): mở job lỗi gần nhất, xem số job đang chạy
+  Intents/                   ← App Intents (Siri, Phím tắt): mở job lỗi gần nhất, xem số job đang chạy; Bài 27:
+                               MarkFailureSeenIntent (nút trên widget), OpenJobsIntent (control), cả hai biên dịch
+                               vào cả app lẫn widget
   Tips/                      ← TipStore (StoreKit 2: tải gói, mua, Transaction.updates)
   Offline/                   ← SwiftDataOfflineStore (@Model, ModelContainer)
   Telemetry/                 ← FirebaseTelemetry (bản Firebase thật), Telemetry+Environment (Environment của SwiftUI)
@@ -71,7 +74,7 @@ Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-modu
                                TipProduct, AppConfig (tên Keychain, URL, thời gian làm mới…), AppInfo
   Sources/CIModels/          ← Job, ServerInfo, JSONValue, CIDate, LogText, LogBuffer, JobList, BuildForm;
                                dùng chung với widget: JobSummary, JobSummaryStore (App Group), BuildActivity
-                               (dữ liệu Live Activity)
+                               (dữ liệu Live Activity), SeenFailure (nút "Đã xem" của widget, Bài 27)
   Sources/CINetworking/      ← CIAPI, HTTPCIClient, ServerAddress, TrustDelegate, DemoCIServer (máy chủ giả lập)
   Sources/CIFeatures/        ← ViewModel và logic thuần theo tính năng: Jobs (JobsViewModel, JobSearch, JobFormat),
                                JobDetail (JobDetailViewModel, LogViewModel, LiveLogHub, LogSearch, LogExport),
@@ -82,7 +85,7 @@ Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-modu
                                Widget (JobSummaryPublishing), LiveActivity (BuildActivityWatcher), Intents (IntentLogic),
                                Tips (TipState), Offline (OfflineCachePolicy, OfflineStore), Telemetry (Telemetry,
                                FeatureFlags), Feedback (FeedbackRules)
-  Sources/CIWidgetUI/        ← SwiftUI dùng chung với widget: JobSummaryWidgetView, BuildActivityViews
+  Sources/CIWidgetUI/        ← SwiftUI dùng chung với widget: JobSummaryWidgetView (+ SeenButtonLabel), BuildActivityViews
                                (màn hình khoá, Dynamic Island)
   Sources/CISnapshot/        ← chỉ test dùng (Bài 22): SnapshotImage, PNGCodec, Inflate (DEFLATE), ImageDiff,
                                SnapshotVerifier (ảnh mẫu: ghi lần đầu, ghi lại, so sánh)
@@ -96,8 +99,8 @@ CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face
                                tóm tắt bằng AI (bản giả), log trực tiếp và tìm trong log, chụp màn hình,
                                kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
-                               Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main),
-                               PrivacyInfo.xcprivacy riêng của extension
+                               Live Activity (ActivityConfiguration, Dynamic Island), control Trung tâm điều khiển
+                               (OpenJobsControl, iOS 18), WidgetBundle (@main), PrivacyInfo.xcprivacy riêng của extension
 Gemfile, fastlane/           ← fastlane (Bài 25): lane test, build_unsigned, screenshots; beta, release
                                viết sẵn cho khi có tài khoản trả phí (xem docs/phat-hanh.md)
 .swiftformat, .swiftlint.yml ← quy tắc định dạng và kiểm tra code
