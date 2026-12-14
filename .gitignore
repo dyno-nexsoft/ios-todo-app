@@ -1,5 +1,8 @@
 # Build
-build/
+# Dấu "/" ở đầu: chỉ bỏ qua build/ ở thư mục gốc (thư mục xcodebuild tạo ra).
+# Không có "/" thì git bỏ qua MỌI thư mục tên build, kể cả CIApp/Features/Build
+# (Windows và macOS không phân biệt chữ hoa/thường).
+/build/
 DerivedData/
 Payload/
 *.ipa
