@@ -90,10 +90,10 @@ jobs:
       - name: Thông tin Xcode
         run: xcodebuild -version
 
-      # Bật simulator mất khoảng 2 phút, build app cũng mất khoảng 2 phút. Trước đây hai việc
-      # chạy nối tiếp; giờ chạy SONG SONG: ra lệnh bật (không chờ), build trong lúc nó khởi động,
-      # rồi mới chờ nó sẵn sàng trước khi test.
-      - name: Chọn iPhone Simulator và bật (không chờ)
+      # Bật simulator XONG rồi mới build. Đã thử build trong lúc simulator khởi động: máy macOS
+      # của GitHub chỉ có vài nhân CPU, hai việc giành CPU của nhau nên build chậm gấp đôi
+      # (2 → 5,8 phút) và test cũng chậm hơn khoảng 40%, tổng thời gian còn lâu hơn.
+      - name: Bật iPhone Simulator
         id: sim
         run: |
           DEVICE=$(xcrun simctl list devices available -j \
@@ -102,31 +102,26 @@ jobs:
           NAME=$(echo "$DEVICE" | jq -r .name)
           echo "Dùng $NAME ($UDID)"
           xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          # Thanh trạng thái "đẹp" cho ảnh chụp: 9:41, pin đầy
+          xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
-      - name: Build app và test (trong lúc simulator khởi động)
+      # Build và test tách hai bước: log và thời gian của từng bước hiện riêng trên GitHub,
+      # nhìn là biết hỏng ở lúc biên dịch hay lúc chạy test.
+      - name: Build app và test
         run: |
           set -o pipefail
           FORMATTER=cat
           if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
-          # build-for-testing: chỉ biên dịch, không cần simulator đã bật xong
           xcodebuild build-for-testing \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath DerivedData \
             2>&1 | $FORMATTER
-
-      - name: Chờ simulator sẵn sàng
-        run: |
-          UDID="${{ steps.sim.outputs.udid }}"
-          SECONDS=0
-          xcrun simctl bootstatus "$UDID" -b
-          echo "::notice::Simulator sẵn sàng sau ${SECONDS} giây chờ thêm (sau khi build xong)"
-          # Thanh trạng thái "đẹp" cho ảnh chụp: 9:41, pin đầy
-          xcrun simctl status_bar "$UDID" override --time "9:41" \
-            --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 
       - name: Bắt đầu quay video màn hình
         run: |
@@ -399,7 +394,7 @@ jobs:
           {
             echo "File cài lên iPhone thật: **CIApp-unsigned.ipa** (chưa ký, cài bằng Sideloadly)."
             echo
-            echo "Phiên bản trong app (Cài đặt → Giới thiệu): **${VERSION} (${BUILD})**."
+            echo "Phiên bản trong app (Cài đặt → Thông tin): **${VERSION} (${BUILD})**."
           } > notes.md
           # --generate-notes: GitHub tự liệt kê các PR đã merge kể từ bản Release trước.
           # Tên file .ipa luôn giống nhau, nên link .../releases/latest/download/CIApp-unsigned.ipa
