@@ -264,7 +264,10 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
     steps:
+      # Test hỏng từ lúc build thì không có ảnh nào: bỏ qua các bước sau thay vì báo lỗi lần nữa
       - name: Tải ảnh từ job test
+        id: download
+        continue-on-error: true
         uses: actions/download-artifact@v8
         with:
           name: screenshots
@@ -272,6 +275,7 @@ jobs:
 
       - name: Đẩy ảnh lên nhánh ci-screenshots
         id: push
+        if: ${{ steps.download.outcome == 'success' }}
         run: |
           # Nhánh ci-screenshots chỉ chứa ảnh, tách khỏi lịch sử của main để main luôn gọn
           git init -q store && cd store
@@ -302,7 +306,7 @@ jobs:
           echo "dest=$DEST" >> "$GITHUB_OUTPUT"
 
       - name: Comment ảnh vào PR
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' && steps.download.outcome == 'success' }}
         run: |
           BASE="https://raw.githubusercontent.com/${REPO}/ci-screenshots/${{ steps.push.outputs.dest }}"
           MARKER="<!-- ci-screenshots -->"

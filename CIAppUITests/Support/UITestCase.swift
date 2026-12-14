@@ -101,7 +101,10 @@ class UITestCase: XCTestCase {
     /// `waitForExistence` trả về ngay khi phần tử XUẤT HIỆN, lúc màn hình mới còn đang trượt vào.
     /// Chụp ảnh hay kiểm tra trợ năng ngay lúc đó sẽ thấy thanh điều hướng đang co giãn dở dang
     /// (audit báo "Text clipped" lúc có lúc không).
-    func waitForAnimations() {
+    ///
+    /// `nonisolated`: chỉ ngủ chờ, không đụng tới UI, nên gọi được từ mọi nơi (kể cả hàm audit
+    /// không chạy trên main actor).
+    nonisolated func waitForAnimations() {
         Thread.sleep(forTimeInterval: 0.8)
     }
 
