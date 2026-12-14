@@ -20,6 +20,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Widget và App Intents](docs/widget-va-app-intents.md) | Widget màn hình chính, App Group, Siri và Phím tắt |
 | [Quét mã QR](docs/quet-qr.md) | Điền địa chỉ máy chủ bằng camera (VisionKit) hoặc ảnh (Vision), tạo mã QR cho máy chủ |
 | [Mua trong app (StoreKit 2)](docs/storekit.md) | Mục "Ủng hộ tác giả": consumable, xác minh giao dịch, file `.storekit` |
+| [Live Activity](docs/live-activities.md) | Theo dõi build trên màn hình khoá và Dynamic Island (ActivityKit), push của ActivityKit |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |

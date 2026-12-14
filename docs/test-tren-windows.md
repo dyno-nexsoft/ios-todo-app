@@ -52,6 +52,8 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `WidgetSnapshotTests.swift`: vẽ widget thành ảnh 19, 20 bằng `ImageRenderer` (SwiftUI) | ❌ | ✅ |
 | `TipTests.swift`: logic mục Ủng hộ tác giả (xếp gói, thông báo sau khi mua) | ✅ | ✅ |
 | `TipStoreKitTests.swift`: tải gói và mua với cửa hàng giả (StoreKitTest) | ❌ | ✅ |
+| `LiveActivityTests.swift`: dữ liệu Live Activity, dismissal policy, watcher + máy chủ demo | ✅ | ✅ |
+| `LiveActivitySnapshotTests.swift`: vẽ Live Activity thành ảnh 23, 24 bằng `ImageRenderer` | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,

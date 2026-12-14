@@ -5,6 +5,8 @@ struct BuildView: View {
     @Environment(ServerStore.self) private var store
     @State private var model: BuildViewModel
     @Binding var selectedTab: AppTab
+    /// Công tắc "Live Activity khi build" trong Cài đặt (cùng khoá, cùng `UserDefaults.standard`).
+    @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
     private let api: any CIAPI
 
     init(api: any CIAPI, selectedTab: Binding<AppTab>) {
@@ -81,6 +83,12 @@ struct BuildView: View {
             }
             .navigationDestination(item: $model.createdJob) { job in
                 JobDetailView(api: api, job: job)
+            }
+            // Vừa tạo job: bắt đầu Live Activity cho nó (app đang trên màn hình, iOS cho phép).
+            // RootView cập nhật nó sau đó. `createdJob` về nil khi quay lại form thì bỏ qua.
+            .onChange(of: model.createdJob) { _, job in
+                guard let job, showsLiveActivity else { return }
+                LiveBuildActivities.start(for: job)
             }
             .task { await model.loadForm() }
         }

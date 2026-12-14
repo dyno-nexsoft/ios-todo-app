@@ -33,6 +33,7 @@ struct LocalizationTests {
         ("Mở job lỗi gần nhất", "Open Latest Failed Job"),   // App Intent
         ("Quét mã QR", "Scan QR code"),
         ("Ủng hộ tác giả", "Support the author"),
+        ("Live Activity khi build", "Live Activity during builds"),   // Bài 14
     ])
     func translatesToEnglish(key: String, expected: String) throws {
         let bundle = try englishBundle()

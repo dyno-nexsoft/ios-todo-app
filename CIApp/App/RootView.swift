@@ -2,8 +2,8 @@ import os
 import SwiftUI
 
 /// Khung chính: chưa chọn máy chủ thì hiện màn Kết nối, có rồi thì hiện 4 tab.
-/// Cũng là nơi nhận deep link (`onOpenURL`), chạy vòng theo dõi job để gửi thông báo, và khoá
-/// app bằng Face ID khi rời app (`scenePhase`).
+/// Cũng là nơi nhận deep link (`onOpenURL`), chạy vòng theo dõi job để gửi thông báo và cập nhật
+/// Live Activity, và khoá app bằng Face ID khi rời app (`scenePhase`).
 struct RootView: View {
     /// Lấy store từ Environment (đặt ở CIApp.swift bằng `.environment(store)`).
     @Environment(ServerStore.self) private var store
@@ -27,6 +27,9 @@ struct RootView: View {
     /// `UserDefaults(suiteName:)` riêng, Cài đặt bật công tắc mà View này không hề biết, nên vòng
     /// theo dõi job không bao giờ chạy (CI không thấy banner nào).
     @AppStorage(JobNotifier.enabledKey) private var notifiesWhenFinished = false
+
+    /// Công tắc "Live Activity khi build" trong Cài đặt (cùng khoá, cùng `UserDefaults.standard`).
+    @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
 
     var body: some View {
         Group {
@@ -78,11 +81,24 @@ struct RootView: View {
             await JobWatcher(api: store.api, notifier: JobNotifier()).run()
             notificationLog.notice("Ngừng theo dõi job")
         }
+        // Cập nhật Live Activity của các build đang chạy (BuildView bắt đầu chúng). Cũng chạy lại khi
+        // đổi máy chủ hay bật/tắt công tắc. Rời app thì ngừng: khi đó chỉ push từ máy chủ mới cập nhật được.
+        .task(id: liveActivityWatchID) {
+            guard showsLiveActivity, store.isConnected else { return }
+            liveActivityLog.notice("Bắt đầu cập nhật Live Activity")
+            await BuildActivityWatcher(api: store.api, activities: LiveBuildActivities()).run()
+            liveActivityLog.notice("Ngừng cập nhật Live Activity")
+        }
     }
 
     /// Đổi khi máy chủ hoặc công tắc thông báo đổi (xem `.task(id:)` ở trên).
     private var watchID: String {
         "\(store.connectionID)-\(notifiesWhenFinished && store.isConnected)"
+    }
+
+    /// Đổi khi máy chủ hoặc công tắc Live Activity đổi.
+    private var liveActivityWatchID: String {
+        "\(store.connectionID)-\(showsLiveActivity && store.isConnected)"
     }
 
     private var tabs: some View {

@@ -36,6 +36,7 @@ enum AccessibilityID {
 
     // Cài đặt
     static let notificationsToggle = "notificationsToggle"
+    static let liveActivityToggle = "liveActivityToggle"
     static let appLockToggle = "appLockToggle"
     /// Lời báo dưới công tắc khi xác thực để bật khoá không thành công.
     static let appLockFailed = "appLockFailed"

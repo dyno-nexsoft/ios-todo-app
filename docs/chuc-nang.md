@@ -10,7 +10,7 @@
 | | Huỷ, chạy lại, chạy ngay (bỏ qua hàng đợi) | `POST /jobs/{id}/cancel`, `retry`, `promote` | ✓ |
 | **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
 | **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
-| **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app) | | |
+| **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, bật Live Activity khi build, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app) | | |
 
 Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md).
 
@@ -22,8 +22,9 @@ Ngoài app:
 | --- | --- |
 | **Widget** trên màn hình chính (cỡ nhỏ, vừa) | Số job đang chạy, đang chờ, job lỗi gần nhất (`#107 · Lỗi`). Chạm vào thì mở job lỗi đó, không có thì mở tab Job |
 | **Siri, Phím tắt, Spotlight** | "Mở job lỗi gần nhất", "Xem số job đang chạy" |
+| **Live Activity** trên màn hình khoá và Dynamic Island | Build vừa bắt đầu (`#111 · Build ứng dụng`): trạng thái, dòng log cuối, thời gian chạy tự đếm. Chạm vào thì mở chi tiết job. Bật trong Cài đặt; chỉ cập nhật khi app đang mở |
 
-Xem [Widget và App Intents](widget-va-app-intents.md).
+Xem [Widget và App Intents](widget-va-app-intents.md) và [Live Activity](live-activities.md).
 
 Điền địa chỉ máy chủ bằng mã QR (camera hoặc ảnh), link `ciapp://connect?server=…`: xem [Quét mã QR](quet-qr.md).
 

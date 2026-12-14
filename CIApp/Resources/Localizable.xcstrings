@@ -71,6 +71,16 @@
         }
       }
     },
+    "Build CI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI build"
+          }
+        }
+      }
+    },
     "Build mới": {
       "localizations": {
         "en": {
@@ -141,6 +151,16 @@
         }
       }
     },
+    "Bắt đầu build thì màn hình khoá và Dynamic Island hiện trạng thái và thời gian chạy của job. App chỉ cập nhật được khi đang mở.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you start a build, the Lock Screen and Dynamic Island show the job's status and running time. The app can only update them while it's open."
+          }
+        }
+      }
+    },
     "CI đang khoá": {
       "localizations": {
         "en": {
@@ -197,6 +217,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "No data yet. Open the CI app to load the job list."
+          }
+        }
+      }
+    },
+    "Chưa cập nhật. Mở app CI để xem trạng thái mới.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not updated. Open the CI app to see the latest status."
           }
         }
       }
@@ -837,6 +867,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "The ciapp:// link in the QR code doesn't contain a server address."
+          }
+        }
+      }
+    },
+    "Live Activity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities"
+          }
+        }
+      }
+    },
+    "Live Activity của app đang bị tắt trong Cài đặt của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities for this app are turned off in iPhone Settings."
+          }
+        }
+      }
+    },
+    "Live Activity khi build": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activity during builds"
           }
         }
       }
