@@ -52,7 +52,13 @@ swift test --package-path Packages/CIKit --filter BuildFormTests
 Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing); build
 sạch sau đó khoảng 30–40 giây; khi chỉ sửa vài file, cả build lẫn test xong trong khoảng 5–20 giây.
 Mỗi target test in một dòng kết quả, ví dụ `Test run with 261 tests in 56 suites passed`; cộng lại cả
-5 target là 303 test.
+6 target Swift Testing là 352 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+riêng dòng `Executed 4 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
+chỉ cần kiểm tra nhanh:
+
+```powershell
+swift test --package-path Packages/CIKit --skip CIPerformanceTests
+```
 
 ## Test nào chạy ở đâu
 
@@ -90,6 +96,9 @@ Mỗi target test in một dòng kết quả, ví dụ `Test run with 261 tests 
 | `PrivacyManifestTests/PrivacyManifestTests.swift`: Privacy Manifest của app và widget (Bài 25): reason code và loại dữ liệu nằm trong danh sách của Apple, quét code của app và package để không sót required reason API, `ITSAppUsesNonExemptEncryption` trong Info.plist. Đọc file trong repo nên chạy được trên Windows | ✅ | ✅ |
 | `CIAppTests/PrivacyManifestBundleTests.swift`: Privacy Manifest nằm đúng trong CIApp.app và CIAppWidget.appex đã build, Info.plist đã build có khoá mã hoá | ❌ | ✅ |
 | `CIAppTests/QRImageReaderTests.swift`: đọc mã QR từ ảnh (Vision) | ❌ | ✅ |
+| `CISnapshotTests/`: bộ so ảnh của snapshot test (Bài 22): đọc/ghi PNG (file do zlib thật tạo), giải nén DEFLATE, CRC-32, Adler-32, đếm pixel khác và ngưỡng, quy trình ảnh mẫu (ghi lần đầu, ghi lại, báo đỏ) trong thư mục tạm | ✅ | ✅ |
+| `CIPerformanceTests/HotPathPerformanceTests.swift`: thời gian lọc 10 000 job, thống kê 5 000 job, đọc JSON 5 000 job, cắt log 50 000 dòng; ngưỡng thô (XCTest). Trên Apple thêm `measure(metrics:)` | ✅ | ✅ |
+| `CIAppTests/ComponentSnapshotTests.swift`: vẽ dòng job, icon trạng thái, widget, Live Activity, mục Thống kê (sáng + tối) bằng `ImageRenderer` và so với ảnh mẫu trong `CIAppTests/__Snapshots__/` | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Đường dẫn `CISharedTests/…`, `CIFeaturesTests/…` nằm trong `Packages/CIKit/Tests/`. Trên CI macOS, scheme
@@ -101,8 +110,8 @@ CoreTransferable, BackgroundTasks, Core Spotlight, Firebase, Foundation Models, 
 
 ## Package.swift hoạt động thế nào
 
-- `Packages/CIKit/Package.swift` khai báo 5 module (`CIShared`, `CIModels`, `CINetworking`, `CIFeatures`,
-  `CIWidgetUI`) và 5 target test. Mỗi module lấy mọi file trong `Sources/<tên module>/`, không cần liệt kê
+- `Packages/CIKit/Package.swift` khai báo 5 module của app (`CIShared`, `CIModels`, `CINetworking`, `CIFeatures`,
+  `CIWidgetUI`), module `CISnapshot` chỉ test dùng (Bài 22), và 7 target test. Mỗi module lấy mọi file trong `Sources/<tên module>/`, không cần liệt kê
   từng file. App, widget và UI test trong Xcode dùng chính các module này (`project.yml`, mục `packages:`).
 - Vài thứ Windows/Linux không có được thay ngay trong module, bằng `#if canImport(...)`:
   `TrustDelegate` rút gọn khi không có Security/CryptoKit (không kiểm tra chứng chỉ HTTPS),

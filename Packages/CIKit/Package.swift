@@ -8,6 +8,8 @@
 //                    ↑
 //                CIWidgetUI (SwiftUI, chỉ nền tảng Apple)
 //
+//     CISnapshot (Bài 22): bộ so ảnh cho snapshot test, đứng riêng, chỉ test dùng (app không liên kết)
+//
 // Hai cách dùng package này:
 // - Xcode: project.yml khai báo `packages: CIKit: path: Packages/CIKit`; app, widget extension và
 //   UI test phụ thuộc vào từng product (module) ở dưới.
@@ -31,6 +33,8 @@ let package = Package(
         .library(name: "CIFeatures", targets: ["CIFeatures"]),
         // Giao diện widget và Live Activity, dùng chung cho widget extension và app.
         .library(name: "CIWidgetUI", targets: ["CIWidgetUI"]),
+        // Đọc/ghi PNG và so ảnh với ảnh mẫu (Bài 22). Chỉ CIAppTests dùng, không có trong app.
+        .library(name: "CISnapshot", targets: ["CISnapshot"]),
     ],
     targets: [
         // Mỗi target lấy code trong Sources/<tên target>/, test trong Tests/<tên target>/ (mặc định của SwiftPM).
@@ -39,6 +43,8 @@ let package = Package(
         .target(name: "CINetworking", dependencies: ["CIModels", "CIShared"]),
         .target(name: "CIFeatures", dependencies: ["CINetworking", "CIModels", "CIShared"]),
         .target(name: "CIWidgetUI", dependencies: ["CIModels", "CIShared"]),
+        // Chỉ Foundation, không phụ thuộc module nào: dùng được cho mọi view, test được trên Windows/Linux.
+        .target(name: "CISnapshot"),
 
         // Mỗi module một target test: `swift test --filter CIModelsTests` chỉ build CIShared và CIModels.
         // Liệt kê đủ mọi module mà test `@testable import`, kể cả module đã có gián tiếp.
@@ -49,4 +55,9 @@ let package = Package(
         // Privacy Manifest của app và widget (Bài 25): đọc file trong repo và quét code của CẢ app lẫn
         // các module ở trên (code của module được build vào app), nên không phụ thuộc module nào.
         .testTarget(name: "PrivacyManifestTests"),
+        // Bộ so ảnh của snapshot test (Bài 22): ảnh nhỏ tự tạo, PNG và dữ liệu nén thật do zlib tạo ra.
+        .testTarget(name: "CISnapshotTests", dependencies: ["CISnapshot"]),
+        // Performance test (Bài 22): đo các đường nóng (lọc job, thống kê, đọc JSON, cắt log). Target
+        // riêng để chạy hoặc bỏ qua cả nhóm: `swift test --filter CIPerformanceTests` / `--skip CIPerformanceTests`.
+        .testTarget(name: "CIPerformanceTests", dependencies: ["CIFeatures", "CINetworking", "CIModels", "CIShared"]),
     ])

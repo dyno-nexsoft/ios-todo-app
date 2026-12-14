@@ -35,6 +35,10 @@ qua nhau.
 | `CIFeatures` | ViewModel (`@MainActor @Observable`) và logic thuần của từng tính năng: `JobsViewModel`, `AppRouter`, `AppLock`, `JobWatcher`, `OfflineCache`, `Telemetry`, `LogSummaryViewModel`… | app |
 | `CIWidgetUI` | View SwiftUI của widget (`JobSummaryWidgetView`) và Live Activity (`BuildActivityLockScreenView`, `BuildActivityIslandRegion`) | widget, app (ảnh chụp trong unit test) |
 
+Bài 22 thêm module thứ sáu, `CISnapshot` (đọc/ghi PNG, so ảnh với ảnh mẫu), đứng riêng, không phụ thuộc
+module nào. App không dùng nó, chỉ `CIAppTests` (snapshot test) dùng. Xem
+[Snapshot test và performance test](snapshot-va-hieu-nang.md).
+
 Phần **ở lại** target app (`CIApp/`): mọi View SwiftUI của app, và code gọi framework chỉ có trên nền tảng
 Apple mà unit test trên Windows không cần: `KeychainStore` (Security), `SwiftDataOfflineStore` (SwiftData),
 `TipStore` (StoreKit), `FirebaseTelemetry` (Firebase), `FoundationModelsLogSummarizer` (Foundation Models),
@@ -122,7 +126,8 @@ CIAppWidget:
 - **CIAppTests** (unit test chạy bên trong app, cần Simulator) **không** khai báo module nào. Bundle test được
   nạp vào tiến trình của app và lấy code module từ chính app (bundle loader). Nếu liên kết thêm module vào
   bundle test, mỗi kiểu sẽ có hai bản trong cùng một tiến trình. `import CIFeatures` trong test vẫn được, vì
-  Xcode build module trước app và đặt chúng chung thư mục build.
+  Xcode build module trước app và đặt chúng chung thư mục build. Ngoại lệ duy nhất là `CISnapshot` (Bài 22):
+  app không liên kết module này, nên bundle test có bản duy nhất.
 - **Scheme `CIApp`** chạy thêm test của từng module: `- package: CIKit/CIFeaturesTests`… Cùng các test
   `swift test` chạy trên Windows, ở đây chạy thêm trên iPhone Simulator.
 
@@ -137,6 +142,8 @@ Mỗi module có một target test trong `Packages/CIKit/Tests/`:
 | `CINetworkingTests` | Địa chỉ máy chủ, decode JSON, dấu vân tay, `HTTPCIClient` qua `URLProtocol` giả |
 | `CIFeaturesTests` | ViewModel với máy chủ demo, điều hướng, widget, Live Activity, offline, Firebase (bản giả), AI (bản giả)… |
 | `PrivacyManifestTests` | Privacy Manifest của app và widget (đọc file trong repo) |
+| `CISnapshotTests` | Bộ so ảnh của snapshot test: PNG, giải nén DEFLATE, ngưỡng sai lệch, quy trình ảnh mẫu (Bài 22) |
+| `CIPerformanceTests` | Thời gian các đường nóng: lọc job, thống kê, đọc JSON, cắt log (XCTest, Bài 22) |
 
 ```powershell
 swift test --package-path Packages/CIKit

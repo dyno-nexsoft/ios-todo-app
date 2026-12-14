@@ -153,7 +153,12 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - CIAppTests
+      # Ảnh mẫu của snapshot test (Bài 22) không đưa vào bundle test: test đọc thẳng file trong repo
+      # (đường dẫn #filePath, xem CIAppTests/ViewSnapshot.swift), và ghi ảnh mẫu mới vào đó.
+      - path: CIAppTests
+        excludes:
+          - "__Snapshots__"
+          - "__Snapshots__/**"
       # Hai file dùng chung với test của package CIKit (Bài 21): bộ test chung cho mọi OfflineStore
       # (OfflineSwiftDataTests chạy nó với SwiftData) và cách đọc Privacy Manifest (PrivacyManifestBundleTests).
       - Packages/CIKit/Tests/CIFeaturesTests/OfflineStoreContract.swift
@@ -161,12 +166,16 @@ targets:
       # Cửa hàng giả của StoreKit, chép vào bundle test để TipStoreKitTests mở bằng SKTestSession
       - path: Config/Products.storekit
         buildPhase: resources
-    # Chỉ phụ thuộc app, KHÔNG thêm module CIKit ở đây: bundle test chạy bên trong app và lấy code của
-    # module từ chính file chạy của app (bundle loader). Liên kết thêm một bản module vào bundle test thì
-    # mỗi kiểu có hai bản trong cùng tiến trình. `import CIFeatures`… vẫn được, vì Xcode build module
-    # trước app và đặt chúng chung thư mục build.
+    # Chỉ phụ thuộc app, KHÔNG thêm module CIKit mà app đã có ở đây: bundle test chạy bên trong app và lấy
+    # code của module từ chính file chạy của app (bundle loader). Liên kết thêm một bản module vào bundle
+    # test thì mỗi kiểu có hai bản trong cùng tiến trình. `import CIFeatures`… vẫn được, vì Xcode build
+    # module trước app và đặt chúng chung thư mục build.
     dependencies:
       - target: CIApp
+      # Ngoại lệ: CISnapshot (bộ so ảnh của snapshot test, Bài 22). App không liên kết module này, nên
+      # chỉ có đúng một bản, nằm trong bundle test.
+      - package: CIKit
+        product: CISnapshot
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
@@ -215,3 +224,6 @@ schemes:
         - package: CIKit/CINetworkingTests
         - package: CIKit/CIFeaturesTests
         - package: CIKit/PrivacyManifestTests
+        # Bài 22: bộ so ảnh của snapshot test, và performance test (Xcode hiện kết quả `measure`)
+        - package: CIKit/CISnapshotTests
+        - package: CIKit/CIPerformanceTests

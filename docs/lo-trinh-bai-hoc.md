@@ -2,7 +2,7 @@
 
 [← README](../README.md)
 
-Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iPhone cài bằng Apple ID miễn phí · 🟡 chỉ chạy trên Simulator (iPhone thật cần tài khoản Apple Developer trả phí) · 🔑 cần tạo tài khoản dịch vụ ngoài.
+Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iPhone cài bằng Apple ID miễn phí · 🟡 chỉ chạy trên Simulator (iPhone thật cần tài khoản Apple Developer trả phí) · 🔑 cần tạo tài khoản dịch vụ ngoài.
 
 ## Đã xong, đang chờ CI (PR #11)
 
@@ -21,6 +21,7 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 19 | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
 | 20 | Vận hành app với Firebase: Crashlytics, Analytics, Remote Config (🔑 dự án Firebase `ciapp-bai-hoc`) |
 | 21 | Chia module: package nội bộ `CIKit` (`CIShared`, `CIModels`, `CINetworking`, `CIFeatures`, `CIWidgetUI`), `public`/`package`/`internal`, test theo module (`swift test --package-path Packages/CIKit`) |
+| 22 | Snapshot test so với ảnh mẫu (`ImageRenderer`, bộ so ảnh và đọc PNG tự viết trong module `CISnapshot`, ngưỡng sai lệch, ảnh mẫu tạo trên CI) và performance test (`measure(metrics:)`, ngưỡng thô, không đặt baseline trên CI) |
 | 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
 | 24 | Tóm tắt log lỗi bằng AI trên máy (Foundation Models, `@Generable`); CI dùng bản giả vì Simulator trên máy ảo không có Apple Intelligence |
 | 25 | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
@@ -34,9 +35,9 @@ Chưa có bài nào.
 
 Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài chạy song song. Bài 20 cần làm thêm vài việc trên Firebase Console (bật Crashlytics, tạo tham số Remote Config): xem [Firebase](firebase.md).
 
-| Bài | Nội dung | Công nghệ | | Ghi chú |
-| --- | --- | --- | --- | --- |
-| 22 | Kiểm tra giao diện và hiệu năng | Snapshot test so với ảnh mẫu, performance test (`measure`) thay cho Instruments | ✅ | Làm khi giao diện đã ổn định |
+Đã làm hết các bài không cần Mac hay tài khoản trả phí. Bài 22 còn một việc sau khi CI chạy lần đầu: tải ảnh
+mẫu snapshot từ artifact rồi commit (xem [Snapshot test và performance test](snapshot-va-hieu-nang.md#quy-trình-ảnh-mẫu)).
+Tiếp theo là các bài M ở dưới, khi có Mac.
 
 ## Không làm, hoặc chỉ giải thích
 
@@ -64,7 +65,7 @@ Những bài này cần Mac (Xcode, Instruments) hoặc tài khoản Apple Devel
 | Bài | Nội dung | Công nghệ | Cần |
 | --- | --- | --- | --- |
 | M1 | Dùng Xcode thành thạo | Debugger, breakpoint, Xcode Previews, View Hierarchy, Memory Graph | Mac |
-| M2 | Đo và tối ưu hiệu năng | Instruments: Time Profiler, Allocations, Leaks, SwiftUI, Hangs | Mac |
+| M2 | Đo và tối ưu hiệu năng | Instruments: Time Profiler, Allocations, Leaks, SwiftUI, Hangs; tìm nguyên nhân các số đo của performance test Bài 22 (ví dụ đọc JSON chậm vì `CIDate`) | Mac |
 | M3 | Push thật | APNs (khoá `.p8`), Firebase Cloud Messaging, push cập nhật Live Activity và widget khi app đóng | Tài khoản trả phí |
 | M4 | Universal Links | File `apple-app-site-association`, Associated Domains, mở `https://…` thẳng vào app | Tài khoản trả phí + tên miền |
 | M5 | Đăng nhập | Sign in with Apple, Passkeys | Tài khoản trả phí |
