@@ -1,7 +1,21 @@
 import Foundation
-import os
 import Testing
 @testable import CIApp
+
+/// Giá trị dùng chung giữa nhiều thread, có khoá bảo vệ.
+///
+/// Dùng `NSLock` thay vì `OSAllocatedUnfairLock` (module `os`, chỉ có trên nền tảng Apple)
+/// để test này chạy được cả trên Windows/Linux bằng `swift test` (xem docs/test-tren-windows.md).
+final class Locked<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+
+    init(_ value: Value) { self.value = value }
+
+    func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result {
+        try lock.withLock { try body(&value) }
+    }
+}
 
 /// "Máy chủ giả" ở tầng URLSession: chặn mọi request và trả câu trả lời dựng sẵn.
 ///
@@ -13,7 +27,7 @@ import Testing
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     typealias Handler = @Sendable (URLRequest) throws -> (Int, [String: String], Data)
 
-    private static let handlers = OSAllocatedUnfairLock<[String: Handler]>(initialState: [:])
+    private static let handlers = Locked<[String: Handler]>([:])
 
     static func register(host: String, handler: @escaping Handler) {
         handlers.withLock { $0[host] = handler }
@@ -46,7 +60,7 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 
 /// Ghi lại các request đã gửi, an toàn khi nhiều thread cùng ghi.
 final class RequestLog: Sendable {
-    private let storage = OSAllocatedUnfairLock<[URLRequest]>(initialState: [])
+    private let storage = Locked<[URLRequest]>([])
     func append(_ request: URLRequest) { storage.withLock { $0.append(request) } }
     var all: [URLRequest] { storage.withLock { $0 } }
 }

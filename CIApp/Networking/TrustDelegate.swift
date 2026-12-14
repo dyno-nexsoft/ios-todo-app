@@ -68,7 +68,6 @@ final class TrustDelegate: NSObject, URLSessionDelegate, Sendable {
         return formatFingerprint(SHA256.hash(data: der))
     }
 
-    static func formatFingerprint<D: Sequence>(_ digest: D) -> String where D.Element == UInt8 {
-        digest.map { String(format: "%02X", $0) }.joined(separator: ":")
-    }
+    // `formatFingerprint` nằm ở TrustDelegate+Fingerprint.swift (không cần Security/CryptoKit,
+    // test được trên Windows/Linux).
 }

@@ -52,17 +52,8 @@ enum JobState: Codable, Hashable, Sendable {
         }
     }
 
-    /// Tên hiển thị, dịch được.
-    var title: LocalizedStringResource {
-        switch self {
-        case .running: "Đang chạy"
-        case .queued: "Đang chờ"
-        case .succeeded: "Thành công"
-        case .failed: "Lỗi"
-        case .cancelled: "Đã huỷ"
-        case .unknown: "Không rõ"
-        }
-    }
+    // Tên hiển thị (`title`) nằm ở JobState+Title.swift: `LocalizedStringResource` chỉ có
+    // trên nền tảng Apple, tách ra để file này biên dịch được cả trên Windows/Linux (Package.swift).
 }
 
 /// Một job trên máy chủ CI (build, dọn dẹp, gen docs…).
