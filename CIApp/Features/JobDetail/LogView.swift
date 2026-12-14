@@ -115,6 +115,7 @@ struct LogView: View {
             }
         }
         .navigationTitle("Log")
+        .hidesTabBarDuringAudit()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {

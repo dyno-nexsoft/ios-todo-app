@@ -361,6 +361,16 @@
         }
       }
     },
+    "Hàng đợi (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queue (%lld)"
+          }
+        }
+      }
+    },
     "Hàng đợi trống": {
       "localizations": {
         "en": {
@@ -1107,6 +1117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Running"
+          }
+        }
+      }
+    },
+    "Đang chạy (%lld)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running (%lld)"
           }
         }
       }

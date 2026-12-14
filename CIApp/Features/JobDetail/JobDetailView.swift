@@ -70,6 +70,7 @@ struct JobDetailView: View {
             }
         }
         .navigationTitle(job.titleText)
+        .hidesTabBarDuringAudit()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { actionsMenu }
         .refreshable { await model.reload() }

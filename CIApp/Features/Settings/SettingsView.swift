@@ -60,6 +60,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Cài đặt")
+            .hidesTabBarDuringAudit()
             .confirmationDialog("Ngắt kết nối máy chủ?", isPresented: $confirmingDisconnect,
                                 titleVisibility: .visible) {
                 Button("Ngắt kết nối", role: .destructive) { store.disconnect() }

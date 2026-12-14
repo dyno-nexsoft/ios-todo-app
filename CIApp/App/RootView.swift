@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Các tab của app. `Hashable` để dùng làm `tag` và `selection` của TabView.
-enum AppTab: Hashable {
+/// `String`: UI test chọn tab mở sẵn bằng tên, ví dụ "-tab build".
+enum AppTab: String, Hashable {
     case jobs
     case build
     case status
@@ -17,7 +18,7 @@ struct RootView: View {
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
 
     /// Tab đang chọn. Giữ ở đây (ngoài `.id`) nên đổi API key xong vẫn ở lại tab Cài đặt.
-    @State private var selectedTab: AppTab = .jobs
+    @State private var selectedTab: AppTab = AppEnvironment.initialTab
 
     var body: some View {
         Group {

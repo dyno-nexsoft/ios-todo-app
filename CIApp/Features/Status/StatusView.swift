@@ -44,8 +44,6 @@ final class StatusViewModel {
 /// Tab "Máy chủ".
 struct StatusView: View {
     @State private var model: StatusViewModel
-    /// Cỡ chữ người dùng chọn. Cỡ "trợ năng" (rất lớn) thì xếp thẻ theo chiều dọc.
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let api: any CIAPI
 
     init(api: any CIAPI) {
@@ -63,25 +61,12 @@ struct StatusView: View {
                 }
 
                 if let status = model.status {
-                    // Hai thẻ số liệu (StatCard từ Design System, Bài 6)
-                    Section {
-                        // AnyLayout: đổi HStack ↔ VStack mà không dựng lại các View con.
-                        // Hai thẻ nằm ngang với chữ rất lớn thì bị cắt chữ ("Text clipped").
-                        let layout = dynamicTypeSize.isAccessibilitySize
-                            ? AnyLayout(VStackLayout(spacing: Spacing.sm))
-                            : AnyLayout(HStackLayout(spacing: Spacing.sm))
-                        layout {
-                            StatCard(title: "Đang chạy", value: status.running.count,
-                                     systemImage: JobState.running.systemImage)
-                            StatCard(title: "Đang chờ", value: status.queued.count,
-                                     systemImage: JobState.queued.systemImage, tint: .secondaryText)
-                        }
-                    }
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-
-                    jobSection("Đang chạy", jobs: status.running, empty: "Không có job nào đang chạy")
-                    jobSection("Hàng đợi", jobs: status.queued, empty: "Hàng đợi trống", canPromote: true)
+                    // Số job nằm ngay trong tiêu đề mục. (Hai thẻ StatCard nằm trong List không
+                    // co giãn chữ được, audit báo "Dynamic Type partially unsupported".)
+                    jobSection("Đang chạy (\(status.running.count))", jobs: status.running,
+                               empty: "Không có job nào đang chạy")
+                    jobSection("Hàng đợi (\(status.queued.count))", jobs: status.queued,
+                               empty: "Hàng đợi trống", canPromote: true)
                 }
 
                 if let health = model.health {
@@ -103,6 +88,7 @@ struct StatusView: View {
                 }
             }
             .navigationTitle("Máy chủ")
+            .hidesTabBarDuringAudit()
             .navigationDestination(for: Job.self) { job in
                 JobDetailView(api: api, job: job)
             }

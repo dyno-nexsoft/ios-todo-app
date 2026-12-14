@@ -61,6 +61,7 @@ struct BuildView: View {
                 }
             }
             .navigationTitle("Build mới")
+            .hidesTabBarDuringAudit()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Đặt lại") { model.reset() }

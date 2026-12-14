@@ -22,9 +22,13 @@ final class AccessibilityAuditTests: UITestCase {
         try audit(app, screen: "Kết nối")
     }
 
+    /// Danh sách job → chi tiết → log.
+    ///
+    /// "-hide-tab-bar": ẩn thanh tab Liquid Glass. Đó là control của hệ thống, và các lỗi tương
+    /// phản của nó (chữ nhỏ trên nền kính trong suốt) không chỉ ra phần tử nào nên không lọc được.
     @MainActor
-    func testAuditAllScreens() throws {
-        let app = launchDemo()
+    func testAuditJobScreens() throws {
+        let app = launchDemo(["-hide-tab-bar"])
         try audit(app, screen: "Danh sách job")
 
         openJob("j-demo-107", in: app)
@@ -33,18 +37,26 @@ final class AccessibilityAuditTests: UITestCase {
         element("openLogButton", in: app).tap()
         XCTAssertTrue(element(containing: "undefined_identifier", in: app).waitForExistence(timeout: 10))
         try audit(app, screen: "Log")
+    }
 
-        openTab("Build", in: app)
-        XCTAssertTrue(element("field-app", in: app).waitForExistence(timeout: 10))
-        try audit(app, screen: "Build")
-
-        openTab("Máy chủ", in: app)
-        XCTAssertTrue(app.staticTexts["Dịch vụ"].waitForExistence(timeout: 10))
-        try audit(app, screen: "Máy chủ")
-
-        openTab("Cài đặt", in: app)
-        XCTAssertTrue(element("disconnectButton", in: app).waitForExistence(timeout: 5))
-        try audit(app, screen: "Cài đặt")
+    /// Các tab còn lại. Thanh tab bị ẩn nên mở thẳng từng tab bằng tham số "-tab".
+    @MainActor
+    func testAuditOtherTabs() throws {
+        let screens: [(tab: String, name: String, ready: String)] = [
+            ("build", "Build", "field-app"),
+            ("status", "Máy chủ", "Dịch vụ"),
+            ("settings", "Cài đặt", "disconnectButton"),
+        ]
+        for screen in screens {
+            let app = launchApp(["-demo", "-hide-tab-bar", "-tab", screen.tab])
+            // Chờ phần tử có identifier HOẶC nhãn bằng `ready` (nút có identifier, chữ thì theo nhãn)
+            let ready = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier == %@ OR label == %@", screen.ready, screen.ready))
+                .firstMatch
+            XCTAssertTrue(ready.waitForExistence(timeout: 10), "Màn \(screen.name) chưa hiện ra")
+            try audit(app, screen: screen.name)
+            app.terminate()
+        }
     }
 
     /// Chạy audit. Closure trả về `true` nghĩa là "bỏ qua lỗi này".

@@ -36,6 +36,7 @@ struct JobsView: View {
                 }
             }
             .navigationTitle("Job")
+            .hidesTabBarDuringAudit()
             .navigationDestination(for: Job.self) { job in
                 JobDetailView(api: api, job: job)
             }
