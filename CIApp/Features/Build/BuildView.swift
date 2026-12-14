@@ -40,8 +40,6 @@ struct BuildView: View {
                         }
                     } header: {
                         SectionHeader("Mã nguồn")
-                    } footer: {
-                        SectionHeader("Tên nhánh hoặc mã commit.", isFooter: true)
                     }
                 }
 
@@ -99,7 +97,7 @@ struct BuildView: View {
                 }
             } icon: {
                 Image(systemName: "key.fill")
-                    .foregroundStyle(Color.warning)
+                    .foregroundStyle(Color.warningText)
             }
             Button("Mở Cài đặt") { selectedTab = .settings }
         }

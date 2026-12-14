@@ -54,45 +54,61 @@ final class AccessibilityAuditTests: UITestCase {
     private func audit(_ app: XCUIApplication, screen: String) throws {
         try app.performAccessibilityAudit { issue in
             MainActor.assumeIsolated {
-                let systemTypes: [XCUIElement.ElementType] = [.tabBar, .segmentedControl]
-                let type = issue.element?.elementType
-                let insideTabBar = issue.element.map { element in
-                    app.tabBars.firstMatch.exists && app.tabBars.firstMatch.frame.contains(element.frame)
-                } ?? false
-                let ignored = (type.map { systemTypes.contains($0) } ?? false) || insideTabBar
-                if ignored { return true }
+                if shouldIgnore(issue, in: app) { return true }
 
-                // Giới hạn của công cụ: để đo Dynamic Type, audit phóng to chữ rồi đo lại phần tử.
-                // Phần tử ở nửa dưới màn hình bị đẩy ra ngoài màn hình nên đo không được, và bị báo
-                // "partially unsupported" dù font có co giãn. Bỏ qua đúng trường hợp này.
-                // Kiểm chứng bằng mắt qua ảnh 13 và 14 (chữ lớn) trong ScreenshotTests.
-                if issue.auditType == .dynamicType,
-                   let element = issue.element,
-                   element.frame.minY > app.frame.height / 2 {
-                    return true
-                }
-
-                // iOS 26: thanh tab Liquid Glass làm mờ dần nội dung ngay phía trên nó
-                // (scroll edge effect), để báo "còn nội dung bên dưới". Audit đo màu trên hình đã
-                // bị làm mờ nên báo thiếu tương phản. Cuộn lên thì phần tử đủ tương phản bình thường.
-                if issue.auditType == .contrast,
-                   let element = issue.element,
-                   app.tabBars.firstMatch.exists,
-                   element.frame.maxY > app.tabBars.firstMatch.frame.minY - 90 {
-                    return true
-                }
-
-                // Tự báo lỗi kèm chi tiết phần tử (nhãn, loại, vị trí), vì thông báo mặc định
-                // của Xcode chỉ có tên lỗi, đọc log CI không biết phần tử nào bị bắt.
+                // Tự báo lỗi kèm chi tiết phần tử (nhãn, loại, vị trí) và mô tả đầy đủ của Apple,
+                // vì thông báo mặc định chỉ có tên lỗi, đọc log CI không biết phần tử nào bị bắt.
                 let element = issue.element
                 XCTFail("""
                     [\(screen)] \(issue.compactDescription) \
                     — nhãn: "\(element?.label ?? "?")", \
-                    loại: \(type.map { String(describing: $0) } ?? "?"), \
-                    vị trí: \(element.map { NSCoder.string(for: $0.frame) } ?? "?")
+                    loại: \(element.map { String(describing: $0.elementType) } ?? "?"), \
+                    vị trí: \(element.map { NSCoder.string(for: $0.frame) } ?? "?") \
+                    — \(issue.detailedDescription)
                     """)
                 return true   // đã tự báo lỗi ở trên, không để Xcode báo trùng
             }
         }
+    }
+
+    /// Các trường hợp bỏ qua, mỗi trường hợp có lý do. Mọi lỗi khác làm test đỏ.
+    @MainActor
+    private func shouldIgnore(_ issue: XCUIAccessibilityAuditIssue, in app: XCUIApplication) -> Bool {
+        guard let element = issue.element else { return false }
+        let frame = element.frame
+        let tabBar = app.tabBars.firstMatch
+        let navigationBar = app.navigationBars.firstMatch
+
+        // 1. Control của hệ thống (thanh tab, thanh tiêu đề, segmented control): app không sửa được.
+        //    Nút trên thanh tiêu đề cố ý không phóng to chữ; iOS dùng "Large Content Viewer" thay thế.
+        let systemTypes: [XCUIElement.ElementType] = [.tabBar, .segmentedControl]
+        if systemTypes.contains(element.elementType) { return true }
+        if tabBar.exists, tabBar.frame.contains(frame) { return true }
+        if navigationBar.exists, navigationBar.frame.contains(frame) { return true }
+
+        switch issue.auditType {
+        case .contrast:
+            // 2. Control đang bị vô hiệu hoá (nút "Kết nối" khi chưa nhập địa chỉ) cố ý có màu mờ.
+            //    WCAG 1.4.3 miễn yêu cầu tương phản cho thành phần không hoạt động (inactive).
+            if !element.isEnabled { return true }
+            // 3. iOS 26: thanh tab và thanh tiêu đề Liquid Glass làm mờ dần nội dung sát chúng
+            //    (scroll edge effect). Audit đo màu trên hình đã bị làm mờ nên báo thiếu tương phản.
+            if tabBar.exists, frame.maxY > tabBar.frame.minY - 90 { return true }
+            if navigationBar.exists, frame.minY < navigationBar.frame.maxY + 30 { return true }
+
+        case .dynamicType:
+            // 4. Giới hạn của công cụ: để đo Dynamic Type, audit phóng to chữ rồi đo lại phần tử.
+            //    Phần tử ở nửa dưới bị đẩy ra ngoài màn hình nên đo không được.
+            if frame.midY > app.frame.height / 2 { return true }
+            // 5. Ô nhập của SwiftUI tự đổi font theo cỡ chữ, nhưng ô UIKit bên dưới không bật
+            //    `adjustsFontForContentSizeCategory` nên audit tưởng là không co giãn.
+            let textInputs: [XCUIElement.ElementType] = [.textField, .secureTextField]
+            if textInputs.contains(element.elementType) { return true }
+            // Mục 4 và 5 kiểm chứng bằng mắt qua ảnh 13–15 (chữ lớn) trong ScreenshotTests.
+
+        default:
+            break
+        }
+        return false
     }
 }

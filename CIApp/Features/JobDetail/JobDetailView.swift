@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Màn chi tiết một job: trạng thái, lỗi, thông tin, tham số, lệnh, nút xem log và các thao tác.
 struct JobDetailView: View {
@@ -24,7 +25,7 @@ struct JobDetailView: View {
             if let failure = job.failure {
                 Section {
                     Text(verbatim: failure)
-                        .textSelection(.enabled)   // nhấn giữ để chọn và sao chép
+                        .copyMenu(failure)   // nhấn giữ để sao chép
                 } header: {
                     SectionHeader("Nguyên nhân lỗi")
                 }
@@ -62,13 +63,13 @@ struct JobDetailView: View {
                 Section {
                     Text(verbatim: command)
                         .font(.footnote.monospaced())
-                        .textSelection(.enabled)
+                        .copyMenu(command)
                 } header: {
                     SectionHeader("Lệnh")
                 }
             }
         }
-        .navigationTitle(Text(verbatim: job.title))
+        .navigationTitle(job.titleText)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { actionsMenu }
         .refreshable { await model.reload() }
@@ -97,13 +98,13 @@ struct JobDetailView: View {
             HStack(spacing: Spacing.md) {
                 Image(systemName: job.state.systemImage)
                     .font(.system(size: 44))
-                    .foregroundStyle(job.state.tint)
+                    .foregroundStyle(job.state.color)
                     .accessibilityHidden(true)   // trạng thái đã có ở dòng chữ bên cạnh
 
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(job.state.title)
                         .font(.title2.bold())
-                        .foregroundStyle(job.state.textColor)
+                        .foregroundStyle(job.state.color)
                         .accessibilityIdentifier("jobState")
                     if let runNumber = job.runNumber {
                         Text("Lần chạy #\(runNumber)")
@@ -122,11 +123,14 @@ struct JobDetailView: View {
 
     private var infoSection: some View {
         Section {
+            if let action = job.actionName {
+                row("Loại job", value: action, isIdentifier: true)
+            }
             if let createdBy = job.createdBy {
-                row("Người tạo", value: createdBy)
+                row("Người tạo", value: createdBy, isIdentifier: true)
             }
             if let machine = job.machine {
-                row("Máy chạy", value: machine)
+                row("Máy chạy", value: machine, isIdentifier: true)
             }
             if let createdAt = job.createdAt {
                 row("Tạo lúc", value: createdAt.formatted(date: .abbreviated, time: .shortened))
@@ -152,10 +156,13 @@ struct JobDetailView: View {
     }
 
     /// Một dòng "nhãn — giá trị". Nhãn dịch được (`LocalizedStringKey`), giá trị là dữ liệu.
-    private func row(_ title: LocalizedStringKey, value: String) -> some View {
+    /// - Parameter isIdentifier: giá trị là mã kỹ thuật ("linh.pham", "ci.build"):
+    ///   cho VoiceOver đọc bản đã thay dấu chấm, gạch bằng khoảng trắng.
+    private func row(_ title: LocalizedStringKey, value: String, isIdentifier: Bool = false) -> some View {
         LabeledContent {
             Text(verbatim: value)
                 .foregroundStyle(Color.secondaryText)
+                .accessibilityLabel(Text(verbatim: isIdentifier ? spokenIdentifier(value) : value))
         } label: {
             Text(title)
         }
@@ -192,6 +199,20 @@ struct JobDetailView: View {
             }
             .disabled(model.runningAction != nil)
             .accessibilityIdentifier("jobActionsMenu")
+        }
+    }
+}
+
+private extension View {
+    /// Nhấn giữ → menu "Sao chép".
+    ///
+    /// Không dùng `.textSelection(.enabled)`: mỗi đoạn chữ sẽ thành phần tử tương tác,
+    /// và accessibility audit báo "Hit area is too small" / "Text clipped".
+    func copyMenu(_ text: String) -> some View {
+        contextMenu {
+            Button("Sao chép", systemImage: "doc.on.doc") {
+                UIPasteboard.general.string = text
+            }
         }
     }
 }

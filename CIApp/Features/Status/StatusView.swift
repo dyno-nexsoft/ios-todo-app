@@ -42,6 +42,8 @@ final class StatusViewModel {
 /// Tab "Máy chủ".
 struct StatusView: View {
     @State private var model: StatusViewModel
+    /// Cỡ chữ người dùng chọn. Cỡ "trợ năng" (rất lớn) thì xếp thẻ theo chiều dọc.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let api: any CIAPI
 
     init(api: any CIAPI) {
@@ -61,7 +63,12 @@ struct StatusView: View {
                 if let status = model.status {
                     // Hai thẻ số liệu (StatCard từ Design System, Bài 6)
                     Section {
-                        HStack(spacing: Spacing.sm) {
+                        // AnyLayout: đổi HStack ↔ VStack mà không dựng lại các View con.
+                        // Hai thẻ nằm ngang với chữ rất lớn thì bị cắt chữ ("Text clipped").
+                        let layout = dynamicTypeSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(spacing: Spacing.sm))
+                            : AnyLayout(HStackLayout(spacing: Spacing.sm))
+                        layout {
                             StatCard(title: "Đang chạy", value: status.running.count,
                                      systemImage: JobState.running.systemImage)
                             StatCard(title: "Đang chờ", value: status.queued.count,
@@ -171,7 +178,7 @@ struct ServiceRow: View {
                 service.isUp ? Text("Hoạt động") : Text("Gián đoạn")
             } icon: {
                 Image(systemName: service.isUp ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                    .foregroundStyle(service.isUp ? Color.success : Color.danger)
+                    .foregroundStyle(service.isUp ? Color.successText : Color.dangerText)
             }
             .foregroundStyle(service.isUp ? Color.successText : Color.dangerText)
         } label: {

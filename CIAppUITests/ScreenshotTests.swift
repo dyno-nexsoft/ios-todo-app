@@ -73,5 +73,10 @@ final class ScreenshotTests: UITestCase {
 
         openJob("j-demo-107", in: app)
         snapshot("14-chi-tiet-chu-lon")
+
+        // Ô nhập của form build với chữ lớn (audit không đo được ô nhập SwiftUI, xem AccessibilityAuditTests)
+        openTab("Build", in: app)
+        XCTAssertTrue(element("field-app", in: app).waitForExistence(timeout: 10))
+        snapshot("15-build-chu-lon")
     }
 }

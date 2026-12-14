@@ -15,18 +15,11 @@ extension JobState {
         }
     }
 
-    /// Màu icon (đồ hoạ, không cần đạt tương phản như chữ).
-    var tint: Color {
-        switch self {
-        case .running: .brand
-        case .queued, .cancelled, .unknown: .secondary
-        case .succeeded: .success
-        case .failed: .danger
-        }
-    }
-
-    /// Màu CHỮ, đạt chuẩn tương phản WCAG AA (xem Tokens.swift).
-    var textColor: Color {
+    /// Màu của trạng thái, dùng cho cả icon và chữ.
+    ///
+    /// Dùng token đạt tương phản WCAG AA (xem Tokens.swift) cho cả icon: accessibility audit
+    /// đo cả hình (icon xám `.secondary` hay xanh lá hệ thống trên nền trắng chỉ khoảng 2–3:1).
+    var color: Color {
         switch self {
         case .running: .brand
         case .queued, .cancelled, .unknown: .secondaryText
@@ -43,7 +36,7 @@ struct JobStateIcon: View {
     var body: some View {
         Image(systemName: state.systemImage)
             .font(.title2)
-            .foregroundStyle(state.tint)
+            .foregroundStyle(state.color)
             // Icon "đang chạy" nhấp nháy nhẹ. Người dùng bật "Giảm chuyển động" thì đứng yên.
             // (Tắt khi chạy UI test: ảnh chụp không bị bắt đúng lúc icon đang mờ.)
             .symbolEffect(.pulse, options: .repeating,
@@ -52,6 +45,42 @@ struct JobStateIcon: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+}
+
+// MARK: - Tên job dễ đọc
+
+extension Job {
+    /// Tên dễ đọc cho các action đã biết: "ci.build" → "Build ứng dụng".
+    ///
+    /// VoiceOver đọc "ci.build" thành "c i chấm build", và accessibility audit báo
+    /// "Label not human-readable". Action lạ (máy chủ mới thêm) thì trả `nil`, hiển thị tên gốc.
+    var displayName: LocalizedStringResource? {
+        switch actionName {
+        case "ci.build": "Build ứng dụng"
+        case "ci.clean": "Dọn dẹp máy build"
+        case "ci.gen": "Sinh tài liệu API"
+        case "ci.upload": "Tải bản build lên"
+        case "ci.replace": "Thay SDK"
+        case "ci.reposts": "Đăng lại video"
+        case "ci.interaction": "Tương tác bài viết"
+        case "ai.fix": "AI sửa lỗi"
+        default: nil
+        }
+    }
+
+    /// Tiêu đề để hiển thị: tên dễ đọc nếu có, không thì tên action gốc.
+    var titleText: Text {
+        if let displayName {
+            Text(displayName)
+        } else {
+            Text(verbatim: title)
+        }
+    }
+}
+
+/// Cách đọc một mã kỹ thuật cho VoiceOver: "linh.pham" → "linh pham", "builder-2" → "builder 2".
+func spokenIdentifier(_ text: String) -> String {
+    text.map { ".-_".contains($0) ? " " : String($0) }.joined()
 }
 
 // MARK: - Định dạng
@@ -76,7 +105,7 @@ struct JobRow: View {
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: job.title)   // verbatim: tên action là dữ liệu, không dịch
+                    job.titleText
                         .font(.headline)
                     Spacer()
                     if let runNumber = job.runNumber {
@@ -92,7 +121,10 @@ struct JobRow: View {
                         .foregroundStyle(job.state == .failed ? Color.dangerText : Color.primary)
                 }
 
-                metadata
+                // MỘT Text duy nhất thay vì nhiều Text rời trong HStack:
+                // chữ lớn thì xuống dòng tự nhiên (không vỡ thành nhiều cột), và dấu "·"
+                // không bị audit đo riêng như một phần tử quá nhỏ.
+                Text(verbatim: metadata)
                     .font(.footnote)
                     .foregroundStyle(Color.secondaryText)
             }
@@ -103,21 +135,19 @@ struct JobRow: View {
     }
 
     /// "an.nguyen · 25 phút trước · 5 phút, 34 giây"
-    private var metadata: some View {
-        HStack(spacing: Spacing.xxs) {
-            if let createdBy = job.createdBy {
-                Text(verbatim: createdBy)
-                Text(verbatim: "·")
-            }
-            if let createdAt = job.createdAt {
-                // .relative: "25 phút trước", tự dịch theo ngôn ngữ của app
-                Text(createdAt, format: .relative(presentation: .named))
-            }
-            if let duration = job.duration() {
-                Text(verbatim: "·")
-                Text(verbatim: JobFormat.duration(duration))
-            }
+    private var metadata: String {
+        var parts: [String] = []
+        if let createdBy = job.createdBy {
+            parts.append(createdBy)
         }
+        if let createdAt = job.createdAt {
+            // .relative: "25 phút trước" / "25 minutes ago", theo ngôn ngữ và vùng của máy
+            parts.append(createdAt.formatted(.relative(presentation: .named)))
+        }
+        if let duration = job.duration() {
+            parts.append(JobFormat.duration(duration))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -134,7 +164,7 @@ struct ErrorRow: View {
                 Text(verbatim: message)
             } icon: {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(Color.warning)
+                    .foregroundStyle(Color.warningText)
             }
             .foregroundStyle(Color.primary)
 

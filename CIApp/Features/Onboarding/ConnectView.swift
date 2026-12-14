@@ -60,7 +60,7 @@ struct ConnectView: View {
                             Text(verbatim: errorMessage)
                         } icon: {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(Color.warning)
+                                .foregroundStyle(Color.warningText)
                         }
                         .accessibilityIdentifier("connectError")
                     }

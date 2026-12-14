@@ -90,7 +90,8 @@ struct LogView: View {
                             .id(line.offset)
                     }
                 }
-                .textSelection(.enabled)
+                // Không bật .textSelection cho từng dòng: mỗi dòng sẽ thành phần tử tương tác
+                // cao 16pt, audit báo "Hit area is too small". Sao chép cả log bằng nút Chia sẻ.
                 .padding(Spacing.md)
                 .accessibilityIdentifier("logText")
 

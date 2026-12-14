@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "vi",
   "strings": {
+    "AI sửa lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI fix"
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "en": {
@@ -47,6 +57,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New build"
+          }
+        }
+      }
+    },
+    "Build ứng dụng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App build"
           }
         }
       }
@@ -257,6 +277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Services"
+          }
+        }
+      }
+    },
+    "Dọn dẹp máy build": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Builder cleanup"
           }
         }
       }
@@ -497,6 +527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Empty log"
+          }
+        }
+      }
+    },
+    "Loại job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job type"
           }
         }
       }
@@ -781,6 +821,26 @@
         }
       }
     },
+    "Sao chép": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        }
+      }
+    },
+    "Sinh tài liệu API": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API docs generation"
+          }
+        }
+      }
+    },
     "Sáng": {
       "localizations": {
         "en": {
@@ -817,6 +877,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "This needs an API key. Enter one in Settings."
+          }
+        }
+      }
+    },
+    "Thay SDK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SDK replacement"
           }
         }
       }
@@ -931,12 +1001,12 @@
         }
       }
     },
-    "Tên nhánh hoặc mã commit.": {
+    "Tương tác bài viết": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A branch name or commit hash."
+            "value": "Post interactions"
           }
         }
       }
@@ -947,6 +1017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Created"
+          }
+        }
+      }
+    },
+    "Tải bản build lên": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build upload"
           }
         }
       }
@@ -1097,6 +1177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved"
+          }
+        }
+      }
+    },
+    "Đăng lại video": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video reposts"
           }
         }
       }
