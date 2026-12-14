@@ -27,6 +27,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Tìm kiếm, lọc và chia sẻ](docs/tim-kiem-va-chia-se.md) | `.searchable`, lọc không dấu, `ContentUnavailableView.search`; chia sẻ log thành file (`ShareLink`, `Transferable`), chia sẻ link job |
 | [Giao diện iPad](docs/ipad.md) | Size class, `NavigationSplitView` (danh sách và chi tiết cạnh nhau), chọn job qua `AppRouter`, giới hạn độ rộng nội dung |
 | [Animation và haptics](docs/animation-va-haptics.md) | Huy hiệu trạng thái đổi mượt (`symbolEffect`, `contentTransition`), chữ số cuộn, rung bằng `.sensoryFeedback`, tôn trọng Giảm chuyển động, UI test ổn định với animation |
+| [Chạy nền và Spotlight](docs/chay-nen-va-spotlight.md) | Làm mới nền (`BGAppRefreshTask`, `.backgroundTask`): báo job xong khi app đã đóng, cập nhật widget; tìm job trên màn hình chính bằng Core Spotlight |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |

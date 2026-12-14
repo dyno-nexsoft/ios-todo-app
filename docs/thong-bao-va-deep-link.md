@@ -4,6 +4,8 @@
 
 Job chạy xong thì app báo bằng banner. Bấm vào banner thì app mở thẳng chi tiết job đó, dù đang ở tab nào.
 
+App đã đóng thì việc báo do làm mới nền đảm nhận (Bài 23): xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
+
 ## Deep link `ciapp://`
 
 Deep link là URL mở thẳng một màn hình trong app:

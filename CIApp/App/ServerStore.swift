@@ -212,6 +212,8 @@ extension ServerStore {
         UserDefaults.standard.removeObject(forKey: JobNotifier.enabledKey)
         UserDefaults.standard.removeObject(forKey: BuildActivityAttributes.enabledKey)
         UserDefaults.standard.removeObject(forKey: AppLock.enabledKey)
+        // "Lần thấy" job của lần chạy nền (Bài 23): mỗi test bắt đầu như lần đầu mở app
+        SeenJobsStore.standard.clear()
         let keychain = KeychainStore(service: AppConfig.uiTestKeychainService)
         keychain.delete(keyAccount(for: nil))
 

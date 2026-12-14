@@ -19,6 +19,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **Tìm kiếm và lọc**: ViewModel giữ chữ tìm kiếm và bộ lọc, `visibleJobs` lọc danh sách đã tải bằng hàm thuần `JobSearch.filter` (không import SwiftUI, test được trên Windows). Tên dễ đọc của job được dịch bằng `LocalizedStringResource` nên View truyền vào ViewModel dưới dạng closure. Chia sẻ log: `LogExport` (thuần) + `LogExport+Transferable` (CoreTransferable). Xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
 - **iPhone và iPad**: tab Job dùng `NavigationStack` khi màn hình hẹp và `NavigationSplitView` khi rộng (`horizontalSizeClass`). Cả hai đọc và ghi cùng `AppRouter.jobsPath`; job đang chọn ở cột trái là `AppRouter.selectedJobID`, chạm vào dòng gọi `AppRouter.selectJob` (logic thuần, test được trên Windows). Deep link, thông báo, Live Activity không cần biết đang ở kiểu nào. Xem [Giao diện iPad](ipad.md).
 - **Animation và haptics**: quy tắc "khi nào rung" (`HapticRules`) và mức hiệu ứng (`MotionLevel`: đầy đủ, chỉ mờ khi Giảm chuyển động, tắt trong UI test) là code thuần, test được trên Windows. View chỉ đổi kết quả sang `SensoryFeedback`, `Animation`, `ContentTransition`. ViewModel không gọi `withAnimation`: View gắn `.animation(_:value:)` theo giá trị ViewModel đổi. Xem [Animation và haptics](animation-va-haptics.md).
+- **Chạy nền và Spotlight**: logic so sánh "lần thấy" cũ và mới (`SeenJobs`), chọn job cần báo, giờ lên lịch, đổi Job thành nội dung tìm kiếm (`JobSpotlight`) là code thuần, test được trên Windows. Chỉ `AppRefresh` (BackgroundTasks, UIKit) và `CoreSpotlightIndex` (Core Spotlight) gọi iOS. Vòng theo dõi lúc app mở (`JobWatcher`) và lần chạy nền (`BackgroundRefresher`) dùng chung một "lần thấy" lưu trên máy, nên không job nào bị báo hai lần. Kết quả Spotlight mở job qua cùng `AppRouter.open` với deep link. Xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -28,7 +29,8 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là chạy)
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
 Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://,
-                               lý do xin quyền (mạng cục bộ, camera, Face ID), NSSupportsLiveActivities
+                               lý do xin quyền (mạng cục bộ, camera, Face ID), NSSupportsLiveActivities,
+                               làm mới nền (BGTaskSchedulerPermittedIdentifiers, UIBackgroundModes)
 Config/*.entitlements        ← App Group chung của app và widget
 Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 Config/Products.storekit     ← cửa hàng giả của StoreKit (3 gói ủng hộ) cho Simulator và test
@@ -41,7 +43,10 @@ CIApp/
   Networking/                ← CIAPI, HTTPCIClient, TrustDelegate, KeychainStore, JSONValue, CIDate…
   Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
   Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu
-  Notifications/             ← JobWatcher (theo dõi job), JobNotifier (thông báo, delegate)
+  Notifications/             ← JobWatcher (theo dõi job), JobNotifier (thông báo, delegate),
+                               SeenJobs (job chưa xong ở lần thấy gần nhất, lưu trong UserDefaults)
+  Background/                ← BackgroundRefresh (logic làm mới nền), AppRefresh (BGTaskScheduler, chạy khi iOS đánh thức)
+  Spotlight/                 ← JobSpotlight (Job → nội dung tìm kiếm: logic), CoreSpotlightIndex (CSSearchableIndex)
   Lock/                      ← AppLock (khoá/mở theo scenePhase), BiometricAuthenticator (Face ID),
                                LockScreen (màn khoá)
   WidgetShared/              ← dùng chung với widget extension: JobSummary, JobSummaryStore (App Group),

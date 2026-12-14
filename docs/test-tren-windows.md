@@ -61,11 +61,15 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `SplitViewTests.swift`: chọn job trong split view của iPad, deep link chọn đúng job, độ rộng nội dung dễ đọc | ✅ | ✅ |
 | `IPadInfoPlistTests.swift`: Info.plist của app đã build khai báo iPad và 4 hướng xoay | ❌ | ✅ |
 | `FeedbackRulesTests.swift`: khi nào rung (job của mình xong, đổi bộ lọc, kéo làm mới), mức hiệu ứng theo Giảm chuyển động và UI test | ✅ | ✅ |
+| `BackgroundRefreshTests.swift`: "lần thấy" job, chọn job cần báo, giờ lên lịch, một lần làm mới nền với máy chủ demo, không báo trùng với vòng theo dõi lúc app mở | ✅ | ✅ |
+| `BackgroundInfoPlistTests.swift`: Info.plist của app đã build cho phép làm mới nền (identifier, chế độ `fetch`) | ❌ | ✅ |
+| `SpotlightTests.swift`: Job → nội dung tìm kiếm (không có địa chỉ máy chủ), id của mục ↔ deep link, chỉ ghi job mới hoặc đã đổi | ✅ | ✅ |
+| `SpotlightActivityTests.swift`: đọc job từ `NSUserActivity` của kết quả Spotlight (Core Spotlight) | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,
 Keychain (module `Security`), Info.plist và String Catalog được build vào app, StoreKit, SwiftData, Charts,
-CoreTransferable, cùng `LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
+CoreTransferable, BackgroundTasks, Core Spotlight, cùng `LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
 
 ## Package.swift hoạt động thế nào
 
@@ -81,7 +85,8 @@ CoreTransferable, cùng `LocalizedStringResource`. Simulator iOS cũng chỉ có
   `LogExport+Transferable.swift`), `ReadableWidth.swift` (lề của nội dung trên iPad, phần SwiftUI nằm ở
   `DesignSystem/Components/ReadableContentWidth.swift`) và `FeedbackRules.swift` (khi nào rung, mức hiệu
   ứng, Bài 19; phần SwiftUI nằm riêng ở `Feedback+SwiftUI.swift`). Logic chọn job của split view (Bài 18)
-  nằm trong `AppRouter.swift`.
+  nằm trong `AppRouter.swift`. Bài 23 viết sẵn theo cách này: `BackgroundRefresh.swift`, `SeenJobs.swift`,
+  `JobSpotlight.swift` là logic; `AppRefresh.swift` (BackgroundTasks) và `CoreSpotlightIndex.swift` nằm trong `exclude`.
 
 Thêm file Swift mới vào `CIApp/`: `swift build` sẽ cảnh báo file chưa được xếp loại. File logic
 (chỉ dùng Foundation/Observation) thêm vào `sources`, file dùng SwiftUI/UIKit/Security thêm vào

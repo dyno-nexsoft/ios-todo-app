@@ -10,9 +10,15 @@ struct JobsView: View {
         // `_model`: gán giá trị ban đầu cho property wrapper @State trong init.
         // Mỗi lần tải danh sách, ViewModel gửi bản tóm tắt cho widget (Bài 11).
         // `displayName`: tìm theo đúng tên đang hiện trên màn hình ("Chạy test"), theo ngôn ngữ của app.
+        // `spotlight`: job đã tải được ghi vào chỉ mục Spotlight, cùng tên và trạng thái đã dịch (Bài 23).
+        let displayName: (Job) -> String? = { job in job.displayName.map { String(localized: $0) } }
         _model = State(initialValue: JobsViewModel(
             api: api, summaryPublisher: WidgetSummaryPublisher(), cache: cache,
-            displayName: { job in job.displayName.map { String(localized: $0) } }))
+            displayName: displayName,
+            spotlight: JobSpotlightIndexer(
+                index: CoreSpotlightIndex(),
+                displayName: displayName,
+                stateTitle: { String(localized: $0.title) })))
     }
 
     /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.
