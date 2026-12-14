@@ -88,6 +88,8 @@ struct ConnectView: View {
                     SectionHeader("Máy chủ giả lập chạy ngay trong app, không cần mạng.", isFooter: true)
                 }
             }
+            // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
+            .readableContentWidth()
             .navigationTitle("Kết nối máy chủ CI")
             .sheet(isPresented: $isScanning) { scannerSheet }
             // Ảnh vừa chọn: tìm mã QR trong ảnh

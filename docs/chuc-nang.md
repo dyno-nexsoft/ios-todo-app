@@ -21,6 +21,8 @@ Mục **Thống kê** ở cuối tab Máy chủ vẽ bằng Swift Charts, tính 
 
 Tìm kiếm chạy ngay trên máy với các job đã tải, không phân biệt hoa thường và dấu tiếng Việt; bộ lọc trạng thái lọc ngay trên máy rồi hỏi lại máy chủ. Log chia sẻ thành file `.txt`, link job chỉ chứa mã job (không có địa chỉ máy chủ hay API key): xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
 
+Trên **iPad** (toàn màn hình, dọc hay ngang) tab Job chia hai cột: danh sách bên trái, chi tiết job bên phải; chưa chọn job thì cột phải hiện "Chọn một job". Deep link, thông báo, Live Activity, widget mở job vào cột phải. Các tab khác giữ nội dung ở giữa màn hình cho dễ đọc. iPad chia đôi màn hình với cửa sổ hẹp thì giao diện giống iPhone: xem [Giao diện iPad](ipad.md).
+
 Danh sách job và log đã xem được lưu trên iPhone bằng SwiftData, mỗi máy chủ một kho riêng. Mất mạng thì app hiện bản đã lưu kèm dòng "Đang xem dữ liệu lưu lúc …". Ngắt kết nối hay đổi máy chủ thì dữ liệu của máy chủ cũ bị xoá: xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 
 Ngoài app:

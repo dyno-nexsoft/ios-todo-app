@@ -30,6 +30,9 @@ enum LaunchArgument {
     static let offlineStore = "-offline-store"
     /// Máy chủ giả lập báo lỗi mất mạng cho mọi yêu cầu, để xem app hiện dữ liệu đã lưu.
     static let offline = "-offline"
+    /// Tab Job dùng `NavigationSplitView` (giao diện iPad, Bài 18) cả trên iPhone, để UI test chạy
+    /// trên iPhone Simulator của CI vẫn đi qua được code của split view (xem JobSplitViewTests).
+    static let splitView = "-split-view"
 
     /// Giá trị đứng ngay sau `flag`: `["-fake-biometrics", "match"]` → "match".
     /// Không có `flag`, hoặc `flag` nằm cuối danh sách, thì trả về nil.

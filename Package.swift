@@ -82,6 +82,7 @@ let package = Package(
                 "CIApp/App/AppConfig.swift",
                 "CIApp/App/AppInfo.swift",
                 "CIApp/App/AppRouter.swift",
+                "CIApp/App/ReadableWidth.swift",
                 "CIApp/Demo/DemoCIServer.swift",
                 "CIApp/Features/Build/BuildViewModel.swift",
                 "CIApp/Features/JobDetail/JobDetailViewModel.swift",
@@ -127,9 +128,9 @@ let package = Package(
             // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app),
             // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget),
             // QRImageReaderTests (Core Image, Vision), TipStoreKitTests (StoreKitTest),
-            // LiveActivitySnapshotTests (SwiftUI vẽ ảnh Live Activity) và OfflineSwiftDataTests (SwiftData).
-            // File test mới tự được chạy ở đây.
+            // LiveActivitySnapshotTests (SwiftUI vẽ ảnh Live Activity), OfflineSwiftDataTests (SwiftData)
+            // và IPadInfoPlistTests (Info.plist của app đã build). File test mới tự được chạy ở đây.
             exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift",
                       "QRImageReaderTests.swift", "TipStoreKitTests.swift", "LiveActivitySnapshotTests.swift",
-                      "OfflineSwiftDataTests.swift"]),
+                      "OfflineSwiftDataTests.swift", "IPadInfoPlistTests.swift"]),
     ])

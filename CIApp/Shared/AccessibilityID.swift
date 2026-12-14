@@ -22,6 +22,8 @@ enum AccessibilityID {
     static let offlineBanner = "offlineBanner"
     /// Một dòng job trong danh sách, ví dụ "job-j-demo-107".
     static func job(_ id: String) -> String { "job-\(id)" }
+    /// Cột chi tiết của split view (iPad, Bài 18) khi chưa chọn job nào: màn "Chọn một job".
+    static let noJobSelected = "noJobSelected"
 
     // Chi tiết job và log
     static let jobState = "jobState"

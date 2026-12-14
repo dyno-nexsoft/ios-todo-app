@@ -91,6 +91,8 @@ struct SettingsView: View {
                     SectionHeader("Thông tin")
                 }
             }
+            // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
+            .readableContentWidth()
             .navigationTitle("Cài đặt")
             .hidesTabBarDuringAudit()
             // Tải các gói ủng hộ mỗi lần mở tab (đã tải được thì TipStore bỏ qua)
