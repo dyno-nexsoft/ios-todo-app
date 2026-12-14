@@ -9,15 +9,16 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 ```
 
 - **MVVM**: View chỉ hiển thị; dữ liệu và logic tải trang, gộp trang, polling log nằm trong ViewModel.
-- **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng.
-- **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL. Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH).
+- **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng. Khoá app cũng vậy: `AppLock` nhận `any AppAuthenticating`, app truyền Face ID thật (`BiometricAuthenticator`), UI test và unit test truyền Face ID giả (`FakeAuthenticator`).
+- **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL. Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
 ## Cấu trúc thư mục
 
 ```
 CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là chạy)
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
-Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://
+Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://,
+                               câu hỏi quyền Face ID (NSFaceIDUsageDescription)
 CIApp/
   App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
                                AppRouter (tab và màn hình đang mở),
@@ -27,11 +28,13 @@ CIApp/
   Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
   Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu
   Notifications/             ← JobWatcher (theo dõi job), JobNotifier (thông báo, delegate)
+  Lock/                      ← AppLock (khoá/mở theo scenePhase), BiometricAuthenticator (Face ID),
+                               LockScreen (màn khoá)
   Features/                  ← Onboarding, Jobs, JobDetail (+ Log), Build, Status, Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
-CIAppUITests/                ← UI test luồng chính, chụp màn hình, kiểm tra trợ năng
+CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, chụp màn hình, kiểm tra trợ năng
 Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux
 .swiftformat, .swiftlint.yml ← quy tắc định dạng và kiểm tra code
 .github/workflows/           ← lint.yml (Linux), ci.yml (macOS), release.yml

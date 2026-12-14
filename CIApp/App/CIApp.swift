@@ -12,6 +12,11 @@ struct CIApp: App {
     @State private var store = ServerStore.forLaunch()
     /// Tab và màn hình đang mở. Deep link và thông báo đổi nó để mở đúng màn hình.
     @State private var router: AppRouter
+    /// Khoá app bằng Face ID. Khai báo SAU `store`: khi UI test, `ServerStore.forLaunch()` xoá sạch
+    /// kho cài đặt trước, rồi `AppLock` mới đọc công tắc (luôn tắt khi bắt đầu test).
+    @State private var lock = AppLock(authenticator: AppEnvironment.authenticator) {
+        AppEnvironment.settingsDefaults.bool(forKey: AppLock.enabledKey)
+    }
 
     /// iOS chỉ giữ tham chiếu YẾU (weak) tới delegate, nên app phải tự giữ nó.
     private let notificationDelegate: JobNotificationDelegate
@@ -33,6 +38,7 @@ struct CIApp: App {
                 // Đặt store vào Environment: mọi View con đọc được bằng @Environment(ServerStore.self)
                 .environment(store)
                 .environment(router)
+                .environment(lock)
         }
     }
 }
