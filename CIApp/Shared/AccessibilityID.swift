@@ -15,6 +15,8 @@ enum AccessibilityID {
 
     // Danh sách job
     static let filterMenu = "filterMenu"
+    /// Màn "Không có kết quả" khi tìm kiếm (Bài 17). Ô tìm kiếm thì tìm bằng `app.searchFields`.
+    static let noSearchResults = "noSearchResults"
     static let errorRow = "errorRow"
     /// Dòng "Đang xem dữ liệu lưu lúc …" khi mất mạng (danh sách job và log).
     static let offlineBanner = "offlineBanner"
@@ -30,6 +32,9 @@ enum AccessibilityID {
     static let openLogButton = "openLogButton"
     static let logText = "logText"
     static let followTailToggle = "followTailToggle"
+    /// Nút chia sẻ log thành file .txt và nút sao chép log (Bài 17).
+    static let shareLogButton = "shareLogButton"
+    static let copyLogButton = "copyLogButton"
 
     // Build
     static let startBuildButton = "startBuildButton"

@@ -171,6 +171,16 @@
         }
       }
     },
+    "Chia sẻ link job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share job link"
+          }
+        }
+      }
+    },
     "Chia sẻ log": {
       "localizations": {
         "en": {
@@ -1441,6 +1451,16 @@
         }
       }
     },
+    "Sao chép log": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy log"
+          }
+        }
+      }
+    },
     "Sáng": {
       "localizations": {
         "en": {
@@ -1667,6 +1687,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Options"
+          }
+        }
+      }
+    },
+    "Tên job, số job, nhánh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job name, number, branch"
           }
         }
       }
@@ -1937,6 +1967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved"
+          }
+        }
+      }
+    },
+    "Đã sao chép": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
           }
         }
       }

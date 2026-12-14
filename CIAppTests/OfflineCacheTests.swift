@@ -245,21 +245,23 @@ struct OfflineViewModelTests {
         #expect(cache.jobs()?.savedAt != day(1))
     }
 
-    /// Danh sách đang lọc không phải toàn cảnh: không lưu, không hiện bản đã lưu.
-    @Test func ignoresCacheWhileFiltered() async {
+    /// Danh sách máy chủ đã lọc không phải toàn cảnh: không lưu. Mất mạng thì bộ lọc chạy trên
+    /// bản đã lưu (bản "Tất cả"), ngay trên máy (Bài 17).
+    @Test func filteredListIsNotSavedButFiltersCache() async {
         let cache = demoCache()
         let model = JobsViewModel(api: DemoCIServer(), cache: cache)
         model.filter = .failed
         await model.load()
         #expect(cache.jobs() == nil)
 
-        let saved = [Job(id: "j-saved", state: .succeeded)]
+        let saved = [Job(id: "j-saved", state: .succeeded), Job(id: "j-saved-failed", state: .failed)]
         cache.saveJobs(saved, at: day(1))
         let offline = JobsViewModel(api: DemoCIServer(isOffline: true), cache: cache)
         offline.filter = .failed
         await offline.load()
-        #expect(offline.jobs.isEmpty)
-        #expect(offline.cachedAt == nil)
+        #expect(offline.jobs.map(\.id) == ["j-saved", "j-saved-failed"])
+        #expect(offline.visibleJobs.map(\.id) == ["j-saved-failed"])
+        #expect(offline.cachedAt == day(1))
     }
 
     @Test func savesLogAfterReading() async {

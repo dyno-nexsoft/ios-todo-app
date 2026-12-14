@@ -57,11 +57,12 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `OfflineCacheTests.swift`: bộ nhớ offline (giới hạn, cắt log, khoá máy chủ), ViewModel khi mất mạng | ✅ | ✅ |
 | `OfflineSwiftDataTests.swift`: cùng các bài kiểm tra với bản SwiftData (container trong RAM) | ❌ | ✅ |
 | `BuildStatsTests.swift`: số liệu biểu đồ thống kê (nhóm theo ngày, trung bình, tỉ lệ), ViewModel tải lại mỗi phút | ✅ | ✅ |
+| `JobSearchTests.swift`: tìm kiếm không dấu, lọc theo trạng thái, ViewModel khi mất mạng, tên và nội dung file log | ✅ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,
-Keychain (module `Security`), Info.plist và String Catalog được build vào app, StoreKit, SwiftData, Charts, cùng
-`LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
+Keychain (module `Security`), Info.plist và String Catalog được build vào app, StoreKit, SwiftData, Charts,
+CoreTransferable, cùng `LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
 
 ## Package.swift hoạt động thế nào
 
@@ -72,7 +73,9 @@ Keychain (module `Security`), Info.plist và String Catalog được build vào 
   tiếng Việt, và `FoundationNetworking` (trên Windows, `URLSession` nằm ở module riêng này).
 - Vài phần logic đã được tách khỏi file giao diện để biên dịch được trên Windows:
   `LogViewModel.swift`, `StatusViewModel.swift`, `JobFormat.swift`, `JobState+Title.swift`,
-  `TrustDelegate+Fingerprint.swift`, `BuildStats.swift` (số liệu của biểu đồ, Bài 16).
+  `TrustDelegate+Fingerprint.swift`, `BuildStats.swift` (số liệu của biểu đồ, Bài 16), `JobSearch.swift`
+  (tìm kiếm, tách khỏi `JobsView`) và `LogExport.swift` (phần `Transferable` nằm riêng ở
+  `LogExport+Transferable.swift`).
 
 Thêm file Swift mới vào `CIApp/`: `swift build` sẽ cảnh báo file chưa được xếp loại. File logic
 (chỉ dùng Foundation/Observation) thêm vào `sources`, file dùng SwiftUI/UIKit/Security thêm vào

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tab "Job": danh sách job mới nhất, lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm.
+/// Tab "Job": danh sách job mới nhất, tìm kiếm, lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm.
 struct JobsView: View {
     /// `@State` giữ ViewModel suốt vòng đời của View (không bị tạo lại mỗi lần vẽ).
     @State private var model: JobsViewModel
@@ -9,8 +9,10 @@ struct JobsView: View {
     init(api: any CIAPI, cache: OfflineCache? = nil) {
         // `_model`: gán giá trị ban đầu cho property wrapper @State trong init.
         // Mỗi lần tải danh sách, ViewModel gửi bản tóm tắt cho widget (Bài 11).
+        // `displayName`: tìm theo đúng tên đang hiện trên màn hình ("Chạy test"), theo ngôn ngữ của app.
         _model = State(initialValue: JobsViewModel(
-            api: api, summaryPublisher: WidgetSummaryPublisher(), cache: cache))
+            api: api, summaryPublisher: WidgetSummaryPublisher(), cache: cache,
+            displayName: { job in job.displayName.map { String(localized: $0) } }))
     }
 
     /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.
@@ -33,7 +35,8 @@ struct JobsView: View {
                     }
                 }
 
-                ForEach(model.jobs) { job in
+                // `visibleJobs`: danh sách đã tải, lọc theo ô tìm kiếm và bộ lọc trạng thái (Bài 17)
+                ForEach(model.visibleJobs) { job in
                     // NavigationLink(value:): chạm vào thì đẩy màn hình ứng với giá trị này
                     // (khai báo ở .navigationDestination bên dưới).
                     NavigationLink(value: AppRouter.JobsRoute.job(job)) {
@@ -50,6 +53,12 @@ struct JobsView: View {
                 }
             }
             .navigationTitle("Job")
+            // Ô tìm kiếm (Bài 17). `.navigationBarDrawer(displayMode: .always)`: luôn hiện dưới tiêu đề,
+            // không ẩn khi cuộn, và nằm ở đầu màn hình cả trên iOS 26 (mặc định iOS 26 có thể đưa ô
+            // tìm kiếm xuống cuối màn hình). Xem docs/tim-kiem-va-chia-se.md.
+            .searchable(text: $model.searchText,
+                        placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: Text("Tên job, số job, nhánh"))
             .hidesTabBarDuringAudit()
             .navigationDestination(for: AppRouter.JobsRoute.self) { route in
                 switch route {
@@ -104,19 +113,32 @@ struct JobsView: View {
         .accessibilityIdentifier(AccessibilityID.filterMenu)
     }
 
-    /// Màn hình trống: đang tải lần đầu, hoặc không có job nào khớp bộ lọc.
+    /// Màn hình trống: đang tải lần đầu, không có job nào khớp bộ lọc, hoặc tìm không thấy.
     @ViewBuilder
     private var emptyState: some View {
         if model.jobs.isEmpty, model.errorMessage == nil {
             if !model.hasLoaded {
                 ProgressView("Đang tải…")
             } else {
-                ContentUnavailableView(
-                    "Không có job nào",
-                    systemImage: "tray",
-                    description: Text("Thử chọn bộ lọc khác hoặc kéo xuống để làm mới."))
+                noJobs
+            }
+        } else if !model.jobs.isEmpty, model.visibleJobs.isEmpty {
+            if model.isSearching {
+                // Màn "Không có kết quả cho “…”" chuẩn của iOS 17, chữ đã được Apple dịch sẵn
+                ContentUnavailableView.search(text: model.searchText.trimmingCharacters(in: .whitespaces))
+                    .accessibilityIdentifier(AccessibilityID.noSearchResults)
+            } else {
+                // Đã tải nhưng không job nào đúng trạng thái đang chọn (ví dụ mất mạng, bản đã lưu không có job lỗi)
+                noJobs
             }
         }
+    }
+
+    private var noJobs: some View {
+        ContentUnavailableView(
+            "Không có job nào",
+            systemImage: "tray",
+            description: Text("Thử chọn bộ lọc khác hoặc kéo xuống để làm mới."))
     }
 }
 

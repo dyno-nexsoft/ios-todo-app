@@ -75,6 +75,8 @@ let package = Package(
                 "CIApp/Tips/TipStore.swift",
                 // SwiftData
                 "CIApp/Offline/SwiftDataOfflineStore.swift",
+                // CoreTransferable (chia sẻ log thành file, Bài 17)
+                "CIApp/Features/JobDetail/LogExport+Transferable.swift",
             ],
             sources: [
                 "CIApp/App/AppConfig.swift",
@@ -83,8 +85,10 @@ let package = Package(
                 "CIApp/Demo/DemoCIServer.swift",
                 "CIApp/Features/Build/BuildViewModel.swift",
                 "CIApp/Features/JobDetail/JobDetailViewModel.swift",
+                "CIApp/Features/JobDetail/LogExport.swift",
                 "CIApp/Features/JobDetail/LogViewModel.swift",
                 "CIApp/Features/Jobs/JobFormat.swift",
+                "CIApp/Features/Jobs/JobSearch.swift",
                 "CIApp/Features/Jobs/JobsViewModel.swift",
                 "CIApp/Features/Onboarding/ServerQRCode.swift",
                 "CIApp/Features/Status/BuildStats.swift",

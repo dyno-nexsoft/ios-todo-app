@@ -7,21 +7,38 @@ import Observation
 ///
 /// Có bộ nhớ offline (Bài 15) thì làm theo kiểu "stale-while-revalidate": hiện ngay danh sách đã lưu,
 /// rồi mới tải mới từ máy chủ. Mất mạng thì vẫn xem được danh sách đã lưu.
+///
+/// Tìm kiếm và bộ lọc trạng thái (Bài 17) lọc ngay trên danh sách đã tải (`visibleJobs`),
+/// nên có kết quả tức thì và dùng được cả khi mất mạng.
 @MainActor
 @Observable
 final class JobsViewModel {
     /// Bộ lọc trạng thái. `nil` = tất cả.
+    ///
+    /// Đổi bộ lọc thì làm hai việc (Bài 17):
+    /// 1. Lọc NGAY trên danh sách đã tải (`visibleJobs`): thấy kết quả tức thì, cả khi mất mạng.
+    /// 2. Hỏi lại máy chủ danh sách đúng trạng thái đó, để thấy cả job cũ chưa tải tới.
     var filter: JobState? {
         didSet {
-            // Đổi bộ lọc → xoá danh sách cũ, tải lại từ đầu
             guard filter != oldValue else { return }
-            jobs = []
+            if loadedFilter != nil {
+                // Danh sách đang có là máy chủ đã lọc theo bộ lọc CŨ (ví dụ chỉ job lỗi): lọc tiếp
+                // trên máy không ra đủ job của bộ lọc mới, nên bỏ đi và tải lại từ đầu.
+                jobs = []
+                cachedAt = nil
+            }
+            // Danh sách đầy đủ ("Tất cả", hoặc bản đã lưu) thì giữ lại để `visibleJobs` lọc ngay.
+            // Con trỏ trang sau thuộc câu hỏi cũ gửi máy chủ, nên bỏ: tải xong mới có con trỏ mới.
             nextCursor = nil
-            cachedAt = nil
             Task { await load() }
         }
     }
 
+    /// Chữ trong ô tìm kiếm (Bài 17). Chỉ lọc trên máy, không gửi lên máy chủ.
+    var searchText = ""
+
+    /// Danh sách đã tải về (trang đầu, các trang đã cuộn tới, hoặc bản đã lưu offline).
+    /// Màn hình hiện `visibleJobs`, không hiện thẳng mảng này.
     private(set) var jobs: [Job] = []
     private(set) var nextCursor: String?
     private(set) var isLoading = false
@@ -40,17 +57,40 @@ final class JobsViewModel {
     private let cache: OfflineCache?
     /// Lần cuối ghi danh sách xuống máy, để tự làm mới mỗi 5 giây không ghi liên tục.
     private var lastSavedAt: Date?
+    /// Bộ lọc máy chủ đã dùng để trả `jobs`. `nil` = danh sách đầy đủ (hoặc bản đã lưu, cũng đầy đủ).
+    /// Khác `filter` khi vừa đổi bộ lọc mà chưa tải được bản mới.
+    private var loadedFilter: JobState?
+    /// Tên dễ đọc của job ("Chạy test") để tìm kiếm. View truyền vào vì tên này được dịch
+    /// bằng `LocalizedStringResource`, chỉ có trên Apple (xem JobSearch.swift).
+    private let displayName: (Job) -> String?
 
     init(
         api: any CIAPI,
         pageSize: Int = AppConfig.jobPageSize,
         summaryPublisher: (any JobSummaryPublishing)? = nil,
-        cache: OfflineCache? = nil
+        cache: OfflineCache? = nil,
+        displayName: @escaping (Job) -> String? = { _ in nil }
     ) {
         self.api = api
         self.pageSize = pageSize
         self.summaryPublisher = summaryPublisher
         self.cache = cache
+        self.displayName = displayName
+    }
+
+    // MARK: - Tìm kiếm và lọc (Bài 17)
+
+    /// Các job đang hiện: `jobs` sau khi lọc theo ô tìm kiếm VÀ bộ lọc trạng thái.
+    ///
+    /// Lọc lại trên máy cả khi máy chủ đã lọc sẵn: vừa đổi bộ lọc (chưa tải xong) hoặc mất mạng,
+    /// `jobs` vẫn là danh sách đầy đủ. Lọc thêm lần nữa một danh sách đã đúng trạng thái thì không đổi gì.
+    var visibleJobs: [Job] {
+        JobSearch.filter(jobs, query: searchText, state: filter, displayName: displayName)
+    }
+
+    /// Đang tìm theo chữ (ô tìm kiếm có chữ, không tính khoảng trắng).
+    var isSearching: Bool {
+        !JobSearch.terms(of: searchText).isEmpty
     }
 
     /// Các lựa chọn của bộ lọc, theo thứ tự hiển thị.
@@ -61,9 +101,13 @@ final class JobsViewModel {
         showCachedJobsIfEmpty()
         isLoading = true
         defer { isLoading = false }
+        let requested = filter
         do {
-            let page = try await api.jobs(state: filter, before: nil, limit: pageSize)
+            let page = try await api.jobs(state: requested, before: nil, limit: pageSize)
+            // Đổi bộ lọc trong lúc chờ: kết quả này đã cũ, lần tải của bộ lọc mới sẽ cập nhật
+            guard filter == requested else { return }
             jobs = page.jobs
+            loadedFilter = requested
             nextCursor = page.nextCursor
             errorMessage = nil
             cachedAt = nil
@@ -78,12 +122,16 @@ final class JobsViewModel {
     /// Tự làm mới định kỳ: tải trang đầu rồi GỘP vào danh sách, không mất các trang đã cuộn tới.
     func refreshHead() async {
         guard !isLoading, !isLoadingMore else { return }
+        let requested = filter
         do {
-            let page = try await api.jobs(state: filter, before: nil, limit: pageSize)
-            if cachedAt != nil {
+            let page = try await api.jobs(state: requested, before: nil, limit: pageSize)
+            guard filter == requested else { return }
+            if cachedAt != nil || loadedFilter != requested {
                 // Đang hiện dữ liệu đã lưu (lần tải đầu bị lỗi): thay hẳn bằng bản mới, không gộp,
                 // vì phần đuôi đã lưu có thể đã cũ và không có con trỏ để tải trang tiếp.
+                // Tương tự khi vừa đổi bộ lọc mà lần tải trước lỗi: danh sách cũ thuộc bộ lọc khác.
                 jobs = page.jobs
+                loadedFilter = requested
                 nextCursor = page.nextCursor
                 cachedAt = nil
                 saveToCache(force: true)
@@ -111,8 +159,11 @@ final class JobsViewModel {
 
         isLoadingMore = true
         defer { isLoadingMore = false }
+        let requested = filter
         do {
-            let page = try await api.jobs(state: filter, before: cursor, limit: pageSize)
+            let page = try await api.jobs(state: requested, before: cursor, limit: pageSize)
+            // Đổi bộ lọc trong lúc chờ: trang này thuộc bộ lọc cũ, bỏ qua
+            guard filter == requested else { return }
             jobs = JobList.appendPage(page.jobs, to: jobs)
             nextCursor = page.nextCursor
             saveToCache(force: true)
@@ -123,19 +174,22 @@ final class JobsViewModel {
 
     // MARK: - Bộ nhớ offline
 
-    /// Mở màn hình lần đầu (hoặc vừa bỏ bộ lọc): hiện ngay danh sách đã lưu trong lúc chờ máy chủ.
-    /// Danh sách lọc thì không lưu (chỉ lưu "Tất cả"), nên cũng không hiện.
+    /// Mở màn hình lần đầu (hoặc vừa đổi bộ lọc): hiện ngay danh sách đã lưu trong lúc chờ máy chủ.
+    /// Bản đã lưu luôn là danh sách "Tất cả"; đang chọn bộ lọc thì `visibleJobs` lọc nó ngay trên máy
+    /// (Bài 17), nên mất mạng vẫn lọc được.
     private func showCachedJobsIfEmpty() {
-        guard filter == nil, jobs.isEmpty, let cached = cache?.jobs(), !cached.jobs.isEmpty else { return }
+        guard jobs.isEmpty, let cached = cache?.jobs(), !cached.jobs.isEmpty else { return }
         jobs = cached.jobs
+        loadedFilter = nil
         nextCursor = nil   // trang sau chỉ tải được khi đã có dữ liệu mới từ máy chủ
         cachedAt = cached.savedAt
     }
 
     /// Ghi danh sách đang hiện xuống máy. `force == false` (tự làm mới) thì cách lần ghi trước
     /// ít nhất `OfflineCachePolicy.minimumJobSaveInterval`.
+    /// Chỉ lưu danh sách đầy đủ: danh sách máy chủ đã lọc (chỉ job lỗi…) không phải toàn cảnh.
     private func saveToCache(force: Bool) {
-        guard filter == nil, let cache else { return }
+        guard filter == nil, loadedFilter == nil, let cache else { return }
         let now = Date.now
         guard force || OfflineCachePolicy.shouldSaveJobs(lastSavedAt: lastSavedAt, now: now) else { return }
         cache.saveJobs(jobs, at: now)

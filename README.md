@@ -24,6 +24,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Live Activity](docs/live-activities.md) | Theo dõi build trên màn hình khoá và Dynamic Island (ActivityKit), push của ActivityKit |
 | [Xem offline bằng SwiftData](docs/swiftdata-offline.md) | `@Model`, container, context, migration; lưu job và log theo từng máy chủ, xem khi mất mạng |
 | [Biểu đồ bằng Swift Charts](docs/swift-charts.md) | Mục "Thống kê" của tab Máy chủ: `BarMark`, `RuleMark`, cột xếp chồng, VoiceOver cho từng cột, màu đủ tương phản |
+| [Tìm kiếm, lọc và chia sẻ](docs/tim-kiem-va-chia-se.md) | `.searchable`, lọc không dấu, `ContentUnavailableView.search`; chia sẻ log thành file (`ShareLink`, `Transferable`), chia sẻ link job |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |
