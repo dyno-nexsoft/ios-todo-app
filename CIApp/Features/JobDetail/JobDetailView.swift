@@ -52,11 +52,19 @@ struct JobDetailView: View {
                 AISummarySection(model: aiSummary, job: job)
             }
 
+            // Job đang chạy: log mới hiện ngay tại đây (Bài 26). Job xong thì mục ẩn đi, Task nghe log
+            // của mục bị huỷ theo.
+            if job.state == .running {
+                LiveLogSection(api: api, jobID: job.id, liveLogs: store?.liveLogs)
+            }
+
             Section {
                 // NavigationLink(destination:) đẩy thẳng một View, không cần navigationDestination
                 NavigationLink {
+                    // Cùng hub với mục "Log trực tiếp": mở màn Log không tạo thêm vòng hỏi máy chủ
                     LogView(api: api, jobID: job.id, runNumber: job.runNumber,
-                            isFinished: job.state.isFinished, cache: store?.offlineCache)
+                            isFinished: job.state.isFinished, cache: store?.offlineCache,
+                            liveLogs: store?.liveLogs)
                 } label: {
                     Label("Xem log", systemImage: "text.alignleft")
                 }

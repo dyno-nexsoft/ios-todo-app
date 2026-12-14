@@ -14,7 +14,10 @@ public struct LogBuffer: Equatable, Sendable {
     /// Giới hạn số dòng giữ trong bộ nhớ: log build có thể dài hàng trăm nghìn dòng.
     package let maxLines: Int
 
-    public init(maxLines: Int = 20_000) {
+    /// Giới hạn mặc định của màn Log.
+    public static let defaultMaxLines = 20_000
+
+    public init(maxLines: Int = LogBuffer.defaultMaxLines) {
         self.maxLines = maxLines
     }
 

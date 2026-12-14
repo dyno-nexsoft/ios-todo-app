@@ -34,6 +34,9 @@ public enum AccessibilityID {
     public static let openLogButton = "openLogButton"
     public static let logText = "logText"
     public static let followTailToggle = "followTailToggle"
+    /// Mục "Log trực tiếp" của màn chi tiết job đang chạy (Bài 26): các dòng log, nút tạm dừng cuộn.
+    public static let liveLogText = "liveLogText"
+    public static let liveLogPauseButton = "liveLogPauseButton"
     /// Nút chia sẻ log thành file .txt và nút sao chép log (Bài 17).
     public static let shareLogButton = "shareLogButton"
     public static let copyLogButton = "copyLogButton"

@@ -180,6 +180,37 @@ public final class JobsViewModel {
             // Lỗi khi tự làm mới: giữ dữ liệu cũ, chỉ hiện thông báo
             errorMessage = describe(error)
             reportIfRepeated(error)
+            return
+        }
+        await refreshUnfinishedTail()
+    }
+
+    /// Hỏi lại các job CHƯA XONG nằm ngoài trang đầu (Bài 26).
+    ///
+    /// `refreshHead` chỉ tải lại trang đầu; job ở các trang đã cuộn tới giữ nguyên trạng thái lúc tải.
+    /// Máy chủ bận có thể có job xếp hàng từ lâu nằm ở trang 2, 3: nó bắt đầu chạy hay xong thì danh
+    /// sách vẫn hiện "Đang chờ". Hàm này hỏi lại từng job đó, tối đa `AppConfig.maxConcurrentRequests`
+    /// yêu cầu cùng lúc. Job nào hỏi lỗi thì giữ bản cũ, các job khác vẫn được cập nhật.
+    func refreshUnfinishedTail() async {
+        let headCount = min(pageSize, jobs.count)
+        let ids = jobs.dropFirst(headCount).filter { !$0.state.isFinished }.map(\.id)
+        guard !ids.isEmpty else { return }
+        let requested = filter
+        let api = api
+        guard let results = try? await Concurrently.results(
+            for: ids, maxConcurrent: AppConfig.maxConcurrentRequests, operation: { try await api.job(id: $0) })
+        else { return }   // bị huỷ (rời màn hình)
+
+        // Trong lúc chờ, danh sách có thể đã đổi (đổi bộ lọc, kéo để làm mới): chỉ thay job còn trong
+        // danh sách HIỆN TẠI, theo mã job, không theo vị trí đã đọc trước khi chờ.
+        guard filter == requested else { return }
+        let updated = jobs.map { job in
+            guard case .success(let fresh)? = results[job.id] else { return job }
+            return fresh
+        }
+        if updated != jobs {
+            jobs = updated
+            saveToCache(force: false)
         }
     }
 

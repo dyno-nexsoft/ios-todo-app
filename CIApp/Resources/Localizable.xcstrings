@@ -1147,6 +1147,16 @@
         }
       }
     },
+    "Log trực tiếp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live log"
+          }
+        }
+      }
+    },
     "Log đã lưu": {
       "localizations": {
         "en": {
@@ -1925,6 +1935,16 @@
         }
       }
     },
+    "Tiếp tục cuộn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume scrolling"
+          }
+        }
+      }
+    },
     "Trung bình": {
       "localizations": {
         "en": {
@@ -1961,6 +1981,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host name"
+          }
+        }
+      }
+    },
+    "Tìm trong log": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search log"
           }
         }
       }
@@ -2011,6 +2041,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Summarize failure with AI"
+          }
+        }
+      }
+    },
+    "Tạm dừng cuộn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause scrolling"
           }
         }
       }

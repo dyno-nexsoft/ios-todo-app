@@ -7,7 +7,8 @@
 | **Job** | Danh sách mới nhất, tìm theo tên, số job, nhánh (gõ không dấu cũng được), lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, tự cập nhật mỗi 5 giây. Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem, tìm và lọc được | `GET /jobs` | |
 | | Chi tiết: trạng thái, nguyên nhân lỗi, máy chạy, thời gian, tham số, lệnh, chia sẻ link `ciapp://job/…` | `GET /jobs/{id}` | |
 | | Job lỗi: **tóm tắt lỗi bằng AI** chạy trên máy (tóm tắt, bước lỗi, nguyên nhân có thể, gợi ý sửa), cần iOS 26 và máy bật Apple Intelligence | `GET /jobs/{id}/log?offset=` | |
-| | Log chạy trực tiếp, tự cuộn, sao chép, chia sẻ thành file `log-job-107.txt`. Log của 10 job xem gần nhất xem được khi mất mạng | `GET /jobs/{id}/log?offset=` | |
+| | Job đang chạy: mục **Log trực tiếp** ngay trong màn chi tiết, dòng mới hiện theo thời gian thực, tự cuộn xuống cuối, có nút tạm dừng cuộn | `GET /jobs/{id}/log?offset=` | |
+| | Log chạy trực tiếp, tự cuộn, tìm chữ trong log (chỉ hiện các dòng khớp, gõ không dấu cũng được), sao chép, chia sẻ thành file `log-job-107.txt`. Log của 10 job xem gần nhất xem được khi mất mạng | `GET /jobs/{id}/log?offset=` | |
 | | Huỷ, chạy lại, chạy ngay (bỏ qua hàng đợi) | `POST /jobs/{id}/cancel`, `retry`, `promote` | ✓ |
 | **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
 | **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
@@ -19,6 +20,8 @@ Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job:
 Job lỗi có nút **Tóm tắt lỗi bằng AI**: mô hình ngôn ngữ của Apple chạy ngay trên iPhone/iPad (Foundation Models) đọc phần cuối của log rồi trả về tóm tắt, bước lỗi, nguyên nhân có thể và tối đa 3 gợi ý sửa, hiện dần trong lúc sinh. Log không được gửi đi đâu. Máy chưa bật Apple Intelligence thì có lời nhắc thay cho nút; máy không hỗ trợ hoặc iOS cũ hơn 26 thì không có mục này. Trả lời bằng ngôn ngữ của app; bản iOS chưa hỗ trợ tiếng Việt thì trả lời bằng tiếng Anh: xem [Tóm tắt log lỗi bằng AI trên máy](ai-tren-may.md).
 
 Khoá app bằng Face ID (rời app thì che nội dung, mở lại phải xác thực): xem [Khoá app bằng Face ID](khoa-app-face-id.md).
+
+Màn chi tiết và màn Log cùng xem một job thì chỉ có một vòng hỏi máy chủ (2 giây một lần); rời màn hình hay job xong thì app thôi hỏi. Tab Máy chủ tải tình trạng, job đang chạy và thống kê cùng lúc, phần nào lỗi thì phần khác vẫn hiện; danh sách job tự cập nhật cả job chưa xong ở các trang đã cuộn tới: xem [Swift Concurrency nâng cao](swift-concurrency.md).
 
 Mục **Thống kê** ở cuối tab Máy chủ vẽ bằng Swift Charts, tính từ 100 job gần nhất và tải lại mỗi phút: xem [Biểu đồ bằng Swift Charts](swift-charts.md).
 
