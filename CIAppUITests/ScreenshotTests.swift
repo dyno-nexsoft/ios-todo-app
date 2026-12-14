@@ -21,11 +21,11 @@ final class ScreenshotTests: UITestCase {
         snapshot("03-chi-tiet-job-loi")
 
         element(AccessibilityID.openLogButton, in: app).tap()
-        XCTAssertTrue(element(containing: "undefined_identifier", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(containing: "testMergeKeepsNewest", in: app).waitForExistence(timeout: 10))
         snapshot("04-log")
 
         openTab("Build", in: app)
-        XCTAssertTrue(element(AccessibilityID.field("app"), in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.field("branch"), in: app).waitForExistence(timeout: 10))
         snapshot("05-build")
 
         openTab("Máy chủ", in: app)
@@ -63,7 +63,7 @@ final class ScreenshotTests: UITestCase {
         snapshot("11-en-chi-tiet")
 
         openTab("Build", in: app)
-        XCTAssertTrue(element(AccessibilityID.field("app"), in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.field("branch"), in: app).waitForExistence(timeout: 10))
         snapshot("12-en-build")
     }
 
@@ -78,7 +78,7 @@ final class ScreenshotTests: UITestCase {
 
         // Ô nhập của form build với chữ lớn (audit không đo được ô nhập SwiftUI, xem AccessibilityAuditTests)
         openTab("Build", in: app)
-        XCTAssertTrue(element(AccessibilityID.field("app"), in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(AccessibilityID.field("branch"), in: app).waitForExistence(timeout: 10))
         snapshot("15-build-chu-lon")
     }
 }

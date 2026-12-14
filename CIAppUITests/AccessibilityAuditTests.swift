@@ -35,7 +35,7 @@ final class AccessibilityAuditTests: UITestCase {
         try audit(app, screen: "Chi tiết job")
 
         element(AccessibilityID.openLogButton, in: app).tap()
-        XCTAssertTrue(element(containing: "undefined_identifier", in: app).waitForExistence(timeout: 10))
+        XCTAssertTrue(element(containing: "testMergeKeepsNewest", in: app).waitForExistence(timeout: 10))
         try audit(app, screen: "Log")
     }
 
@@ -44,7 +44,7 @@ final class AccessibilityAuditTests: UITestCase {
     func testAuditOtherTabs() throws {
         // ready: identifier hoặc nhãn của một phần tử cho biết màn hình đã hiện xong
         let screens: [(tab: AppTab, name: String, ready: String)] = [
-            (.build, "Build", AccessibilityID.field("app")),
+            (.build, "Build", AccessibilityID.field("branch")),
             (.status, "Máy chủ", "Đang chạy (1)"),
             (.settings, "Cài đặt", AccessibilityID.disconnectButton),
         ]

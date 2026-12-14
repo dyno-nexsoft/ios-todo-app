@@ -50,20 +50,21 @@ struct JobStateIcon: View {
 // MARK: - Tên job dễ đọc
 
 extension Job {
-    /// Tên dễ đọc cho các action đã biết: "ci.build" → "Build ứng dụng".
+    /// Tên dễ đọc theo động từ cuối của action: "xcode.build" → "Build ứng dụng".
     ///
-    /// VoiceOver đọc "ci.build" thành "c i chấm build", và accessibility audit báo
-    /// "Label not human-readable". Action lạ (máy chủ mới thêm) thì trả `nil`, hiển thị tên gốc.
+    /// VoiceOver đọc "xcode.build" thành "x code chấm build", và accessibility audit báo
+    /// "Label not human-readable". Chỉ xét phần sau dấu chấm cuối, nên không cần liệt kê từng
+    /// action của máy chủ. Động từ lạ thì trả `nil`, hiển thị tên gốc.
     var displayName: LocalizedStringResource? {
-        switch actionName {
-        case "ci.build": "Build ứng dụng"
-        case "ci.clean": "Dọn dẹp máy build"
-        case "ci.gen": "Sinh tài liệu API"
-        case "ci.upload": "Tải bản build lên"
-        case "ci.replace": "Thay SDK"
-        case "ci.reposts": "Đăng lại video"
-        case "ci.interaction": "Tương tác bài viết"
-        case "ai.fix": "AI sửa lỗi"
+        guard let verb = actionName?.split(separator: ".").last?.lowercased() else { return nil }
+        return switch verb {
+        case "build": "Build ứng dụng"
+        case "test": "Chạy test"
+        case "analyze": "Phân tích code"
+        case "archive": "Đóng gói bản phát hành"
+        case "testflight": "Gửi lên TestFlight"
+        case "upload": "Tải bản build lên"
+        case "clean": "Dọn dẹp máy build"
         default: nil
         }
     }
@@ -78,7 +79,7 @@ extension Job {
     }
 }
 
-/// Cách đọc một mã kỹ thuật cho VoiceOver: "linh.pham" → "linh pham", "builder-2" → "builder 2".
+/// Cách đọc một mã kỹ thuật cho VoiceOver: "sam.lee" → "sam lee", "runner-2" → "runner 2".
 func spokenIdentifier(_ text: String) -> String {
     text.map { ".-_".contains($0) ? " " : String($0) }.joined()
 }
@@ -150,11 +151,11 @@ struct JobRow: View {
             }
         }
         .padding(.vertical, Spacing.xxs)
-        // VoiceOver đọc cả dòng một lần: "Lỗi, ci.build, #107, …"
+        // VoiceOver đọc cả dòng một lần: "Lỗi, Chạy test, #107, …"
         .accessibilityElement(children: .combine)
     }
 
-    /// "an.nguyen · 25 phút trước · 5 phút, 34 giây"
+    /// "taylor · 25 phút trước · 5 phút, 34 giây"
     private var metadata: String {
         var parts: [String] = []
         if let createdBy = job.createdBy {

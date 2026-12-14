@@ -48,33 +48,34 @@ struct CIDateTests {
 // MARK: - Decode JSON của máy chủ
 
 struct JobDecodingTests {
-    /// Câu trả lời mẫu theo đúng cấu trúc của `GET /jobs` (đã bỏ thông tin nội bộ).
+    /// Câu trả lời mẫu theo cấu trúc của `GET /jobs`. Có thêm vài khoá app không dùng
+    /// (`steps`, `artifacts`, `warnings`) để kiểm tra decoder bỏ qua chúng mà không lỗi.
     static let sample = """
-    {"jobs":[{"id":"j-hp1t7lqefu-6ra","state":"succeeded","command":"bash ./scripts/fix.sh",
-    "action_name":"ai.fix","action_params":{"error_id":"e-1","budget":2},"environments":{},
-    "created_by":"CI Bot","promoted":false,"announce":false,
+    {"jobs":[{"id":"j-demo-324","state":"succeeded","command":"ci_scripts/archive.sh",
+    "action_name":"xcode.archive","action_params":{"release_notes":"Fixes sync","build_number":2},
+    "created_by":"CI Bot","promoted":false,
     "created_at":"2026-12-13T19:09:21.668286Z","started_at":"2026-12-13T19:09:26.368744Z",
     "finished_at":"2026-12-13T19:12:43.628594Z","exit_code":0,"last_line":"✅ Succeeded",
-    "last_seq":0,"run_number":324,"machine":"builder.local","steps":[],"artifacts":{},
-    "timed_out":false,"run_id":"r-1","attempts":[],"warnings":[]},
+    "run_number":324,"machine":"runner-1","steps":[],"artifacts":{},
+    "timed_out":false,"warnings":[]},
     {"id":"j-2","state":"paused"}],
-    "next_cursor":"0179-j-2"}
+    "next_cursor":"j-2"}
     """
 
     @Test func decodesJobPage() throws {
         let page = try CIDate.makeDecoder().decode(JobPage.self, from: Data(Self.sample.utf8))
         #expect(page.jobs.count == 2)
-        #expect(page.nextCursor == "0179-j-2")
+        #expect(page.nextCursor == "j-2")
 
         let job = page.jobs[0]
         #expect(job.state == .succeeded)
-        #expect(job.actionName == "ai.fix")
+        #expect(job.actionName == "xcode.archive")
         #expect(job.runNumber == 324)
         #expect(job.exitCode == 0)
         #expect(job.lastLine == "✅ Succeeded")
-        // Khoá trong action_params giữ nguyên snake_case (không bị đổi thành "errorId")
-        #expect(job.actionParams?["error_id"] == .string("e-1"))
-        #expect(job.actionParams?["budget"] == .number(2))
+        // Khoá trong action_params giữ nguyên snake_case (không bị đổi thành "releaseNotes")
+        #expect(job.actionParams?["release_notes"] == .string("Fixes sync"))
+        #expect(job.actionParams?["build_number"] == .number(2))
         let duration = try #require(job.duration())
         #expect(abs(duration - 197.26) < 0.01)
     }

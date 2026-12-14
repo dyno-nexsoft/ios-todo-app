@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "vi",
   "strings": {
-    "AI sửa lỗi": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI fix"
-          }
-        }
-      }
-    },
     "API key": {
       "localizations": {
         "en": {
@@ -147,6 +137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Runs now, skipping the queue"
+          }
+        }
+      }
+    },
+    "Chạy test": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run tests"
           }
         }
       }
@@ -307,6 +307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Down"
+          }
+        }
+      }
+    },
+    "Gửi lên TestFlight": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TestFlight upload"
           }
         }
       }
@@ -821,6 +831,16 @@
         }
       }
     },
+    "Phân tích code": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyze"
+          }
+        }
+      }
+    },
     "Quá thời gian": {
       "localizations": {
         "en": {
@@ -837,16 +857,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copy"
-          }
-        }
-      }
-    },
-    "Sinh tài liệu API": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API docs generation"
           }
         }
       }
@@ -887,16 +897,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "This needs an API key. Enter one in Settings."
-          }
-        }
-      }
-    },
-    "Thay SDK": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SDK replacement"
           }
         }
       }
@@ -1007,16 +1007,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Host name"
-          }
-        }
-      }
-    },
-    "Tương tác bài viết": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Post interactions"
           }
         }
       }
@@ -1201,12 +1191,12 @@
         }
       }
     },
-    "Đăng lại video": {
+    "Đóng gói bản phát hành": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Video reposts"
+            "value": "Archive"
           }
         }
       }

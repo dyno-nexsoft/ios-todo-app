@@ -34,7 +34,7 @@ Repo chứa sẵn project Xcode hoàn chỉnh (`CIApp.xcodeproj`). **GitHub Acti
 | **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
 | **Cài đặt** | Đổi máy chủ, API key (lưu trong Keychain), chế độ màu, ngôn ngữ | | |
 
-Chưa có máy chủ? Bấm **Dùng thử với dữ liệu mẫu**: app dùng máy chủ giả lập chạy ngay trong app.
+Chưa có máy chủ? Bấm **Dùng thử với dữ liệu mẫu**: app dùng máy chủ giả lập chạy ngay trong app. Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes": build, test, phân tích, archive cho iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro rồi gửi lên TestFlight.
 
 ### Kết nối máy chủ thật
 

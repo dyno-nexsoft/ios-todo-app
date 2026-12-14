@@ -8,7 +8,8 @@ import Foundation
 /// `actor`: nhiều màn hình cùng gọi (danh sách tự làm mới, log đang chạy…), actor đảm bảo
 /// mỗi lúc chỉ một lời gọi được đọc/ghi dữ liệu bên trong, không bị tranh chấp (data race).
 ///
-/// Dữ liệu chỉ là ví dụ chung chung, không chứa thông tin nội bộ của máy chủ thật.
+/// Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes" chạy trên mọi nền tảng của Apple
+/// (iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro). Không chứa thông tin của máy chủ thật.
 actor DemoCIServer: CIAPI {
     static let shared = DemoCIServer()
 
@@ -36,9 +37,9 @@ actor DemoCIServer: CIAPI {
             hostname: "ci-demo.local",
             services: [
                 .init(id: "git", name: "Git", state: "up"),
-                .init(id: "tracker", name: "Issue tracker", state: "up"),
-                .init(id: "distribution", name: "App distribution", state: "up"),
-                .init(id: "ai", name: "AI review", state: "down"),
+                .init(id: "signing", name: "Code signing", state: "up"),
+                .init(id: "app-store-connect", name: "App Store Connect", state: "up"),
+                .init(id: "notifications", name: "Notifications", state: "down"),
             ])
     }
 
@@ -104,7 +105,7 @@ actor DemoCIServer: CIAPI {
     func retry(id: String) async throws -> Job {
         try await latency()
         guard let original = currentJobs().first(where: { $0.id == id }) else { throw notFound(id) }
-        return enqueue(action: original.actionName ?? "ci.build", params: original.actionParams ?? [:])
+        return enqueue(action: original.actionName ?? "xcode.build", params: original.actionParams ?? [:])
     }
 
     func promote(id: String) async throws -> Job {
@@ -116,7 +117,7 @@ actor DemoCIServer: CIAPI {
         job.promoted = true
         job.state = .running
         job.startedAt = .now
-        job.machine = "builder-2"
+        job.machine = "runner-2"
         job.lastLine = "▶ Started"
         replace(job)
         return job
@@ -124,13 +125,13 @@ actor DemoCIServer: CIAPI {
 
     func startBuild(_ parameters: [String: JSONValue]) async throws -> Job {
         try await latency()
-        guard parameters["app"]?.stringValue?.isEmpty == false else {
-            throw CIError.server(status: 400, code: "params.invalid", message: "`app` is required.")
+        guard parameters["branch"]?.stringValue?.isEmpty == false else {
+            throw CIError.server(status: 400, code: "params.invalid", message: "`branch` is required.")
         }
         var params = parameters
-        params["platform"] = params["platform"] ?? .string("android,ios")
-        params["environment"] = params["environment"] ?? .string("dev")
-        return enqueue(action: "ci.build", params: params)
+        params["platform"] = params["platform"] ?? .string("All platforms")
+        params["configuration"] = params["configuration"] ?? .string("Release")
+        return enqueue(action: "xcode.build", params: params)
     }
 
     func openAPISpec() async throws -> Data {
@@ -154,7 +155,7 @@ actor DemoCIServer: CIAPI {
         let job = Job(
             id: "j-demo-\(nextRun)",
             state: .queued,
-            command: "bash ./scripts/\(action.replacingOccurrences(of: "ci.", with: "")).sh",
+            command: "ci_scripts/\(action.split(separator: ".").last ?? "build").sh",
             actionName: action,
             actionParams: params,
             createdBy: "demo",
@@ -187,14 +188,14 @@ actor DemoCIServer: CIAPI {
                 job.startedAt = startAt
                 job.finishedAt = finishAt
                 job.exitCode = 0
-                job.machine = job.machine ?? "builder-1"
+                job.machine = job.machine ?? "runner-1"
                 job.lastLine = "✅ Succeeded"
                 logs[id] = Self.buildScript.joined(separator: "\n") + "\n"
                 simulated.remove(id)
             } else if now >= startAt {
                 job.state = .running
                 job.startedAt = startAt
-                job.machine = job.machine ?? "builder-1"
+                job.machine = job.machine ?? "runner-1"
                 job.lastLine = job.lastLine ?? "▶ Started"
             }
             jobs[index] = job
@@ -208,116 +209,115 @@ actor DemoCIServer: CIAPI {
 extension DemoCIServer {
     static func sampleJobs(now: Date) -> [Job] {
         func ago(_ minutes: Double) -> Date { now.addingTimeInterval(-minutes * 60) }
-        let build: [String: JSONValue] = [
-            "app": .string("develop"), "backend": .string("develop"),
-            "platform": .string("android,ios"), "environment": .string("dev"),
-        ]
+        func params(_ branch: String, _ platform: String, _ configuration: String = "Debug") -> [String: JSONValue] {
+            ["branch": .string(branch), "platform": .string(platform), "configuration": .string(configuration)]
+        }
+        let release = params("main", "All platforms", "Release")
 
         var list: [Job] = [
-            Job(id: "j-demo-109", state: .queued, command: "bash ./scripts/build.sh --platform ios",
-                actionName: "ci.build",
-                actionParams: ["app": .string("feature/login"), "backend": .string("develop"),
-                               "platform": .string("ios"), "environment": .string("test")],
-                createdBy: "minh.tran", promoted: false, createdAt: ago(1), runNumber: 109),
-            Job(id: "j-demo-108", state: .running, command: "bash ./scripts/build.sh --platform android,ios",
-                actionName: "ci.build", actionParams: build, createdBy: "an.nguyen", promoted: false,
-                createdAt: ago(4), startedAt: ago(3.8), lastLine: "▶ Building iOS (xcodebuild archive)",
-                runNumber: 108, machine: "builder-1"),
-            Job(id: "j-demo-107", state: .failed, command: "bash ./scripts/build.sh --platform android",
-                actionName: "ci.build",
-                actionParams: ["app": .string("feature/profile"), "backend": .string("develop"),
-                               "platform": .string("android"), "environment": .string("dev")],
-                createdBy: "linh.pham", promoted: false,
-                createdAt: ago(26), startedAt: ago(25.5), finishedAt: ago(20), exitCode: 1,
-                lastLine: "❌ Failed (exit 1)", runNumber: 107, machine: "builder-2",
-                failure: "🔍 Analyzing: found 3 error(s) in lib. Fix them in the branch, push, then run the job again.",
+            Job(id: "j-demo-109", state: .queued, command: "ci_scripts/test.sh",
+                actionName: "xcode.test", actionParams: params("feature/search", "iPad"),
+                createdBy: "alex", promoted: false, createdAt: ago(1), runNumber: 109),
+            Job(id: "j-demo-108", state: .running, command: "ci_scripts/build.sh",
+                actionName: "xcode.build", actionParams: release, createdBy: "sam", promoted: false,
+                createdAt: ago(4), startedAt: ago(3.8), lastLine: "▶ Building for Apple Watch",
+                runNumber: 108, machine: "runner-1"),
+            Job(id: "j-demo-107", state: .failed, command: "ci_scripts/test.sh",
+                actionName: "xcode.test", actionParams: params("feature/sync", "iPhone"),
+                createdBy: "taylor", promoted: false,
+                createdAt: ago(26), startedAt: ago(25.5), finishedAt: ago(20), exitCode: 65,
+                lastLine: "❌ Failed (exit 65)", runNumber: 107, machine: "runner-2",
+                failure: "🧪 2 tests failed on the iPhone simulator. Fix them on the branch, push, then run the job again.",
                 timedOut: false),
-            Job(id: "j-demo-106", state: .succeeded, command: "bash ./scripts/build.sh --platform android,ios",
-                actionName: "ci.build", actionParams: build, createdBy: "an.nguyen", promoted: false,
+            Job(id: "j-demo-106", state: .succeeded, command: "ci_scripts/archive.sh",
+                actionName: "xcode.archive", actionParams: release, createdBy: "sam", promoted: false,
                 createdAt: ago(75), startedAt: ago(74), finishedAt: ago(62), exitCode: 0,
-                lastLine: "✅ Succeeded", runNumber: 106, machine: "builder-1"),
-            Job(id: "j-demo-105", state: .succeeded, command: "bash ./scripts/gen.sh",
-                actionName: "ci.gen", actionParams: [:], createdBy: "CI Bot", promoted: false,
-                createdAt: ago(130), startedAt: ago(130), finishedAt: ago(129.3), exitCode: 0,
-                lastLine: "✅ Succeeded", runNumber: 105, machine: "builder-2"),
-            Job(id: "j-demo-104", state: .cancelled, command: "bash ./scripts/build.sh --platform ios",
-                actionName: "ci.build", actionParams: build, createdBy: "minh.tran", promoted: false,
+                lastLine: "✅ Succeeded", runNumber: 106, machine: "runner-1"),
+            Job(id: "j-demo-105", state: .succeeded, command: "ci_scripts/analyze.sh",
+                actionName: "xcode.analyze", actionParams: params("main", "Mac"), createdBy: "CI Bot",
+                promoted: false, createdAt: ago(130), startedAt: ago(130), finishedAt: ago(129.3),
+                exitCode: 0, lastLine: "✅ Succeeded", runNumber: 105, machine: "runner-2"),
+            Job(id: "j-demo-104", state: .cancelled, command: "ci_scripts/build.sh",
+                actionName: "xcode.build", actionParams: params("feature/widgets", "Apple Vision Pro"),
+                createdBy: "alex", promoted: false,
                 createdAt: ago(190), startedAt: ago(189), finishedAt: ago(186),
-                lastLine: "⏹ Cancelled", runNumber: 104, machine: "builder-1"),
-            Job(id: "j-demo-103", state: .succeeded, command: "bash ./scripts/clean.sh --files",
-                actionName: "ci.clean", actionParams: ["mode": .string("files")], createdBy: "CI Bot",
+                lastLine: "⏹ Cancelled", runNumber: 104, machine: "runner-1"),
+            Job(id: "j-demo-103", state: .succeeded, command: "ci_scripts/clean.sh",
+                actionName: "runner.clean", actionParams: [:], createdBy: "CI Bot",
                 promoted: false, createdAt: ago(300), startedAt: ago(300), finishedAt: ago(299.9),
-                exitCode: 0, lastLine: "✅ Succeeded", runNumber: 103, machine: "builder-2"),
-            Job(id: "j-demo-102", state: .failed, command: "bash ./scripts/upload.sh --platform ios",
-                actionName: "ci.upload", actionParams: ["job": .string("j-demo-099")],
-                createdBy: "linh.pham", promoted: false,
-                createdAt: ago(1_440), startedAt: ago(1_440), finishedAt: ago(1_438), exitCode: 2,
-                lastLine: "❌ Failed (exit 2)", runNumber: 102, machine: "builder-1",
-                failure: "📦 Uploading: the distribution server answered 503. Try again in a few minutes."),
+                exitCode: 0, lastLine: "✅ Succeeded", runNumber: 103, machine: "runner-2"),
+            Job(id: "j-demo-102", state: .failed, command: "ci_scripts/testflight.sh",
+                actionName: "xcode.testflight", actionParams: ["build": .string("j-demo-099")],
+                createdBy: "taylor", promoted: false,
+                createdAt: ago(1_440), startedAt: ago(1_440), finishedAt: ago(1_438), exitCode: 1,
+                lastLine: "❌ Failed (exit 1)", runNumber: 102, machine: "runner-1",
+                failure: "📦 App Store Connect answered 503. Try again in a few minutes."),
         ]
 
         // Thêm job cũ để thử cuộn tải thêm trang (mỗi trang 30 job)
         for offset in 0..<40 {
             let number = 101 - offset
             let start = ago(Double(1_500 + offset * 180))
+            let isTest = offset.isMultiple(of: 3)
             list.append(Job(
-                id: "j-demo-\(number)", state: .succeeded, command: "bash ./scripts/build.sh",
-                actionName: offset.isMultiple(of: 3) ? "ci.clean" : "ci.build",
-                actionParams: offset.isMultiple(of: 3) ? ["mode": .string("files")] : build,
-                createdBy: offset.isMultiple(of: 3) ? "CI Bot" : "an.nguyen", promoted: false,
+                id: "j-demo-\(number)", state: .succeeded,
+                command: isTest ? "ci_scripts/test.sh" : "ci_scripts/build.sh",
+                actionName: isTest ? "xcode.test" : "xcode.build",
+                actionParams: isTest ? params("main", "iPhone") : release,
+                createdBy: isTest ? "CI Bot" : "sam", promoted: false,
                 createdAt: start, startedAt: start, finishedAt: start.addingTimeInterval(600),
-                exitCode: 0, lastLine: "✅ Succeeded", runNumber: number, machine: "builder-1"))
+                exitCode: 0, lastLine: "✅ Succeeded", runNumber: number, machine: "runner-1"))
         }
         return list
     }
 
-    /// Các dòng log của một lần build thành công. Có cả mã màu ANSI (xem `LogText.stripANSI`).
+    /// Các dòng log của một lần build thành công cho mọi nền tảng.
+    /// Có cả mã màu ANSI (xem `LogText.stripANSI`).
     static let buildScript: [String] = [
-        "▶ Job started on builder-1",
-        "$ git fetch origin develop",
-        "✔ app @ 3f2a9c1 (develop)",
-        "✔ backend @ 81be004 (develop)",
-        "▶ Resolving dependencies",
-        "Resolving dependencies... (2.4s)",
-        "Got dependencies!",
+        "▶ Job started on runner-1",
+        "$ git fetch origin main",
+        "✔ Notes @ 3f2a9c1 (main)",
+        "▶ Resolving Swift packages",
+        "Resolved 6 packages (3.1s)",
         "▶ Analyzing",
-        "\u{1B}[32m✔ No issues found! (ran in 18.2s)\u{1B}[0m",
-        "▶ Running unit tests",
-        "00:41 +312: All tests passed!",
-        "▶ Building Android",
-        "Running Gradle task 'assembleRelease'...    96.3s",
-        "✔ Built app-release.apk (48.2MB)",
-        "▶ Building iOS (xcodebuild archive)",
-        "Running pod install...                        7.9s",
-        "Running Xcode build...",
-        "Xcode build done.                            212.4s",
-        "✔ Built App.ipa (61.7MB)",
-        "▶ Uploading to App distribution",
-        "✔ Android: release 1.4.2 (108) uploaded",
-        "✔ iOS: release 1.4.2 (108) uploaded",
+        "\u{1B}[32m✔ No issues found (84 files)\u{1B}[0m",
+        "▶ Running tests on the iPhone simulator",
+        "Executed 214 tests, with 0 failures (12.8s)",
+        "▶ Building for iPhone",
+        "▶ Building for iPad",
+        "▶ Building for Mac",
+        "▶ Building for Apple Watch",
+        "▶ Building for Apple TV",
+        "▶ Building for Apple Vision Pro",
+        "▶ Archiving (xcodebuild archive)",
+        "Archive succeeded.                           184.2s",
+        "✔ Exported Notes.ipa (24.6 MB) and Notes.pkg (31.2 MB)",
+        "▶ Uploading to TestFlight",
+        "✔ Notes 2.1 (108) uploaded, processing on App Store Connect",
         "✅ Succeeded",
     ]
 
     static func sampleLogs() -> [String: String] {
         let success = buildScript.joined(separator: "\n") + "\n"
         let failed = (Array(buildScript.prefix(8)) + [
-            "Analyzing lib...",
-            "  error • Undefined name 'userId' • lib/features/profile/profile_page.dart:42:17 • undefined_identifier",
-            "  error • The method 'fetchAvatar' isn't defined for the type 'ProfileRepository' • lib/features/profile/profile_bloc.dart:88:23 • undefined_method",
-            "  error • Missing required argument 'id' • lib/features/profile/widgets/header.dart:15:9 • missing_required_argument",
-            "3 issues found. (ran in 21.7s)",
-            "🔍 Analyzing: found 3 error(s) in lib. Fix them in the branch, push, then run the job again.",
-            "❌ Failed (exit 1)",
+            "Test Case '-[NotesTests.SyncServiceTests testMergeKeepsNewest]' started.",
+            "NotesTests/SyncServiceTests.swift:42: error: -[NotesTests.SyncServiceTests testMergeKeepsNewest] : XCTAssertEqual failed: (\"2\") is not equal to (\"3\")",
+            "Test Case '-[NotesTests.SyncServiceTests testMergeKeepsNewest]' failed (0.012 seconds).",
+            "NotesTests/NoteStoreTests.swift:88: error: -[NotesTests.NoteStoreTests testDeleteRemovesAttachments] : XCTAssertTrue failed",
+            "Executed 214 tests, with 2 failures (12.4s)",
+            "🧪 2 tests failed on the iPhone simulator. Fix them on the branch, push, then run the job again.",
+            "❌ Failed (exit 65)",
         ]).joined(separator: "\n") + "\n"
 
         return [
-            "j-demo-108": buildScript.prefix(15).joined(separator: "\n") + "\n",
+            // Đang chạy: in tới bước build cho Apple Watch (khớp lastLine của job 108)
+            "j-demo-108": buildScript.prefix(13).joined(separator: "\n") + "\n",
             "j-demo-107": failed,
             "j-demo-106": success,
-            "j-demo-105": "▶ Generating proto and API docs\n✔ 42 files written\n✅ Succeeded\n",
+            "j-demo-105": buildScript.prefix(7).joined(separator: "\n") + "\n✅ Succeeded\n",
             "j-demo-104": buildScript.prefix(6).joined(separator: "\n") + "\n⏹ Cancelled\n",
-            "j-demo-103": "▶ Cleaning old files\nRemoved 12 builds (8.4 GB)\n✅ Succeeded\n",
-            "j-demo-102": "▶ Uploading App.ipa\n📦 Uploading: the distribution server answered 503. Try again in a few minutes.\n❌ Failed (exit 2)\n",
+            "j-demo-103": "▶ Cleaning old files\nRemoved 12 DerivedData folders (8.4 GB)\n✅ Succeeded\n",
+            "j-demo-102": "▶ Uploading Notes.ipa to TestFlight\n📦 App Store Connect answered 503. Try again in a few minutes.\n❌ Failed (exit 1)\n",
         ]
     }
 
@@ -329,7 +329,7 @@ extension DemoCIServer {
       "paths": {
         "/jobs/build": {
           "post": {
-            "summary": "Builds the application",
+            "summary": "Builds the app",
             "requestBody": {
               "required": true,
               "content": {
@@ -337,19 +337,19 @@ extension DemoCIServer {
                   "schema": {
                     "type": "object",
                     "properties": {
-                      "app": { "type": "string", "description": "Branch or commit of the app repository" },
-                      "backend": { "type": "string", "description": "Branch or commit of the backend repository" },
-                      "platform": { "type": "string", "description": "Build platform", "enum": ["android", "ios", "android,ios"], "default": "android,ios" },
-                      "environment": { "type": "string", "description": "Build environment", "enum": ["dev", "test"], "default": "dev" },
-                      "release_notes": { "type": "string", "description": "Release notes" },
-                      "tickets": { "type": "array", "description": "Tickets it fixes, e.g. bug-1234", "items": { "type": "string" } },
+                      "branch": { "type": "string", "description": "Branch or commit to build" },
+                      "platform": { "type": "string", "description": "Platform to build for", "enum": ["iPhone", "iPad", "Mac", "Apple Watch", "Apple TV", "Apple Vision Pro", "All platforms"], "default": "All platforms" },
+                      "configuration": { "type": "string", "description": "Build configuration", "enum": ["Debug", "Release"], "default": "Release" },
+                      "xcode": { "type": "string", "description": "Xcode version", "enum": ["Latest release", "Latest beta"], "default": "Latest release" },
+                      "release_notes": { "type": "string", "description": "What to test (shown in TestFlight)" },
                       "build_number": { "type": "integer", "description": "Build number, e.g. 42" },
-                      "skip_distribution": { "type": "boolean", "description": "Do not upload the build", "default": false },
-                      "runs_on": { "type": "string", "description": "Machine to run on", "enum": ["builder-1", "builder-2"] }
+                      "testflight_groups": { "type": "array", "description": "TestFlight groups, e.g. Internal", "items": { "type": "string" } },
+                      "run_tests": { "type": "boolean", "description": "Run unit and UI tests first", "default": true },
+                      "upload_testflight": { "type": "boolean", "description": "Upload the build to TestFlight", "default": false }
                     },
-                    "required": ["app", "backend"]
+                    "required": ["branch"]
                   },
-                  "example": { "app": "develop", "backend": "develop" }
+                  "example": { "branch": "main" }
                 }
               }
             }
