@@ -4,15 +4,20 @@ name: iOS CI
 #   nhánh bài học → Pull Request vào main
 #     1. xcodeproj : sinh lại CIApp.xcodeproj từ project.yml; nếu khác thì commit vào nhánh PR
 #     2. test      : chạy unit test + UI test trên Simulator, chụp màn hình, quay video
-#     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật
+#     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật (chạy SONG SONG với test,
+#                    nên chỉ cài .ipa của run có job test xanh)
 #     4. screenshots: đăng ảnh giao diện vào comment của PR (và cập nhật ảnh cho README khi vào main)
 #     5. commit-screenshots: chép ảnh vào docs/screenshots/ và commit vào nhánh PR,
 #        để khi merge thì source trên main có luôn ảnh mới nhất
 
+# Chỉ sửa tài liệu (README, docs/, ảnh) thì không cần build lại app trên máy macOS
+# (máy macOS là loại runner đắt và chậm nhất của GitHub Actions).
 on:
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
   pull_request:
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
   workflow_dispatch:
 
 concurrency:
@@ -82,7 +87,10 @@ jobs:
       - name: Thông tin Xcode
         run: xcodebuild -version
 
-      - name: Bật iPhone Simulator
+      # Bật simulator mất khoảng 2 phút, build app cũng mất khoảng 2 phút. Trước đây hai việc
+      # chạy nối tiếp; giờ chạy SONG SONG: ra lệnh bật (không chờ), build trong lúc nó khởi động,
+      # rồi mới chờ nó sẵn sàng trước khi test.
+      - name: Chọn iPhone Simulator và bật (không chờ)
         id: sim
         run: |
           DEVICE=$(xcrun simctl list devices available -j \
@@ -91,12 +99,31 @@ jobs:
           NAME=$(echo "$DEVICE" | jq -r .name)
           echo "Dùng $NAME ($UDID)"
           xcrun simctl boot "$UDID" || true
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Build app và test (trong lúc simulator khởi động)
+        run: |
+          set -o pipefail
+          FORMATTER=cat
+          if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
+          # build-for-testing: chỉ biên dịch, không cần simulator đã bật xong
+          xcodebuild build-for-testing \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
+            2>&1 | $FORMATTER
+
+      - name: Chờ simulator sẵn sàng
+        run: |
+          UDID="${{ steps.sim.outputs.udid }}"
+          SECONDS=0
           xcrun simctl bootstatus "$UDID" -b
+          echo "::notice::Simulator sẵn sàng sau ${SECONDS} giây chờ thêm (sau khi build xong)"
           # Thanh trạng thái "đẹp" cho ảnh chụp: 9:41, pin đầy
           xcrun simctl status_bar "$UDID" override --time "9:41" \
             --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
       - name: Bắt đầu quay video màn hình
         run: |
@@ -112,10 +139,12 @@ jobs:
           set -o pipefail
           FORMATTER=cat
           if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
-          xcodebuild test \
+          # test-without-building: dùng lại bản build ở bước trước (cùng -derivedDataPath)
+          xcodebuild test-without-building \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
             -resultBundlePath TestResults.xcresult \
             2>&1 | $FORMATTER
 
@@ -171,7 +200,9 @@ jobs:
 
   build-ipa:
     name: Build IPA chưa ký (cho iPhone thật)
-    needs: [xcodeproj, test]
+    # Không chờ job test: hai job chạy trên hai máy khác nhau cùng lúc, tiết kiệm gần 2 phút.
+    # Đổi lại, run có test đỏ vẫn có file .ipa: chỉ cài .ipa của run xanh.
+    needs: xcodeproj
     runs-on: macos-latest
     timeout-minutes: 30
     steps:

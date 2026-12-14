@@ -89,7 +89,7 @@ nhánh bai-8-...  ──push──►  Pull Request vào main
                               ├─ 1. Đồng bộ project: sinh CIApp.xcodeproj từ project.yml,
                               │     nếu khác bản đã commit thì CI tự commit vào nhánh PR
                               ├─ 2. Test: unit test + UI test trên iPhone Simulator, quay video
-                              ├─ 3. Build .ipa chưa ký
+                              ├─ 3. Build .ipa chưa ký (chạy cùng lúc với bước 2, trên máy khác)
                               ├─ 4. Comment ảnh giao diện vào PR
                               └─ 5. Commit ảnh vào docs/screenshots/ của nhánh PR (nếu ảnh đổi)
                               │
@@ -97,6 +97,8 @@ nhánh bai-8-...  ──push──►  Pull Request vào main
 ```
 
 **Quy tắc quan trọng:** cấu hình project (target, Bundle ID, phiên bản, Info.plist…) được sửa trong **`project.yml`**, không sửa trong Xcode. Thêm hoặc xoá file `.swift` thì không cần sửa gì, CI tự cập nhật project. Nếu sửa thẳng trong Xcode, thay đổi sẽ bị ghi đè ở lần đồng bộ sau.
+
+PR chỉ sửa tài liệu (file `.md`, thư mục `docs/`) thì CI không chạy, vì không có gì cần build lại.
 
 Sau khi merge, nhớ cập nhật code ở máy bằng `git pull`. Nếu CI vừa commit vào nhánh PR thì cũng cần `git pull` trước khi push tiếp.
 
@@ -106,7 +108,7 @@ Vào tab **Actions**, chọn một run, kéo xuống phần **Artifacts**:
 
 - `screenshots`: ảnh PNG của từng màn hình
 - `ui-flow-video`: video toàn bộ quá trình UI test
-- `CIApp-unsigned-ipa`: file để cài lên iPhone thật
+- `CIApp-unsigned-ipa`: file để cài lên iPhone thật. **Chỉ lấy từ run xanh**: file .ipa được build song song với test, nên run có test đỏ vẫn có file này.
 
 ## Cài lên iPhone thật (Apple ID miễn phí, trên Windows)
 
