@@ -7,7 +7,7 @@
 | File | Khi nào chạy | Làm gì | Máy |
 | --- | --- | --- | --- |
 | `.github/workflows/lint.yml` | Mỗi PR (và khi merge vào `main`) có sửa file `.swift` hoặc cấu hình lint | SwiftFormat, SwiftLint, `swift test` phần logic | Linux, khoảng 1 phút |
-| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test, ảnh, `.ipa` | macOS, 10–20 phút |
+| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test, ảnh, `.ipa` | macOS, 10–20 phút |
 | `.github/workflows/release.yml` | Sau khi `ci.yml` trên `main` chạy xanh | Tạo Release kèm `.ipa` | Linux, vài giây |
 
 Lint chạy trên Linux nên báo lỗi định dạng sau khoảng 1 phút, không phải chờ máy macOS. Chạy được cả ba công cụ trên máy Windows trước khi push: xem [Lint và định dạng code](lint-va-dinh-dang.md) và [Chạy unit test trên Windows](test-tren-windows.md).

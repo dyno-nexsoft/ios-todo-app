@@ -16,14 +16,14 @@ name: iOS CI
 #        để khi merge thì source trên main có luôn ảnh mới nhất
 #   merge vào main: chạy lại 1–3; xanh thì release.yml tạo Release từ file .ipa của lần chạy này
 
-# Chỉ sửa tài liệu (README, docs/, ảnh) hoặc cấu hình lint thì không cần build lại app trên
+# Chỉ sửa tài liệu (README, docs/, ảnh), cấu hình git hoặc cấu hình lint thì không cần build lại app trên
 # máy macOS (loại runner đắt và chậm nhất của GitHub Actions). lint.yml vẫn chạy cho cấu hình lint.
 on:
   push:
     branches: [main]
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   pull_request:
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   workflow_dispatch:
 
 concurrency:
