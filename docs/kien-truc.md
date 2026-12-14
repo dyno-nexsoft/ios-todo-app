@@ -1,0 +1,38 @@
+# Kiến trúc
+
+[← README](../README.md)
+
+```
+View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protocol)
+                                                     ├─ HTTPCIClient   máy chủ thật (URLSession + async/await)
+                                                     └─ DemoCIServer   máy chủ giả lập (actor), dùng cho demo, UI test, Preview
+```
+
+- **MVVM**: View chỉ hiển thị; dữ liệu và logic tải trang, gộp trang, polling log nằm trong ViewModel.
+- **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng.
+- **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL. Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH).
+
+## Cấu trúc thư mục
+
+```
+CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là chạy)
+project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
+Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ)
+CIApp/
+  App/                       ← CIApp (điểm khởi động), RootView (tab), ServerStore (kết nối, API key),
+                               AppConfig (tên Keychain, URL, thời gian làm mới…)
+  Shared/                    ← dùng chung với UI test: LaunchArgument, AccessibilityID, AppTab
+  Networking/                ← CIAPI, HTTPCIClient, TrustDelegate, KeychainStore, JSONValue, CIDate…
+  Models/                    ← Job, ServerInfo, LogBuffer, JobList, BuildForm
+  Demo/DemoCIServer.swift    ← máy chủ giả lập và dữ liệu mẫu
+  Features/                  ← Onboarding, Jobs, JobDetail (+ Log), Build, Status, Settings
+  DesignSystem/              ← token màu/khoảng cách, StatCard, SectionHeader, CardStyle
+  Resources/                 ← Assets, Localizable.xcstrings (vi + en)
+CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
+CIAppUITests/                ← UI test luồng chính, chụp màn hình, kiểm tra trợ năng
+.github/workflows/ios.yml    ← CI
+```
+
+## Đa ngôn ngữ
+
+Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `CIApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Dữ liệu từ máy chủ (tên action, log, mô tả tham số) hiển thị nguyên văn bằng `Text(verbatim:)`. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → CI → Ngôn ngữ**.
