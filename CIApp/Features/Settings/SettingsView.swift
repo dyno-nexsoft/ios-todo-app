@@ -1,9 +1,11 @@
 import SwiftUI
 import UIKit
 
-/// Tab "Cài đặt": máy chủ, thông báo, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ, phiên bản.
+/// Tab "Cài đặt": máy chủ, thông báo, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả,
+/// thông tin phiên bản.
 struct SettingsView: View {
     @Environment(ServerStore.self) private var store
+    @Environment(TipStore.self) private var tips
 
     /// Đọc và ghi lựa chọn chế độ màu trong UserDefaults. `RootView` cũng đọc cùng khoá này,
     /// nên đổi ở đây thì cả app đổi màu ngay.
@@ -64,6 +66,8 @@ struct SettingsView: View {
                     SectionHeader("Giao diện")
                 }
 
+                TipSection()
+
                 Section {
                     LabeledContent("Phiên bản") {
                         Text(AppInfo.versionString())
@@ -78,6 +82,8 @@ struct SettingsView: View {
             }
             .navigationTitle("Cài đặt")
             .hidesTabBarDuringAudit()
+            // Tải các gói ủng hộ mỗi lần mở tab (đã tải được thì TipStore bỏ qua)
+            .task { await tips.loadProducts() }
             .confirmationDialog("Ngắt kết nối máy chủ?", isPresented: $confirmingDisconnect,
                                 titleVisibility: .visible) {
                 Button("Ngắt kết nối", role: .destructive) { store.disconnect() }
@@ -253,4 +259,5 @@ struct SettingsView: View {
     SettingsView()
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
         .environment(AppLock(authenticator: FakeAuthenticator(.match)) { false })
+        .environment(TipStore())
 }

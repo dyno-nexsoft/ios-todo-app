@@ -41,6 +41,26 @@
         }
       }
     },
+    "App Store không xác minh được giao dịch này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn't verify this purchase."
+          }
+        }
+      }
+    },
+    "App miễn phí và mã nguồn mở. Nếu thấy app có ích, bạn có thể mời tác giả một ly cà phê. Ủng hộ không mở thêm chức năng nào.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app is free and open source. If you find it useful, you can buy the author a coffee. Tips don't unlock any features."
+          }
+        }
+      }
+    },
     "Build": {
       "localizations": {
         "en": {
@@ -181,12 +201,32 @@
         }
       }
     },
+    "Chưa mua được. Bạn thử lại sau nhé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase didn't go through. Please try again later."
+          }
+        }
+      }
+    },
     "Chưa mở khoá được. Hãy thử lại.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't unlock. Please try again."
+          }
+        }
+      }
+    },
+    "Chưa tải được sản phẩm.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load the products."
           }
         }
       }
@@ -331,6 +371,16 @@
         }
       }
     },
+    "Cảm ơn bạn đã ủng hộ!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you for your support!"
+          }
+        }
+      }
+    },
     "Cần API key": {
       "localizations": {
         "en": {
@@ -427,6 +477,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appearance"
+          }
+        }
+      }
+    },
+    "Giao dịch đang chờ duyệt. App sẽ cảm ơn bạn khi giao dịch hoàn tất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase is waiting for approval. The app will thank you once it completes."
           }
         }
       }
@@ -1541,6 +1601,16 @@
         }
       }
     },
+    "Đang tải các gói…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading tips…"
+          }
+        }
+      }
+    },
     "Đang tải form…": {
       "localizations": {
         "en": {
@@ -1647,6 +1717,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server address is not valid."
+          }
+        }
+      }
+    },
+    "Ủng hộ tác giả": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support the author"
           }
         }
       }

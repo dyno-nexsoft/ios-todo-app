@@ -1,0 +1,83 @@
+{
+  "identifier" : "C1A0B13D",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "25000",
+      "familyShareable" : false,
+      "internalID" : "6740000001",
+      "localizations" : [
+        {
+          "description" : "Một ly trà đá cho tác giả.",
+          "displayName" : "Ly trà đá",
+          "locale" : "vi"
+        },
+        {
+          "description" : "An iced tea for the author.",
+          "displayName" : "Iced tea",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "io.github.dynonexsoft.ciapp.tip.small",
+      "referenceName" : "Tip small",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "49000",
+      "familyShareable" : false,
+      "internalID" : "6740000002",
+      "localizations" : [
+        {
+          "description" : "Một ly cà phê sữa đá cho tác giả.",
+          "displayName" : "Ly cà phê",
+          "locale" : "vi"
+        },
+        {
+          "description" : "A Vietnamese iced coffee for the author.",
+          "displayName" : "Coffee",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "io.github.dynonexsoft.ciapp.tip.medium",
+      "referenceName" : "Tip medium",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "99000",
+      "familyShareable" : false,
+      "internalID" : "6740000003",
+      "localizations" : [
+        {
+          "description" : "Một tô phở cho tác giả.",
+          "displayName" : "Tô phở",
+          "locale" : "vi"
+        },
+        {
+          "description" : "A bowl of pho for the author.",
+          "displayName" : "Pho",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "io.github.dynonexsoft.ciapp.tip.large",
+      "referenceName" : "Tip large",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "vi",
+    "_storefront" : "VNM",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

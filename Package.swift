@@ -45,6 +45,7 @@ let package = Package(
                 "CIApp/Features/Onboarding/ConnectView.swift",
                 "CIApp/Features/Onboarding/QRScannerView.swift",
                 "CIApp/Features/Settings/SettingsView.swift",
+                "CIApp/Features/Settings/TipSection.swift",
                 "CIApp/Features/Status/StatusView.swift",
                 "CIApp/Lock/LockScreen.swift",
                 "CIApp/WidgetShared/JobSummaryWidgetView.swift",
@@ -64,6 +65,8 @@ let package = Package(
                 "CIApp/Networking/TrustDelegate.swift",
                 // LocalizedStringResource
                 "CIApp/Models/JobState+Title.swift",
+                // StoreKit
+                "CIApp/Tips/TipStore.swift",
             ],
             sources: [
                 "CIApp/App/AppConfig.swift",
@@ -96,6 +99,7 @@ let package = Package(
                 "CIApp/Widget/JobSummaryPublishing.swift",
                 "CIApp/WidgetShared/JobSummary.swift",
                 "CIApp/WidgetShared/JobSummaryStore.swift",
+                "CIApp/Tips/TipState.swift",
                 // Thay thế những phần chỉ có trên nền tảng Apple (xem chú thích trong từng file).
                 "SwiftPMShims",
             ]),
@@ -104,8 +108,9 @@ let package = Package(
             dependencies: ["CIApp"],
             path: "CIAppTests",
             // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app),
-            // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget)
-            // và QRImageReaderTests (Core Image, Vision). File test mới tự được chạy ở đây.
+            // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget),
+            // QRImageReaderTests (Core Image, Vision) và TipStoreKitTests (StoreKitTest).
+            // File test mới tự được chạy ở đây.
             exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift",
-                      "QRImageReaderTests.swift"]),
+                      "QRImageReaderTests.swift", "TipStoreKitTests.swift"]),
     ])

@@ -116,4 +116,5 @@ struct RootView: View {
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
         .environment(AppRouter())
         .environment(AppLock(authenticator: FakeAuthenticator(.match)) { false })
+        .environment(TipStore())
 }
