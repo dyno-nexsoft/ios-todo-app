@@ -21,6 +21,8 @@ Mục **Thống kê** ở cuối tab Máy chủ vẽ bằng Swift Charts, tính 
 
 Tìm kiếm chạy ngay trên máy với các job đã tải, không phân biệt hoa thường và dấu tiếng Việt; bộ lọc trạng thái lọc ngay trên máy rồi hỏi lại máy chủ. Log chia sẻ thành file `.txt`, link job chỉ chứa mã job (không có địa chỉ máy chủ hay API key): xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
 
+Trạng thái job đổi mượt (icon và màu chuyển dần, job mới trượt vào danh sách, chữ số cuộn). Build mình vừa bắt đầu chạy xong thì iPhone rung báo thành công hoặc lỗi; đổi bộ lọc và kéo làm mới cũng rung nhẹ. Bật Giảm chuyển động thì chỉ còn mờ dần, không có gì di chuyển: xem [Animation và haptics](animation-va-haptics.md).
+
 Danh sách job và log đã xem được lưu trên iPhone bằng SwiftData, mỗi máy chủ một kho riêng. Mất mạng thì app hiện bản đã lưu kèm dòng "Đang xem dữ liệu lưu lúc …". Ngắt kết nối hay đổi máy chủ thì dữ liệu của máy chủ cũ bị xoá: xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 
 Ngoài app:

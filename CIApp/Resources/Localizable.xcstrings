@@ -1891,6 +1891,16 @@
         }
       }
     },
+    "Đang gửi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending"
+          }
+        }
+      }
+    },
     "Đang tải các gói…": {
       "localizations": {
         "en": {

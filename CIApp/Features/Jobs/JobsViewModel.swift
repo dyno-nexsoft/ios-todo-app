@@ -48,6 +48,8 @@ final class JobsViewModel {
     private(set) var hasLoaded = false
     /// Khác `nil`: danh sách đang hiện là dữ liệu đã lưu lúc này, chưa tải được bản mới từ máy chủ.
     private(set) var cachedAt: Date?
+    /// Lần kéo làm mới gần nhất đã xong (Bài 19): View rung nhẹ, hoặc rung báo lỗi nếu không tải được.
+    private(set) var refreshHaptic: HapticEvent?
 
     let pageSize: Int
     private let api: any CIAPI
@@ -117,6 +119,14 @@ final class JobsViewModel {
             errorMessage = describe(error)
         }
         hasLoaded = true
+    }
+
+    /// Kéo để làm mới: tải lại trang đầu như `load()`, xong thì báo View rung (Bài 19).
+    /// Tự làm mới định kỳ (`refreshHead`) không rung: người dùng không vừa làm gì.
+    func refresh() async {
+        await load()
+        refreshHaptic = HapticEvent(number: (refreshHaptic?.number ?? 0) + 1,
+                                    haptic: HapticRules.refreshFinished(failed: errorMessage != nil))
     }
 
     /// Tự làm mới định kỳ: tải trang đầu rồi GỘP vào danh sách, không mất các trang đã cuộn tới.

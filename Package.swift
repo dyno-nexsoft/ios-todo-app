@@ -77,12 +77,15 @@ let package = Package(
                 "CIApp/Offline/SwiftDataOfflineStore.swift",
                 // CoreTransferable (chia sẻ log thành file, Bài 17)
                 "CIApp/Features/JobDetail/LogExport+Transferable.swift",
+                // SwiftUI: SensoryFeedback, Animation, ContentTransition (Bài 19)
+                "CIApp/Feedback/Feedback+SwiftUI.swift",
             ],
             sources: [
                 "CIApp/App/AppConfig.swift",
                 "CIApp/App/AppInfo.swift",
                 "CIApp/App/AppRouter.swift",
                 "CIApp/Demo/DemoCIServer.swift",
+                "CIApp/Feedback/FeedbackRules.swift",
                 "CIApp/Features/Build/BuildViewModel.swift",
                 "CIApp/Features/JobDetail/JobDetailViewModel.swift",
                 "CIApp/Features/JobDetail/LogExport.swift",

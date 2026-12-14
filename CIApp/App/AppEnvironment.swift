@@ -9,6 +9,11 @@ enum AppEnvironment {
     /// (control của hệ thống) để audit chỉ đo nội dung của app.
     static let hidesTabBar = isUITesting && ProcessInfo.processInfo.arguments.contains(LaunchArgument.hideTabBar)
 
+    /// UI test xin bật hiệu ứng của Bài 19 (`LaunchArgument.animations`), để video CI thấy được.
+    /// Không có tham số này thì UI test chạy không có các hiệu ứng đó (xem `MotionLevel`).
+    static let showsAnimationsInUITest = isUITesting
+        && ProcessInfo.processInfo.arguments.contains(LaunchArgument.animations)
+
     /// Tab mở sẵn khi khởi động (`LaunchArgument.tab`). Tham số dạng "-khoá giá trị" được iOS
     /// tự đưa vào UserDefaults, nên đọc bằng `UserDefaults.standard`.
     static var initialTab: AppTab {

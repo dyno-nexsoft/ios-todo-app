@@ -30,6 +30,9 @@ enum LaunchArgument {
     static let offlineStore = "-offline-store"
     /// Máy chủ giả lập báo lỗi mất mạng cho mọi yêu cầu, để xem app hiện dữ liệu đã lưu.
     static let offline = "-offline"
+    /// Bật hiệu ứng chuyển động của Bài 19 trong UI test (mặc định UI test tắt chúng để ảnh chụp và
+    /// kiểm tra trợ năng không bắt được khung hình đang chuyển dở). Xem docs/animation-va-haptics.md.
+    static let animations = "-ui-test-animations"
 
     /// Giá trị đứng ngay sau `flag`: `["-fake-biometrics", "match"]` → "match".
     /// Không có `flag`, hoặc `flag` nằm cuối danh sách, thì trả về nil.

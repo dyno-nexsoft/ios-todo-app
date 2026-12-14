@@ -97,8 +97,15 @@ struct StatusView: View {
             }
         } header: {
             SectionHeader(title)
+                // Số job trong ngoặc đổi: chữ số cuộn lên/xuống thay vì nhảy (Bài 19).
+                // Giảm chuyển động thì chỉ mờ chéo.
+                .contentTransition(motion.numberTransition(jobs.count))
+                .animation(motion.change, value: jobs.count)
         }
     }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
 
     private func serverSection(_ health: ServerHealth) -> some View {
         Section {

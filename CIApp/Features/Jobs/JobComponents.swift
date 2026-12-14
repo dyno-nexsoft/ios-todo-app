@@ -37,14 +37,19 @@ struct JobStateIcon: View {
         Image(systemName: state.systemImage)
             .font(.title2)
             .foregroundStyle(state.color)
+            // Đổi trạng thái (đang chờ → đang chạy → xong): icon mới thay icon cũ bằng hiệu ứng symbol,
+            // màu chuyển dần (Bài 19). Giảm chuyển động thì chỉ mờ chéo.
+            .contentTransition(motion.symbolTransition)
             // Icon "đang chạy" nhấp nháy nhẹ. Người dùng bật "Giảm chuyển động" thì đứng yên.
             // (Tắt khi chạy UI test: ảnh chụp không bị bắt đúng lúc icon đang mờ.)
             .symbolEffect(.pulse, options: .repeating,
                           isActive: state == .running && !reduceMotion && !AppEnvironment.isUITesting)
+            .animation(motion.change, value: state)
             .accessibilityLabel(Text(state.title))
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
 }
 
 // MARK: - Tên job dễ đọc

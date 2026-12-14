@@ -17,6 +17,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **Lưu offline**: ViewModel nhận `OfflineCache` (bộ nhớ của máy chủ đang kết nối) giống như nhận `any CIAPI`. View không gọi SwiftData; model `@Model` chỉ dùng trên main actor trong `SwiftDataOfflineStore` rồi đổi sang struct `Job` khi trả ra. Xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 - **Biểu đồ**: số liệu thống kê (nhóm theo ngày, trung bình, tỉ lệ) tính trong struct thuần `BuildStats`, View chỉ vẽ bằng Swift Charts. Xem [Biểu đồ bằng Swift Charts](swift-charts.md).
 - **Tìm kiếm và lọc**: ViewModel giữ chữ tìm kiếm và bộ lọc, `visibleJobs` lọc danh sách đã tải bằng hàm thuần `JobSearch.filter` (không import SwiftUI, test được trên Windows). Tên dễ đọc của job được dịch bằng `LocalizedStringResource` nên View truyền vào ViewModel dưới dạng closure. Chia sẻ log: `LogExport` (thuần) + `LogExport+Transferable` (CoreTransferable). Xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
+- **Animation và haptics**: quy tắc "khi nào rung" (`HapticRules`) và mức hiệu ứng (`MotionLevel`: đầy đủ, chỉ mờ khi Giảm chuyển động, tắt trong UI test) là code thuần, test được trên Windows. View chỉ đổi kết quả sang `SensoryFeedback`, `Animation`, `ContentTransition`. ViewModel không gọi `withAnimation`: View gắn `.animation(_:value:)` theo giá trị ViewModel đổi. Xem [Animation và haptics](animation-va-haptics.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -50,6 +51,8 @@ CIApp/
   Tips/                      ← TipStore (StoreKit 2: tải gói, mua, Transaction.updates), TipState (logic)
   Offline/                   ← bộ nhớ offline: OfflineCachePolicy (logic), OfflineStore (protocol, bản RAM),
                                SwiftDataOfflineStore (@Model, ModelContainer)
+  Feedback/                  ← FeedbackRules (khi nào rung, mức hiệu ứng: logic), Feedback+SwiftUI
+                               (đổi sang SensoryFeedback, Animation, ContentTransition)
   Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
                                Jobs (+ JobSearch: tìm kiếm, lọc), JobDetail (+ Log, LogExport: file log
                                để chia sẻ), Build, Status (+ thống kê: BuildStats, BuildStatsSection),
@@ -58,7 +61,7 @@ CIApp/
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
-                               chia sẻ, chụp màn hình, kiểm tra trợ năng
+                               chia sẻ, hiệu ứng chuyển động, chụp màn hình, kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
                                Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main)
 Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux

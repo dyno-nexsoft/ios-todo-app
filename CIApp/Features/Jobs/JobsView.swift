@@ -52,6 +52,10 @@ struct JobsView: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            // Job mới (vừa bắt đầu build) chèn vào đầu danh sách, đổi bộ lọc: các dòng trượt mượt
+            // thay vì nhảy. Giảm chuyển động thì không animation (Bài 19, MotionLevel.listChange).
+            .animation(MotionLevel.current(reduceMotion: reduceMotion).listChange,
+                       value: model.visibleJobs.map(\.id))
             .navigationTitle("Job")
             // Ô tìm kiếm (Bài 17). `.navigationBarDrawer(displayMode: .always)`: luôn hiện dưới tiêu đề,
             // không ẩn khi cuộn, và nằm ở đầu màn hình cả trên iOS 26 (mặc định iOS 26 có thể đưa ô
@@ -75,7 +79,12 @@ struct JobsView: View {
             }
             .overlay { emptyState }
             // Kéo xuống để làm mới. `refreshable` tự hiện vòng xoay tới khi hàm async chạy xong.
-            .refreshable { await model.load() }
+            .refreshable { await model.refresh() }
+            // Rung (Bài 19): nhẹ khi kéo làm mới xong, chọn khi đổi bộ lọc. Quy tắc ở FeedbackRules.swift.
+            .sensoryFeedback(trigger: model.refreshHaptic) { _, event in event?.haptic?.sensoryFeedback }
+            .sensoryFeedback(trigger: model.filter) { old, new in
+                HapticRules.filterChanged(from: old, to: new)?.sensoryFeedback
+            }
             // `.task`: chạy khi View xuất hiện, TỰ HUỶ khi View biến mất (chuyển tab, đóng app).
             .task {
                 if !model.hasLoaded { await model.load() }
@@ -87,6 +96,8 @@ struct JobsView: View {
             }
         }
     }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// `api` để màn chi tiết dùng chung client với danh sách.
     @Environment(ServerStore.self) private var store
