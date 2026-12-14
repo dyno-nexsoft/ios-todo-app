@@ -35,7 +35,7 @@ protocol AppAuthenticating: Sendable {
 @MainActor
 @Observable
 final class AppLock {
-    /// Công tắc "Khoá bằng Face ID" trong Cài đặt (`AppEnvironment.settingsDefaults`).
+    /// Công tắc "Khoá bằng Face ID" trong Cài đặt (`UserDefaults.standard`).
     /// `nonisolated`: chỉ là chuỗi hằng (`Sendable`), đọc được từ mọi nơi, kể cả `@AppStorage(...)`
     /// trong View mà không phải lên MainActor.
     nonisolated static let enabledKey = "security.appLock"

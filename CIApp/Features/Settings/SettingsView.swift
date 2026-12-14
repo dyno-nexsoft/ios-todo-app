@@ -27,8 +27,7 @@ struct SettingsView: View {
     /// Khoá app bằng Face ID: xác thực khi bật công tắc (xem `lockSection`).
     @Environment(AppLock.self) private var lock
     /// Công tắc "Khoá bằng Face ID". `AppLock` đọc cùng khoá mỗi khi app vào nền.
-    @AppStorage(AppLock.enabledKey, store: AppEnvironment.settingsDefaults)
-    private var locksWithFaceID = false
+    @AppStorage(AppLock.enabledKey) private var locksWithFaceID = false
     /// iPhone chưa đặt mật mã: không khoá được, công tắc bị tắt lại.
     @State private var lockUnavailable = false
     /// Xác thực lúc bật công tắc không thành công (sai, hoặc bấm Huỷ).

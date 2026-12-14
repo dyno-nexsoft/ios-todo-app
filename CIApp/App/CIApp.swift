@@ -12,11 +12,13 @@ struct CIApp: App {
     @State private var store = ServerStore.forLaunch()
     /// Tab và màn hình đang mở. Deep link và thông báo đổi nó để mở đúng màn hình.
     @State private var router: AppRouter
-    /// Khoá app bằng Face ID. Khai báo SAU `store`: khi UI test, `ServerStore.forLaunch()` xoá sạch
-    /// kho cài đặt trước, rồi `AppLock` mới đọc công tắc (luôn tắt khi bắt đầu test).
+    /// Khoá app bằng Face ID. Khai báo SAU `store`: khi UI test, `ServerStore.forLaunch()` xoá công tắc
+    /// trước, rồi `AppLock` mới đọc nó (luôn tắt khi bắt đầu test). Cùng `UserDefaults.standard` với
+    /// `@AppStorage` của Cài đặt: chỉ một object, nên bật công tắc là `AppLock` đọc được ngay.
     @State private var lock = AppLock(authenticator: AppEnvironment.authenticator) {
-        AppEnvironment.settingsDefaults.bool(forKey: AppLock.enabledKey)
+        UserDefaults.standard.bool(forKey: AppLock.enabledKey)
     }
+
     /// Mục "Ủng hộ tác giả" (mua trong app). Tạo ngay khi khởi động để kịp nghe các giao dịch
     /// hoàn tất ngoài app (xem `TipStore.listenForTransactions()`).
     @State private var tipStore: TipStore

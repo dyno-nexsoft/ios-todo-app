@@ -15,7 +15,7 @@ Bật trong **Cài đặt → Bảo mật → Khoá bằng Face ID**. Lúc bật
 | Face ID giả | `FakeAuthenticator` (trong `AppLock.swift`) | Trả kết quả định sẵn, cho UI test và unit test |
 | Màn khoá | `Lock/LockScreen.swift` | Nền đặc che toàn màn hình, nút **Mở khoá** |
 | Nối vào app | `App/RootView.swift` | Đọc `scenePhase`, đặt màn khoá đè lên nội dung |
-| Công tắc | `Features/Settings/SettingsView.swift` | `@AppStorage(AppLock.enabledKey, store: AppEnvironment.settingsDefaults)` |
+| Công tắc | `Features/Settings/SettingsView.swift` | `@AppStorage(AppLock.enabledKey)` (UserDefaults chuẩn, dùng chung một object với `AppLock`) |
 | Câu hỏi quyền | `Config/CIApp-Info.plist` | `NSFaceIDUsageDescription` |
 
 ## `scenePhase`: app đang ở trạng thái nào
@@ -83,7 +83,7 @@ Cần bản giả vì Simulator trên CI chưa đăng ký khuôn mặt nào, g�
   - `matchOnce`: bật được công tắc, nhưng bấm **Mở khoá** hai lần đều sai: vẫn khoá, có lời nhắc thử lại.
   - `nomatch`: bật công tắc thì xác thực sai, công tắc tự tắt lại, rời app rồi quay lại không bị khoá.
 
-Chức năng mặc định tắt, và kho `AppEnvironment.settingsDefaults` được xoá sạch mỗi lần UI test mở app, nên các test cũ không thấy màn khoá.
+Chức năng mặc định tắt, và `ServerStore.forLaunch` xoá công tắc mỗi lần UI test mở app, nên các test cũ không thấy màn khoá.
 
 ## Giới hạn
 
