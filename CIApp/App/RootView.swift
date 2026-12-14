@@ -82,4 +82,5 @@ struct RootView: View {
     RootView()
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
         .environment(AppRouter())
+        .environment(TipStore())
 }

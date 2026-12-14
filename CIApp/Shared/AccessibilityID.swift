@@ -40,4 +40,10 @@ enum AccessibilityID {
     static let deleteAPIKeyButton = "deleteAPIKeyButton"
     static let disconnectButton = "disconnectButton"
     static let confirmDisconnectButton = "confirmDisconnectButton"
+
+    // Ủng hộ tác giả (Cài đặt)
+    /// Dòng mua một gói, ví dụ "tip-io.github.dynonexsoft.ciapp.tip.small" (mã gói: TipProduct).
+    static func tip(_ productID: String) -> String { "tip-\(productID)" }
+    static let tipsUnavailable = "tipsUnavailable"
+    static let tipNotice = "tipNotice"
 }

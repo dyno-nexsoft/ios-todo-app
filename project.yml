@@ -41,7 +41,11 @@ targets:
   CIAppTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [CIAppTests]
+    sources:
+      - CIAppTests
+      # Cửa hàng giả của StoreKit, chép vào bundle test để TipStoreKitTests mở bằng SKTestSession
+      - path: Config/Products.storekit
+        buildPhase: resources
     dependencies:
       - target: CIApp
     settings:
@@ -58,6 +62,9 @@ targets:
       # Target UI test chạy app ở tiến trình khác nên không `import CIApp` được; biên dịch
       # chung file thì app và test luôn dùng đúng một tên.
       - CIApp/Shared
+      # Cửa hàng giả của StoreKit cho TipSectionTests (SKTestSession tạo trước khi mở app)
+      - path: Config/Products.storekit
+        buildPhase: resources
     dependencies:
       - target: CIApp
     settings:
@@ -70,6 +77,10 @@ schemes:
     build:
       targets:
         CIApp: all
+    run:
+      # Bấm Run trên Simulator: mục "Ủng hộ tác giả" mua bằng cửa hàng giả này, không cần
+      # App Store Connect hay tài khoản Apple Developer trả phí (xem docs/storekit.md)
+      storeKitConfiguration: Config/Products.storekit
     test:
       gatherCoverageData: true
       coverageTargets:

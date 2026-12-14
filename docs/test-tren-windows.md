@@ -48,10 +48,12 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `FeatureTests.swift`: form build, định dạng, gộp trang job, ViewModel + máy chủ demo | ✅ | ✅ |
 | `AppShellTests.swift`: giao diện sáng/tối, phiên bản app, ServerStore, Keychain | ❌ | ✅ |
 | `LocalizationTests.swift`: bản dịch tiếng Anh trong String Catalog | ❌ | ✅ |
+| `TipTests.swift`: logic mục Ủng hộ tác giả (xếp gói, thông báo sau khi mua) | ✅ | ✅ |
+| `TipStoreKitTests.swift`: tải gói và mua với cửa hàng giả (StoreKitTest) | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,
-Keychain (module `Security`), Info.plist và String Catalog được build vào app, cùng
+Keychain (module `Security`), Info.plist và String Catalog được build vào app, StoreKit, cùng
 `LocalizedStringResource`. Simulator iOS cũng chỉ có trên macOS.
 
 ## Package.swift hoạt động thế nào

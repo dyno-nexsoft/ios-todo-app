@@ -44,6 +44,7 @@ let package = Package(
                 "CIApp/Features/Jobs/JobsView.swift",
                 "CIApp/Features/Onboarding/ConnectView.swift",
                 "CIApp/Features/Settings/SettingsView.swift",
+                "CIApp/Features/Settings/TipSection.swift",
                 "CIApp/Features/Status/StatusView.swift",
                 // Keychain (module Security); ServerStore lưu API key bằng Keychain nên cũng loại
                 "CIApp/App/ServerStore.swift",
@@ -54,6 +55,8 @@ let package = Package(
                 "CIApp/Networking/TrustDelegate.swift",
                 // LocalizedStringResource
                 "CIApp/Models/JobState+Title.swift",
+                // StoreKit
+                "CIApp/Tips/TipStore.swift",
             ],
             sources: [
                 "CIApp/App/AppConfig.swift",
@@ -80,6 +83,7 @@ let package = Package(
                 "CIApp/Networking/TrustDelegate+Fingerprint.swift",
                 "CIApp/Notifications/JobWatcher.swift",
                 "CIApp/Shared",
+                "CIApp/Tips/TipState.swift",
                 // Thay thế những phần chỉ có trên nền tảng Apple (xem chú thích trong từng file).
                 "SwiftPMShims",
             ]),
@@ -87,7 +91,8 @@ let package = Package(
             name: "CIAppTests",
             dependencies: ["CIApp"],
             path: "CIAppTests",
-            // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app) và
-            // LocalizationTests (String Catalog build vào app). File test mới tự được chạy ở đây.
-            exclude: ["AppShellTests.swift", "LocalizationTests.swift"]),
+            // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app),
+            // LocalizationTests (String Catalog build vào app) và TipStoreKitTests (StoreKitTest).
+            // File test mới tự được chạy ở đây.
+            exclude: ["AppShellTests.swift", "LocalizationTests.swift", "TipStoreKitTests.swift"]),
     ])

@@ -12,6 +12,9 @@ struct CIApp: App {
     @State private var store = ServerStore.forLaunch()
     /// Tab và màn hình đang mở. Deep link và thông báo đổi nó để mở đúng màn hình.
     @State private var router: AppRouter
+    /// Mục "Ủng hộ tác giả" (mua trong app). Tạo ngay khi khởi động để kịp nghe các giao dịch
+    /// hoàn tất ngoài app (xem `TipStore.listenForTransactions()`).
+    @State private var tipStore: TipStore
 
     /// iOS chỉ giữ tham chiếu YẾU (weak) tới delegate, nên app phải tự giữ nó.
     private let notificationDelegate: JobNotificationDelegate
@@ -19,6 +22,9 @@ struct CIApp: App {
     init() {
         let router = AppRouter(selectedTab: AppEnvironment.initialTab)
         _router = State(initialValue: router)
+        let tipStore = TipStore()
+        tipStore.listenForTransactions()
+        _tipStore = State(initialValue: tipStore)
         // Bấm vào thông báo → mở deep link đi kèm (xem JobNotificationDelegate).
         // Đặt delegate ngay trong init: app đang tắt mà được mở lên vì người dùng bấm thông báo
         // thì iOS báo cú bấm đó ngay sau khi app khởi động xong.
@@ -33,6 +39,7 @@ struct CIApp: App {
                 // Đặt store vào Environment: mọi View con đọc được bằng @Environment(ServerStore.self)
                 .environment(store)
                 .environment(router)
+                .environment(tipStore)
         }
     }
 }
