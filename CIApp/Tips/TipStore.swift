@@ -2,6 +2,10 @@ import Foundation
 import Observation
 import StoreKit
 
+// `PurchaseAction` (`@Environment(\.purchase)`) nằm ở phần StoreKit dành cho SwiftUI: chỉ thấy được
+// khi file import cả StoreKit lẫn SwiftUI.
+import SwiftUI
+
 /// Mục "Ủng hộ tác giả": tải ba gói từ App Store, mua, và nhận giao dịch hoàn tất ngoài app.
 ///
 /// Dùng StoreKit 2 (iOS 15+): mọi hàm là `async`, giao dịch trả về kèm chữ ký của App Store
