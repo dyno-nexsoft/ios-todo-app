@@ -25,6 +25,11 @@ enum LaunchArgument {
     /// Thay Face ID thật bằng bản giả: `[LaunchArgument.fakeBiometrics, FakeBiometrics.match.rawValue]`.
     /// Simulator trên CI chưa đăng ký khuôn mặt, gọi LAContext thật thì không bao giờ qua được.
     static let fakeBiometrics = "-fake-biometrics"
+    /// Bộ nhớ offline của UI test nằm trên đĩa thay vì trong RAM, để test "đóng app rồi mở lại":
+    /// `[LaunchArgument.offlineStore, OfflineStoreMode.fresh.rawValue]` (xem `SwiftDataOfflineStore.forLaunch`).
+    static let offlineStore = "-offline-store"
+    /// Máy chủ giả lập báo lỗi mất mạng cho mọi yêu cầu, để xem app hiện dữ liệu đã lưu.
+    static let offline = "-offline"
 
     /// Giá trị đứng ngay sau `flag`: `["-fake-biometrics", "match"]` → "match".
     /// Không có `flag`, hoặc `flag` nằm cuối danh sách, thì trả về nil.
@@ -43,4 +48,13 @@ enum FakeBiometrics: String, CaseIterable, Sendable {
     case nomatch
     /// Lần đầu đúng (để bật công tắc trong Cài đặt), các lần sau đều sai.
     case matchOnce
+}
+
+/// Cách mở bộ nhớ offline trong UI test (`LaunchArgument.offlineStore`). Không có tham số này thì
+/// bộ nhớ chỉ nằm trong RAM, mỗi lần mở app là trống.
+enum OfflineStoreMode: String, CaseIterable, Sendable {
+    /// File riêng của UI test, xoá sạch lúc mở app.
+    case fresh
+    /// File riêng của UI test, giữ nguyên dữ liệu lần mở trước.
+    case reuse
 }

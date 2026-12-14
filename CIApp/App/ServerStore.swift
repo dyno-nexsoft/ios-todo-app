@@ -28,6 +28,8 @@ final class ServerStore {
 
     private let defaults: UserDefaults
     private let keychain: KeychainStore
+    /// Bộ nhớ offline (Bài 15), dùng chung cho mọi máy chủ; mỗi máy chủ một ngăn (`offlineCache`).
+    private let offlineStore: any OfflineStore
 
     /// Khoá trong UserDefaults. Đã lưu trên máy người dùng: đổi tên là mất cấu hình cũ.
     private enum Keys {
@@ -45,9 +47,10 @@ final class ServerStore {
     /// Tên mục API key trong Keychain: tiền tố + tên máy chủ (mỗi máy chủ một key).
     private static let apiKeyAccountPrefix = "apiKey."
 
-    init(defaults: UserDefaults, keychain: KeychainStore) {
+    init(defaults: UserDefaults, keychain: KeychainStore, offlineStore: any OfflineStore = InMemoryOfflineStore()) {
         self.defaults = defaults
         self.keychain = keychain
+        self.offlineStore = offlineStore
         restore()
     }
 
@@ -57,6 +60,21 @@ final class ServerStore {
     var serverURL: URL? {
         if case .server(let url) = connection { return url }
         return nil
+    }
+
+    /// Bộ nhớ offline của máy chủ đang kết nối: chỉ đọc ghi được dữ liệu của máy chủ này.
+    /// `nil` khi chưa kết nối.
+    var offlineCache: OfflineCache? {
+        offlineKey.map { OfflineCache(store: offlineStore, server: $0) }
+    }
+
+    /// Khoá của máy chủ đang kết nối trong bộ nhớ offline (demo có ngăn riêng).
+    private var offlineKey: String? {
+        switch connection {
+        case .disconnected: nil
+        case .demo: OfflineServerKey.demo
+        case .server(let url): OfflineServerKey.server(url)
+        }
     }
 
     // MARK: - Kết nối
@@ -78,6 +96,7 @@ final class ServerStore {
         defaults.set(url.absoluteString, forKey: Keys.url)
         defaults.set(pin, forKey: Keys.fingerprint)
         restore()
+        discardOtherServersOfflineData()
         return health
     }
 
@@ -87,14 +106,17 @@ final class ServerStore {
         defaults.removeObject(forKey: Keys.url)
         defaults.removeObject(forKey: Keys.fingerprint)
         restore()
+        discardOtherServersOfflineData()
     }
 
-    /// Ngắt kết nối, quay về màn hình Kết nối. API key vẫn giữ trong Keychain cho lần sau.
+    /// Ngắt kết nối, quay về màn hình Kết nối. API key vẫn giữ trong Keychain cho lần sau,
+    /// còn job và log đã lưu thì xoá (xem `discardOtherServersOfflineData`).
     func disconnect() {
         defaults.removeObject(forKey: Keys.mode)
         defaults.removeObject(forKey: Keys.url)
         defaults.removeObject(forKey: Keys.fingerprint)
         restore()
+        discardOtherServersOfflineData()
     }
 
     // MARK: - API key
@@ -112,6 +134,14 @@ final class ServerStore {
     }
 
     // MARK: - Nội bộ
+
+    /// Vừa đổi máy chủ hoặc ngắt kết nối: xoá job và log đã lưu của máy chủ cũ.
+    ///
+    /// Không gọi trong `restore()`: lúc khởi động, UI test dựng store với UserDefaults trống
+    /// (chưa kết nối) rồi mới chọn demo, xoá ở đó thì mất dữ liệu test cần giữ qua lần mở app.
+    private func discardOtherServersOfflineData() {
+        offlineStore.removeAll(except: offlineKey)
+    }
 
     /// Mỗi máy chủ một API key riêng, lưu theo tên máy.
     private static func keyAccount(for url: URL?) -> String {
@@ -164,11 +194,15 @@ extension ServerStore {
     /// Tạo store lúc app khởi động, đọc tham số dòng lệnh của UI test:
     /// - `LaunchArgument.uiTesting`: dùng kho UserDefaults và Keychain riêng, xoá sạch mỗi lần mở app
     /// - `LaunchArgument.demo`: kết nối sẵn máy chủ giả lập
+    /// - `LaunchArgument.offlineStore`: bộ nhớ offline trên đĩa thay vì trong RAM
     static func forLaunch(arguments: [String] = ProcessInfo.processInfo.arguments) -> ServerStore {
+        // Bộ nhớ offline: lưu xuống máy, hoặc chỉ trong RAM khi UI test (xem `SwiftDataOfflineStore.forLaunch`)
+        let offlineStore = SwiftDataOfflineStore.forLaunch(arguments: arguments)
         guard arguments.contains(LaunchArgument.uiTesting) else {
             return ServerStore(
                 defaults: .standard,
-                keychain: KeychainStore(service: AppConfig.keychainService))
+                keychain: KeychainStore(service: AppConfig.keychainService),
+                offlineStore: offlineStore)
         }
         let suite = AppConfig.uiTestDefaultsSuite
         let defaults = UserDefaults(suiteName: suite)!
@@ -180,7 +214,7 @@ extension ServerStore {
         let keychain = KeychainStore(service: AppConfig.uiTestKeychainService)
         keychain.delete(keyAccount(for: nil))
 
-        let store = ServerStore(defaults: defaults, keychain: keychain)
+        let store = ServerStore(defaults: defaults, keychain: keychain, offlineStore: offlineStore)
         if arguments.contains(LaunchArgument.demo) {
             store.useDemo()
         }

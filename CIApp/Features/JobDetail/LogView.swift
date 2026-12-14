@@ -9,8 +9,9 @@ struct LogView: View {
     /// Bật thì tự cuộn theo dòng mới nhất (giống `tail -f`).
     @State private var followsTail = true
 
-    init(api: any CIAPI, jobID: String, isFinished: Bool) {
-        _model = State(initialValue: LogViewModel(api: api, jobID: jobID, isFinished: isFinished))
+    /// - Parameter cache: bộ nhớ offline của máy chủ đang kết nối (Bài 15), `nil` = không lưu.
+    init(api: any CIAPI, jobID: String, isFinished: Bool, cache: OfflineCache? = nil) {
+        _model = State(initialValue: LogViewModel(api: api, jobID: jobID, isFinished: isFinished, cache: cache))
     }
 
     /// Mỗi dòng log kèm số thứ tự, để `ForEach` và `scrollTo` nhận diện.
@@ -22,7 +23,11 @@ struct LogView: View {
         // ScrollViewReader cho phép cuộn bằng code tới một View có `.id(...)`.
         ScrollViewReader { proxy in
             ScrollView {
-                if let message = model.errorMessage {
+                if let savedAt = model.cachedAt, let message = model.errorMessage {
+                    // Không đọc được log mới nhưng có log đã lưu từ lần xem trước (Bài 15)
+                    OfflineBanner(savedAt: savedAt, message: message)
+                        .padding()
+                } else if let message = model.errorMessage {
                     ErrorRow(message: message)
                         .padding()
                 }

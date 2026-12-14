@@ -33,6 +33,7 @@ struct LocalizationTests {
         ("Mở job lỗi gần nhất", "Open Latest Failed Job"),   // App Intent
         ("Quét mã QR", "Scan QR code"),
         ("Ủng hộ tác giả", "Support the author"),
+        ("Xoá dữ liệu đã lưu", "Clear saved data"),   // Bài 15
     ])
     func translatesToEnglish(key: String, expected: String) throws {
         let bundle = try englishBundle()
@@ -51,6 +52,13 @@ struct LocalizationTests {
         let bundle = try englishBundle()
         let format = bundle.localizedString(forKey: "%@ · Lỗi", value: nil, table: nil)
         #expect(String(format: format, "#107") == "#107 · Failed")
+    }
+
+    /// Dòng báo mất mạng (Bài 15): `Text("Đang xem dữ liệu lưu lúc \(time)")` có khoá "… %@".
+    @Test func formatsOfflineBanner() throws {
+        let bundle = try englishBundle()
+        let format = bundle.localizedString(forKey: "Đang xem dữ liệu lưu lúc %@", value: nil, table: nil)
+        #expect(String(format: format, "14:05") == "Showing data saved at 14:05")
     }
 
     /// Mọi trạng thái job đều có bản dịch (thêm trạng thái mới mà quên dịch thì test đỏ).

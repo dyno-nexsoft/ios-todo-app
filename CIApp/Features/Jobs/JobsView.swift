@@ -5,10 +5,12 @@ struct JobsView: View {
     /// `@State` giữ ViewModel suốt vòng đời của View (không bị tạo lại mỗi lần vẽ).
     @State private var model: JobsViewModel
 
-    init(api: any CIAPI) {
+    /// - Parameter cache: bộ nhớ offline của máy chủ đang kết nối (Bài 15), `nil` = không lưu.
+    init(api: any CIAPI, cache: OfflineCache? = nil) {
         // `_model`: gán giá trị ban đầu cho property wrapper @State trong init.
         // Mỗi lần tải danh sách, ViewModel gửi bản tóm tắt cho widget (Bài 11).
-        _model = State(initialValue: JobsViewModel(api: api, summaryPublisher: WidgetSummaryPublisher()))
+        _model = State(initialValue: JobsViewModel(
+            api: api, summaryPublisher: WidgetSummaryPublisher(), cache: cache))
     }
 
     /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.
@@ -20,7 +22,12 @@ struct JobsView: View {
         // SwiftUI thêm phần tử vào mảng; deep link gán thẳng mảng mới (AppRouter.open).
         NavigationStack(path: $router.jobsPath) {
             List {
-                if let message = model.errorMessage {
+                if let savedAt = model.cachedAt, let message = model.errorMessage {
+                    // Không tải được bản mới nhưng có danh sách đã lưu (Bài 15)
+                    OfflineBanner(savedAt: savedAt, message: message) {
+                        Task { await model.load() }
+                    }
+                } else if let message = model.errorMessage {
                     ErrorRow(message: message) {
                         Task { await model.load() }
                     }
