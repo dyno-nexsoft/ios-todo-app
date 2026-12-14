@@ -25,6 +25,7 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
 | 24 | Tóm tắt log lỗi bằng AI trên máy (Foundation Models, `@Generable`); CI dùng bản giả vì Simulator trên máy ảo không có Apple Intelligence |
 | 25 | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
+| 27 | Widget tương tác: nút "Đã xem" (`Button(intent:)`, intent chạy trong tiến trình widget, `invalidatableContent`); control "Mở job CI" trong Trung tâm điều khiển (`ControlWidgetButton`, iOS 18, `if #available` trong `WidgetBundle`) |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
@@ -32,7 +33,6 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
 | 26 | Xem log trực tiếp, làm mới song song | Swift Concurrency nâng cao: `AsyncStream`, `TaskGroup`, `actor`, huỷ task, đồng hồ giả trong test | ✅ |
-| 27 | Widget tương tác và nút trong Trung tâm điều khiển | `Button(intent:)` trong widget, `ControlWidget` (iOS 18) | ✅ |
 
 ## Làm tiếp, theo thứ tự
 

@@ -4,6 +4,8 @@
 
 Xem nhanh tình hình CI ngay trên màn hình chính, không cần mở app. Hỏi Siri hoặc bấm một phím tắt để mở job lỗi gần nhất.
 
+Bài 27 thêm nút "Đã xem" vào widget và nút mở app trong Trung tâm điều khiển: xem [Widget tương tác và Trung tâm điều khiển](widget-tuong-tac.md).
+
 | Widget nhỏ | Widget vừa |
 | :---: | :---: |
 | <img src="screenshots/19-widget-nho.png" width="180"> | <img src="screenshots/20-widget-vua.png" width="360"> |
@@ -34,7 +36,7 @@ Info.plist và file entitlements viết tay trong `Config/`, không dùng khoá 
 | `Packages/CIKit/Sources/CIFeatures/Widget/JobSummaryPublishing.swift` | app | Làm bản tóm tắt từ trang job vừa tải |
 | `CIApp/Widget/WidgetSummaryPublisher.swift` | app | Ghi vào App Group, gọi `WidgetCenter.shared.reloadAllTimelines()` |
 | `CIAppWidget/JobSummaryWidget.swift` | widget | `TimelineProvider`, nền widget, `widgetURL` |
-| `CIAppWidget/CIAppWidgetBundle.swift` | widget | `@main`: gom widget này với Live Activity của [Bài 14](live-activities.md) |
+| `CIAppWidget/CIAppWidgetBundle.swift` | widget | `@main`: gom widget này với Live Activity của [Bài 14](live-activities.md) và control của [Bài 27](widget-tuong-tac.md) |
 
 Extension không `import CIApp` được (hai chương trình riêng). Những gì hai bên cùng cần nằm trong module của package `CIKit` mà cả hai cùng phụ thuộc (Bài 21, xem [Chia module](chia-module.md)): bản tóm tắt job và kho App Group ở `CIModels`, giao diện widget ở `CIWidgetUI`, deep link ở `CIShared` (UI test cũng dùng module này). Trước Bài 21, các file này nằm trong `CIApp/WidgetShared/` và được biên dịch vào cả hai target.
 

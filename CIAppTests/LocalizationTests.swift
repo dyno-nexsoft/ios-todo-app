@@ -40,6 +40,8 @@ struct LocalizationTests {
         ("Tỉ lệ thành công", "Success rate"),
         ("Tên job, số job, nhánh", "Job name, number, branch"),   // Bài 17: gợi ý trong ô tìm kiếm
         ("Chia sẻ link job", "Share job link"),
+        ("Đã xem", "Seen"),   // Bài 27: nút trên widget
+        ("Mở danh sách job", "Open Job List"),   // Bài 27: intent của nút Trung tâm điều khiển
     ])
     func translatesToEnglish(key: String, expected: String) throws {
         let bundle = try englishBundle()

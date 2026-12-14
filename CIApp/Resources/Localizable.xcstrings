@@ -12,6 +12,17 @@
         }
       }
     },
+    "%@ · Đã xem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Seen"
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "en": {
@@ -1523,6 +1534,36 @@
         }
       }
     },
+    "Mở app CI ở tab Job.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the CI app at the Jobs tab."
+          }
+        }
+      }
+    },
+    "Mở danh sách job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Job List"
+          }
+        }
+      }
+    },
+    "Mở job CI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CI Jobs"
+          }
+        }
+      }
+    },
     "Mở job lỗi gần nhất": {
       "localizations": {
         "en": {
@@ -2266,6 +2307,26 @@
         }
       }
     },
+    "Đánh dấu job lỗi trên widget là đã xem. Job lỗi mới sẽ lại hiện màu đỏ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks the failed job on the widget as seen. A new failed job shows in red again."
+          }
+        }
+      }
+    },
+    "Đánh dấu đã xem job lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark Failed Job as Seen"
+          }
+        }
+      }
+    },
     "Đã chạy liên tục": {
       "localizations": {
         "en": {
@@ -2302,6 +2363,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copied"
+          }
+        }
+      }
+    },
+    "Đã xem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seen"
           }
         }
       }

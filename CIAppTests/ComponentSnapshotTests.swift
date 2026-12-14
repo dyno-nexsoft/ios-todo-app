@@ -7,7 +7,7 @@ import Testing
 import UIKit
 @testable import CIApp
 
-/// Snapshot test (Bài 22): 5 thành phần giao diện ổn định, mỗi cái sáng + tối, so với ảnh mẫu trong
+/// Snapshot test (Bài 22): 6 thành phần giao diện ổn định (Bài 27 thêm widget tương tác), mỗi cái sáng + tối, so với ảnh mẫu trong
 /// `CIAppTests/__Snapshots__/`. Cách làm và quy trình cập nhật ảnh mẫu: docs/snapshot-va-hieu-nang.md
 ///
 /// Chọn thành phần không phụ thuộc thời gian thực, mạng hay animation:
@@ -93,6 +93,32 @@ struct ComponentSnapshotTests {
             .padding(24)
         try ViewSnapshot.verify(view, named: "widget-vua", appearance: appearance,
                                 size: CGSize(width: layout.size.width + 48, height: layout.size.height + 48))
+    }
+
+    /// Widget tương tác (Bài 27): widget nhỏ có nút "Đã xem", và widget vừa sau khi đã bấm nút.
+    @Test(arguments: SnapshotAppearance.allCases)
+    func interactiveWidgets(appearance: SnapshotAppearance) throws {
+        let summary = JobSummary(jobs: DemoCIServer.sampleJobs(now: Self.now), now: Self.now)
+        let failure = try #require(summary.latestFailure)
+        func widget(_ layout: JobSummaryWidgetLayout, seenFailureID: String?) -> some View {
+            JobSummaryWidgetView(summary: summary, layout: layout, seenFailureID: seenFailureID) { _ in
+                Button {} label: { SeenButtonLabel(layout: layout) }
+                    .buttonStyle(.plain)
+            }
+            .padding(16)
+            .frame(width: layout.size.width, height: layout.size.height)
+            .background(Color(uiColor: .systemBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        let view = HStack(alignment: .top, spacing: 16) {
+            widget(.small, seenFailureID: nil)
+            widget(.medium, seenFailureID: failure.id)
+        }
+        .padding(24)
+        let small = JobSummaryWidgetLayout.small.size
+        let medium = JobSummaryWidgetLayout.medium.size
+        try ViewSnapshot.verify(view, named: "widget-tuong-tac", appearance: appearance,
+                                size: CGSize(width: small.width + 16 + medium.width + 48, height: medium.height + 48))
     }
 
     // MARK: - Live Activity

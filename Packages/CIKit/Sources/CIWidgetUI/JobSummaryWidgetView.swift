@@ -9,6 +9,10 @@ import SwiftUI
 // Chỉ import SwiftUI, không import WidgetKit: phần riêng của widget (nền `containerBackground`,
 // `widgetURL`, đọc cỡ widget từ `widgetFamily`) nằm ở CIAppWidget/JobSummaryWidget.swift.
 // Màu dùng màu hệ thống: extension không có DesignSystem/Tokens.swift của app.
+//
+// Bài 27: nút "Đã xem" (widget tương tác). View này không import AppIntents: nút do người gọi đưa vào
+// (`seenButton`). Widget đưa `Button(intent:)` chạy App Intent; unit test đưa một `Button` thường để vẽ
+// ảnh. Không đưa nút (init cũ) thì widget vẽ y như Bài 11.
 
 /// Cỡ widget. Tự định nghĩa thay vì dùng `WidgetFamily` của WidgetKit để view không phụ thuộc
 /// ngữ cảnh widget và vẽ được ở bất kỳ đâu.
@@ -27,13 +31,33 @@ public enum JobSummaryWidgetLayout: Sendable {
 
 /// Nội dung widget: số job đang chạy, đang chờ, job lỗi gần nhất.
 /// `summary == nil`: app chưa ghi bản tóm tắt nào (chưa mở app, hoặc không có App Group).
-public struct JobSummaryWidgetView: View {
+///
+/// `SeenButton`: kiểu của nút "Đã xem" (Bài 27). Generic để view không phải biết nút chạy App Intent hay
+/// không; không có nút thì là `EmptyView` (init chỉ có `summary` và `layout`).
+public struct JobSummaryWidgetView<SeenButton: View>: View {
     public let summary: JobSummary?
     public let layout: JobSummaryWidgetLayout
+    /// Id job lỗi người dùng đã bấm "Đã xem" (đọc từ App Group, xem SeenFailureStore trong CIModels).
+    public let seenFailureID: String?
+    /// Nút "Đã xem" cho job lỗi chưa xem. `nil`: widget không có nút.
+    private let seenButton: ((JobSummary.Failure) -> SeenButton)?
 
-    public init(summary: JobSummary?, layout: JobSummaryWidgetLayout) {
+    /// Widget có nút "Đã xem" (Bài 27).
+    public init(
+        summary: JobSummary?,
+        layout: JobSummaryWidgetLayout,
+        seenFailureID: String?,
+        @ViewBuilder seenButton: @escaping (JobSummary.Failure) -> SeenButton
+    ) {
         self.summary = summary
         self.layout = layout
+        self.seenFailureID = seenFailureID
+        self.seenButton = seenButton
+    }
+
+    /// Hiện có job lỗi nào, đã bấm "Đã xem" chưa.
+    private var status: SeenFailureStatus {
+        SeenFailureStatus(summary: summary, seenFailureID: seenFailureID)
     }
 
     public var body: some View {
@@ -58,7 +82,7 @@ public struct JobSummaryWidgetView: View {
             Spacer(minLength: 0)
             counters(summary)
             Spacer(minLength: 0)
-            failureLine(summary.latestFailure)
+            failureLine
         }
     }
 
@@ -75,32 +99,63 @@ public struct JobSummaryWidgetView: View {
 
             Divider()
 
-            VStack(alignment: .leading, spacing: 4) {
-                if let failure = summary.latestFailure {
-                    Text("Lỗi gần nhất")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text("\(failure.label) · Lỗi")
-                        .font(.headline)
-                        .foregroundStyle(.red)
-                    Text(verbatim: failure.title)
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                    if let message = failure.message {
-                        Text(verbatim: message)
-                            .font(.caption)
-                            .lineLimit(3)
-                    }
-                } else {
-                    failureLine(nil)
-                }
-                Spacer(minLength: 0)
-                Text("Cập nhật \(summary.updatedAt, style: .time)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            failureColumn(summary)
         }
+    }
+
+    /// Cột phải của widget vừa: job lỗi gần nhất (hoặc "Không có job lỗi") và giờ cập nhật.
+    private func failureColumn(_ summary: JobSummary) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            switch status {
+            case .new(let failure):
+                Text("Lỗi gần nhất")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Text("\(failure.label) · Lỗi")
+                    .font(.headline)
+                    .foregroundStyle(.red)
+                Text(verbatim: failure.title)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+                if let message = failure.message {
+                    Text(verbatim: message)
+                        .font(.caption)
+                        // Có nút ở dòng dưới cùng thì bớt một dòng để vừa khung
+                        .lineLimit(seenButton == nil ? 3 : 2)
+                }
+            case .seen(let failure):
+                Text("Lỗi gần nhất")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                seenLabel(failure)
+                    .font(.headline)
+                Text(verbatim: failure.title)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(.secondary)
+            case .noFailure:
+                noFailureLabel
+            }
+            Spacer(minLength: 0)
+            if case .new(let failure) = status, let seenButton {
+                HStack(alignment: .center, spacing: 8) {
+                    updatedAt(summary)
+                    Spacer(minLength: 0)
+                    seenButton(failure)
+                }
+            } else {
+                updatedAt(summary)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // Bấm "Đã xem": từ lúc bấm đến khi iOS vẽ xong khung hình mới, iOS vẽ phần này ở trạng thái "đang
+        // chờ cập nhật". Chỉ có trong widget: ảnh vẽ bằng ImageRenderer (unit test) không có trạng thái đó.
+        .invalidatableContent(seenButton != nil)
+    }
+
+    private func updatedAt(_ summary: JobSummary) -> some View {
+        Text("Cập nhật \(summary.updatedAt, style: .time)")
+            .font(.caption2)
+            .foregroundStyle(.secondary)
     }
 
     // MARK: - Thành phần
@@ -132,24 +187,58 @@ public struct JobSummaryWidgetView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "#107 · Lỗi", hoặc "Không có job lỗi".
+    /// Dòng cuối của widget nhỏ: "#107 · Lỗi" (kèm nút "Đã xem" nếu có), "#107 · Đã xem", hoặc "Không có job lỗi".
     @ViewBuilder
-    private func failureLine(_ failure: JobSummary.Failure?) -> some View {
-        if let failure {
-            Label {
-                Text("\(failure.label) · Lỗi")
-            } icon: {
-                Image(systemName: "xmark.octagon.fill")
+    private var failureLine: some View {
+        switch status {
+        case .new(let failure):
+            if let seenButton {
+                HStack(alignment: .center, spacing: 6) {
+                    failureLabel(failure)
+                    Spacer(minLength: 0)
+                    seenButton(failure)
+                }
+                .invalidatableContent()
+            } else {
+                failureLabel(failure)
             }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.red)
-            .lineLimit(1)
-        } else {
-            Label("Không có job lỗi", systemImage: "checkmark.circle.fill")
+        case .seen(let failure):
+            seenLabel(failure)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.green)
                 .lineLimit(1)
+                .invalidatableContent()
+        case .noFailure:
+            noFailureLabel
         }
+    }
+
+    /// "#107 · Lỗi" màu đỏ.
+    private func failureLabel(_ failure: JobSummary.Failure) -> some View {
+        Label {
+            Text("\(failure.label) · Lỗi")
+        } icon: {
+            Image(systemName: "xmark.octagon.fill")
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.red)
+        .lineLimit(1)
+    }
+
+    /// "#107 · Đã xem" màu xám: job lỗi vẫn còn đó, nhưng người dùng đã biết (Bài 27).
+    private func seenLabel(_ failure: JobSummary.Failure) -> some View {
+        Label {
+            Text("\(failure.label) · Đã xem")
+        } icon: {
+            Image(systemName: "eye")
+        }
+        .foregroundStyle(.secondary)
+    }
+
+    private var noFailureLabel: some View {
+        Label("Không có job lỗi", systemImage: "checkmark.circle.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.green)
+            .lineLimit(1)
     }
 
     /// Chưa có dữ liệu: nói rõ cần làm gì thay vì để widget trống.
@@ -169,6 +258,47 @@ public struct JobSummaryWidgetView: View {
     }
 }
 
+/// Widget không có nút "Đã xem": vẽ y như Bài 11 (ảnh 19, 20 và snapshot "widget-vua" không đổi).
+public extension JobSummaryWidgetView where SeenButton == EmptyView {
+    init(summary: JobSummary?, layout: JobSummaryWidgetLayout) {
+        self.summary = summary
+        self.layout = layout
+        seenFailureID = nil
+        seenButton = nil
+    }
+}
+
+/// Hình của nút "Đã xem" (Bài 27). Widget bọc nó trong `Button(intent:)`, unit test bọc trong `Button`
+/// thường, nên ảnh trong test giống nút thật. Cỡ nhỏ chỉ có biểu tượng (dòng cuối của widget nhỏ hẹp).
+public struct SeenButtonLabel: View {
+    public let layout: JobSummaryWidgetLayout
+
+    public init(layout: JobSummaryWidgetLayout) {
+        self.layout = layout
+    }
+
+    public var body: some View {
+        switch layout {
+        case .small:
+            Image(systemName: "checkmark")
+                .font(.caption.weight(.bold))
+                .frame(width: 26, height: 26)
+                .background(Color.red.opacity(0.15), in: Circle())
+                .foregroundStyle(.red)
+                // Chỉ có biểu tượng: VoiceOver cần chữ để đọc
+                .accessibilityLabel(Text("Đã xem"))
+        case .medium:
+            Label("Đã xem", systemImage: "checkmark")
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Color.red.opacity(0.15), in: Capsule())
+                .foregroundStyle(.red)
+        }
+    }
+}
+
 #Preview("Nhỏ") {
     JobSummaryWidgetView(
         summary: JobSummary(
@@ -178,6 +308,21 @@ public struct JobSummaryWidgetView: View {
         layout: .small)
         .padding()
         .frame(width: 170, height: 170)
+}
+
+#Preview("Vừa, có nút Đã xem") {
+    JobSummaryWidgetView(
+        summary: JobSummary(
+            running: 1, queued: 1,
+            latestFailure: .init(id: "j-demo-107", runNumber: 107, title: "xcode.test", message: "2 tests failed"),
+            updatedAt: .now),
+        layout: .medium,
+        seenFailureID: nil) { _ in
+            Button {} label: { SeenButtonLabel(layout: .medium) }
+                .buttonStyle(.plain)
+        }
+        .padding()
+        .frame(width: 364, height: 170)
 }
 
 #Preview("Chưa có dữ liệu") {

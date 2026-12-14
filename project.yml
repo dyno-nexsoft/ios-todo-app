@@ -124,6 +124,10 @@ targets:
       - CIAppWidget
       # Cùng một String Catalog với app: chữ trên widget được dịch giống hệt trong app.
       - CIApp/Resources/Localizable.xcstrings
+      # Bài 27: intent của nút trong widget và trong Trung tâm điều khiển. Apple yêu cầu chúng có mặt ở CẢ app
+      # lẫn widget (intent mở app thì chạy trong tiến trình của app). Xem docs/widget-tuong-tac.md.
+      - CIApp/Intents/MarkFailureSeenIntent.swift
+      - CIApp/Intents/OpenJobsIntent.swift
     settings:
       base:
         # Phải bắt đầu bằng Bundle ID của app, nếu không iOS từ chối cài.
@@ -137,6 +141,9 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         # Extension không cài riêng mà đi theo app khi archive (như mẫu Widget Extension của Xcode).
         SKIP_INSTALL: YES
+        # Bài 27: OpenJobsIntent.swift biên dịch vào cả app lẫn widget; `#if !WIDGET_EXTENSION` bỏ phần chỉ app
+        # có (IntentNavigator của CIFeatures, mà widget không phụ thuộc). `$(inherited)` giữ cờ DEBUG.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
     # Dùng chung với app qua module của CIKit (Bài 21): deep link, AppTab (CIShared); bản tóm tắt job,
     # kho App Group, dữ liệu Live Activity (CIModels); view của widget và Live Activity (CIWidgetUI).
     # Extension không `import CIApp` được; trước Bài 21 phải biên dịch chung file (CIApp/WidgetShared).
