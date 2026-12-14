@@ -62,6 +62,10 @@ struct CoreSpotlightIndex: JobSpotlightIndexing {
 }
 
 extension JobSpotlight {
+    /// Loại `NSUserActivity` iOS gửi khi người dùng chạm vào một kết quả Spotlight của app.
+    /// Đưa ra đây để RootView (import SwiftUI) không phải import thêm CoreSpotlight.
+    static let openActivityType = CSSearchableItemActionType
+
     /// Deep link của kết quả Spotlight người dùng vừa chạm. iOS đặt id của mục (`uniqueIdentifier`)
     /// vào `userInfo` với khoá `CSSearchableItemActivityIdentifier`.
     static func deepLink(from activity: NSUserActivity) -> DeepLink? {

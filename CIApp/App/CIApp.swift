@@ -1,5 +1,7 @@
-// BackgroundTasks: `.backgroundTask(.appRefresh(…))` bên dưới là của SwiftUI, nhưng lịch chạy nền
-// (BGTaskScheduler) thuộc framework này. Import cả hai cho chắc chắn (Bài 23).
+// BackgroundTasks: `.backgroundTask(.appRefresh(…))` bên dưới là của SwiftUI, nhưng gắn với lịch chạy nền
+// của framework này (Bài 23). Import cả hai: kiểu dùng chung giữa hai framework chỉ thấy được khi file
+// import đủ cả hai. File này không gõ tên kiểu nào của BackgroundTasks (`.appRefresh` do Swift tự suy ra
+// kiểu), nên không có chỗ nào trùng tên với SwiftUI.
 import BackgroundTasks
 import SwiftUI
 import UserNotifications

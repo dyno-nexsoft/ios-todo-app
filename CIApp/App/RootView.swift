@@ -1,4 +1,3 @@
-import CoreSpotlight
 import os
 import SwiftUI
 
@@ -76,8 +75,10 @@ struct RootView: View {
             if let link = DeepLink(url: url) { router.open(link, isConnected: store.isConnected) }
         }
         // Người dùng chạm vào một job trong kết quả Spotlight (Bài 23): iOS mở app với một
-        // NSUserActivity chứa id của mục, mà id đó chính là deep link của job.
-        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+        // NSUserActivity chứa id của mục, mà id đó chính là deep link của job. Loại activity
+        // (`CSSearchableItemActionType`) lấy qua CoreSpotlightIndex.swift: file này không import
+        // CoreSpotlight để tránh trùng tên giữa SwiftUI và framework khác.
+        .onContinueUserActivity(JobSpotlight.openActivityType) { activity in
             openSpotlightResult(activity)
         }
         // UI test giả lập chạm vào kết quả Spotlight (XCTest không điều khiển được Spotlight)

@@ -119,10 +119,12 @@ iOS mở app với một `NSUserActivity` loại `CSSearchableItemActionType`, i
 
 ```swift
 // RootView.swift
-.onContinueUserActivity(CSSearchableItemActionType) { activity in
+.onContinueUserActivity(JobSpotlight.openActivityType) { activity in   // = CSSearchableItemActionType
     openSpotlightResult(activity)   // → JobSpotlight.deepLink(from:) → router.open(.job(id:))
 }
 ```
+
+RootView không import CoreSpotlight: hằng số `CSSearchableItemActionType` được đưa ra qua `JobSpotlight.openActivityType` trong CoreSpotlightIndex.swift. File import cả SwiftUI lẫn framework khác dễ gặp tên trùng (SwiftUI có `Transaction`, `Animation`, `Text`, `Image`…), nên chỉ những file thật sự cần mới import cả hai: ở bài này chỉ có CIApp.swift (SwiftUI + BackgroundTasks, không gõ tên kiểu nào của BackgroundTasks).
 
 Id của mục chính là deep link, nên app mở job bằng **đúng đường** của link `ciapp://job/…` và thông báo (`AppRouter.open`): chuyển sang tab Job, mở chi tiết, trên iPad thì vào cột phải.
 
