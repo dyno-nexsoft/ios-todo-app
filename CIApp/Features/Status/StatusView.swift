@@ -23,7 +23,7 @@ struct StatusView: View {
                 }
 
                 if let status = model.status {
-                    // Số job nằm ngay trong tiêu đề mục. (Hai thẻ StatCard nằm trong List không
+                    // Số job nằm ngay trong tiêu đề mục. (Thẻ số liệu riêng đặt trong List không
                     // co giãn chữ được, audit báo "Dynamic Type partially unsupported".)
                     jobSection("Đang chạy (\(status.running.count))", jobs: status.running,
                                empty: "Không có job nào đang chạy")
