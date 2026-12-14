@@ -1,0 +1,15 @@
+# Appfile: thông tin app mà mọi lane của fastlane dùng chung (Bài 25, xem docs/phat-hanh.md).
+#
+# Repo public: KHÔNG ghi Apple ID, Team ID hay mật khẩu vào đây. Những giá trị đó chỉ đọc từ biến môi
+# trường (trên CI là GitHub Secret). Biến chưa đặt thì dòng tương ứng không có tác dụng.
+
+# Bundle ID của app (khớp PRODUCT_BUNDLE_IDENTIFIER trong project.yml). Widget extension có Bundle ID
+# riêng (io.github.dynonexsoft.ciapp.widget), lane beta liệt kê thêm khi lấy chứng chỉ.
+app_identifier("io.github.dynonexsoft.ciapp")
+
+# Team ID (10 ký tự, xem ở developer.apple.com > Membership) của tài khoản Apple Developer trả phí.
+# Chỉ lane beta và release cần. Lane test, build_unsigned, screenshots không cần tài khoản nào.
+team_id(ENV["FASTLANE_TEAM_ID"])
+
+# Không đặt apple_id: lane beta và release đăng nhập App Store Connect bằng API key (xem Fastfile),
+# không bằng Apple ID và mật khẩu, nên không vướng xác thực hai lớp trên CI.

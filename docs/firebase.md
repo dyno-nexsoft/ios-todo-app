@@ -116,9 +116,12 @@ Muốn thử Firebase với dự án của riêng mình:
 - Ngoài các sự kiện trên, Analytics **tự thu thập** vài sự kiện chung (`first_open`, `session_start`,
   `screen_view`…) và thông tin thiết bị (loại máy, phiên bản iOS, quốc gia, ngôn ngữ), gắn với một mã cài
   đặt ngẫu nhiên, không gắn với tên hay email.
-- **Không dùng IDFA** (mã quảng cáo): app chỉ thêm `FirebaseAnalytics`, không thêm
-  `FirebaseAnalyticsIdentitySupport`, nên không phải hỏi quyền App Tracking Transparency.
-- **Công tắc "Gửi báo cáo lỗi ẩn danh"** trong Cài đặt (mặc định bật). Tắt thì Analytics ngừng ngay; Crashlytics
+- **Không đọc được IDFA** (mã quảng cáo): app không bao giờ hỏi quyền App Tracking Transparency, nên iOS
+  chỉ trả về IDFA toàn số 0. Lưu ý (Bài 25 đọc lại `Package.swift` của Firebase 13.3.0 và GoogleAppMeasurement
+  13.2.0): product `FirebaseAnalytics` có kéo theo `GoogleAppMeasurementIdentitySupport` (link AdSupport) và
+  `GoogleAdsOnDeviceConversion`; muốn bỏ hẳn thì đổi sang product `FirebaseAnalyticsCore`. Xem
+  [Chuẩn bị phát hành](phat-hanh.md#firebase-và-idfa).
+- **Công tắc "Gửi báo cáo lỗi ẩn danh"** trong Cài đặt, **mặc định tắt**: App Store (Guideline 5.1.1(ii)) yêu cầu người dùng đồng ý trước khi app thu thập dữ liệu, kể cả ẩn danh. Info.plist có `FIREBASE_ANALYTICS_COLLECTION_ENABLED` và `FirebaseCrashlyticsCollectionEnabled` bằng `NO`, nên trước khi bật công tắc Firebase không gửi gì. Muốn xem số liệu trên Console thì bật công tắc. Tắt thì Analytics ngừng ngay; Crashlytics
   ngừng gửi breadcrumb và lỗi non-fatal ngay, còn crash thì ngừng ghi từ lần mở app sau (giới hạn của
   `setCrashlyticsCollectionEnabled`).
 
@@ -199,6 +202,6 @@ tự làm mới), bật lại mạng rồi mở lại app.
 
 | Ở đâu | Kiểm tra gì |
 | --- | --- |
-| `CIAppTests/TelemetryTests.swift` (Windows và CI) | Tên sự kiện đúng quy định của Analytics; `NonFatalReport` bỏ địa chỉ máy chủ, câu lỗi, dấu vân tay; `FailureStreak` báo đúng một lần; khi nào bật Firebase (UI test, unit test, thiếu file); công tắc mặc định bật; đọc và giới hạn giá trị cờ; `FeatureFlagStore` với Remote Config giả; `BuildViewModel` gửi `build_started`; `JobsViewModel` báo non-fatal sau 3 lần lỗi |
+| `CIAppTests/TelemetryTests.swift` (Windows và CI) | Tên sự kiện đúng quy định của Analytics; `NonFatalReport` bỏ địa chỉ máy chủ, câu lỗi, dấu vân tay; `FailureStreak` báo đúng một lần; khi nào bật Firebase (UI test, unit test, thiếu file); công tắc mặc định tắt; đọc và giới hạn giá trị cờ; `FeatureFlagStore` với Remote Config giả; `BuildViewModel` gửi `build_started`; `JobsViewModel` báo non-fatal sau 3 lần lỗi |
 | `CIAppUITests/CrashReportSettingsTests.swift` (CI, máy `flows`) | App chạy được khi UI test (Firebase tắt), mục Báo cáo lỗi ghi "không bật Firebase", công tắc bật/tắt được; ảnh `32-bao-cao-loi` |
 | Chưa kiểm được tự động | Gửi thật lên Firebase (UI test cố ý tắt). Kiểm bằng tay theo các bước ở trên, với bản `.ipa` của CI |

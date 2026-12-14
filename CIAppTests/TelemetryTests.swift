@@ -184,16 +184,17 @@ struct TelemetrySetupTests {
         #expect(!TelemetrySetup.isUnitTestHost(environment: ["HOME": "/Users/test", "SIMULATOR_UDID": "X"]))
     }
 
-    @Test func consentDefaultsToOnAndFollowsSwitch() throws {
+    /// Chưa bật công tắc thì không gửi gì (đồng ý trước, Guideline 5.1.1).
+    @Test func consentDefaultsToOffAndFollowsSwitch() throws {
         let suite = "TelemetryConsentTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
 
-        #expect(TelemetryConsent.isGranted(in: defaults))
-        defaults.set(false, forKey: TelemetryConsent.enabledKey)
         #expect(!TelemetryConsent.isGranted(in: defaults))
         defaults.set(true, forKey: TelemetryConsent.enabledKey)
         #expect(TelemetryConsent.isGranted(in: defaults))
+        defaults.set(false, forKey: TelemetryConsent.enabledKey)
+        #expect(!TelemetryConsent.isGranted(in: defaults))
     }
 }
 

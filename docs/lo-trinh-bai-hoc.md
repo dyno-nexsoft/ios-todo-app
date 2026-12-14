@@ -22,13 +22,14 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 20 | Vận hành app với Firebase: Crashlytics, Analytics, Remote Config (🔑 dự án Firebase `ciapp-bai-hoc`) |
 | 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
 | 24 | Tóm tắt log lỗi bằng AI trên máy (Foundation Models, `@Generable`); CI dùng bản giả vì Simulator trên máy ảo không có Apple Intelligence |
+| 25 | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
 
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
-| 24 | AI trên máy: tóm tắt log lỗi | Foundation Models | ✅ nếu máy hỗ trợ Apple Intelligence |
+| 21 | Chia module | Swift Package nội bộ (Models, Networking, DesignSystem…) | ✅ |
 
 ## Làm tiếp, theo thứ tự
 
@@ -36,9 +37,7 @@ Bài nào xong là mở bài kế, không chờ CI. Luôn giữ khoảng 2 bài 
 
 | Bài | Nội dung | Công nghệ | | Ghi chú |
 | --- | --- | --- | --- | --- |
-| 21 | Chia module | Swift Package nội bộ (Models, Networking, DesignSystem…) | ✅ | Chỉ làm khi không còn bài nào chờ gộp, vì đụng gần hết các file |
 | 22 | Kiểm tra giao diện và hiệu năng | Snapshot test so với ảnh mẫu, performance test (`measure`) thay cho Instruments | ✅ | Làm khi giao diện đã ổn định |
-| 25 | Chuẩn bị phát hành | Privacy Manifest, Fastlane, quy trình TestFlight (giải thích) | ✅ / 🟡 (TestFlight) | |
 
 ## Không làm, hoặc chỉ giải thích
 
@@ -72,7 +71,7 @@ Những bài này cần Mac (Xcode, Instruments) hoặc tài khoản Apple Devel
 | M5 | Đăng nhập | Sign in with Apple, Passkeys | Tài khoản trả phí |
 | M6 | Đồng bộ iCloud | CloudKit, SwiftData đồng bộ giữa các máy | Tài khoản trả phí |
 | M7 | Widget và App Group trên iPhone thật | Kiểm tra lại Bài 11, 14 trên máy thật (App Group cần đăng ký) | Tài khoản trả phí |
-| M8 | Phát hành | TestFlight, App Store Connect, StoreKit với sản phẩm thật, xét duyệt của Apple | Tài khoản trả phí |
+| M8 | Phát hành | Chạy lane `beta`, `release` đã viết sẵn ở Bài 25 ([Chuẩn bị phát hành](phat-hanh.md)): TestFlight, App Store Connect, StoreKit với sản phẩm thật, xét duyệt của Apple | Tài khoản trả phí |
 | M9 | Mở rộng nền tảng | App Apple Watch, Mac (Catalyst hoặc SwiftUI macOS) | Mac |
 
 Thứ tự gợi ý: M1 → M2 → M3 → M8 (phát hành sớm để học quy trình), các bài còn lại theo nhu cầu.

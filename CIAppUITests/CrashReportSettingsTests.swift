@@ -24,14 +24,14 @@ final class CrashReportSettingsTests: UITestCase {
         XCTAssertTrue(footer.label.contains("không bật Firebase"),
                       "UI test phải chạy với Firebase tắt. Dòng giải thích: \(footer.label)")
 
-        // Mặc định bật (ServerStore.forLaunch xoá khoá cũ mỗi lần UI test mở app)
-        XCTAssertEqual(toggle.value as? String, "1")
+        // Mặc định tắt: phải đồng ý mới gửi (ServerStore.forLaunch xoá khoá cũ mỗi lần UI test mở app)
+        XCTAssertEqual(toggle.value as? String, "0")
         snapshot("32-bao-cao-loi")
 
         // Từ iOS 17, phần tử switch phủ cả dòng: chạm vào mép phải, chỗ có công tắc
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        let isOff = NSPredicate(format: "value == '0'")
-        expectation(for: isOff, evaluatedWith: toggle)
+        let isOn = NSPredicate(format: "value == '1'")
+        expectation(for: isOn, evaluatedWith: toggle)
         waitForExpectations(timeout: 5)
     }
 }

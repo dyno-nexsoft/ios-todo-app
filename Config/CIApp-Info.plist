@@ -67,6 +67,24 @@
 	<array>
 		<string>fetch</string>
 	</array>
+	<!--
+	Tuân thủ xuất khẩu mã hoá (Bài 25, xem docs/phat-hanh.md): NO nghĩa là app, kể cả thư viện đi kèm, chỉ
+	dùng mã hoá được miễn khai báo. App chỉ dùng mã hoá có sẵn trong iOS: HTTPS qua URLSession, Keychain,
+	và tính SHA-256 của chứng chỉ (CryptoKit, TrustDelegate.swift) để so dấu vân tay, không tự mã hoá
+	dữ liệu. Thiếu khoá này thì mỗi lần tải bản build lên, App Store Connect hỏi lại bộ câu hỏi về mã hoá
+	(bản build hiện "Missing Compliance" trong TestFlight cho tới khi trả lời).
+	-->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!--
+	Firebase (Bài 20) KHÔNG tự thu thập lúc khởi động: chỉ thu thập khi người dùng đã bật công tắc
+	"Gửi báo cáo lỗi ẩn danh" (mặc định tắt, Guideline 5.1.1). Code gọi setAnalyticsCollectionEnabled /
+	setCrashlyticsCollectionEnabled theo công tắc; hai khoá này giữ cho khoảng thời gian trước đó không gửi gì.
+	-->
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

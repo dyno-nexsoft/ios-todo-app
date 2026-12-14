@@ -152,9 +152,10 @@ let package = Package(
             // QRImageReaderTests (Core Image, Vision), TipStoreKitTests (StoreKitTest),
             // LiveActivitySnapshotTests (SwiftUI vẽ ảnh Live Activity), OfflineSwiftDataTests (SwiftData)
             // IPadInfoPlistTests, BackgroundInfoPlistTests (Info.plist của app đã build) và
-            // SpotlightActivityTests (Core Spotlight). File test mới tự được chạy ở đây.
+            // SpotlightActivityTests (Core Spotlight), PrivacyManifestBundleTests (Privacy Manifest trong app
+            // đã build). File test mới tự được chạy ở đây.
             exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift",
                       "QRImageReaderTests.swift", "TipStoreKitTests.swift", "LiveActivitySnapshotTests.swift",
                       "OfflineSwiftDataTests.swift", "IPadInfoPlistTests.swift", "BackgroundInfoPlistTests.swift",
-                      "SpotlightActivityTests.swift"]),
+                      "SpotlightActivityTests.swift", "PrivacyManifestBundleTests.swift"]),
     ])

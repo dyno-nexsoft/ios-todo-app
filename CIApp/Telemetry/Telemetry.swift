@@ -201,8 +201,9 @@ struct NoOpTelemetry: AnalyticsTracking, CrashReporting {
 enum TelemetryConsent {
     /// Khoá trong `UserDefaults.standard` (cùng khoá với `@AppStorage` của Cài đặt).
     static let enabledKey = "telemetry.sendsReports"
-    /// Chưa từng bật/tắt thì coi như bật (có Firebase mới gửi được gì).
-    static let defaultValue = true
+    /// Chưa từng bật thì coi như TẮT: App Store (Guideline 5.1.1(ii)) yêu cầu người dùng đồng ý trước khi
+    /// app thu thập dữ liệu, kể cả ẩn danh. Người dùng tự bật công tắc trong Cài đặt.
+    static let defaultValue = false
 
     static func isGranted(in defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: enabledKey) as? Bool ?? defaultValue
