@@ -11,9 +11,13 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
-# Thư viện Swift Package bên ngoài. Ghim đúng một phiên bản (exactVersion): build hôm nay và tháng sau ra
-# cùng một kết quả, nâng cấp thì sửa số ở đây qua Pull Request.
+# Swift Package dùng trong project. Thư viện bên ngoài ghim đúng một phiên bản (exactVersion): build hôm
+# nay và tháng sau ra cùng một kết quả, nâng cấp thì sửa số ở đây qua Pull Request.
 packages:
+  # Package nội bộ (Bài 21): phần logic của app chia thành 5 module, nằm ngay trong repo (`path:`, không
+  # tải về). Xem docs/chia-module.md. Tên "CIKit" phải trùng `name:` trong Packages/CIKit/Package.swift.
+  CIKit:
+    path: Packages/CIKit
   # Firebase iOS SDK (Bài 20): Crashlytics, Analytics, Remote Config. Bản 13.x cần Xcode 26.2 trở lên.
   # Tên "Firebase" chỉ là tên gọi trong file này; `product:` ở dưới là tên thư viện trong Package.swift của Firebase.
   Firebase:
@@ -67,6 +71,19 @@ targets:
       # App phụ thuộc vào widget extension: Xcode build extension trước, rồi nhúng nó vào
       # CIApp.app/PlugIns/ (XcodeGen mặc định `embed: true` khi target là application).
       - target: CIAppWidget
+      # Các module của package CIKit (Bài 21). Module là thư viện tĩnh: code được liên kết thẳng vào
+      # file chạy của app, không thêm framework nào vào CIApp.app. CIWidgetUI (giao diện widget) cũng
+      # liên kết vào app để unit test chạy trong app (WidgetSnapshotTests…) vẽ được view của widget.
+      - package: CIKit
+        product: CIShared
+      - package: CIKit
+        product: CIModels
+      - package: CIKit
+        product: CINetworking
+      - package: CIKit
+        product: CIFeatures
+      - package: CIKit
+        product: CIWidgetUI
       # Firebase (Bài 20). Chỉ app dùng; widget extension không có Firebase.
       - package: Firebase
         product: FirebaseCore
@@ -105,10 +122,6 @@ targets:
       # Gồm CIAppWidget/PrivacyInfo.xcprivacy (Bài 25): extension là chương trình riêng nên cần Privacy
       # Manifest riêng, nằm ở gốc CIAppWidget.appex.
       - CIAppWidget
-      # Dùng chung với app: bản tóm tắt job, kho App Group, view của widget (WidgetShared),
-      # deep link và AppTab (Shared). Extension không `import CIApp` được nên biên dịch chung file.
-      - CIApp/WidgetShared
-      - CIApp/Shared
       # Cùng một String Catalog với app: chữ trên widget được dịch giống hệt trong app.
       - CIApp/Resources/Localizable.xcstrings
     settings:
@@ -124,15 +137,34 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         # Extension không cài riêng mà đi theo app khi archive (như mẫu Widget Extension của Xcode).
         SKIP_INSTALL: YES
+    # Dùng chung với app qua module của CIKit (Bài 21): deep link, AppTab (CIShared); bản tóm tắt job,
+    # kho App Group, dữ liệu Live Activity (CIModels); view của widget và Live Activity (CIWidgetUI).
+    # Extension không `import CIApp` được; trước Bài 21 phải biên dịch chung file (CIApp/WidgetShared).
+    # Không phụ thuộc CINetworking hay CIFeatures: widget chỉ đọc bản tóm tắt app đã ghi, không gọi mạng.
+    dependencies:
+      - package: CIKit
+        product: CIShared
+      - package: CIKit
+        product: CIModels
+      - package: CIKit
+        product: CIWidgetUI
 
   CIAppTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - CIAppTests
+      # Hai file dùng chung với test của package CIKit (Bài 21): bộ test chung cho mọi OfflineStore
+      # (OfflineSwiftDataTests chạy nó với SwiftData) và cách đọc Privacy Manifest (PrivacyManifestBundleTests).
+      - Packages/CIKit/Tests/CIFeaturesTests/OfflineStoreContract.swift
+      - Packages/CIKit/Tests/PrivacyManifestTests/PrivacyManifest.swift
       # Cửa hàng giả của StoreKit, chép vào bundle test để TipStoreKitTests mở bằng SKTestSession
       - path: Config/Products.storekit
         buildPhase: resources
+    # Chỉ phụ thuộc app, KHÔNG thêm module CIKit ở đây: bundle test chạy bên trong app và lấy code của
+    # module từ chính file chạy của app (bundle loader). Liên kết thêm một bản module vào bundle test thì
+    # mỗi kiểu có hai bản trong cùng tiến trình. `import CIFeatures`… vẫn được, vì Xcode build module
+    # trước app và đặt chúng chung thư mục build.
     dependencies:
       - target: CIApp
     settings:
@@ -145,15 +177,16 @@ targets:
     platform: iOS
     sources:
       - CIAppUITests
-      # Dùng chung với app: tên tham số khởi động, accessibility identifier, AppTab.
-      # Target UI test chạy app ở tiến trình khác nên không `import CIApp` được; biên dịch
-      # chung file thì app và test luôn dùng đúng một tên.
-      - CIApp/Shared
       # Cửa hàng giả của StoreKit cho TipSectionTests (SKTestSession tạo trước khi mở app)
       - path: Config/Products.storekit
         buildPhase: resources
     dependencies:
       - target: CIApp
+      # Dùng chung với app: tên tham số khởi động, accessibility identifier, AppTab, deep link (Bài 21:
+      # module CIShared; trước đó biên dịch chung thư mục CIApp/Shared). Target UI test chạy app ở tiến
+      # trình khác nên không `import CIApp` được; `import CIShared` thì app và test luôn dùng đúng một tên.
+      - package: CIKit
+        product: CIShared
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
@@ -175,3 +208,10 @@ schemes:
       targets:
         - CIAppTests
         - CIAppUITests
+        # Test của từng module trong package CIKit (Bài 21): cùng bộ test `swift test` chạy trên
+        # Windows/Linux, ở đây chạy thêm trên iPhone Simulator.
+        - package: CIKit/CISharedTests
+        - package: CIKit/CIModelsTests
+        - package: CIKit/CINetworkingTests
+        - package: CIKit/CIFeaturesTests
+        - package: CIKit/PrivacyManifestTests
