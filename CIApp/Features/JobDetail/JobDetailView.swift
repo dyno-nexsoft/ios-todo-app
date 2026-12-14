@@ -9,9 +9,14 @@ struct JobDetailView: View {
     /// Để lấy bộ nhớ offline cho màn log (Bài 15). Dạng Optional: Xcode Preview không đặt store
     /// vào Environment thì nhận `nil` thay vì dừng app.
     @Environment(ServerStore.self) private var store: ServerStore?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Job người dùng vừa tạo trong app (nút Build, "Chạy lại"): rung khi nó chạy xong (Bài 19).
+    private let startedHere: Bool
 
-    init(api: any CIAPI, job: Job) {
+    /// - Parameter startedHere: job vừa được tạo từ app (nút Build, "Chạy lại"), không phải job mở từ danh sách.
+    init(api: any CIAPI, job: Job, startedHere: Bool = false) {
         self.api = api
+        self.startedHere = startedHere
         _model = State(initialValue: JobDetailViewModel(api: api, job: job))
     }
 
@@ -82,6 +87,10 @@ struct JobDetailView: View {
         .refreshable { await model.reload() }
         // Theo dõi tới khi job xong. `.task` tự huỷ vòng lặp khi rời màn hình.
         .task { await model.followUntilFinished() }
+        // Job mình vừa bắt đầu chạy xong: rung báo thành công / lỗi (Bài 19). Quy tắc ở FeedbackRules.swift.
+        .sensoryFeedback(trigger: job.state) { old, new in
+            HapticRules.jobStateChanged(from: old, to: new, isOwnJob: startedHere)?.sensoryFeedback
+        }
         .confirmationDialog("Huỷ job này?", isPresented: $confirmingCancel, titleVisibility: .visible) {
             Button("Huỷ job", role: .destructive) {
                 Task { await model.perform(.cancel) }
@@ -93,7 +102,7 @@ struct JobDetailView: View {
         }
         // Chạy lại thành công → chuyển sang màn chi tiết của job mới
         .navigationDestination(item: $model.retriedJob) { newJob in
-            JobDetailView(api: api, job: newJob)
+            JobDetailView(api: api, job: newJob, startedHere: true)
         }
     }
 
@@ -115,12 +124,14 @@ struct JobDetailView: View {
                 Image(systemName: job.state.systemImage)
                     .font(.system(size: 44))
                     .foregroundStyle(job.state.color)
+                    .contentTransition(motion.symbolTransition)   // icon mới thay icon cũ (Bài 19)
                     .accessibilityHidden(true)   // trạng thái đã có ở dòng chữ bên cạnh
 
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(job.state.title)
                         .font(.title2.bold())
                         .foregroundStyle(job.state.color)
+                        .contentTransition(motion.textTransition)
                         .accessibilityIdentifier(AccessibilityID.jobState)
                     job.titleText
                         .font(.headline)
@@ -136,8 +147,12 @@ struct JobDetailView: View {
                 }
             }
             .padding(.vertical, Spacing.xs)
+            // Trạng thái đổi khi tải lại: icon, chữ và màu chuyển mượt thay vì nhảy (Bài 19)
+            .animation(motion.change, value: job.state)
         }
     }
+
+    private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
 
     private var infoSection: some View {
         Section {

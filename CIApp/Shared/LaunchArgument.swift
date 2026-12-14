@@ -33,6 +33,9 @@ enum LaunchArgument {
     /// Tab Job dùng `NavigationSplitView` (giao diện iPad, Bài 18) cả trên iPhone, để UI test chạy
     /// trên iPhone Simulator của CI vẫn đi qua được code của split view (xem JobSplitViewTests).
     static let splitView = "-split-view"
+    /// Bật hiệu ứng chuyển động của Bài 19 trong UI test (mặc định UI test tắt chúng để ảnh chụp và
+    /// kiểm tra trợ năng không bắt được khung hình đang chuyển dở). Xem docs/animation-va-haptics.md.
+    static let animations = "-ui-test-animations"
 
     /// Giá trị đứng ngay sau `flag`: `["-fake-biometrics", "match"]` → "match".
     /// Không có `flag`, hoặc `flag` nằm cuối danh sách, thì trả về nil.

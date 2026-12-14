@@ -23,6 +23,8 @@ Tìm kiếm chạy ngay trên máy với các job đã tải, không phân biệ
 
 Trên **iPad** (toàn màn hình, dọc hay ngang) tab Job chia hai cột: danh sách bên trái, chi tiết job bên phải; chưa chọn job thì cột phải hiện "Chọn một job". Deep link, thông báo, Live Activity, widget mở job vào cột phải. Các tab khác giữ nội dung ở giữa màn hình cho dễ đọc. iPad chia đôi màn hình với cửa sổ hẹp thì giao diện giống iPhone: xem [Giao diện iPad](ipad.md).
 
+Trạng thái job đổi mượt (icon và màu chuyển dần, job mới trượt vào danh sách, chữ số cuộn). Build mình vừa bắt đầu chạy xong thì iPhone rung báo thành công hoặc lỗi; đổi bộ lọc và kéo làm mới cũng rung nhẹ. Bật Giảm chuyển động thì chỉ còn mờ dần, không có gì di chuyển: xem [Animation và haptics](animation-va-haptics.md).
+
 Danh sách job và log đã xem được lưu trên iPhone bằng SwiftData, mỗi máy chủ một kho riêng. Mất mạng thì app hiện bản đã lưu kèm dòng "Đang xem dữ liệu lưu lúc …". Ngắt kết nối hay đổi máy chủ thì dữ liệu của máy chủ cũ bị xoá: xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 
 Ngoài app:
