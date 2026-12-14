@@ -23,6 +23,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **Chạy nền và Spotlight**: logic so sánh "lần thấy" cũ và mới (`SeenJobs`), chọn job cần báo, giờ lên lịch, đổi Job thành nội dung tìm kiếm (`JobSpotlight`) là code thuần, test được trên Windows. Chỉ `AppRefresh` (BackgroundTasks, UIKit) và `CoreSpotlightIndex` (Core Spotlight) gọi iOS. Vòng theo dõi lúc app mở (`JobWatcher`) và lần chạy nền (`BackgroundRefresher`) dùng chung một "lần thấy" lưu trên máy, nên không job nào bị báo hai lần. Kết quả Spotlight mở job qua cùng `AppRouter.open` với deep link. Xem [Chạy nền và Spotlight](chay-nen-va-spotlight.md).
 - **Firebase (Crashlytics, Analytics, Remote Config)**: ViewModel nhận `Telemetry` (gồm `any AnalyticsTracking` và `any CrashReporting`) qua `init`, View đọc nó và các cờ Remote Config từ Environment. Protocol, giá trị mặc định của cờ, cách lọc dữ liệu nhạy cảm khỏi lỗi nằm trong file thuần (test được trên Windows); chỉ `FirebaseTelemetry.swift` import Firebase. Thiếu file cấu hình, đang UI test hay unit test thì dùng bản không làm gì. Xem [Firebase](firebase.md).
 - **AI trên máy**: `LogSummaryViewModel` nhận `any LogSummarizing` giống như nhận `any CIAPI`: bản thật `FoundationModelsLogSummarizer` (Foundation Models, chỉ iOS 26, file riêng không import SwiftUI), bản giả `FakeLogSummarizer` cho UI test và Preview, `UnsupportedLogSummarizer` cho iOS cũ. Cắt log theo context window (`LogExcerpt`), dựng instructions và prompt (`LogSummaryPrompt`), chọn ngôn ngữ trả lời là code thuần, test được trên Windows. Mô hình chạy trên máy, log không được gửi đi đâu. Xem [Tóm tắt log lỗi bằng AI trên máy](ai-tren-may.md).
+- **Snapshot test và performance test (Bài 22)**: phần so ảnh (đọc/ghi PNG, giải nén DEFLATE, đếm pixel khác, quyết định ghi ảnh mẫu hay báo đỏ) là module thuần `CISnapshot` trong package, chỉ test dùng, có unit test chạy trên Windows. Chỉ bước vẽ view thành ảnh (`ImageRenderer`, `CGContext`) nằm ở `CIAppTests/ViewSnapshot.swift`. Ảnh mẫu ở `CIAppTests/__Snapshots__/`. Performance test đo các hàm thuần (`JobSearch`, `BuildStats`, `CIDate`, `LogExcerpt`) trong target test riêng `CIPerformanceTests`. Xem [Snapshot test và performance test](snapshot-va-hieu-nang.md).
 - **Mua trong app**: `TipStore` (`@MainActor @Observable`) bọc StoreKit 2, tạo một lần khi app khởi động và đặt vào Environment giống `ServerStore`. Logic trạng thái nằm riêng trong `TipState` để test không cần StoreKit. Xem [Mua trong app (StoreKit 2)](storekit.md).
 - **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
@@ -62,7 +63,8 @@ CIApp/                       ← target app: View SwiftUI và code cần framewo
                                ReadableContentWidth (thu nội dung vào giữa trên iPad)
   Resources/                 ← Assets, Localizable.xcstrings (vi + en), PrivacyInfo.xcprivacy (Privacy
                                Manifest: lý do dùng UserDefaults, dữ liệu Firebase thu thập)
-Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-module.md); Package.swift khai báo 5 module
+Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-module.md); Package.swift khai báo 5 module của
+                               app và CISnapshot (chỉ test dùng, Bài 22)
   Sources/CIShared/          ← dùng chung với UI test và widget: LaunchArgument, AccessibilityID, AppTab, DeepLink,
                                TipProduct, AppConfig (tên Keychain, URL, thời gian làm mới…), AppInfo
   Sources/CIModels/          ← Job, ServerInfo, JSONValue, CIDate, LogText, LogBuffer, JobList, BuildForm;
@@ -79,9 +81,13 @@ Packages/CIKit/              ← package nội bộ (Bài 21, xem docs/chia-modu
                                FeatureFlags), Feedback (FeedbackRules)
   Sources/CIWidgetUI/        ← SwiftUI dùng chung với widget: JobSummaryWidgetView, BuildActivityViews
                                (màn hình khoá, Dynamic Island)
+  Sources/CISnapshot/        ← chỉ test dùng (Bài 22): SnapshotImage, PNGCodec, Inflate (DEFLATE), ImageDiff,
+                               SnapshotVerifier (ảnh mẫu: ghi lần đầu, ghi lại, so sánh)
   Tests/                     ← unit test (Swift Testing) theo module: CISharedTests, CIModelsTests, CINetworkingTests,
-                               CIFeaturesTests, PrivacyManifestTests; chạy bằng `swift test` trên Windows/Linux
-CIAppTests/                  ← unit test cần app đã build (Info.plist, Keychain, SwiftData, StoreKit, vẽ ảnh widget)
+                               CIFeaturesTests, PrivacyManifestTests, CISnapshotTests; performance test (XCTest)
+                               CIPerformanceTests; chạy bằng `swift test` trên Windows/Linux
+CIAppTests/                  ← unit test cần app đã build (Info.plist, Keychain, SwiftData, StoreKit, vẽ ảnh widget),
+                               snapshot test (ComponentSnapshotTests, ViewSnapshot) và ảnh mẫu (__Snapshots__/)
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
                                chia sẻ, split view (iPad), hiệu ứng chuyển động, Firebase tắt khi UI test,
                                tóm tắt bằng AI (bản giả), chụp màn hình, kiểm tra trợ năng
