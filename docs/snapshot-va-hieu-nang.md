@@ -165,7 +165,7 @@ có thể lệch ảnh của CI vì các lý do ở mục "Điều kiện cố �
 
 ## Performance test
 
-`Packages/CIKit/Tests/CIPerformanceTests/` đo bốn đường nóng, mỗi cái trên dữ liệu lớn tạo bằng công thức cố
+`Packages/CIKit/Tests/CIPerformanceTests/` đo năm đường nóng, mỗi cái trên dữ liệu lớn tạo bằng công thức cố
 định (`PerformanceFixtures.swift`, không ngẫu nhiên: lần nào cũng đo đúng một bộ dữ liệu):
 
 | Đường nóng | Dữ liệu | Khi nào người dùng phải chờ |
@@ -173,11 +173,12 @@ có thể lệch ảnh của CI vì các lý do ở mục "Điều kiện cố �
 | `JobSearch.filter` (Bài 17) | 10 000 job, tìm "test sync" + lọc trạng thái Lỗi | Mỗi chữ gõ vào ô tìm kiếm |
 | `BuildStats` (Bài 16) | 5 000 job | Mở tab Máy chủ, mỗi phút tải lại |
 | `CIDate.makeDecoder().decode(JobPage.self, …)` | Trang JSON 5 000 job (khoảng 2 MB) | Tải danh sách job |
+| `CIDate.parse` (Bài 29) | 10 000 chuỗi thời gian như máy chủ gửi | Một phần của việc đọc JSON |
 | `LogExcerpt.tail` (Bài 24) | Log 50 000 dòng (khoảng 2,4 MB), có mã màu ANSI | Bấm "Tóm tắt bằng AI" |
 
 Mỗi test (`measureHotPath` trong `MeasureHotPath.swift`):
 
-1. Đo **một** lần bằng `ContinuousClock`, so với **ngưỡng thô** 10–20 giây. Ngưỡng rất rộng vì nó chạy trên
+1. Đo **một** lần bằng `ContinuousClock`, so với **ngưỡng thô** 5–10 giây. Ngưỡng rất rộng vì nó chạy trên
    mọi máy, kể cả bản debug trên máy CI chậm: nó chỉ để bắt kiểu lỗi "lỡ tay viết vòng lặp lồng nhau, chậm đi
    100 lần", không bắt chậm đi 10%.
 2. Đo thêm cho đủ 5 lần, in trung vị, nhanh nhất, chậm nhất ra log. Có biến môi trường `PERF_REPORT_FILE`
@@ -188,18 +189,19 @@ Mỗi test (`measureHotPath` trong `MeasureHotPath.swift`):
 Mỗi test cũng kiểm tra kết quả (đúng số job tìm được, đúng 7 ngày thống kê…), để chắc phép đo đo đúng việc
 cần đo, và để trình biên dịch không bỏ qua phép tính có kết quả không ai dùng.
 
-Số đo tham khảo trên máy Windows (bản debug, `swift test`): lọc 10 000 job khoảng 17 ms, thống kê 5 000 job
-khoảng 290 ms, cắt log 50 000 dòng khoảng 450 ms, đọc JSON 5 000 job khoảng **1,5 giây**. Bản release nhanh
-hơn nhiều; chỉ nên so các con số đo trên cùng một máy, cùng một kiểu build.
+Số đo tham khảo trên máy Windows (bản debug, `swift test`), sau Bài 29: lọc 10 000 job khoảng 16 ms, thống kê
+5 000 job khoảng 60 ms, đọc 10 000 chuỗi thời gian khoảng 8 ms, đọc JSON 5 000 job khoảng 140 ms, cắt log
+50 000 dòng khoảng 470 ms. Bản release nhanh hơn nhiều; chỉ nên so các con số đo trên cùng một máy, cùng một
+kiểu build.
 
 ### Đo xong mới sửa: ví dụ đọc JSON
 
-Con số 1,5 giây cho đáng xem kỹ. Đo riêng từng phần trên cùng máy: đọc JSON mà bỏ qua ngày giờ chỉ mất khoảng
-0,1 giây; 14 000 lần `CIDate.parse` mất khoảng 1,5 giây. Nguyên nhân: mỗi lần đọc một ngày, `CIDate.parse` tạo
-một `ISO8601DateFormatter` mới, mà tạo formatter tốn hơn nhiều so với dùng nó (dùng lại một formatter: còn
-khoảng 0,5 giây). Cách sửa thường gặp là giữ sẵn một formatter dùng chung; trong Swift 6 cần chú ý vì
-`ISO8601DateFormatter` không phải `Sendable`. Bài này chỉ đo, chưa sửa: performance test ở đây chính là thứ sẽ
-cho biết bản sửa có thật sự nhanh hơn không.
+Trước Bài 29, đọc JSON 5 000 job mất khoảng 1,5 giây: con số đó đáng xem kỹ. Đo riêng từng phần trên cùng
+máy: đọc JSON mà bỏ qua ngày giờ chỉ mất khoảng 0,1 giây; 14 000 lần `CIDate.parse` mất khoảng 1,5 giây.
+Nguyên nhân: mỗi lần đọc một ngày, `CIDate.parse` tạo một `ISO8601DateFormatter` mới, mà tạo formatter tốn hơn
+nhiều so với dùng nó (dùng lại một formatter: còn khoảng 0,5 giây). Cách sửa thường gặp là giữ sẵn một formatter dùng chung; trong Swift 6 cần chú ý vì
+`ISO8601DateFormatter` không phải `Sendable`. Bài 22 chỉ đo, chưa sửa. Bài 29 sửa theo đúng số đo (và thấy
+dùng lại formatter vẫn chưa đủ nhanh): xem [Tối ưu theo số đo](toi-uu-theo-so-do.md).
 
 ### Vì sao không đặt baseline trên CI
 
@@ -240,7 +242,8 @@ Swift Testing không có `measure`. Trait `.timeLimit` của nó chỉ nhận đ
 Performance test cho biết **bao lâu**, không cho biết **vì sao**. Ví dụ đọc JSON ở trên phải tự đo từng phần
 mới ra nguyên nhân. Instruments trả lời câu "vì sao" trực tiếp:
 
-- **Time Profiler**: hàm nào chiếm nhiều thời gian CPU nhất (sẽ thấy ngay `ISO8601DateFormatter.init`);
+- **Time Profiler**: hàm nào chiếm nhiều thời gian CPU nhất (trước Bài 29 sẽ thấy ngay phần đọc ngày giờ của
+  `ISO8601DateFormatter`);
 - **Allocations**, **Leaks**: cấp phát bộ nhớ, rò rỉ;
 - **SwiftUI** instrument: view nào vẽ lại quá nhiều lần; **Hangs**: main thread bị chặn bao lâu.
 

@@ -64,6 +64,16 @@ enum PerformanceFixtures {
         return Data(("{\"jobs\":[" + objects.joined(separator: ",") + "],\"next_cursor\":\"c-\(count)\"}").utf8)
     }
 
+    /// `count` chuỗi thời gian như máy chủ gửi (6 chữ số lẻ của giây, múi giờ Z), cách nhau 3 phút.
+    static func serverTimes(count: Int) -> [String] {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        return (0..<count).map { index in
+            formatter.string(from: now.addingTimeInterval(-Double(index) * 180))
+                .replacingOccurrences(of: "Z", with: ".668286Z")
+        }
+    }
+
     /// Log dài `lineCount` dòng như log build thật: mã màu ANSI, dòng trống, thụt lề, lỗi ở cuối.
     static func longLog(lineCount: Int) -> String {
         var lines: [String] = []
