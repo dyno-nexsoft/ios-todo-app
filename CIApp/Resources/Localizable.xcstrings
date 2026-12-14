@@ -251,6 +251,16 @@
         }
       }
     },
+    "Chọn ảnh có mã QR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose photo with QR code"
+          }
+        }
+      }
+    },
     "Chứng chỉ bảo mật của máy chủ chưa được tin cậy.": {
       "localizations": {
         "en": {
@@ -671,6 +681,16 @@
         }
       }
     },
+    "Không mở được camera.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open the camera."
+          }
+        }
+      }
+    },
     "Không mở được job": {
       "localizations": {
         "en": {
@@ -687,6 +707,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unknown"
+          }
+        }
+      }
+    },
+    "Không tìm thấy mã QR trong ảnh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No QR code found in the photo."
+          }
+        }
+      }
+    },
+    "Không tìm được mã QR trong ảnh: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't search the photo for QR codes: %@"
+          }
+        }
+      }
+    },
+    "Không đọc được ảnh này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read this image."
           }
         }
       }
@@ -717,6 +767,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finished"
+          }
+        }
+      }
+    },
+    "Link ciapp:// trong mã QR không chứa địa chỉ máy chủ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ciapp:// link in the QR code doesn't contain a server address."
           }
         }
       }
@@ -897,6 +957,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "The server sent data the app cannot read: %@"
+          }
+        }
+      }
+    },
+    "Mã QR không chứa địa chỉ máy chủ CI.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The QR code doesn't contain a CI server address."
+          }
+        }
+      }
+    },
+    "Mã QR không có nội dung.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The QR code is empty."
           }
         }
       }
@@ -1097,6 +1177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Timed out"
+          }
+        }
+      }
+    },
+    "Quét mã QR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan QR code"
           }
         }
       }

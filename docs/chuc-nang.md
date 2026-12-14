@@ -24,12 +24,14 @@ Ngoài app:
 
 Xem [Widget và App Intents](widget-va-app-intents.md).
 
+Điền địa chỉ máy chủ bằng mã QR (camera hoặc ảnh), link `ciapp://connect?server=…`: xem [Quét mã QR](quet-qr.md).
+
 Chưa có máy chủ? Bấm **Dùng thử với dữ liệu mẫu**: app dùng máy chủ giả lập chạy ngay trong app. Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes": build, test, phân tích, archive cho iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro rồi gửi lên TestFlight.
 
 ## Kết nối máy chủ thật
 
 1. iPhone phải vào **cùng mạng Wi-Fi** với máy chủ. Lần đầu, iOS hỏi quyền **Mạng cục bộ**: chọn **Cho phép**.
-2. Nhập địa chỉ, ví dụ `ten-may.local` hoặc dán nguyên link tài liệu `https://ten-may.local/api/v1/docs`. Không ghi `http://` thì app dùng HTTPS.
+2. Nhập địa chỉ, ví dụ `ten-may.local` hoặc dán nguyên link tài liệu `https://ten-may.local/api/v1/docs`. Không ghi `http://` thì app dùng HTTPS. Hoặc bấm **Quét mã QR** / **Chọn ảnh có mã QR**: app điền địa chỉ trong mã vào ô, bạn kiểm tra rồi bấm **Kết nối** ([cách tạo mã QR](quet-qr.md#tạo-mã-qr-cho-máy-chủ-của-bạn)).
 3. Máy chủ dùng **chứng chỉ tự ký** thì app hỏi có tin cậy không, kèm dấu vân tay SHA-256. Chỉ bấm tin cậy khi dấu vân tay khớp với máy chủ. Xem dấu vân tay trên máy tính bằng lệnh:
    ```
    openssl s_client -connect ten-may.local:443 </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256

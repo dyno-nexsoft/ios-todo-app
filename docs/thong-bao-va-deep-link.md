@@ -12,6 +12,7 @@ Deep link là URL mở thẳng một màn hình trong app:
 | --- | --- |
 | `ciapp://job/j-demo-107` | chi tiết job `j-demo-107` |
 | `ciapp://jobs`, `ciapp://build`, `ciapp://status`, `ciapp://settings` | tab tương ứng |
+| `ciapp://connect?server=ci.local` | màn Kết nối, điền sẵn địa chỉ (Bài 12, xem [Quét mã QR](quet-qr.md)) |
 
 Bốn mảnh ghép:
 

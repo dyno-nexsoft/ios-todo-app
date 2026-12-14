@@ -43,6 +43,7 @@ let package = Package(
                 "CIApp/Features/Jobs/JobComponents.swift",
                 "CIApp/Features/Jobs/JobsView.swift",
                 "CIApp/Features/Onboarding/ConnectView.swift",
+                "CIApp/Features/Onboarding/QRScannerView.swift",
                 "CIApp/Features/Settings/SettingsView.swift",
                 "CIApp/Features/Status/StatusView.swift",
                 "CIApp/Lock/LockScreen.swift",
@@ -55,6 +56,8 @@ let package = Package(
                 "CIApp/Networking/KeychainStore.swift",
                 // LocalAuthentication (Face ID)
                 "CIApp/Lock/BiometricAuthenticator.swift",
+                // Vision + ImageIO (đọc mã QR trong ảnh)
+                "CIApp/Features/Onboarding/QRImageReader.swift",
                 // UserNotifications
                 "CIApp/Notifications/JobNotifier.swift",
                 // Security + CryptoKit + os: thay bằng SwiftPMShims/TrustDelegate.swift
@@ -72,6 +75,7 @@ let package = Package(
                 "CIApp/Features/JobDetail/LogViewModel.swift",
                 "CIApp/Features/Jobs/JobFormat.swift",
                 "CIApp/Features/Jobs/JobsViewModel.swift",
+                "CIApp/Features/Onboarding/ServerQRCode.swift",
                 "CIApp/Features/Status/StatusViewModel.swift",
                 "CIApp/Lock/AppLock.swift",
                 "CIApp/Intents/IntentLogic.swift",
@@ -99,8 +103,9 @@ let package = Package(
             name: "CIAppTests",
             dependencies: ["CIApp"],
             path: "CIAppTests",
-            // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app) và
-            // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget).
-            // File test mới tự được chạy ở đây.
-            exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift"]),
+            // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app),
+            // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget)
+            // và QRImageReaderTests (Core Image, Vision). File test mới tự được chạy ở đây.
+            exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift",
+                      "QRImageReaderTests.swift"]),
     ])

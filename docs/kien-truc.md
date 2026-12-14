@@ -11,7 +11,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 - **MVVM**: View chỉ hiển thị; dữ liệu và logic tải trang, gộp trang, polling log nằm trong ViewModel.
 - **Dependency Injection**: ViewModel nhận `any CIAPI` qua `init`. Unit test truyền máy chủ giả vào, không cần mạng. Khoá app cũng vậy: `AppLock` nhận `any AppAuthenticating`, app truyền Face ID thật (`BiometricAuthenticator`), UI test và unit test truyền Face ID giả (`FakeAuthenticator`).
 - **App và widget**: widget extension là một chương trình riêng, không gọi máy chủ. App ghi bản tóm tắt job vào **App Group** (vùng dữ liệu chung), widget đọc ra. Xem [Widget và App Intents](widget-va-app-intents.md).
-- **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL. Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
+- **Bảo mật**: API key nằm trong **Keychain**, gửi qua header `X-API-Key`, không bao giờ nằm trong URL, deep link hay mã QR (xem [Quét mã QR](quet-qr.md#vì-sao-không-đưa-api-key-vào-mã-qr)). Chứng chỉ tự ký chỉ được chấp nhận khi dấu vân tay khớp với cái người dùng đã đồng ý (TOFU, giống SSH). Có thể khoá app bằng Face ID: rời app thì che nội dung, mở lại phải xác thực ([chi tiết](khoa-app-face-id.md)).
 
 ## Cấu trúc thư mục
 
@@ -19,7 +19,7 @@ View (SwiftUI)  ──►  ViewModel (@Observable)  ──►  any CIAPI (protoc
 CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là chạy)
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
 Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://,
-                               câu hỏi quyền Face ID (NSFaceIDUsageDescription)
+                               lý do xin quyền (mạng cục bộ, camera, Face ID)
 Config/*.entitlements        ← App Group chung của app và widget
 Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 CIApp/
@@ -37,7 +37,8 @@ CIApp/
                                JobSummaryWidgetView (giao diện widget)
   Widget/                    ← phần của app: làm bản tóm tắt từ danh sách job, báo widget vẽ lại
   Intents/                   ← App Intents (Siri, Phím tắt): mở job lỗi gần nhất, xem số job đang chạy
-  Features/                  ← Onboarding, Jobs, JobDetail (+ Log), Build, Status, Settings
+  Features/                  ← Onboarding (+ mã QR: ServerQRCode, QRScannerView, QRImageReader),
+                               Jobs, JobDetail (+ Log), Build, Status, Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader
   Resources/                 ← Assets, Localizable.xcstrings (vi + en)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol

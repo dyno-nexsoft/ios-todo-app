@@ -9,6 +9,10 @@ import Foundation
 /// | `ciapp://build`           | tab Build                  |
 /// | `ciapp://status`          | tab Máy chủ                |
 /// | `ciapp://settings`        | tab Cài đặt                |
+/// | `ciapp://connect?server=ci.local` | màn Kết nối, điền sẵn địa chỉ `ci.local` |
+///
+/// Link `connect` chỉ chứa ĐỊA CHỈ máy chủ, không bao giờ chứa API key: link và mã QR dễ bị
+/// chụp lại, gửi nhầm, lưu trong lịch sử. API key chỉ nằm trong Keychain (xem docs/quet-qr.md).
 ///
 /// Ai mở được: bấm vào thông báo (xem JobNotifier.swift), Safari/Ghi chú (gõ link rồi chạm),
 /// phím tắt Shortcuts, hoặc lệnh `xcrun simctl openurl booted ciapp://job/j-demo-107` trên máy Mac.
@@ -18,6 +22,8 @@ import Foundation
 enum DeepLink: Equatable {
     case tab(AppTab)
     case job(id: String)
+    /// Điền sẵn địa chỉ máy chủ vào màn Kết nối (Bài 12, mã QR). Người dùng tự bấm Kết nối.
+    case connect(server: String)
 
     static let scheme = "ciapp"
 
@@ -33,6 +39,15 @@ enum DeepLink: Equatable {
         if host == "job" {
             guard parts.count == 1, let id = parts.first, !id.isEmpty else { return nil }
             self = .job(id: id)
+        } else if host == "connect" {
+            // `queryItems` tự giải mã "%3A" → ":", "%2F" → "/"…
+            let server = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                .queryItems?
+                .first { $0.name == "server" }?
+                .value?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard parts.isEmpty, let server, !server.isEmpty else { return nil }
+            self = .connect(server: server)
         } else {
             guard parts.isEmpty, let tab = AppTab(rawValue: host) else { return nil }
             self = .tab(tab)
@@ -49,8 +64,17 @@ enum DeepLink: Equatable {
         case .job(let id):
             components.host = "job"
             components.path = "/" + id   // URLComponents tự mã hoá ký tự đặc biệt trong id
+        case .connect(let server):
+            components.host = "connect"
+            // Tự mã hoá thay vì gán `queryItems`: `queryItems` để nguyên "&", "=", "+" trong giá trị,
+            // nên địa chỉ chứa các ký tự đó sẽ bị đọc lại sai.
+            let value = server.addingPercentEncoding(withAllowedCharacters: Self.queryValueAllowed) ?? ""
+            components.percentEncodedQuery = "server=" + value
         }
         // Luôn dựng được: scheme và host là chữ thường cố định, path bắt đầu bằng "/"
         return components.url!
     }
+
+    /// Ký tự được để nguyên trong giá trị của query: bỏ "&", "=", "+", "#" khỏi bộ ký tự của query.
+    private static let queryValueAllowed = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+#"))
 }

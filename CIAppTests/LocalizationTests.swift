@@ -31,6 +31,7 @@ struct LocalizationTests {
         ("Mở khoá", "Unlock"),
         ("Chưa có dữ liệu", "No data yet"),        // widget (Bài 11)
         ("Mở job lỗi gần nhất", "Open Latest Failed Job"),   // App Intent
+        ("Quét mã QR", "Scan QR code"),
     ])
     func translatesToEnglish(key: String, expected: String) throws {
         let bundle = try englishBundle()

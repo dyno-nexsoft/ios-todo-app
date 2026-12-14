@@ -1,8 +1,11 @@
+import PhotosUI
 import SwiftUI
 
-/// Màn hình đầu tiên: nhập địa chỉ máy chủ CI, hoặc dùng thử với dữ liệu mẫu.
+/// Màn hình đầu tiên: nhập địa chỉ máy chủ CI (gõ tay hoặc quét mã QR), hoặc dùng thử với dữ liệu mẫu.
 struct ConnectView: View {
     @Environment(ServerStore.self) private var store
+    /// Giữ địa chỉ từ link `ciapp://connect?server=…` (xem `AppRouter.pendingServerAddress`).
+    @Environment(AppRouter.self) private var router
 
     @State private var address = ""
     @State private var isConnecting = false
@@ -12,6 +15,12 @@ struct ConnectView: View {
 
     /// Ô địa chỉ có đang được chọn (bàn phím đang mở) không.
     @FocusState private var addressFocused: Bool
+
+    /// Đang mở camera quét mã QR (sheet).
+    @State private var isScanning = false
+    /// Ảnh người dùng vừa chọn trong PhotosPicker.
+    @State private var photoItem: PhotosPickerItem?
+    @State private var isReadingPhoto = false
 
     var body: some View {
         NavigationStack {
@@ -48,6 +57,8 @@ struct ConnectView: View {
                     }
                     .disabled(address.trimmingCharacters(in: .whitespaces).isEmpty || isConnecting)
                     .accessibilityIdentifier(AccessibilityID.connectButton)
+
+                    qrCodeButtons
                 } header: {
                     SectionHeader("Máy chủ của bạn")
                 } footer: {
@@ -78,6 +89,18 @@ struct ConnectView: View {
                 }
             }
             .navigationTitle("Kết nối máy chủ CI")
+            .sheet(isPresented: $isScanning) { scannerSheet }
+            // Ảnh vừa chọn: tìm mã QR trong ảnh
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task { await readQRCode(from: item) }
+            }
+            // Link `ciapp://connect?server=…` (mở từ ngoài app, hoặc trước khi màn này hiện ra)
+            .onChange(of: router.pendingServerAddress, initial: true) { _, server in
+                guard let server else { return }
+                router.pendingServerAddress = nil
+                useScannedText(server)
+            }
             // Hộp thoại hỏi tin cậy chứng chỉ tự ký (giống SSH hỏi lần đầu kết nối)
             .alert(
                 "Tin cậy chứng chỉ này?",
@@ -90,6 +113,84 @@ struct ConnectView: View {
             } message: { fingerprint in
                 Text("Máy chủ dùng chứng chỉ tự ký. Chỉ tin cậy khi dấu vân tay SHA-256 dưới đây khớp với chứng chỉ của máy chủ:\n\n\(fingerprint)")
             }
+        }
+    }
+
+    /// "Quét mã QR" (chỉ khi máy có camera hỗ trợ) và "Chọn ảnh có mã QR" (luôn có: Simulator
+    /// không có camera, và người dùng có thể đã chụp màn hình mã QR).
+    @ViewBuilder
+    private var qrCodeButtons: some View {
+        if QRScannerView.isAvailable {
+            Button {
+                isScanning = true
+            } label: {
+                Label("Quét mã QR", systemImage: "qrcode.viewfinder")
+            }
+            .accessibilityIdentifier(AccessibilityID.scanQRButton)
+        }
+
+        // Closure `label` của PhotosPicker là `@Sendable`: chỉ đặt nội dung cố định trong đó,
+        // phần phụ thuộc @State (vòng quay khi đang đọc ảnh) đặt ở `.overlay` bên ngoài.
+        PhotosPicker(selection: $photoItem, matching: .images) {
+            Label("Chọn ảnh có mã QR", systemImage: "photo.on.rectangle")
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .overlay(alignment: .trailing) {
+            if isReadingPhoto { ProgressView() }
+        }
+        .disabled(isReadingPhoto || isConnecting)
+        .accessibilityIdentifier(AccessibilityID.pickQRPhotoButton)
+    }
+
+    private var scannerSheet: some View {
+        NavigationStack {
+            QRScannerView(
+                onScan: { text in
+                    isScanning = false
+                    useScannedText(text)
+                },
+                onFailure: {
+                    isScanning = false
+                    errorMessage = String(localized: "Không mở được camera.")
+                })
+                .ignoresSafeArea(edges: .bottom)
+                .navigationTitle("Quét mã QR")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Huỷ") { isScanning = false }
+                    }
+                }
+        }
+    }
+
+    /// Điền địa chỉ trong mã QR (hoặc link) vào ô địa chỉ. KHÔNG tự kết nối: người dùng xem lại
+    /// địa chỉ rồi tự bấm Kết nối, vì mã QR có thể do người khác dán lên.
+    private func useScannedText(_ text: String) {
+        do {
+            address = try ServerQRCode.serverAddress(from: text)
+            errorMessage = nil
+        } catch {
+            errorMessage = describe(error)
+        }
+    }
+
+    private func readQRCode(from item: PhotosPickerItem) async {
+        isReadingPhoto = true
+        defer {
+            isReadingPhoto = false
+            photoItem = nil   // chọn lại đúng ảnh đó lần nữa vẫn được xử lý
+        }
+        do {
+            // Tải dữ liệu ảnh gốc từ Thư viện (có thể phải tải từ iCloud)
+            guard let data = try await item.loadTransferable(type: Data.self) else {
+                throw QRImageReader.ReadError.unreadableImage
+            }
+            let payloads = try await QRImageReader.readQRCodes(in: data)
+            address = try ServerQRCode.serverAddress(fromAnyOf: payloads)
+            errorMessage = nil
+        } catch {
+            errorMessage = describe(error)
         }
     }
 
@@ -118,4 +219,5 @@ struct ConnectView: View {
 #Preview {
     ConnectView()
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting]))
+        .environment(AppRouter())
 }
