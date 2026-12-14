@@ -1,17 +1,32 @@
 import Observation
 import SwiftUI
+import UIKit
 
 // LogViewModel nằm ở LogViewModel.swift (không phụ thuộc SwiftUI, test được trên Windows/Linux).
 
 /// Màn hình log: chữ đơn cách (monospaced), tự cuộn xuống cuối khi có dòng mới.
+/// Chia sẻ log thành file `.txt` hoặc sao chép cả log (Bài 17).
 struct LogView: View {
     @State private var model: LogViewModel
     /// Bật thì tự cuộn theo dòng mới nhất (giống `tail -f`).
     @State private var followsTail = true
+    /// Vừa bấm "Sao chép log": nút đổi thành "Đã sao chép" trong chốc lát.
+    @State private var copied = false
+    private let jobID: String
+    private let runNumber: Int?
 
-    /// - Parameter cache: bộ nhớ offline của máy chủ đang kết nối (Bài 15), `nil` = không lưu.
-    init(api: any CIAPI, jobID: String, isFinished: Bool, cache: OfflineCache? = nil) {
+    /// - Parameters:
+    ///   - runNumber: số lần chạy ("#107"), để đặt tên file log khi chia sẻ.
+    ///   - cache: bộ nhớ offline của máy chủ đang kết nối (Bài 15), `nil` = không lưu.
+    init(api: any CIAPI, jobID: String, runNumber: Int? = nil, isFinished: Bool, cache: OfflineCache? = nil) {
+        self.jobID = jobID
+        self.runNumber = runNumber
         _model = State(initialValue: LogViewModel(api: api, jobID: jobID, isFinished: isFinished, cache: cache))
+    }
+
+    /// Log đang hiện, đóng gói thành file để chia sẻ (tên file, nội dung: xem LogExport.swift).
+    private var export: LogExport {
+        LogExport(jobID: jobID, runNumber: runNumber, text: model.buffer.text)
     }
 
     /// Mỗi dòng log kèm số thứ tự, để `ForEach` và `scrollTo` nhận diện.
@@ -78,19 +93,48 @@ struct LogView: View {
                 .toggleStyle(.button)
                 .accessibilityIdentifier(AccessibilityID.followTailToggle)
 
-                // ShareLink: bảng chia sẻ của iOS (AirDrop, Lưu vào Tệp, gửi tin nhắn…)
-                ShareLink(item: model.buffer.text) {
+                copyButton
+
+                // ShareLink: bảng chia sẻ của iOS (AirDrop, Lưu vào Tệp, gửi tin nhắn…).
+                // Chia sẻ một FILE "log-job-107.txt" (LogExport là `Transferable`), không phải một đoạn
+                // chữ dài: bên nhận lưu thành file được, và tin nhắn không bị cắt.
+                // `preview`: bắt buộc với kiểu Transferable tự viết (chỉ URL và String mới không cần).
+                ShareLink(item: export,
+                          preview: SharePreview(export.fileName, image: Image(systemName: "doc.text"))) {
                     Label("Chia sẻ log", systemImage: "square.and.arrow.up")
                 }
                 .disabled(model.buffer.displayLines.isEmpty)
+                .accessibilityIdentifier(AccessibilityID.shareLogButton)
             }
         }
         .task { await model.follow() }
+        // Đổi `copied` thành true thì chờ 2 giây rồi trả nút về như cũ. `.task(id:)` tự huỷ lần chờ
+        // cũ khi bấm lại, và khi rời màn hình.
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(for: .seconds(2))
+            copied = false
+        }
+    }
+
+    /// Sao chép cả log vào bộ nhớ tạm (dán vào Ghi chú, Slack…). Nhanh hơn mở bảng chia sẻ.
+    private var copyButton: some View {
+        Button {
+            UIPasteboard.general.string = export.content
+            copied = true
+        } label: {
+            // MỘT Label, chỉ đổi chữ và icon (xem chú thích ở nút "Thao tác" trong JobDetailView).
+            // Ghi rõ kiểu `LocalizedStringKey` để chữ được dịch như `Label("…")` bình thường.
+            let title: LocalizedStringKey = copied ? "Đã sao chép" : "Sao chép log"
+            Label(title, systemImage: copied ? "checkmark" : "doc.on.doc")
+        }
+        .disabled(model.buffer.displayLines.isEmpty)
+        .accessibilityIdentifier(AccessibilityID.copyLogButton)
     }
 }
 
 #Preview {
     NavigationStack {
-        LogView(api: DemoCIServer.shared, jobID: "j-demo-107", isFinished: true)
+        LogView(api: DemoCIServer.shared, jobID: "j-demo-107", runNumber: 107, isFinished: true)
     }
 }

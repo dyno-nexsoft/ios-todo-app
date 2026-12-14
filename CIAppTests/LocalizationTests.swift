@@ -35,6 +35,8 @@ struct LocalizationTests {
         ("Ủng hộ tác giả", "Support the author"),
         ("Live Activity khi build", "Live Activity during builds"),   // Bài 14
         ("Xoá dữ liệu đã lưu", "Clear saved data"),   // Bài 15
+        ("Tên job, số job, nhánh", "Job name, number, branch"),   // Bài 17: gợi ý trong ô tìm kiếm
+        ("Chia sẻ link job", "Share job link"),
     ])
     func translatesToEnglish(key: String, expected: String) throws {
         let bundle = try englishBundle()

@@ -4,9 +4,9 @@
 
 | Tab | Làm được gì | API dùng | Cần API key |
 | --- | --- | --- | :---: |
-| **Job** | Danh sách mới nhất, lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, tự cập nhật mỗi 5 giây. Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem được | `GET /jobs` | |
-| | Chi tiết: trạng thái, nguyên nhân lỗi, máy chạy, thời gian, tham số, lệnh | `GET /jobs/{id}` | |
-| | Log chạy trực tiếp, tự cuộn, chia sẻ. Log của 10 job xem gần nhất xem được khi mất mạng | `GET /jobs/{id}/log?offset=` | |
+| **Job** | Danh sách mới nhất, tìm theo tên, số job, nhánh (gõ không dấu cũng được), lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, tự cập nhật mỗi 5 giây. Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem, tìm và lọc được | `GET /jobs` | |
+| | Chi tiết: trạng thái, nguyên nhân lỗi, máy chạy, thời gian, tham số, lệnh, chia sẻ link `ciapp://job/…` | `GET /jobs/{id}` | |
+| | Log chạy trực tiếp, tự cuộn, sao chép, chia sẻ thành file `log-job-107.txt`. Log của 10 job xem gần nhất xem được khi mất mạng | `GET /jobs/{id}/log?offset=` | |
 | | Huỷ, chạy lại, chạy ngay (bỏ qua hàng đợi) | `POST /jobs/{id}/cancel`, `retry`, `promote` | ✓ |
 | **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
 | **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
@@ -15,6 +15,8 @@
 Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md).
 
 Khoá app bằng Face ID (rời app thì che nội dung, mở lại phải xác thực): xem [Khoá app bằng Face ID](khoa-app-face-id.md).
+
+Tìm kiếm chạy ngay trên máy với các job đã tải, không phân biệt hoa thường và dấu tiếng Việt; bộ lọc trạng thái lọc ngay trên máy rồi hỏi lại máy chủ. Log chia sẻ thành file `.txt`, link job chỉ chứa mã job (không có địa chỉ máy chủ hay API key): xem [Tìm kiếm, lọc và chia sẻ](tim-kiem-va-chia-se.md).
 
 Danh sách job và log đã xem được lưu trên iPhone bằng SwiftData, mỗi máy chủ một kho riêng. Mất mạng thì app hiện bản đã lưu kèm dòng "Đang xem dữ liệu lưu lúc …". Ngắt kết nối hay đổi máy chủ thì dữ liệu của máy chủ cũ bị xoá: xem [Xem offline bằng SwiftData](swiftdata-offline.md).
 

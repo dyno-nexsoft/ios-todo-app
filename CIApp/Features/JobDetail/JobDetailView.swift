@@ -37,7 +37,8 @@ struct JobDetailView: View {
             Section {
                 // NavigationLink(destination:) đẩy thẳng một View, không cần navigationDestination
                 NavigationLink {
-                    LogView(api: api, jobID: job.id, isFinished: job.state.isFinished, cache: store?.offlineCache)
+                    LogView(api: api, jobID: job.id, runNumber: job.runNumber,
+                            isFinished: job.state.isFinished, cache: store?.offlineCache)
                 } label: {
                     Label("Xem log", systemImage: "text.alignleft")
                 }
@@ -206,6 +207,11 @@ struct JobDetailView: View {
                         confirmingCancel = true
                     }
                     .accessibilityIdentifier(AccessibilityID.cancelJobButton)
+                }
+                // Chia sẻ link `ciapp://job/<mã>` (Bài 9, 17). Link chỉ có mã job: không có địa chỉ
+                // máy chủ hay API key. Người nhận mở được khi app của họ kết nối cùng máy chủ.
+                ShareLink(item: DeepLink.job(id: job.id).url) {
+                    Label("Chia sẻ link job", systemImage: "link")
                 }
             } label: {
                 // Nhãn luôn là MỘT Label cố định. Nếu đổi qua lại giữa ProgressView và Label, SwiftUI

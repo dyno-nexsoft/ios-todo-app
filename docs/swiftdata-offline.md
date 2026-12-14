@@ -101,7 +101,7 @@ Cách khác là **mỗi máy chủ một file** cơ sở dữ liệu. Cách đó
 | Mỗi log | 64 KB cuối | Lỗi build thường nằm ở cuối. Cắt ở đầu một dòng, không cắt giữa ký tự tiếng Việt hay emoji |
 | Ghi danh sách | tối đa mỗi 30 giây khi tự làm mới | Danh sách tự làm mới mỗi 5 giây; không ghi lại nếu không có gì đổi |
 
-Danh sách đang lọc (ví dụ chỉ job lỗi) thì không lưu: đó không phải toàn cảnh máy chủ.
+Danh sách đang lọc (ví dụ chỉ job lỗi) thì không lưu: đó không phải toàn cảnh máy chủ. Ngược lại, bộ lọc và ô tìm kiếm chạy được trên bản đã lưu khi mất mạng ([Bài 17](tim-kiem-va-chia-se.md)).
 
 ## Stale-while-revalidate
 

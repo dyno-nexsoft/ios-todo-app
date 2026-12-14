@@ -123,9 +123,11 @@ final class AccessibilityAuditTests: UITestCase {
         let tabBar = app.tabBars.firstMatch
         let navigationBar = app.navigationBars.firstMatch
 
-        // 1. Control của hệ thống (thanh tab, thanh tiêu đề, segmented control): app không sửa được.
-        //    Nút trên thanh tiêu đề cố ý không phóng to chữ; iOS dùng "Large Content Viewer" thay thế.
-        let systemTypes: [XCUIElement.ElementType] = [.tabBar, .segmentedControl]
+        // 1. Control của hệ thống (thanh tab, thanh tiêu đề, segmented control, ô tìm kiếm của
+        //    `.searchable`): app không sửa được. Nút trên thanh tiêu đề cố ý không phóng to chữ;
+        //    iOS dùng "Large Content Viewer" thay thế. Ô tìm kiếm (Bài 17) thường nằm trong khung
+        //    thanh tiêu đề; ghi rõ loại `.searchField` để không phụ thuộc cách iOS 26 xếp khung đó.
+        let systemTypes: [XCUIElement.ElementType] = [.tabBar, .segmentedControl, .searchField]
         if systemTypes.contains(element.elementType) { return true }
         if tabBar.exists, tabBar.frame.contains(frame) { return true }
         if navigationBar.exists, navigationBar.frame.contains(frame) { return true }
