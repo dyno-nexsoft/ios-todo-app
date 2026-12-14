@@ -31,6 +31,8 @@ targets:
   CIApp:
     type: application
     platform: iOS
+    # Cả thư mục CIApp/, gồm CIApp/Resources/PrivacyInfo.xcprivacy (Privacy Manifest, Bài 25): XcodeGen
+    # xếp file đuôi lạ như .xcprivacy vào Copy Bundle Resources, nên nó nằm ở gốc CIApp.app như Apple yêu cầu.
     sources: [CIApp]
     settings:
       base:
@@ -98,6 +100,8 @@ targets:
     type: app-extension
     platform: iOS
     sources:
+      # Gồm CIAppWidget/PrivacyInfo.xcprivacy (Bài 25): extension là chương trình riêng nên cần Privacy
+      # Manifest riêng, nằm ở gốc CIAppWidget.appex.
       - CIAppWidget
       # Dùng chung với app: bản tóm tắt job, kho App Group, view của widget (WidgetShared),
       # deep link và AppTab (Shared). Extension không `import CIApp` được nên biên dịch chung file.

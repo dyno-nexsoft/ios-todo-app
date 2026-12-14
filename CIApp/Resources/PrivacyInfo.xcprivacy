@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Privacy Manifest của app CI (Bài 25, xem docs/phat-hanh.md).
+
+	App Store Connect từ chối bản build dùng "required reason API" mà không khai báo lý do ở file này
+	(bắt buộc từ 1/5/2024). Xcode cũng gộp file này với Privacy Manifest của các thư viện (Firebase…)
+	thành "Privacy Report" (Product > Archive, rồi Generate Privacy Report) để điền nhãn App Privacy.
+
+	Mọi giá trị lấy đúng danh sách của Apple:
+	  "Describing use of required reason API" và TN3183 (NSPrivacyAccessedAPITypes)
+	  "Describing data use in privacy manifests" (NSPrivacyCollectedDataTypes)
+	CIAppTests/PrivacyManifestTests.swift kiểm tra giá trị hợp lệ, và quét code để không sót API.
+	Widget extension là chương trình riêng nên có file riêng: CIAppWidget/PrivacyInfo.xcprivacy.
+	-->
+	<!--
+	Tracking: app KHÔNG gộp dữ liệu với dữ liệu của công ty khác để quảng cáo, không đo quảng cáo, không
+	hỏi quyền App Tracking Transparency. Vì vậy cũng không có tên miền tracking nào.
+	-->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<!--
+	Required reason API mà CODE CỦA APP dùng. Các thư viện (Firebase…) tự khai báo trong Privacy Manifest
+	của chính chúng, app không khai báo thay.
+	Đã tìm trong CIApp/: chỉ có UserDefaults (kể cả @AppStorage). Không dùng ngày tạo/sửa file, thời gian
+	khởi động máy (systemUptime, mach_absolute_time), dung lượng ổ đĩa, danh sách bàn phím.
+	-->
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- CA92.1: đọc ghi dữ liệu chỉ app này đọc được: UserDefaults.standard, @AppStorage của
+				Cài đặt, kho riêng của UI test (ServerStore.forLaunch). -->
+				<string>CA92.1</string>
+				<!-- 1C8F.1: đọc ghi UserDefaults chung của App Group với widget
+				(JobSummaryStore.appGroup(), "group.io.github.dynonexsoft.ciapp"). -->
+				<string>1C8F.1</string>
+			</array>
+		</dict>
+	</array>
+	<!--
+	Dữ liệu app thu thập (gửi ra khỏi máy), qua Firebase (Bài 20, docs/firebase.md). Chỉ khi có
+	GoogleService-Info.plist và công tắc "Gửi báo cáo lỗi ẩn danh" đang bật.
+
+	Crashlytics, Installations, Remote Config có Privacy Manifest riêng. Google Analytics và
+	FirebaseSessions (đi kèm Crashlytics) bản đang dùng KHÔNG có (Google ghi rõ trong bài "Prepare for
+	Apple's App Store data disclosure requirements"), nên app khai báo ở đây. Khai trùng với thư viện
+	không sao: Privacy Report gộp lại.
+
+	Linked = false: app không có tài khoản người dùng, không gọi Analytics.setUserID, không gửi địa chỉ
+	máy chủ hay API key. Tracking = false: như trên.
+	-->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<!-- Crashlytics: báo cáo crash (stack trace, trạng thái app lúc crash). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCrashData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Crashlytics: lỗi non-fatal (chỉ loại lỗi và mã lỗi, xem NonFatalReport), breadcrumb, loại máy
+		và phiên bản iOS kèm báo cáo. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- FirebaseSessions (đi kèm Crashlytics): số liệu hiệu năng, phiên dùng app. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePerformanceData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Analytics: sự kiện của app (tab_opened, build_started, server_connected) và sự kiện tự động
+		(first_open, session_start, screen_view). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- Analytics: "app instance id", mã ngẫu nhiên cho mỗi lần cài app (không phải IDFA). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- Analytics: vị trí chung (quốc gia, thành phố) suy ra từ địa chỉ IP đã che bớt. App không dùng
+		Location Services. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- Analytics tự đo giao dịch StoreKit (mã sản phẩm, giá): mục "Ủng hộ tác giả" (Bài 13). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePurchaseHistory</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

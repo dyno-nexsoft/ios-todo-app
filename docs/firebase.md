@@ -116,8 +116,11 @@ Muốn thử Firebase với dự án của riêng mình:
 - Ngoài các sự kiện trên, Analytics **tự thu thập** vài sự kiện chung (`first_open`, `session_start`,
   `screen_view`…) và thông tin thiết bị (loại máy, phiên bản iOS, quốc gia, ngôn ngữ), gắn với một mã cài
   đặt ngẫu nhiên, không gắn với tên hay email.
-- **Không dùng IDFA** (mã quảng cáo): app chỉ thêm `FirebaseAnalytics`, không thêm
-  `FirebaseAnalyticsIdentitySupport`, nên không phải hỏi quyền App Tracking Transparency.
+- **Không đọc được IDFA** (mã quảng cáo): app không bao giờ hỏi quyền App Tracking Transparency, nên iOS
+  chỉ trả về IDFA toàn số 0. Lưu ý (Bài 25 đọc lại `Package.swift` của Firebase 13.3.0 và GoogleAppMeasurement
+  13.2.0): product `FirebaseAnalytics` có kéo theo `GoogleAppMeasurementIdentitySupport` (link AdSupport) và
+  `GoogleAdsOnDeviceConversion`; muốn bỏ hẳn thì đổi sang product `FirebaseAnalyticsCore`. Xem
+  [Chuẩn bị phát hành](phat-hanh.md#firebase-và-idfa).
 - **Công tắc "Gửi báo cáo lỗi ẩn danh"** trong Cài đặt (mặc định bật). Tắt thì Analytics ngừng ngay; Crashlytics
   ngừng gửi breadcrumb và lỗi non-fatal ngay, còn crash thì ngừng ghi từ lần mở app sau (giới hạn của
   `setCrashlyticsCollectionEnabled`).

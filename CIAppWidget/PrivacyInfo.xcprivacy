@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Privacy Manifest của widget extension (Bài 25, xem docs/phat-hanh.md).
+
+	Apple yêu cầu mỗi bundle có file thực thi dùng required reason API phải có Privacy Manifest riêng:
+	CIAppWidget.appex là chương trình riêng (nằm trong CIApp.app/PlugIns/), không dùng chung file của app
+	(CIApp/Resources/PrivacyInfo.xcprivacy). CIAppTests/PrivacyManifestTests.swift kiểm tra file này.
+	-->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<!--
+	Widget chỉ đọc bản tóm tắt job app đã ghi vào UserDefaults của App Group (JobSummaryStore.appGroup()),
+	không dùng UserDefaults.standard, không dùng API nào khác trong danh sách của Apple.
+	-->
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- 1C8F.1: UserDefaults chung của App Group "group.io.github.dynonexsoft.ciapp" -->
+				<string>1C8F.1</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Widget không có Firebase, không gửi dữ liệu nào ra khỏi máy -->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+</dict>
+</plist>

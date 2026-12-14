@@ -66,6 +66,8 @@ Kết quả nằm ở dòng cuối, ví dụ `Test run with 49 tests in 12 suite
 | `SpotlightTests.swift`: Job → nội dung tìm kiếm (không có địa chỉ máy chủ), id của mục ↔ deep link, chỉ ghi job mới hoặc đã đổi | ✅ | ✅ |
 | `SpotlightActivityTests.swift`: đọc job từ `NSUserActivity` của kết quả Spotlight (Core Spotlight) | ❌ | ✅ |
 | `TelemetryTests.swift`: Firebase qua protocol (Bài 20): tên sự kiện Analytics, lọc dữ liệu nhạy cảm khỏi lỗi non-fatal, đếm lỗi liền nhau, cờ Remote Config với bản giả, ViewModel gửi sự kiện | ✅ | ✅ |
+| `PrivacyManifestTests.swift`: Privacy Manifest của app và widget (Bài 25): reason code và loại dữ liệu nằm trong danh sách của Apple, quét code để không sót required reason API, `ITSAppUsesNonExemptEncryption` trong Info.plist. Đọc file trong repo nên chạy được trên Windows | ✅ | ✅ |
+| `PrivacyManifestBundleTests.swift`: Privacy Manifest nằm đúng trong CIApp.app và CIAppWidget.appex đã build, Info.plist đã build có khoá mã hoá | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 
 Vì sao một số chỉ chạy trên macOS: chúng cần thứ chỉ có trên nền tảng Apple, gồm SwiftUI/UIKit,

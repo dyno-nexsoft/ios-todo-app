@@ -31,7 +31,8 @@ CIApp.xcodeproj              ← project Xcode hoàn chỉnh (Mac: mở là ch�
 project.yml                  ← cấu hình project dạng văn bản (XcodeGen), sửa được trên Windows
 Config/CIApp-Info.plist      ← App Transport Security (cho phép gọi máy trong mạng nội bộ), URL scheme ciapp://,
                                lý do xin quyền (mạng cục bộ, camera, Face ID), NSSupportsLiveActivities,
-                               làm mới nền (BGTaskSchedulerPermittedIdentifiers, UIBackgroundModes)
+                               làm mới nền (BGTaskSchedulerPermittedIdentifiers, UIBackgroundModes),
+                               chỉ dùng mã hoá được miễn khai báo (ITSAppUsesNonExemptEncryption = NO)
 Config/*.entitlements        ← App Group chung của app và widget
 Config/CIAppWidget-Info.plist ← khai báo widget extension (NSExtension)
 Config/Products.storekit     ← cửa hàng giả của StoreKit (3 gói ủng hộ) cho Simulator và test
@@ -70,13 +71,17 @@ CIApp/
                                Settings
   DesignSystem/              ← token màu/khoảng cách/cỡ chữ (Tokens), SectionHeader,
                                ReadableContentWidth (thu nội dung vào giữa trên iPad)
-  Resources/                 ← Assets, Localizable.xcstrings (vi + en)
+  Resources/                 ← Assets, Localizable.xcstrings (vi + en), PrivacyInfo.xcprivacy (Privacy
+                               Manifest: lý do dùng UserDefaults, dữ liệu Firebase thu thập)
 CIAppTests/                  ← unit test (Swift Testing), có máy chủ giả bằng URLProtocol
 CIAppUITests/                ← UI test luồng chính, thông báo, khoá Face ID, Live Activity, tìm kiếm và
                                chia sẻ, split view (iPad), hiệu ứng chuyển động, Firebase tắt khi UI test,
                                chụp màn hình, kiểm tra trợ năng
 CIAppWidget/                 ← widget extension (WidgetKit): TimelineProvider, cấu hình widget,
-                               Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main)
+                               Live Activity (ActivityConfiguration, Dynamic Island), WidgetBundle (@main),
+                               PrivacyInfo.xcprivacy riêng của extension
+Gemfile, fastlane/           ← fastlane (Bài 25): lane test, build_unsigned, screenshots; beta, release
+                               viết sẵn cho khi có tài khoản trả phí (xem docs/phat-hanh.md)
 Package.swift, SwiftPMShims/ ← chạy unit test phần logic bằng `swift test` trên Windows/Linux
 .swiftformat, .swiftlint.yml ← quy tắc định dạng và kiểm tra code
 .github/workflows/           ← lint.yml (Linux), ci.yml (macOS), release.yml

@@ -29,6 +29,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Firebase: Crashlytics, Analytics, Remote Config](docs/firebase.md) | Báo cáo crash và lỗi non-fatal, sự kiện sử dụng, cờ tính năng đổi từ xa; file cấu hình trong GitHub Secret, app vẫn chạy khi không có Firebase |
 | [Animation và haptics](docs/animation-va-haptics.md) | Huy hiệu trạng thái đổi mượt (`symbolEffect`, `contentTransition`), chữ số cuộn, rung bằng `.sensoryFeedback`, tôn trọng Giảm chuyển động, UI test ổn định với animation |
 | [Chạy nền và Spotlight](docs/chay-nen-va-spotlight.md) | Làm mới nền (`BGAppRefreshTask`, `.backgroundTask`): báo job xong khi app đã đóng, cập nhật widget; tìm job trên màn hình chính bằng Core Spotlight |
+| [Chuẩn bị phát hành](docs/phat-hanh.md) | Privacy Manifest (lý do dùng API, dữ liệu Firebase thu thập), nhãn App Privacy, khai báo mã hoá, fastlane (test, build, TestFlight, App Store), App Review và checklist trước khi nộp |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |
