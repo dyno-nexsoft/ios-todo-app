@@ -56,10 +56,8 @@
 		B0948008844F0E2887E0BCC2 /* BuildViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F61E20FF7AA3F79BFB3BBC65 /* BuildViewModel.swift */; };
 		BD9CC5E792AB0E86B13C9021 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B885E1BFB6F22CB61BE328 /* LocalizationTests.swift */; };
 		CB7CC85D6A1887DD242668D1 /* AppShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A5EC238D95EC8E51C0EBE2 /* AppShellTests.swift */; };
-		D5FD49F801941CC51B287EF3 /* StatCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A81F74727EF0A1B928E073D /* StatCard.swift */; };
 		DC7D2298DE60FF69F8B61D21 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8756D1CCCE887E7357D6E27 /* RootView.swift */; };
 		E20884E1E74D6E790D54BC17 /* JSONValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B2E2F293F0BB69F64570D6 /* JSONValue.swift */; };
-		E2B67D3F6F3953A9FD958E2D /* CardStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EC87840D02F85DCE523A20 /* CardStyle.swift */; };
 		EC7873EDACE18B4DD2038079 /* TrustDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B53DC0796EF775A02273C0 /* TrustDelegate.swift */; };
 		ED9BBDCF40BD4CDA55C6A38A /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B978B79CCD90950C8BE79C /* AppEnvironment.swift */; };
 		F348CBCB79F98546CC530855 /* AccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3E1D0628F73725A906121B /* AccessibilityAuditTests.swift */; };
@@ -105,7 +103,6 @@
 		40215AF2C1CF5E70CE4F272B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		421F03E294A4A39A419EBC87 /* DemoCIServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoCIServer.swift; sourceTree = "<group>"; };
 		42FF8F5DC6F03893F67CB919 /* ServerAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerAddress.swift; sourceTree = "<group>"; };
-		44EC87840D02F85DCE523A20 /* CardStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardStyle.swift; sourceTree = "<group>"; };
 		484699DE4A66FAA25FB8261C /* JobFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobFormat.swift; sourceTree = "<group>"; };
 		4EA6E21855B232A7FA67C305 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
 		5323D7C30068AD1993EF68E5 /* LogText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogText.swift; sourceTree = "<group>"; };
@@ -120,7 +117,6 @@
 		7C1C279260BF00FFCE7621DB /* JobsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobsView.swift; sourceTree = "<group>"; };
 		7F4DF8AB07965DFF6A28FCF2 /* JobComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobComponents.swift; sourceTree = "<group>"; };
 		89A8A0F6CF87668E4CA7472C /* CIDate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIDate.swift; sourceTree = "<group>"; };
-		8A81F74727EF0A1B928E073D /* StatCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatCard.swift; sourceTree = "<group>"; };
 		8BC5E21CDCFD8485E29A8502 /* LogBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogBuffer.swift; sourceTree = "<group>"; };
 		93CD32C1AC14FC80336F6973 /* JobDetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JobDetailViewModel.swift; sourceTree = "<group>"; };
 		94B885E1BFB6F22CB61BE328 /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
@@ -185,9 +181,7 @@
 		2FEFC6ED7981DF1683C8EB30 /* Components */ = {
 			isa = PBXGroup;
 			children = (
-				44EC87840D02F85DCE523A20 /* CardStyle.swift */,
 				7BCAFFE7AB2113C25F905840 /* SectionHeader.swift */,
-				8A81F74727EF0A1B928E073D /* StatCard.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -513,7 +507,6 @@
 				0452D244E4D6C725C109DEBC /* CIAPI.swift in Sources */,
 				53F86AE66B3300ADDE55199D /* CIApp.swift in Sources */,
 				086D9B3A99F9D04A62DFFD2D /* CIDate.swift in Sources */,
-				E2B67D3F6F3953A9FD958E2D /* CardStyle.swift in Sources */,
 				3252F449CD5F72142B287CCC /* ConnectView.swift in Sources */,
 				458A0DC73C41C7C5EA9D9B71 /* DemoCIServer.swift in Sources */,
 				5BF7B912978240735433AE09 /* HTTPCIClient.swift in Sources */,
@@ -539,7 +532,6 @@
 				23569613D4CEC4EBFFC92B6A /* ServerInfo.swift in Sources */,
 				B07F5F0CCE065E3F98532BA6 /* ServerStore.swift in Sources */,
 				94D9DD4B85759915FE6CA93D /* SettingsView.swift in Sources */,
-				D5FD49F801941CC51B287EF3 /* StatCard.swift in Sources */,
 				261557491B0623B063DBA7A7 /* StatusView.swift in Sources */,
 				3BB2809C1B190EA108E846ED /* StatusViewModel.swift in Sources */,
 				284D360783BE2A333E9ECFFD /* Tokens.swift in Sources */,
