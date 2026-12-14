@@ -24,6 +24,8 @@ struct CIApp: App {
         // thì iOS báo cú bấm đó ngay sau khi app khởi động xong.
         notificationDelegate = JobNotificationDelegate { link in router.open(link) }
         UNUserNotificationCenter.current().delegate = notificationDelegate
+        // App Intent "Mở job lỗi gần nhất" (Siri, Shortcuts) mở màn hình qua cùng router.
+        IntentNavigator.setHandler { link in router.open(link) }
     }
 
     var body: some Scene {

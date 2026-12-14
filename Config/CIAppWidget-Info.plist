@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Info.plist của widget extension. Các khoá đơn giản (Bundle ID, phiên bản…) do Xcode tự sinh
+	(GENERATE_INFOPLIST_FILE trong project.yml) và gộp vào, giống Info.plist của app.
+	NSExtensionPointIdentifier báo cho iOS biết đây là loại extension nào: widget (WidgetKit).
+	-->
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+</dict>
+</plist>

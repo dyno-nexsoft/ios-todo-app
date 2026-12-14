@@ -37,6 +37,37 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
+        # App Group dùng chung với widget (Bài 11). File viết tay, không dùng khoá `entitlements:`
+        # của XcodeGen: khoá đó sinh file lúc chạy xcodegen, mà job test trên CI không chạy xcodegen.
+        CODE_SIGN_ENTITLEMENTS: Config/CIApp.entitlements
+    dependencies:
+      # App phụ thuộc vào widget extension: Xcode build extension trước, rồi nhúng nó vào
+      # CIApp.app/PlugIns/ (XcodeGen mặc định `embed: true` khi target là application).
+      - target: CIAppWidget
+
+  # Widget extension (Bài 11): chương trình riêng nằm trong app, iOS chạy khi vẽ widget.
+  CIAppWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - CIAppWidget
+      # Dùng chung với app: bản tóm tắt job, kho App Group, view của widget (WidgetShared),
+      # deep link và AppTab (Shared). Extension không `import CIApp` được nên biên dịch chung file.
+      - CIApp/WidgetShared
+      - CIApp/Shared
+      # Cùng một String Catalog với app: chữ trên widget được dịch giống hệt trong app.
+      - CIApp/Resources/Localizable.xcstrings
+    settings:
+      base:
+        # Phải bắt đầu bằng Bundle ID của app, nếu không iOS từ chối cài.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.widget
+        INFOPLIST_FILE: Config/CIAppWidget-Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: CI
+        CODE_SIGN_ENTITLEMENTS: Config/CIAppWidget.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        # Extension không cài riêng mà đi theo app khi archive (như mẫu Widget Extension của Xcode).
+        SKIP_INSTALL: YES
 
   CIAppTests:
     type: bundle.unit-test

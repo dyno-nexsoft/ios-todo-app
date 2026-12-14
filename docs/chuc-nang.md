@@ -14,6 +14,15 @@
 
 Thông báo khi job xong và link `ciapp://job/…` mở thẳng chi tiết job: xem [Thông báo và deep link](thong-bao-va-deep-link.md).
 
+Ngoài app:
+
+| Ở đâu | Làm được gì |
+| --- | --- |
+| **Widget** trên màn hình chính (cỡ nhỏ, vừa) | Số job đang chạy, đang chờ, job lỗi gần nhất (`#107 · Lỗi`). Chạm vào thì mở job lỗi đó, không có thì mở tab Job |
+| **Siri, Phím tắt, Spotlight** | "Mở job lỗi gần nhất", "Xem số job đang chạy" |
+
+Xem [Widget và App Intents](widget-va-app-intents.md).
+
 Chưa có máy chủ? Bấm **Dùng thử với dữ liệu mẫu**: app dùng máy chủ giả lập chạy ngay trong app. Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes": build, test, phân tích, archive cho iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro rồi gửi lên TestFlight.
 
 ## Kết nối máy chủ thật

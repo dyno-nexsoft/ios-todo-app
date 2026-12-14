@@ -12,3 +12,5 @@
    - Vào **Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị**, chọn Apple ID của bạn rồi bấm **Tin cậy**.
 
 Giới hạn khi dùng Apple ID miễn phí: app **hết hạn sau 7 ngày** (cài lại bằng Sideloadly là được), và mỗi lúc chỉ cài được tối đa 3 app. Bundle ID mới (`io.github.dynonexsoft.ciapp`) nên app CI được cài thành một app riêng, không đè lên app Todo cũ.
+
+Từ Bài 11 app có kèm widget. Ký bằng Apple ID miễn phí, widget có thể không đọc được dữ liệu của app (App Group) và chỉ hiện "Chưa có dữ liệu". Xem [Widget và App Intents](widget-va-app-intents.md#cài-bằng-sideloadly-với-apple-id-miễn-phí).

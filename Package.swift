@@ -45,6 +45,10 @@ let package = Package(
                 "CIApp/Features/Onboarding/ConnectView.swift",
                 "CIApp/Features/Settings/SettingsView.swift",
                 "CIApp/Features/Status/StatusView.swift",
+                "CIApp/WidgetShared/JobSummaryWidgetView.swift",
+                // WidgetKit, AppIntents
+                "CIApp/Widget/WidgetSummaryPublisher.swift",
+                "CIApp/Intents/CIAppIntents.swift",
                 // Keychain (module Security); ServerStore lưu API key bằng Keychain nên cũng loại
                 "CIApp/App/ServerStore.swift",
                 "CIApp/Networking/KeychainStore.swift",
@@ -66,6 +70,7 @@ let package = Package(
                 "CIApp/Features/Jobs/JobFormat.swift",
                 "CIApp/Features/Jobs/JobsViewModel.swift",
                 "CIApp/Features/Status/StatusViewModel.swift",
+                "CIApp/Intents/IntentLogic.swift",
                 "CIApp/Models/BuildForm.swift",
                 "CIApp/Models/Job.swift",
                 "CIApp/Models/JobList.swift",
@@ -80,6 +85,9 @@ let package = Package(
                 "CIApp/Networking/TrustDelegate+Fingerprint.swift",
                 "CIApp/Notifications/JobWatcher.swift",
                 "CIApp/Shared",
+                "CIApp/Widget/JobSummaryPublishing.swift",
+                "CIApp/WidgetShared/JobSummary.swift",
+                "CIApp/WidgetShared/JobSummaryStore.swift",
                 // Thay thế những phần chỉ có trên nền tảng Apple (xem chú thích trong từng file).
                 "SwiftPMShims",
             ]),
@@ -88,6 +96,7 @@ let package = Package(
             dependencies: ["CIApp"],
             path: "CIAppTests",
             // Chỉ chạy trên CI macOS: AppShellTests (SwiftUI, Keychain, Info.plist của app) và
-            // LocalizationTests (String Catalog build vào app). File test mới tự được chạy ở đây.
-            exclude: ["AppShellTests.swift", "LocalizationTests.swift"]),
+            // LocalizationTests (String Catalog build vào app), WidgetSnapshotTests (SwiftUI vẽ ảnh widget).
+            // File test mới tự được chạy ở đây.
+            exclude: ["AppShellTests.swift", "LocalizationTests.swift", "WidgetSnapshotTests.swift"]),
     ])
