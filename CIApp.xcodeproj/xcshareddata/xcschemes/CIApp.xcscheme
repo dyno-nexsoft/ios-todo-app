@@ -63,6 +63,61 @@
                ReferencedContainer = "container:CIApp.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CISharedTests"
+               BuildableName = "CISharedTests"
+               BlueprintName = "CISharedTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CIModelsTests"
+               BuildableName = "CIModelsTests"
+               BlueprintName = "CIModelsTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CINetworkingTests"
+               BuildableName = "CINetworkingTests"
+               BlueprintName = "CINetworkingTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CIFeaturesTests"
+               BuildableName = "CIFeaturesTests"
+               BlueprintName = "CIFeaturesTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "PrivacyManifestTests"
+               BuildableName = "PrivacyManifestTests"
+               BlueprintName = "PrivacyManifestTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>
