@@ -22,9 +22,9 @@ name: iOS CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   pull_request:
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -225,6 +225,15 @@ jobs:
             echo
             echo "Tải artifact **screenshots-${{ matrix.key }}** và **ui-flow-video-${{ matrix.key }}** ở cuối trang này để xem giao diện."
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Độ phủ code theo thư mục (scheme bật gatherCoverageData trong project.yml). Chỉ máy chạy unit
+      # test mới có số liệu đáng xem. Chỉ để biết phần nào ít test: không bao giờ làm đỏ CI.
+      - name: Độ phủ code
+        if: matrix.key == 'flows' && (success() || failure())
+        continue-on-error: true
+        run: |
+          xcrun xccov view --report --json TestResults.xcresult > coverage.json
+          python3 ci/coverage-summary.py coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Mỗi máy upload một artifact riêng (tên trùng nhau thì lỗi). Job sau gom lại bằng
       # pattern "screenshots-*". Máy kiểm tra trợ năng không chụp ảnh nào.

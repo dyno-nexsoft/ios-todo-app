@@ -6,7 +6,7 @@
 
 | File | Khi nào chạy | Làm gì | Máy |
 | --- | --- | --- | --- |
-| `.github/workflows/lint.yml` | Mỗi PR (và khi merge vào `main`) có sửa file `.swift` hoặc cấu hình lint | SwiftFormat, SwiftLint, `swift test` phần logic | Linux, khoảng 1 phút |
+| `.github/workflows/lint.yml` | Mỗi PR (và khi merge vào `main`) có sửa file `.swift`, file bản dịch `.xcstrings` hoặc cấu hình lint | SwiftFormat, SwiftLint, `swift test` phần logic, đủ bản dịch tiếng Anh | Linux, khoảng 1 phút |
 | `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test chia cho 3 máy chạy cùng lúc, ảnh, `.ipa` | macOS, 10–20 phút |
 | `.github/workflows/release.yml` | Sau khi `ci.yml` trên `main` chạy xanh | Tạo Release kèm `.ipa` | Linux, vài giây |
 
@@ -32,6 +32,8 @@ nhánh bai-8-...  ──push──►  Pull Request vào main
 **Quy tắc quan trọng:** cấu hình project (target, Bundle ID, phiên bản, Info.plist…) được sửa trong **`project.yml`**, không sửa trong Xcode. Thêm hoặc xoá file `.swift` thì không cần sửa gì, CI tự cập nhật project. Nếu sửa thẳng trong Xcode, thay đổi sẽ bị ghi đè ở lần đồng bộ sau.
 
 PR chỉ sửa tài liệu (file `.md`, thư mục `docs/`) thì không workflow nào chạy, vì không có gì cần build hay kiểm tra lại.
+
+**Độ phủ code (coverage):** trang tóm tắt của job `Test (unit test, luồng chính, thông báo)` có bảng phần trăm dòng code được test chạy qua, theo từng thư mục, thư mục ít test nhất ở đầu (`ci/coverage-summary.py`). Bảng chỉ để biết nên viết thêm test ở đâu, không làm đỏ CI. Code giao diện chỉ được tính khi màn hình đó thật sự hiện ra trong UI test, nên con số của các thư mục `Features/` thường thấp hơn phần logic.
 
 Sau khi merge, nhớ cập nhật code ở máy bằng `git pull`. Nếu CI vừa commit vào nhánh PR thì cũng cần `git pull` trước khi push tiếp.
 
