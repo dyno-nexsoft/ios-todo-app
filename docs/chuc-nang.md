@@ -1,0 +1,25 @@
+# Chức năng
+
+[← README](../README.md)
+
+| Tab | Làm được gì | API dùng | Cần API key |
+| --- | --- | --- | :---: |
+| **Job** | Danh sách mới nhất, lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, tự cập nhật mỗi 5 giây | `GET /jobs` | |
+| | Chi tiết: trạng thái, nguyên nhân lỗi, máy chạy, thời gian, tham số, lệnh | `GET /jobs/{id}` | |
+| | Log chạy trực tiếp, tự cuộn, chia sẻ | `GET /jobs/{id}/log?offset=` | |
+| | Huỷ, chạy lại, chạy ngay (bỏ qua hàng đợi) | `POST /jobs/{id}/cancel`, `retry`, `promote` | ✓ |
+| **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
+| **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
+| **Cài đặt** | Đổi máy chủ, API key (lưu trong Keychain), chế độ màu, ngôn ngữ | | |
+
+Chưa có máy chủ? Bấm **Dùng thử với dữ liệu mẫu**: app dùng máy chủ giả lập chạy ngay trong app. Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes": build, test, phân tích, archive cho iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro rồi gửi lên TestFlight.
+
+## Kết nối máy chủ thật
+
+1. iPhone phải vào **cùng mạng Wi-Fi** với máy chủ. Lần đầu, iOS hỏi quyền **Mạng cục bộ**: chọn **Cho phép**.
+2. Nhập địa chỉ, ví dụ `ten-may.local` hoặc dán nguyên link tài liệu `https://ten-may.local/api/v1/docs`. Không ghi `http://` thì app dùng HTTPS.
+3. Máy chủ dùng **chứng chỉ tự ký** thì app hỏi có tin cậy không, kèm dấu vân tay SHA-256. Chỉ bấm tin cậy khi dấu vân tay khớp với máy chủ. Xem dấu vân tay trên máy tính bằng lệnh:
+   ```
+   openssl s_client -connect ten-may.local:443 </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256
+   ```
+4. Xem job và log không cần API key. Muốn build, huỷ hay chạy lại thì nhập API key trong **Cài đặt**.
