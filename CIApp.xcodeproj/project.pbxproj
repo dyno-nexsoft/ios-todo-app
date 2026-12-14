@@ -37,10 +37,12 @@
 		90C1A95C2B9CD6EA581B0BA2 /* HTTPCIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CC4CA0F6631E805B2BCFF4F /* HTTPCIClientTests.swift */; };
 		93E6AAEC32051B08A86349C1 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 373C627775EA5AEED60635B1 /* AppInfo.swift */; };
 		94D9DD4B85759915FE6CA93D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5B3DC8B0166EC18A099229 /* SettingsView.swift */; };
+		976BAE5115822AEE195F7712 /* BuildView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8BFC6B715E2D43FE0376EAF /* BuildView.swift */; };
 		A3429578BF1E98C741CDB4B0 /* BuildForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB63606E535E02970EFE8C40 /* BuildForm.swift */; };
 		A35E8CA8A5A813D03CF15BFC /* AppAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE390169D7061CEC5B903618 /* AppAppearance.swift */; };
 		AC70AC53DF203DDBB374130E /* Job.swift in Sources */ = {isa = PBXBuildFile; fileRef = F515FF16D53E182DC2B8BBFE /* Job.swift */; };
 		B07F5F0CCE065E3F98532BA6 /* ServerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33BA00BD178D5795127A1977 /* ServerStore.swift */; };
+		B0948008844F0E2887E0BCC2 /* BuildViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F61E20FF7AA3F79BFB3BBC65 /* BuildViewModel.swift */; };
 		BD9CC5E792AB0E86B13C9021 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B885E1BFB6F22CB61BE328 /* LocalizationTests.swift */; };
 		CB7CC85D6A1887DD242668D1 /* AppShellTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A5EC238D95EC8E51C0EBE2 /* AppShellTests.swift */; };
 		D5FD49F801941CC51B287EF3 /* StatCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A81F74727EF0A1B928E073D /* StatCard.swift */; };
@@ -114,7 +116,9 @@
 		CA6AFE991D7268463680C2CD /* CIAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIAPI.swift; sourceTree = "<group>"; };
 		CAB4F282282BA6B374BB71AE /* ServerInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerInfo.swift; sourceTree = "<group>"; };
 		CB63606E535E02970EFE8C40 /* BuildForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildForm.swift; sourceTree = "<group>"; };
+		D8BFC6B715E2D43FE0376EAF /* BuildView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildView.swift; sourceTree = "<group>"; };
 		F515FF16D53E182DC2B8BBFE /* Job.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Job.swift; sourceTree = "<group>"; };
+		F61E20FF7AA3F79BFB3BBC65 /* BuildViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildViewModel.swift; sourceTree = "<group>"; };
 		F8C352FB61497D53BC5A63EB /* ScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTests.swift; sourceTree = "<group>"; };
 		FB1F85BFC915710B66A3328E /* HTTPCIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPCIClient.swift; sourceTree = "<group>"; };
 		FE390169D7061CEC5B903618 /* AppAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAppearance.swift; sourceTree = "<group>"; };
@@ -145,6 +149,7 @@
 		2884C54943F1768652F158CF /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				62102A2F01F72A1D54F30DB2 /* Build */,
 				CC2E100DC3BC86350946F13F /* JobDetail */,
 				5F36B07AF2125AC12CC463F4 /* Jobs */,
 				70B610AB0B5AF3E1A10E9330 /* Onboarding */,
@@ -197,6 +202,15 @@
 				ABE27CB6E02A5C722D1B729D /* JobsViewModel.swift */,
 			);
 			path = Jobs;
+			sourceTree = "<group>";
+		};
+		62102A2F01F72A1D54F30DB2 /* Build */ = {
+			isa = PBXGroup;
+			children = (
+				D8BFC6B715E2D43FE0376EAF /* BuildView.swift */,
+				F61E20FF7AA3F79BFB3BBC65 /* BuildViewModel.swift */,
+			);
+			path = Build;
 			sourceTree = "<group>";
 		};
 		6DF00A35A0B947DEB3957C50 /* Models */ = {
@@ -450,6 +464,8 @@
 				ED9BBDCF40BD4CDA55C6A38A /* AppEnvironment.swift in Sources */,
 				93E6AAEC32051B08A86349C1 /* AppInfo.swift in Sources */,
 				A3429578BF1E98C741CDB4B0 /* BuildForm.swift in Sources */,
+				976BAE5115822AEE195F7712 /* BuildView.swift in Sources */,
+				B0948008844F0E2887E0BCC2 /* BuildViewModel.swift in Sources */,
 				0452D244E4D6C725C109DEBC /* CIAPI.swift in Sources */,
 				53F86AE66B3300ADDE55199D /* CIApp.swift in Sources */,
 				086D9B3A99F9D04A62DFFD2D /* CIDate.swift in Sources */,
