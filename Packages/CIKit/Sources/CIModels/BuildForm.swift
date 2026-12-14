@@ -1,11 +1,12 @@
+import CIShared
 import Foundation
 
 /// Một ô nhập trong form build, dựng từ tài liệu OpenAPI của máy chủ.
 ///
 /// Form KHÔNG viết cứng trong app: máy chủ thêm tham số mới vào `openapi.json` thì
 /// app tự có thêm ô nhập, không cần phát hành bản mới.
-struct FormField: Identifiable, Equatable, Sendable {
-    enum Kind: Equatable, Sendable {
+public struct FormField: Identifiable, Equatable, Sendable {
+    public enum Kind: Equatable, Sendable {
         case text
         case integer
         case boolean
@@ -16,12 +17,20 @@ struct FormField: Identifiable, Equatable, Sendable {
     }
 
     /// Tên tham số gửi lên máy chủ, ví dụ "platform".
-    let id: String
-    let kind: Kind
-    let summary: String?
-    let isRequired: Bool
+    public let id: String
+    public let kind: Kind
+    public let summary: String?
+    public let isRequired: Bool
     /// Giá trị điền sẵn: `default` hoặc `example` trong tài liệu.
-    let initialValue: JSONValue?
+    public let initialValue: JSONValue?
+
+    public init(id: String, kind: Kind, summary: String?, isRequired: Bool, initialValue: JSONValue?) {
+        self.id = id
+        self.kind = kind
+        self.summary = summary
+        self.isRequired = isRequired
+        self.initialValue = initialValue
+    }
 
     /// Thứ tự hiển thị trong nhóm "Tuỳ chọn": chọn → chữ → số → danh sách → bật/tắt.
     var sortRank: Int {
@@ -36,12 +45,12 @@ struct FormField: Identifiable, Equatable, Sendable {
 }
 
 /// Giá trị người dùng đang nhập trong form. Mọi ô lưu dạng chuỗi, trừ bật/tắt.
-struct BuildFormValues: Equatable {
-    var text: [String: String] = [:]
-    var flags: [String: Bool] = [:]
+public struct BuildFormValues: Equatable, Sendable {
+    public var text: [String: String] = [:]
+    public var flags: [String: Bool] = [:]
 
     /// Giá trị ban đầu lấy từ `initialValue` của từng ô.
-    init(fields: [FormField] = []) {
+    public init(fields: [FormField] = []) {
         for field in fields {
             switch field.kind {
             case .boolean:
@@ -69,9 +78,9 @@ enum BuildFormError: LocalizedError, Equatable {
     }
 }
 
-enum BuildForm {
+package enum BuildForm {
     /// Đọc các ô nhập của `POST {path}` từ file `openapi.json`.
-    static func fields(fromOpenAPI data: Data, path: String = "/jobs/build") throws -> [FormField] {
+    package static func fields(fromOpenAPI data: Data, path: String = "/jobs/build") throws -> [FormField] {
         let spec = try JSONDecoder().decode(JSONValue.self, from: data)
         let body = spec["paths"]?[path]?["post"]?["requestBody"]?["content"]?["application/json"]
         guard let body, var schema = body["schema"] else { throw BuildFormError.missingSpec }
@@ -118,7 +127,7 @@ enum BuildForm {
 
     /// Chuyển giá trị trong form thành JSON gửi lên máy chủ. Ô để trống thì không gửi,
     /// để máy chủ tự dùng giá trị mặc định.
-    static func parameters(fields: [FormField], values: BuildFormValues) throws -> [String: JSONValue] {
+    package static func parameters(fields: [FormField], values: BuildFormValues) throws -> [String: JSONValue] {
         var result: [String: JSONValue] = [:]
         for field in fields {
             switch field.kind {

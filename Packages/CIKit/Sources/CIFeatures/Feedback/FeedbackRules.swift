@@ -1,12 +1,13 @@
+import CIModels
 import Foundation
 
 // Logic "khi nào rung" và "hiệu ứng mức nào" (Bài 19). File này KHÔNG import SwiftUI: chạy unit test
-// được cả trên Windows/Linux (`swift test`, xem Package.swift). Phần đổi sang kiểu của SwiftUI
+// được cả trên Windows/Linux (`swift test`, xem Packages/CIKit/Package.swift). Phần đổi sang kiểu của SwiftUI
 // (`SensoryFeedback`, `Animation`, `ContentTransition`) nằm ở Feedback+SwiftUI.swift.
 // Giải thích đầy đủ: docs/animation-va-haptics.md.
 
 /// Loại phản hồi xúc giác (haptics) app dùng. Mỗi loại ứng với một `SensoryFeedback` của SwiftUI.
-enum Haptic: Equatable, Sendable {
+public enum Haptic: Equatable, Sendable {
     /// Build mình vừa bắt đầu chạy xong, thành công.
     case success
     /// Build mình vừa bắt đầu bị lỗi, hoặc kéo làm mới không tải được.
@@ -19,22 +20,22 @@ enum Haptic: Equatable, Sendable {
 
 /// Một lần cần rung. Dùng làm `trigger` của `.sensoryFeedback`: SwiftUI chỉ rung khi giá trị ĐỔI,
 /// nên `number` tăng mỗi lần để hai lần làm mới liên tiếp cùng kết quả vẫn rung cả hai.
-struct HapticEvent: Equatable, Sendable {
-    let number: Int
+public struct HapticEvent: Equatable, Sendable {
+    public let number: Int
     /// `nil`: lần này không rung.
-    let haptic: Haptic?
+    public let haptic: Haptic?
 }
 
 /// Quy tắc chọn phản hồi xúc giác: so trạng thái cũ và mới.
 ///
 /// Rung ít và có ý nghĩa: chỉ khi có kết quả người dùng đang chờ, hoặc ngay sau một thao tác của chính họ.
 /// Tự làm mới định kỳ hay job của người khác đổi trạng thái thì không rung.
-enum HapticRules {
+public enum HapticRules {
     /// Job đổi trạng thái khi đang xem chi tiết.
     /// - Parameter isOwnJob: job người dùng vừa tạo trong app (nút Build, "Chạy lại").
     /// - Returns: `.success` / `.error` khi job của mình vừa kết thúc; `nil` trong mọi trường hợp khác
     ///   (job của người khác, job chưa xong, job đã xong từ trước, bị huỷ, trạng thái lạ).
-    static func jobStateChanged(from old: JobState, to new: JobState, isOwnJob: Bool) -> Haptic? {
+    public static func jobStateChanged(from old: JobState, to new: JobState, isOwnJob: Bool) -> Haptic? {
         // Chỉ lúc CHUYỂN từ chưa xong sang xong. Mở một job đã xong từ trước thì không rung.
         guard isOwnJob, !old.isFinished, new.isFinished else { return nil }
         return switch new {
@@ -46,7 +47,7 @@ enum HapticRules {
     }
 
     /// Đổi bộ lọc trạng thái của danh sách job.
-    static func filterChanged(from old: JobState?, to new: JobState?) -> Haptic? {
+    public static func filterChanged(from old: JobState?, to new: JobState?) -> Haptic? {
         old == new ? nil : .selection
     }
 
@@ -58,7 +59,7 @@ enum HapticRules {
 }
 
 /// Mức hiệu ứng chuyển động của app.
-enum MotionLevel: Equatable, Sendable {
+public enum MotionLevel: Equatable, Sendable {
     /// Đầy đủ: icon đổi bằng hiệu ứng symbol, dòng job mới trượt vào, chữ số cuộn.
     case full
     /// Người dùng bật Giảm chuyển động (Reduce Motion): không có gì di chuyển, phóng to hay cuộn,
@@ -72,11 +73,11 @@ enum MotionLevel: Equatable, Sendable {
     ///   - reduceMotion: `accessibilityReduceMotion` của SwiftUI (Cài đặt › Trợ năng › Chuyển động).
     ///   - isUITesting: app đang chạy trong UI test (`LaunchArgument.uiTesting`).
     ///   - animationsInUITest: UI test xin bật hiệu ứng (`LaunchArgument.animations`) để video CI thấy được.
-    static func resolve(reduceMotion: Bool, isUITesting: Bool, animationsInUITest: Bool) -> MotionLevel {
+    public static func resolve(reduceMotion: Bool, isUITesting: Bool, animationsInUITest: Bool) -> MotionLevel {
         if isUITesting, !animationsInUITest { return .off }
         return reduceMotion ? .fadeOnly : .full
     }
 
     /// Được dùng hiệu ứng có di chuyển (dòng mới trượt vào, symbol phóng to, chữ số cuộn).
-    var allowsMovement: Bool { self == .full }
+    public var allowsMovement: Bool { self == .full }
 }

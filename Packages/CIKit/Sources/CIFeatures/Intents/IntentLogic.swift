@@ -1,3 +1,5 @@
+import CIModels
+import CIShared
 import Foundation
 
 // Logic thuần của App Intents (CIAppIntents.swift): chạy được `swift test` trên Windows.
@@ -9,11 +11,11 @@ import Foundation
 /// intent chỉ việc gọi `open`. Nếu intent chạy trước khi app kịp đăng ký thì link được giữ lại
 /// và mở ngay khi có hàm.
 @MainActor
-enum IntentNavigator {
+public enum IntentNavigator {
     private static var handler: ((DeepLink) -> Void)?
     private static var pending: DeepLink?
 
-    static func setHandler(_ open: @escaping (DeepLink) -> Void) {
+    public static func setHandler(_ open: @escaping (DeepLink) -> Void) {
         handler = open
         if let link = pending {
             pending = nil
@@ -21,7 +23,7 @@ enum IntentNavigator {
         }
     }
 
-    static func open(_ link: DeepLink) {
+    public static func open(_ link: DeepLink) {
         if let handler {
             handler(link)
         } else {
@@ -30,15 +32,15 @@ enum IntentNavigator {
     }
 
     /// Cho unit test: về trạng thái lúc app vừa chạy.
-    static func reset() {
+    public static func reset() {
         handler = nil
         pending = nil
     }
 }
 
 /// Câu trả lời của intent "Xem số job đang chạy" (Siri đọc, Shortcuts hiện ra).
-enum JobSummaryAnswer {
-    static func running(_ summary: JobSummary?) -> String {
+public enum JobSummaryAnswer {
+    public static func running(_ summary: JobSummary?) -> String {
         guard let summary else {
             return String(localized: "Chưa có dữ liệu. Hãy mở app CI để tải danh sách job.")
         }

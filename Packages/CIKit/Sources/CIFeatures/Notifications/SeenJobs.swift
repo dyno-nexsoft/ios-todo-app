@@ -1,3 +1,4 @@
+import CIModels
 import Foundation
 
 // Bài 23: "lần cuối đã thấy" danh sách job, lưu xuống máy để so sánh giữa các lần chạy.
@@ -11,18 +12,18 @@ import Foundation
 ///
 /// Chỉ giữ id của job chưa xong, không giữ cả job: `JobWatch.newlyFinished` chỉ cần biết
 /// "lần trước job này còn đang chạy hay chờ không".
-struct SeenJobs: Codable, Equatable, Sendable {
+public struct SeenJobs: Codable, Equatable, Sendable {
     /// Id các job đang chạy hoặc đang chờ, sắp xếp để so sánh và ghi ra ổn định.
     var unfinishedIDs: [String]
     var seenAt: Date
 
-    init(unfinishedIDs: [String], seenAt: Date) {
+    public init(unfinishedIDs: [String], seenAt: Date) {
         self.unfinishedIDs = unfinishedIDs.sorted()
         self.seenAt = seenAt
     }
 
     /// Ghi nhận một trang job vừa tải.
-    init(jobs: [Job], seenAt: Date) {
+    public init(jobs: [Job], seenAt: Date) {
         self.init(unfinishedIDs: jobs.filter { !$0.state.isFinished }.map(\.id), seenAt: seenAt)
     }
 
@@ -50,34 +51,34 @@ extension JobWatch {
 /// Đọc và ghi `SeenJobs` trong UserDefaults.
 ///
 /// Không cần App Group: chỉ app đọc ghi (widget không dùng). Unit test truyền UserDefaults riêng vào.
-struct SeenJobsStore {
+public struct SeenJobsStore {
     /// Khoá trong UserDefaults. Đổi cấu trúc `SeenJobs` thì đổi số phiên bản ở đây.
-    static let key = "background.seenJobs.v1"
+    public static let key = "background.seenJobs.v1"
 
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults) {
+    public init(defaults: UserDefaults) {
         self.defaults = defaults
     }
 
     /// Kho của app (`UserDefaults.standard`). UI test xoá khoá này lúc mở app (`ServerStore.forLaunch`).
-    static var standard: SeenJobsStore {
+    public static var standard: SeenJobsStore {
         SeenJobsStore(defaults: .standard)
     }
 
-    func load() -> SeenJobs? {
+    public func load() -> SeenJobs? {
         guard let data = defaults.data(forKey: Self.key) else { return nil }
         return try? JSONDecoder().decode(SeenJobs.self, from: data)
     }
 
-    func save(_ seen: SeenJobs) {
+    public func save(_ seen: SeenJobs) {
         guard let data = try? JSONEncoder().encode(seen) else { return }
         defaults.set(data, forKey: Self.key)
     }
 
     /// Quên lần thấy cũ: đổi máy chủ (id job của máy cũ không còn ý nghĩa), hoặc vừa bật thông báo
     /// (không báo dồn những job đã xong trong lúc công tắc còn tắt).
-    func clear() {
+    public func clear() {
         defaults.removeObject(forKey: Self.key)
     }
 }

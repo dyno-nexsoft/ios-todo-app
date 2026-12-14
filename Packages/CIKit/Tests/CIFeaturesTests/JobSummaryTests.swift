@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
 
 // Bản tóm tắt job cho widget (Bài 11): mã hoá, khi nào ghi lại, kho App Group. Logic thuần.
 

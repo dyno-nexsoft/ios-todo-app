@@ -1,3 +1,4 @@
+import CIShared
 import StoreKitTest
 import XCTest
 

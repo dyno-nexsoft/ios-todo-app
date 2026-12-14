@@ -1,13 +1,20 @@
+import CIFeatures
+import CIModels
+import CINetworking
 import Foundation
 import Testing
-@testable import CIApp
+
+// Dùng chung cho hai target test: CIFeaturesTests (bản trong bộ nhớ, OfflineCacheTests.swift, chạy cả trên
+// Windows) và CIAppTests của Xcode (bản SwiftData, OfflineSwiftDataTests.swift, chỉ trên CI macOS; project.yml
+// thêm riêng file này vào target đó). Vì CIAppTests không `@testable import` các module, file này chỉ
+// dùng phần `public` của chúng.
 
 /// Ngày cố định để so sánh chính xác (`Date.now` mỗi lần gọi một khác).
-private func day(_ minutes: Double) -> Date {
+func day(_ minutes: Double) -> Date {
     Date(timeIntervalSinceReferenceDate: 800_000_000 + minutes * 60)
 }
 
-private func makeJobs(_ count: Int, prefix: String = "j") -> [Job] {
+func makeJobs(_ count: Int, prefix: String = "j") -> [Job] {
     (0..<count).map { Job(id: "\(prefix)-\($0)", state: .succeeded) }
 }
 

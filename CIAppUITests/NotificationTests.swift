@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Deep link `ciapp://…`: mở thẳng một tab hoặc chi tiết job.

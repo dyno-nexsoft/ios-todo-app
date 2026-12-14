@@ -1,3 +1,6 @@
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 import Observation
 
@@ -12,13 +15,13 @@ import Observation
 /// nên có kết quả tức thì và dùng được cả khi mất mạng.
 @MainActor
 @Observable
-final class JobsViewModel {
+public final class JobsViewModel {
     /// Bộ lọc trạng thái. `nil` = tất cả.
     ///
     /// Đổi bộ lọc thì làm hai việc (Bài 17):
     /// 1. Lọc NGAY trên danh sách đã tải (`visibleJobs`): thấy kết quả tức thì, cả khi mất mạng.
     /// 2. Hỏi lại máy chủ danh sách đúng trạng thái đó, để thấy cả job cũ chưa tải tới.
-    var filter: JobState? {
+    public var filter: JobState? {
         didSet {
             guard filter != oldValue else { return }
             if loadedFilter != nil {
@@ -35,26 +38,26 @@ final class JobsViewModel {
     }
 
     /// Chữ trong ô tìm kiếm (Bài 17). Chỉ lọc trên máy, không gửi lên máy chủ.
-    var searchText = ""
+    public var searchText = ""
 
     /// Danh sách đã tải về (trang đầu, các trang đã cuộn tới, hoặc bản đã lưu offline).
     /// Màn hình hiện `visibleJobs`, không hiện thẳng mảng này.
     /// Đổi thì cập nhật chỉ mục Spotlight (Bài 23): mọi đường tải (trang đầu, tự làm mới, cuộn thêm,
     /// bản đã lưu) đều đi qua đây.
-    private(set) var jobs: [Job] = [] {
+    public private(set) var jobs: [Job] = [] {
         didSet { spotlight?.update(with: jobs) }
     }
 
-    private(set) var nextCursor: String?
-    private(set) var isLoading = false
-    private(set) var isLoadingMore = false
-    private(set) var errorMessage: String?
+    package private(set) var nextCursor: String?
+    public private(set) var isLoading = false
+    public private(set) var isLoadingMore = false
+    public private(set) var errorMessage: String?
     /// Đã tải xong ít nhất một lần (để phân biệt "đang tải lần đầu" với "danh sách rỗng").
-    private(set) var hasLoaded = false
+    public private(set) var hasLoaded = false
     /// Khác `nil`: danh sách đang hiện là dữ liệu đã lưu lúc này, chưa tải được bản mới từ máy chủ.
-    private(set) var cachedAt: Date?
+    public private(set) var cachedAt: Date?
     /// Lần kéo làm mới gần nhất đã xong (Bài 19): View rung nhẹ, hoặc rung báo lỗi nếu không tải được.
-    private(set) var refreshHaptic: HapticEvent?
+    public private(set) var refreshHaptic: HapticEvent?
 
     let pageSize: Int
     private let api: any CIAPI
@@ -77,7 +80,7 @@ final class JobsViewModel {
     /// Số lần liền không tải được danh sách. Chạm ngưỡng thì báo Crashlytics một lần (non-fatal).
     private(set) var failureStreak = FailureStreak()
 
-    init(
+    public init(
         api: any CIAPI,
         pageSize: Int = AppConfig.jobPageSize,
         summaryPublisher: (any JobSummaryPublishing)? = nil,
@@ -101,20 +104,20 @@ final class JobsViewModel {
     ///
     /// Lọc lại trên máy cả khi máy chủ đã lọc sẵn: vừa đổi bộ lọc (chưa tải xong) hoặc mất mạng,
     /// `jobs` vẫn là danh sách đầy đủ. Lọc thêm lần nữa một danh sách đã đúng trạng thái thì không đổi gì.
-    var visibleJobs: [Job] {
+    public var visibleJobs: [Job] {
         JobSearch.filter(jobs, query: searchText, state: filter, displayName: displayName)
     }
 
     /// Đang tìm theo chữ (ô tìm kiếm có chữ, không tính khoảng trắng).
-    var isSearching: Bool {
+    public var isSearching: Bool {
         !JobSearch.terms(of: searchText).isEmpty
     }
 
     /// Các lựa chọn của bộ lọc, theo thứ tự hiển thị.
-    static let filterOptions: [JobState?] = [nil, .running, .queued, .failed, .succeeded, .cancelled]
+    public static let filterOptions: [JobState?] = [nil, .running, .queued, .failed, .succeeded, .cancelled]
 
     /// Tải trang đầu, thay toàn bộ danh sách (lần đầu, kéo để làm mới).
-    func load() async {
+    public func load() async {
         showCachedJobsIfEmpty()
         isLoading = true
         defer { isLoading = false }
@@ -140,14 +143,14 @@ final class JobsViewModel {
 
     /// Kéo để làm mới: tải lại trang đầu như `load()`, xong thì báo View rung (Bài 19).
     /// Tự làm mới định kỳ (`refreshHead`) không rung: người dùng không vừa làm gì.
-    func refresh() async {
+    public func refresh() async {
         await load()
         refreshHaptic = HapticEvent(number: (refreshHaptic?.number ?? 0) + 1,
                                     haptic: HapticRules.refreshFinished(failed: errorMessage != nil))
     }
 
     /// Tự làm mới định kỳ: tải trang đầu rồi GỘP vào danh sách, không mất các trang đã cuộn tới.
-    func refreshHead() async {
+    public func refreshHead() async {
         guard !isLoading, !isLoadingMore else { return }
         let requested = filter
         do {
@@ -181,7 +184,7 @@ final class JobsViewModel {
     }
 
     /// Cuộn tới gần cuối danh sách thì tải trang tiếp theo ("cuộn vô hạn").
-    func loadMoreIfNeeded(after job: Job) async {
+    public func loadMoreIfNeeded(after job: Job) async {
         guard let cursor = nextCursor, !isLoadingMore,
               let index = jobs.firstIndex(where: { $0.id == job.id }), index >= jobs.count - 5
         else { return }

@@ -1,3 +1,4 @@
+import CIModels
 import Foundation
 
 // Lớp lưu trữ offline (Bài 15): protocol + bản trong bộ nhớ. Không import SwiftData, nên
@@ -17,7 +18,7 @@ import Foundation
 /// Các hàm không ném lỗi: lưu offline hỏng thì app vẫn chạy như chưa có bộ nhớ offline,
 /// người dùng không cần biết.
 @MainActor
-protocol OfflineStore: AnyObject {
+public protocol OfflineStore: AnyObject {
     /// Danh sách job đã lưu của máy chủ `server` (khoá ở `OfflineServerKey`), `nil` nếu chưa có.
     func jobs(server: String) -> CachedJobs?
     /// Thay danh sách đã lưu bằng `jobs` (tối đa `OfflineCachePolicy.maxJobs` job).
@@ -37,31 +38,36 @@ protocol OfflineStore: AnyObject {
 /// `ServerStore` tạo nó theo máy chủ đang kết nối, rồi đưa cho các ViewModel. ViewModel không cần
 /// biết khoá là gì, nên không thể đọc nhầm dữ liệu của máy chủ khác.
 @MainActor
-struct OfflineCache {
-    let store: any OfflineStore
-    let server: String
+public struct OfflineCache {
+    public let store: any OfflineStore
+    public let server: String
 
-    func jobs() -> CachedJobs? {
+    public init(store: any OfflineStore, server: String) {
+        self.store = store
+        self.server = server
+    }
+
+    public func jobs() -> CachedJobs? {
         store.jobs(server: server)
     }
 
-    func saveJobs(_ jobs: [Job], at date: Date = .now) {
+    public func saveJobs(_ jobs: [Job], at date: Date = .now) {
         store.saveJobs(jobs, server: server, at: date)
     }
 
-    func log(jobID: String) -> CachedLog? {
+    public func log(jobID: String) -> CachedLog? {
         store.log(jobID: jobID, server: server)
     }
 
-    func saveLog(_ text: String, jobID: String, at date: Date = .now) {
+    public func saveLog(_ text: String, jobID: String, at date: Date = .now) {
         store.saveLog(text, jobID: jobID, server: server, at: date)
     }
 
-    func usage() -> OfflineUsage {
+    public func usage() -> OfflineUsage {
         store.usage(server: server)
     }
 
-    func removeAll() {
+    public func removeAll() {
         store.removeAll(server: server)
     }
 }
@@ -69,27 +75,27 @@ struct OfflineCache {
 /// Bộ nhớ offline chỉ nằm trong RAM: cho unit test và Xcode Preview, và để app vẫn chạy
 /// khi không mở được cơ sở dữ liệu SwiftData. Cùng giới hạn dung lượng với bản SwiftData.
 @MainActor
-final class InMemoryOfflineStore: OfflineStore {
+public final class InMemoryOfflineStore: OfflineStore {
     private var jobLists: [String: CachedJobs] = [:]
     /// Máy chủ → (mã job → log).
     private var logs: [String: [String: CachedLog]] = [:]
 
-    init() {}
+    public init() {}
 
-    func jobs(server: String) -> CachedJobs? {
+    public func jobs(server: String) -> CachedJobs? {
         jobLists[server]
     }
 
-    func saveJobs(_ jobs: [Job], server: String, at date: Date) {
+    public func saveJobs(_ jobs: [Job], server: String, at date: Date) {
         let kept = OfflineCachePolicy.jobsToKeep(jobs)
         jobLists[server] = kept.isEmpty ? nil : CachedJobs(jobs: kept, savedAt: date)
     }
 
-    func log(jobID: String, server: String) -> CachedLog? {
+    public func log(jobID: String, server: String) -> CachedLog? {
         logs[server]?[jobID]
     }
 
-    func saveLog(_ text: String, jobID: String, server: String, at date: Date) {
+    public func saveLog(_ text: String, jobID: String, server: String, at date: Date) {
         let tail = OfflineCachePolicy.logTail(text)
         var serverLogs = logs[server] ?? [:]
         serverLogs[jobID] = CachedLog(text: tail.text, savedAt: date, isTruncated: tail.isTruncated)
@@ -99,7 +105,7 @@ final class InMemoryOfflineStore: OfflineStore {
         logs[server] = serverLogs
     }
 
-    func usage(server: String) -> OfflineUsage {
+    public func usage(server: String) -> OfflineUsage {
         let jobs = jobLists[server]?.jobs ?? []
         let serverLogs = logs[server]?.values.map(\.text) ?? []
         let jobBytes = jobs.reduce(0) { $0 + (OfflineCodec.data(for: $1)?.count ?? 0) }
@@ -107,12 +113,12 @@ final class InMemoryOfflineStore: OfflineStore {
         return OfflineUsage(jobCount: jobs.count, logCount: serverLogs.count, bytes: jobBytes + logBytes)
     }
 
-    func removeAll(server: String) {
+    public func removeAll(server: String) {
         jobLists[server] = nil
         logs[server] = nil
     }
 
-    func removeAll(except server: String?) {
+    public func removeAll(except server: String?) {
         jobLists = jobLists.filter { $0.key == server }
         logs = logs.filter { $0.key == server }
     }

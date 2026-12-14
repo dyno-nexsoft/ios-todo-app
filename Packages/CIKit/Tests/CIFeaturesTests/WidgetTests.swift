@@ -1,6 +1,9 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
+@testable import CIShared
 
 // Bài 11: bản tóm tắt job cho widget, kho App Group, logic của App Intents.
 // Toàn logic thuần nên chạy được cả bằng `swift test` trên Windows.

@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CINetworking
+@testable import CIShared
 
 // Bài 12: đọc nội dung mã QR thành địa chỉ máy chủ, và deep link `ciapp://connect?server=…`.
 // Logic thuần nên chạy được cả bằng `swift test` trên Windows. Phần đọc mã QR trong ẢNH (Vision)

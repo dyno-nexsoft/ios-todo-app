@@ -1,6 +1,9 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
+@testable import CIShared
 
 /// Live Activity (Bài 14): logic thuần, chạy cả trên Windows (`swift test`).
 struct BuildActivityContentTests {

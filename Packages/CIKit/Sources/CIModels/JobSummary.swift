@@ -1,39 +1,54 @@
+import CIShared
 import Foundation
 
-// File trong thư mục WidgetShared/ được biên dịch vào CẢ app LẪN widget extension (xem project.yml),
-// giống cách CIApp/Shared dùng chung với UI test. Extension là một chương trình riêng, không
-// `import CIApp` được, nên những gì hai bên cùng cần phải nằm ở đây.
+// Dùng chung cho app và widget extension: cả hai `import CIModels` (xem project.yml). Extension là
+// một chương trình riêng, không `import CIApp` được, nên những gì hai bên cùng cần phải nằm trong
+// một module mà cả hai cùng phụ thuộc (trước Bài 21: biên dịch chung file trong CIApp/WidgetShared).
 //
-// File này là logic thuần (chỉ Foundation): chạy được `swift test` trên Windows (Package.swift).
+// File này là logic thuần (chỉ Foundation): chạy được `swift test` trên Windows.
 
 /// Bản tóm tắt job mà app ghi cho widget và App Intents đọc.
 ///
 /// Widget KHÔNG tự gọi máy chủ: API key nằm trong Keychain của app, mà chia sẻ Keychain với
 /// extension cần ký app bằng tài khoản Apple Developer. Thay vào đó, mỗi lần tải danh sách job,
 /// app ghi bản tóm tắt nhỏ này vào UserDefaults chung của App Group (xem JobSummaryStore.swift).
-struct JobSummary: Codable, Equatable, Sendable {
+public struct JobSummary: Codable, Equatable, Sendable {
     /// Job lỗi gần nhất (mới nhất trong trang job app vừa tải).
-    struct Failure: Codable, Equatable, Sendable {
-        let id: String
-        let runNumber: Int?
+    public struct Failure: Codable, Equatable, Sendable {
+        public let id: String
+        public let runNumber: Int?
         /// Tên action, ví dụ "xcode.test".
-        let title: String
+        public let title: String
         /// Lý do lỗi hoặc dòng log cuối, đã bỏ emoji ở đầu.
-        let message: String?
+        public let message: String?
+
+        public init(id: String, runNumber: Int?, title: String, message: String?) {
+            self.id = id
+            self.runNumber = runNumber
+            self.title = title
+            self.message = message
+        }
 
         /// "#107". Job không có số lần chạy thì dùng id.
-        var label: String { runNumber.map { "#\($0)" } ?? id }
+        public var label: String { runNumber.map { "#\($0)" } ?? id }
     }
 
-    var running: Int
-    var queued: Int
-    var latestFailure: Failure?
+    public var running: Int
+    public var queued: Int
+    public var latestFailure: Failure?
     /// Lúc app tải danh sách job để làm bản tóm tắt này.
-    var updatedAt: Date
+    public var updatedAt: Date
+
+    public init(running: Int, queued: Int, latestFailure: Failure? = nil, updatedAt: Date) {
+        self.running = running
+        self.queued = queued
+        self.latestFailure = latestFailure
+        self.updatedAt = updatedAt
+    }
 
     /// Quá lâu không ghi lại thì ghi lại dù số liệu không đổi, để dòng "Cập nhật lúc…" của widget
     /// không cũ quá.
-    static let refreshInterval: TimeInterval = 15 * 60
+    package static let refreshInterval: TimeInterval = 15 * 60
 
     /// Cùng số liệu (không tính `updatedAt`).
     func hasSameContent(as other: JobSummary) -> Bool {
@@ -49,7 +64,7 @@ struct JobSummary: Codable, Equatable, Sendable {
 
     /// Chạm vào widget (hoặc chạy intent "Mở job lỗi gần nhất") thì mở đâu: có job lỗi thì mở
     /// chi tiết job đó, không thì mở tab Job. Chưa có dữ liệu cũng mở tab Job.
-    static func link(for summary: JobSummary?) -> DeepLink {
+    public static func link(for summary: JobSummary?) -> DeepLink {
         guard let failure = summary?.latestFailure else { return .tab(.jobs) }
         return .job(id: failure.id)
     }

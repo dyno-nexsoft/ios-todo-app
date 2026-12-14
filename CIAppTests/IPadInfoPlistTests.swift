@@ -7,7 +7,7 @@ import Testing
 /// Bundle tự gộp các khoá theo thiết bị ("~ipad" chỉ có tác dụng trên iPad), mà test chạy trên
 /// iPhone Simulator. Test host là app, nên `Bundle.main` chính là CIApp.app.
 ///
-/// Chỉ chạy trên CI macOS (Package.swift loại file này: trên Windows không có app đã build).
+/// Chỉ chạy trên CI macOS (CIAppTests chỉ chạy trong Xcode, không thuộc package CIKit: trên Windows không có app đã build).
 struct IPadInfoPlistTests {
     private func infoPlist() throws -> [String: Any] {
         let url = Bundle.main.bundleURL.appendingPathComponent("Info.plist")

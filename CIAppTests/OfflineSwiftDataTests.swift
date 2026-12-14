@@ -1,10 +1,15 @@
+import CIFeatures
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 import SwiftData
 import Testing
 @testable import CIApp
 
-// Bản SwiftData của bộ nhớ offline (Bài 15). Chỉ chạy trên CI macOS: Package.swift loại file này
-// vì SwiftData chỉ có trên nền tảng Apple. Các bài kiểm tra chung nằm ở OfflineCacheTests.swift.
+// Bản SwiftData của bộ nhớ offline (Bài 15). Chỉ chạy trên CI macOS: SwiftData chỉ có trên nền tảng
+// Apple. Các bài kiểm tra chung (`OfflineStoreContract`) nằm ở Packages/CIKit/Tests/CIFeaturesTests/
+// OfflineStoreContract.swift, project.yml thêm riêng file đó vào target này.
 
 /// Mỗi test một cơ sở dữ liệu trong RAM (`isStoredInMemoryOnly`): nhanh, không để lại file,
 /// không ảnh hưởng nhau. `.serialized`: tạo lần lượt từng container cho chắc.

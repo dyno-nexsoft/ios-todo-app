@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
 
 // Bài 18: giao diện iPad với NavigationSplitView. Job đang chọn ở cột trái đọc từ cùng
 // `AppRouter.jobsPath` với NavigationStack của iPhone. Logic thuần, chạy được bằng `swift test` trên Windows.

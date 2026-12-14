@@ -1,8 +1,9 @@
+import CIShared
 import Foundation
 import Observation
 
 /// Kết quả một lần xác thực chủ máy (Face ID, Touch ID hoặc mật mã của iPhone).
-enum AuthenticationResult: Sendable, Equatable {
+public enum AuthenticationResult: Sendable, Equatable {
     case success
     /// Sai khuôn mặt, sai mật mã, hoặc người dùng bấm Huỷ.
     case failure
@@ -15,7 +16,7 @@ enum AuthenticationResult: Sendable, Equatable {
 ///
 /// `Sendable`: `AppLock` chạy trên MainActor gọi sang authenticator, hàm `async` của nó chạy ngoài
 /// main thread, nên authenticator phải an toàn khi dùng từ nhiều luồng.
-protocol AppAuthenticating: Sendable {
+public protocol AppAuthenticating: Sendable {
     /// - Parameter reason: lý do hiện trên hộp thoại nhập mật mã (và Touch ID).
     func authenticate(reason: String) async -> AuthenticationResult
 }
@@ -34,23 +35,23 @@ protocol AppAuthenticating: Sendable {
 /// Không import SwiftUI: logic thuần, unit test chạy được cả bằng `swift test` trên Windows.
 @MainActor
 @Observable
-final class AppLock {
+public final class AppLock {
     /// Công tắc "Khoá bằng Face ID" trong Cài đặt (`UserDefaults.standard`).
     /// `nonisolated`: chỉ là chuỗi hằng (`Sendable`), đọc được từ mọi nơi, kể cả `@AppStorage(...)`
     /// trong View mà không phải lên MainActor.
-    nonisolated static let enabledKey = "security.appLock"
+    public nonisolated static let enabledKey = "security.appLock"
 
     /// Đang khoá: phải xác thực mới thấy lại nội dung.
-    private(set) var isLocked: Bool
+    public private(set) var isLocked: Bool
     /// App không ở trạng thái `.active`: che nội dung (nhưng chưa chắc đã khoá).
     private(set) var isCovered = false
     /// Đang chờ người dùng xác thực (hộp thoại Face ID hoặc mật mã đang mở).
-    private(set) var isAuthenticating = false
+    public private(set) var isAuthenticating = false
     /// Lần mở khoá gần nhất không thành công: màn khoá hiện lời nhắc thử lại.
-    private(set) var lastAttemptFailed = false
+    public private(set) var lastAttemptFailed = false
 
     /// Che nội dung bằng màn khoá (hoặc lớp che khi app không `.active`).
-    var hidesContent: Bool {
+    public var hidesContent: Bool {
         isLocked || isCovered
     }
 
@@ -58,7 +59,7 @@ final class AppLock {
     /// Đọc công tắc trong Cài đặt MỖI LẦN cần, nên bật/tắt trong Cài đặt có hiệu lực ngay.
     private let isEnabled: @MainActor () -> Bool
 
-    init(authenticator: any AppAuthenticating, isEnabled: @escaping @MainActor () -> Bool) {
+    public init(authenticator: any AppAuthenticating, isEnabled: @escaping @MainActor () -> Bool) {
         self.authenticator = authenticator
         self.isEnabled = isEnabled
         // Mở app khi công tắc đang bật: khoá ngay từ đầu, không lộ nội dung lúc khởi động.
@@ -67,20 +68,20 @@ final class AppLock {
 
     // MARK: - scenePhase
 
-    func sceneBecameInactive() {
+    public func sceneBecameInactive() {
         // Hộp thoại xác thực do chính app mở cũng làm app `.inactive`: không che chồng lên.
         guard isEnabled(), !isAuthenticating else { return }
         isCovered = true
     }
 
-    func sceneEnteredBackground() {
+    public func sceneEnteredBackground() {
         guard isEnabled() else { return }
         isCovered = true
         isLocked = true
         lastAttemptFailed = false
     }
 
-    func sceneBecameActive() {
+    public func sceneBecameActive() {
         isCovered = false
         // Công tắc đã tắt trong lúc đang khoá (hiếm, ví dụ xác thực bật công tắc bị huỷ vì
         // rời app): không bắt xác thực cho một chức năng đã tắt.
@@ -92,7 +93,7 @@ final class AppLock {
     // MARK: - Xác thực
 
     /// Nút "Mở khoá" trên màn khoá.
-    func unlock() async {
+    public func unlock() async {
         guard isLocked, !isAuthenticating else { return }
         guard isEnabled() else {
             isLocked = false
@@ -116,7 +117,7 @@ final class AppLock {
 
     /// Vừa bật công tắc trong Cài đặt: xác thực một lần để chắc người bật là chủ máy và Face ID
     /// dùng được. Không thành công thì Cài đặt tắt công tắc lại.
-    func confirmEnabling() async -> AuthenticationResult {
+    public func confirmEnabling() async -> AuthenticationResult {
         guard !isAuthenticating else { return .failure }
         isAuthenticating = true
         let result = await authenticator.authenticate(reason: String(localized: "Xác nhận khoá app bằng Face ID"))
@@ -129,16 +130,16 @@ final class AppLock {
 /// kết quả cuối. App chọn bản này khi mở bằng `LaunchArgument.fakeBiometrics` (xem AppEnvironment).
 ///
 /// `actor`: giữ trạng thái thay đổi được (đã trả tới kết quả nào) mà vẫn `Sendable`.
-actor FakeAuthenticator: AppAuthenticating {
+public actor FakeAuthenticator: AppAuthenticating {
     private let results: [AuthenticationResult]
     /// Số lần đã được gọi, để unit test kiểm tra.
     private(set) var attempts = 0
 
-    init(results: [AuthenticationResult]) {
+    public init(results: [AuthenticationResult]) {
         self.results = results.isEmpty ? [.failure] : results
     }
 
-    init(_ mode: FakeBiometrics) {
+    public init(_ mode: FakeBiometrics) {
         switch mode {
         case .match:
             self.init(results: [.success])
@@ -149,7 +150,7 @@ actor FakeAuthenticator: AppAuthenticating {
         }
     }
 
-    func authenticate(reason: String) -> AuthenticationResult {
+    public func authenticate(reason: String) -> AuthenticationResult {
         let result = results[min(attempts, results.count - 1)]
         attempts += 1
         return result

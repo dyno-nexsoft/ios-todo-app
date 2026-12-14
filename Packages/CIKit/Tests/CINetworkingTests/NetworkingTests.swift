@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIModels
+@testable import CINetworking
 
 // MARK: - Địa chỉ máy chủ
 

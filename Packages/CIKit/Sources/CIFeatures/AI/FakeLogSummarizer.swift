@@ -1,3 +1,4 @@
+import CIShared
 import Foundation
 
 /// Bản giả của `LogSummarizing` (Bài 24): không dùng mô hình, trả về kết quả cố định theo từng bước
@@ -7,22 +8,22 @@ import Foundation
 /// - UI test (`LaunchArgument.fakeAISummary`): Simulator trên máy ảo của GitHub Actions không có
 ///   Apple Intelligence, mô hình thật báo không khả dụng, nên chỉ bản giả chụp được màn kết quả;
 /// - Xcode Preview và unit test (chạy cả trên Windows).
-struct FakeLogSummarizer: LogSummarizing {
-    var availability: LogSummaryAvailability = .available
+public struct FakeLogSummarizer: LogSummarizing {
+    public var availability: LogSummaryAvailability = .available
     /// Ngôn ngữ "mô hình" giả viết được.
     var supportedLanguages: Set<ResponseLanguage> = Set(ResponseLanguage.allCases)
     /// Chờ giữa hai bước của stream (UI test để thấy kết quả hiện dần; unit test để 0).
-    var stepDelay: Duration = .zero
+    public var stepDelay: Duration = .zero
     /// Ném lỗi này thay vì trả kết quả.
-    var error: LogSummaryError?
+    public var error: LogSummaryError?
     /// Giả lập context window: prompt dài hơn chừng này ký tự thì ném `contextTooLong`.
     var maxPromptCharacters: Int?
 
-    init(availability: LogSummaryAvailability = .available,
-         supportedLanguages: Set<ResponseLanguage> = Set(ResponseLanguage.allCases),
-         stepDelay: Duration = .zero,
-         error: LogSummaryError? = nil,
-         maxPromptCharacters: Int? = nil) {
+    public init(availability: LogSummaryAvailability = .available,
+                supportedLanguages: Set<ResponseLanguage> = Set(ResponseLanguage.allCases),
+                stepDelay: Duration = .zero,
+                error: LogSummaryError? = nil,
+                maxPromptCharacters: Int? = nil) {
         self.availability = availability
         self.supportedLanguages = supportedLanguages
         self.stepDelay = stepDelay
@@ -31,7 +32,7 @@ struct FakeLogSummarizer: LogSummarizing {
     }
 
     /// Bản giả cho từng chế độ của UI test.
-    init(mode: FakeAISummary) {
+    public init(mode: FakeAISummary) {
         switch mode {
         case .ready:
             self.init(stepDelay: .milliseconds(250))
@@ -44,11 +45,11 @@ struct FakeLogSummarizer: LogSummarizing {
         }
     }
 
-    func supports(_ language: ResponseLanguage) -> Bool {
+    public func supports(_ language: ResponseLanguage) -> Bool {
         supportedLanguages.contains(language)
     }
 
-    func summarize(_ request: LogSummaryRequest) -> AsyncThrowingStream<LogDiagnosisDraft, any Error> {
+    public func summarize(_ request: LogSummaryRequest) -> AsyncThrowingStream<LogDiagnosisDraft, any Error> {
         // Đọc hết thuộc tính ra hằng trước: Task bên dưới chỉ giữ giá trị Sendable
         let failure = availability == .available ? self.error : .unavailable
         let tooLong = maxPromptCharacters.map { request.prompt.count > $0 } ?? false
@@ -93,7 +94,7 @@ struct FakeLogSummarizer: LogSummarizing {
 
     /// Kết quả cố định, viết theo log của job mẫu #107 (`DemoCIServer`: 2 test lỗi). Ngôn ngữ theo
     /// câu "You MUST respond in …" trong instructions, như mô hình thật.
-    static func sample(for request: LogSummaryRequest) -> LogDiagnosisDraft {
+    public static func sample(for request: LogSummaryRequest) -> LogDiagnosisDraft {
         let english = request.instructions.contains("respond in \(ResponseLanguage.english.englishName)")
         return english ? sampleEnglish : sampleVietnamese
     }
@@ -120,12 +121,13 @@ struct FakeLogSummarizer: LogSummarizing {
 }
 
 /// Máy chạy iOS cũ hơn 26: chưa có Foundation Models, mục AI bị ẩn.
-struct UnsupportedLogSummarizer: LogSummarizing {
-    var availability: LogSummaryAvailability { .unavailable(.osTooOld) }
+public struct UnsupportedLogSummarizer: LogSummarizing {
+    public init() {}
+    public var availability: LogSummaryAvailability { .unavailable(.osTooOld) }
 
-    func supports(_ language: ResponseLanguage) -> Bool { false }
+    public func supports(_ language: ResponseLanguage) -> Bool { false }
 
-    func summarize(_ request: LogSummaryRequest) -> AsyncThrowingStream<LogDiagnosisDraft, any Error> {
+    public func summarize(_ request: LogSummaryRequest) -> AsyncThrowingStream<LogDiagnosisDraft, any Error> {
         AsyncThrowingStream { $0.finish(throwing: LogSummaryError.unavailable) }
     }
 }

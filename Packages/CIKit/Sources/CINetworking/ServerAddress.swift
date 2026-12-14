@@ -4,10 +4,10 @@ import Foundation
 ///
 /// Người dùng hay gõ thiếu: "ci.local", "ci.local/api/v1", "http://192.168.1.5:8080"…
 /// Hàm này biến chúng thành URL gốc của API, ví dụ `https://ci.local/api/v1`.
-enum ServerAddress {
+public enum ServerAddress {
     static let defaultPath = "/api/v1"
 
-    static func normalize(_ input: String) -> URL? {
+    public static func normalize(_ input: String) -> URL? {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !text.contains(" ") else { return nil }
 

@@ -1,3 +1,4 @@
+import CIModels
 import Foundation
 
 // Phần của app (không nằm trong widget extension): làm bản tóm tắt từ danh sách job.
@@ -8,11 +9,11 @@ import Foundation
 ///
 /// `@MainActor`: JobsViewModel gọi từ main thread, và WidgetCenter cũng nên gọi từ đó.
 @MainActor
-protocol JobSummaryPublishing {
+public protocol JobSummaryPublishing {
     func publish(_ summary: JobSummary)
 }
 
-extension JobSummary {
+public extension JobSummary {
     /// Tóm tắt một trang job (mới nhất trước, như máy chủ trả về).
     ///
     /// Chỉ tính trong trang app vừa tải (30 job mới nhất): job đang chạy và đang chờ luôn là job

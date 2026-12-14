@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
 
 // Bài 23: logic thuần của làm mới nền. Chạy được cả bằng `swift test` trên Windows.
 // Phần gọi iOS (BGTaskScheduler) không thử được ở đây: xem BackgroundInfoPlistTests (CI) và

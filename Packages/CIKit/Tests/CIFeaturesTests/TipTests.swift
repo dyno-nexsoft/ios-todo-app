@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIShared
 
 // Bài 13: mục "Ủng hộ tác giả". Phần logic không dính StoreKit (TipProduct, TipState),
 // nên chạy được cả bằng `swift test` trên Windows. Phần StoreKit thật: TipStoreKitTests.swift.

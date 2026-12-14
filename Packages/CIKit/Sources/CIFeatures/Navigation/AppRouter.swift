@@ -1,3 +1,5 @@
+import CIModels
+import CIShared
 import Foundation
 import Observation
 
@@ -15,16 +17,16 @@ import Observation
 /// Không import SwiftUI: logic thuần, unit test chạy được cả bằng `swift test` trên Windows.
 @MainActor
 @Observable
-final class AppRouter {
+public final class AppRouter {
     /// Một màn hình trong ngăn xếp của tab Job.
-    enum JobsRoute: Hashable {
+    public enum JobsRoute: Hashable, Sendable {
         /// Chạm vào một dòng trong danh sách: đã có sẵn dữ liệu job.
         case job(Job)
         /// Mở từ deep link hoặc thông báo: mới có id, màn hình tự tải job (JobLoaderView).
         case jobID(String)
 
         /// Id của job mà màn hình này hiện, dù đã có dữ liệu hay mới có id.
-        var jobID: String {
+        public var jobID: String {
             switch self {
             case .job(let job): job.id
             case .jobID(let id): id
@@ -32,20 +34,20 @@ final class AppRouter {
         }
     }
 
-    var selectedTab: AppTab
+    public var selectedTab: AppTab
     /// Các màn đã đẩy vào tab Job, phần tử cuối là màn đang thấy. Rỗng = đang ở danh sách.
-    var jobsPath: [JobsRoute] = []
+    public var jobsPath: [JobsRoute] = []
     /// Địa chỉ máy chủ từ link `ciapp://connect?server=…` (Bài 12), chờ màn Kết nối điền vào ô
     /// địa chỉ. Màn Kết nối điền xong thì đặt lại `nil`.
-    var pendingServerAddress: String?
+    public var pendingServerAddress: String?
 
-    init(selectedTab: AppTab = .jobs) {
+    public init(selectedTab: AppTab = .jobs) {
         self.selectedTab = selectedTab
     }
 
     /// Mở màn hình mà link chỉ tới.
     /// - Parameter isConnected: app đang kết nối máy chủ (đang hiện các tab, không hiện màn Kết nối).
-    func open(_ link: DeepLink, isConnected: Bool = true) {
+    public func open(_ link: DeepLink, isConnected: Bool = true) {
         switch link {
         case .tab(let tab):
             selectedTab = tab
@@ -62,7 +64,7 @@ final class AppRouter {
     }
 
     /// Đổi máy chủ: các màn đang mở thuộc máy chủ cũ, quay về danh sách.
-    func resetJobs() {
+    public func resetJobs() {
         jobsPath = []
     }
 
@@ -73,7 +75,7 @@ final class AppRouter {
     /// Trên iPad, cột trái tô sáng dòng có id này và cột phải hiện chi tiết của nó. Đọc từ `jobsPath`
     /// chứ không giữ riêng một biến: chỉ có MỘT nguồn sự thật, nên chia đôi màn hình iPad (cửa sổ hẹp
     /// lại thành iPhone và ngược lại) vẫn mở đúng job đang xem.
-    var selectedJobID: String? {
+    public var selectedJobID: String? {
         jobsPath.last?.jobID
     }
 
@@ -82,7 +84,7 @@ final class AppRouter {
     ///   - id: job vừa chọn, `nil` = bỏ chọn (cột phải hiện "Chọn một job").
     ///   - jobs: danh sách đang có. Job nằm trong đó thì mở thẳng bằng dữ liệu sẵn có (`.job`),
     ///     không thì màn chi tiết tự tải theo id (`.jobID`), như khi mở từ deep link.
-    func selectJob(id: String?, in jobs: [Job]) {
+    public func selectJob(id: String?, in jobs: [Job]) {
         guard let id else {
             jobsPath = []
             return

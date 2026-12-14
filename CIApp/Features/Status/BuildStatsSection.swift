@@ -1,4 +1,7 @@
 import Charts
+import CIFeatures
+import CINetworking
+import CIShared
 import SwiftUI
 
 // Bài 16: biểu đồ bằng Swift Charts (framework của Apple, có từ iOS 16; SectorMark từ iOS 17).

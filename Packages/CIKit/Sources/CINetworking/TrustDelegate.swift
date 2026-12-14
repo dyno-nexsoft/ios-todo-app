@@ -1,5 +1,10 @@
-import CryptoKit
 import Foundation
+
+// Bản thật (Security, CryptoKit, `OSAllocatedUnfairLock` của os) chỉ có trên nền tảng Apple. Trên
+// Windows/Linux (`swift test`), nhánh `#else` ở cuối file thay bằng bản rút gọn để HTTPCIClient vẫn
+// biên dịch và test được. App iOS luôn dùng bản thật.
+#if canImport(Security) && canImport(CryptoKit)
+import CryptoKit
 import os
 import Security
 
@@ -71,3 +76,20 @@ final class TrustDelegate: NSObject, URLSessionDelegate, Sendable {
     // `formatFingerprint` nằm ở TrustDelegate+Fingerprint.swift (không cần Security/CryptoKit,
     // test được trên Windows/Linux).
 }
+
+#else
+
+/// Bản rút gọn cho Windows/Linux: giữ đúng những gì HTTPCIClient cần (init, `takeRejectedFingerprint`).
+/// Không kiểm tra chứng chỉ, nên phần tin cậy chứng chỉ (TOFU) không chạy khi `swift test`.
+/// `formatFingerprint` (TrustDelegate+Fingerprint.swift) là code thật, dùng chung cho cả hai bản.
+final class TrustDelegate: NSObject, URLSessionDelegate, Sendable {
+    let pinnedFingerprint: String?
+
+    init(pinnedFingerprint: String?) {
+        self.pinnedFingerprint = pinnedFingerprint
+    }
+
+    /// Không kiểm tra chứng chỉ thì không bao giờ có chứng chỉ bị từ chối.
+    func takeRejectedFingerprint() -> String? { nil }
+}
+#endif

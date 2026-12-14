@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
 
 // Bộ nhớ offline (Bài 15): logic thuần, bản trong bộ nhớ và ViewModel. Chạy được cả trên Windows.
 // Bản SwiftData chạy cùng các bài kiểm tra `OfflineStoreContract` ở OfflineSwiftDataTests.swift (chỉ trên CI).

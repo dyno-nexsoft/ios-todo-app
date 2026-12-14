@@ -1,8 +1,9 @@
+import CIFeatures
 import CoreTransferable
 import UniformTypeIdentifiers
 
-// Tách khỏi LogExport.swift: CoreTransferable chỉ có trên nền tảng Apple. File này KHÔNG nằm
-// trong Package.swift (chạy `swift test` trên Windows/Linux); target Xcode lấy cả thư mục nên có đủ.
+// Tách khỏi LogExport.swift (module CIFeatures): CoreTransferable chỉ có trên nền tảng Apple, nên phần
+// này nằm trong target app. Thêm conformance cho kiểu của module khác ngay trong app là bình thường.
 
 /// `Transferable`: cách một giá trị được chuyển sang app khác (chia sẻ, kéo thả, sao chép).
 ///

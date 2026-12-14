@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIModels
 
 struct CIDateTests {
     @Test func parsesMicroseconds() throws {

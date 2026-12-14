@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CINetworking
+@testable import CIShared
 
 // Bài 20: lớp trừu tượng của Firebase (Analytics, Crashlytics, Remote Config) và các chỗ app dùng nó.
 // Chạy được cả trên Windows (`swift test`): không file nào ở đây import Firebase. Bản Firebase thật

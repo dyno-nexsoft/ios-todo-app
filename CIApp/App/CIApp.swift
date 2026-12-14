@@ -3,6 +3,7 @@
 // import đủ cả hai. File này không gõ tên kiểu nào của BackgroundTasks (`.appRefresh` do Swift tự suy ra
 // kiểu), nên không có chỗ nào trùng tên với SwiftUI.
 import BackgroundTasks
+import CIFeatures
 import SwiftUI
 import UserNotifications
 

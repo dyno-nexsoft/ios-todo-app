@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
 
 // Tìm kiếm, lọc job và xuất log (Bài 17): logic thuần, chạy được cả trên Windows (`swift test`).
 

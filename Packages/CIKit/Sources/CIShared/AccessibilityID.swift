@@ -3,83 +3,83 @@ import Foundation
 /// `accessibilityIdentifier` của các phần tử UI test cần tìm.
 ///
 /// Identifier là "tên nội bộ" cho test, không hiển thị và không bị dịch, nên test vẫn chạy đúng
-/// khi đổi chữ hay đổi ngôn ngữ. Nằm trong Shared/ để app và UI test dùng chung (xem LaunchArgument.swift).
-enum AccessibilityID {
+/// khi đổi chữ hay đổi ngôn ngữ. Nằm trong CIShared để app và UI test dùng chung (xem LaunchArgument.swift).
+public enum AccessibilityID {
     // Kết nối
-    static let addressField = "addressField"
-    static let connectButton = "connectButton"
-    static let connectError = "connectError"
-    static let demoButton = "demoButton"
-    static let scanQRButton = "scanQRButton"
-    static let pickQRPhotoButton = "pickQRPhotoButton"
+    public static let addressField = "addressField"
+    public static let connectButton = "connectButton"
+    public static let connectError = "connectError"
+    public static let demoButton = "demoButton"
+    public static let scanQRButton = "scanQRButton"
+    public static let pickQRPhotoButton = "pickQRPhotoButton"
 
     // Danh sách job
-    static let filterMenu = "filterMenu"
+    public static let filterMenu = "filterMenu"
     /// Màn "Không có kết quả" khi tìm kiếm (Bài 17). Ô tìm kiếm thì tìm bằng `app.searchFields`.
-    static let noSearchResults = "noSearchResults"
-    static let errorRow = "errorRow"
+    public static let noSearchResults = "noSearchResults"
+    public static let errorRow = "errorRow"
     /// Dòng "Đang xem dữ liệu lưu lúc …" khi mất mạng (danh sách job và log).
-    static let offlineBanner = "offlineBanner"
+    public static let offlineBanner = "offlineBanner"
     /// Một dòng job trong danh sách, ví dụ "job-j-demo-107".
-    static func job(_ id: String) -> String { "job-\(id)" }
+    public static func job(_ id: String) -> String { "job-\(id)" }
     /// Cột chi tiết của split view (iPad, Bài 18) khi chưa chọn job nào: màn "Chọn một job".
-    static let noJobSelected = "noJobSelected"
+    public static let noJobSelected = "noJobSelected"
 
     // Chi tiết job và log
-    static let jobState = "jobState"
-    static let jobActionsMenu = "jobActionsMenu"
-    static let retryButton = "retryButton"
-    static let cancelJobButton = "cancelJobButton"
-    static let confirmCancelButton = "confirmCancelButton"
-    static let openLogButton = "openLogButton"
-    static let logText = "logText"
-    static let followTailToggle = "followTailToggle"
+    public static let jobState = "jobState"
+    public static let jobActionsMenu = "jobActionsMenu"
+    public static let retryButton = "retryButton"
+    public static let cancelJobButton = "cancelJobButton"
+    public static let confirmCancelButton = "confirmCancelButton"
+    public static let openLogButton = "openLogButton"
+    public static let logText = "logText"
+    public static let followTailToggle = "followTailToggle"
     /// Nút chia sẻ log thành file .txt và nút sao chép log (Bài 17).
-    static let shareLogButton = "shareLogButton"
-    static let copyLogButton = "copyLogButton"
+    public static let shareLogButton = "shareLogButton"
+    public static let copyLogButton = "copyLogButton"
     /// Mục "Tóm tắt bằng AI" (Bài 24): nút bắt đầu, dòng giải thích khi mô hình chưa dùng được,
     /// dòng "đang đọc log / đang tóm tắt", kết quả (tóm tắt) và nút tóm tắt lại.
-    static let aiSummaryButton = "aiSummaryButton"
-    static let aiSummaryUnavailable = "aiSummaryUnavailable"
-    static let aiSummaryProgress = "aiSummaryProgress"
-    static let aiSummaryResult = "aiSummaryResult"
-    static let aiSummaryAgainButton = "aiSummaryAgainButton"
+    public static let aiSummaryButton = "aiSummaryButton"
+    public static let aiSummaryUnavailable = "aiSummaryUnavailable"
+    public static let aiSummaryProgress = "aiSummaryProgress"
+    public static let aiSummaryResult = "aiSummaryResult"
+    public static let aiSummaryAgainButton = "aiSummaryAgainButton"
 
     // Build
-    static let startBuildButton = "startBuildButton"
+    public static let startBuildButton = "startBuildButton"
     /// Ô nhập của một tham số build, ví dụ "field-app".
-    static func field(_ name: String) -> String { "field-\(name)" }
+    public static func field(_ name: String) -> String { "field-\(name)" }
 
     // Máy chủ: biểu đồ thống kê (Bài 16)
-    static let durationChart = "durationChart"
-    static let dailyChart = "dailyChart"
+    public static let durationChart = "durationChart"
+    public static let dailyChart = "dailyChart"
 
     // Cài đặt
-    static let notificationsToggle = "notificationsToggle"
-    static let liveActivityToggle = "liveActivityToggle"
-    static let appLockToggle = "appLockToggle"
+    public static let notificationsToggle = "notificationsToggle"
+    public static let liveActivityToggle = "liveActivityToggle"
+    public static let appLockToggle = "appLockToggle"
     /// Lời báo dưới công tắc khi xác thực để bật khoá không thành công.
-    static let appLockFailed = "appLockFailed"
-    static let apiKeyField = "apiKeyField"
-    static let saveAPIKeyButton = "saveAPIKeyButton"
-    static let apiKeySaved = "apiKeySaved"
-    static let deleteAPIKeyButton = "deleteAPIKeyButton"
-    static let disconnectButton = "disconnectButton"
-    static let confirmDisconnectButton = "confirmDisconnectButton"
+    public static let appLockFailed = "appLockFailed"
+    public static let apiKeyField = "apiKeyField"
+    public static let saveAPIKeyButton = "saveAPIKeyButton"
+    public static let apiKeySaved = "apiKeySaved"
+    public static let deleteAPIKeyButton = "deleteAPIKeyButton"
+    public static let disconnectButton = "disconnectButton"
+    public static let confirmDisconnectButton = "confirmDisconnectButton"
     /// Dòng "Job đã lưu" trong Cài đặt (nhãn gồm cả con số).
-    static let offlineJobCount = "offlineJobCount"
-    static let clearOfflineDataButton = "clearOfflineDataButton"
+    public static let offlineJobCount = "offlineJobCount"
+    public static let clearOfflineDataButton = "clearOfflineDataButton"
     /// Công tắc "Gửi báo cáo lỗi ẩn danh" và dòng giải thích bên dưới (Bài 20).
-    static let crashReportsToggle = "crashReportsToggle"
-    static let crashReportsFooter = "crashReportsFooter"
+    public static let crashReportsToggle = "crashReportsToggle"
+    public static let crashReportsFooter = "crashReportsFooter"
 
     // Màn khoá (Face ID)
-    static let lockScreen = "lockScreen"
-    static let unlockButton = "unlockButton"
-    static let unlockFailed = "unlockFailed"
+    public static let lockScreen = "lockScreen"
+    public static let unlockButton = "unlockButton"
+    public static let unlockFailed = "unlockFailed"
     // Ủng hộ tác giả (Cài đặt)
     /// Dòng mua một gói, ví dụ "tip-io.github.dynonexsoft.ciapp.tip.small" (mã gói: TipProduct).
-    static func tip(_ productID: String) -> String { "tip-\(productID)" }
-    static let tipsUnavailable = "tipsUnavailable"
-    static let tipNotice = "tipNotice"
+    public static func tip(_ productID: String) -> String { "tip-\(productID)" }
+    public static let tipsUnavailable = "tipsUnavailable"
+    public static let tipNotice = "tipNotice"
 }

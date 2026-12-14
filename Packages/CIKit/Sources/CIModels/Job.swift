@@ -5,7 +5,7 @@ import Foundation
 /// Không dùng `enum JobState: String` đơn thuần: nếu sau này máy chủ thêm trạng thái mới
 /// (ví dụ "paused"), decode sẽ lỗi và cả danh sách không hiện được. Ở đây trạng thái lạ
 /// được giữ lại trong `.unknown("paused")`, app vẫn chạy bình thường.
-enum JobState: Codable, Hashable, Sendable {
+public enum JobState: Codable, Hashable, Sendable {
     case running
     case queued
     case succeeded
@@ -13,7 +13,7 @@ enum JobState: Codable, Hashable, Sendable {
     case cancelled
     case unknown(String)
 
-    init(rawValue: String) {
+    public init(rawValue: String) {
         switch rawValue {
         case "running": self = .running
         case "queued": self = .queued
@@ -24,7 +24,7 @@ enum JobState: Codable, Hashable, Sendable {
         }
     }
 
-    var rawValue: String {
+    public var rawValue: String {
         switch self {
         case .running: "running"
         case .queued: "queued"
@@ -35,49 +35,87 @@ enum JobState: Codable, Hashable, Sendable {
         }
     }
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         try self.init(rawValue: decoder.singleValueContainer().decode(String.self))
     }
 
-    func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)
     }
 
     /// Đã kết thúc (thành công, lỗi hoặc huỷ): không cần theo dõi nữa.
-    var isFinished: Bool {
+    public var isFinished: Bool {
         switch self {
         case .succeeded, .failed, .cancelled: true
         case .running, .queued, .unknown: false
         }
     }
 
-    // Tên hiển thị (`title`) nằm ở JobState+Title.swift: `LocalizedStringResource` chỉ có
-    // trên nền tảng Apple, tách ra để file này biên dịch được cả trên Windows/Linux (Package.swift).
+    // Tên hiển thị (`title`) nằm ở JobState+Title.swift trong target app: `LocalizedStringResource` chỉ
+    // có trên nền tảng Apple, tách ra để file này biên dịch được cả trên Windows/Linux.
 }
 
 /// Một job trên máy chủ CI (build, dọn dẹp, gen docs…).
 ///
 /// Hầu hết thuộc tính là Optional: máy chủ có thể bỏ bớt trường (ví dụ `fields=summary`),
 /// và app không được crash chỉ vì thiếu một trường phụ.
-struct Job: Codable, Identifiable, Hashable, Sendable {
-    let id: String
-    var state: JobState
-    var command: String?
-    var actionName: String?
-    var actionParams: [String: JSONValue]?
-    var createdBy: String?
-    var promoted: Bool?
-    var createdAt: Date?
-    var startedAt: Date?
-    var finishedAt: Date?
-    var exitCode: Int?
-    var lastLine: String?
-    var runNumber: Int?
-    var machine: String?
-    var failure: String?
-    var timedOut: Bool?
+public struct Job: Codable, Identifiable, Hashable, Sendable {
+    public let id: String
+    public var state: JobState
+    public var command: String?
+    public var actionName: String?
+    package var actionParams: [String: JSONValue]?
+    public var createdBy: String?
+    public var promoted: Bool?
+    public var createdAt: Date?
+    public var startedAt: Date?
+    public var finishedAt: Date?
+    public var exitCode: Int?
+    public var lastLine: String?
+    public var runNumber: Int?
+    public var machine: String?
+    public var failure: String?
+    public var timedOut: Bool?
     var warnings: [String]?
+
+    public init(
+        id: String,
+        state: JobState,
+        command: String? = nil,
+        actionName: String? = nil,
+        actionParams: [String: JSONValue]? = nil,
+        createdBy: String? = nil,
+        promoted: Bool? = nil,
+        createdAt: Date? = nil,
+        startedAt: Date? = nil,
+        finishedAt: Date? = nil,
+        exitCode: Int? = nil,
+        lastLine: String? = nil,
+        runNumber: Int? = nil,
+        machine: String? = nil,
+        failure: String? = nil,
+        timedOut: Bool? = nil,
+        warnings: [String]? = nil
+    ) {
+        self.id = id
+        self.state = state
+        self.command = command
+        self.actionName = actionName
+        self.actionParams = actionParams
+        self.createdBy = createdBy
+        self.promoted = promoted
+        self.createdAt = createdAt
+        self.startedAt = startedAt
+        self.finishedAt = finishedAt
+        self.exitCode = exitCode
+        self.lastLine = lastLine
+        self.runNumber = runNumber
+        self.machine = machine
+        self.failure = failure
+        self.timedOut = timedOut
+        self.warnings = warnings
+    }
 
     /// Tên trường trong JSON (snake_case) ↔ tên thuộc tính trong Swift (camelCase).
     ///
@@ -99,19 +137,24 @@ struct Job: Codable, Identifiable, Hashable, Sendable {
     }
 
     /// Tên ngắn để hiển thị, ví dụ "xcode.build".
-    var title: String { actionName ?? id }
+    public var title: String { actionName ?? id }
 
     /// Thời gian chạy: từ lúc bắt đầu tới lúc xong (hoặc tới `now` nếu đang chạy).
-    func duration(now: Date = .now) -> TimeInterval? {
+    public func duration(now: Date = .now) -> TimeInterval? {
         guard let startedAt else { return nil }
         return (finishedAt ?? now).timeIntervalSince(startedAt)
     }
 }
 
 /// Một trang danh sách job. Còn trang cũ hơn thì có `nextCursor`.
-struct JobPage: Codable, Sendable, Equatable {
-    var jobs: [Job]
-    var nextCursor: String?
+public struct JobPage: Codable, Sendable, Equatable {
+    public var jobs: [Job]
+    package var nextCursor: String?
+
+    public init(jobs: [Job], nextCursor: String? = nil) {
+        self.jobs = jobs
+        self.nextCursor = nextCursor
+    }
 
     enum CodingKeys: String, CodingKey {
         case jobs
@@ -120,7 +163,12 @@ struct JobPage: Codable, Sendable, Equatable {
 }
 
 /// Một đoạn log đọc từ `offset`. Gọi lại với `nextOffset` để đọc phần tiếp theo.
-struct LogChunk: Sendable, Equatable {
-    var data: Data
-    var nextOffset: Int
+public struct LogChunk: Sendable, Equatable {
+    public var data: Data
+    package var nextOffset: Int
+
+    public init(data: Data, nextOffset: Int) {
+        self.data = data
+        self.nextOffset = nextOffset
+    }
 }

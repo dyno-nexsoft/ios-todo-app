@@ -1,10 +1,13 @@
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 
 // Phần của app (không nằm trong widget extension): dựng dữ liệu Live Activity từ `Job` và cập nhật
 // nó khi app đang mở. Logic thuần, chạy được `swift test` trên Windows. Phần gọi ActivityKit
 // nằm ở LiveBuildActivities.swift.
 
-extension BuildActivityPhase {
+public extension BuildActivityPhase {
     init(_ state: JobState) {
         switch state {
         case .queued: self = .queued
@@ -17,7 +20,7 @@ extension BuildActivityPhase {
     }
 }
 
-extension BuildActivityAttributes {
+public extension BuildActivityAttributes {
     /// Công tắc "Live Activity khi build" trong Cài đặt (UserDefaults.standard).
     static let enabledKey = "liveActivity.build"
 
@@ -27,7 +30,7 @@ extension BuildActivityAttributes {
     }
 }
 
-extension BuildActivityAttributes.ContentState {
+public extension BuildActivityAttributes.ContentState {
     init(job: Job) {
         let line = (job.failure ?? job.lastLine)
             .map { JobFormat.withoutLeadingSymbol($0).trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -48,12 +51,19 @@ extension BuildActivityAttributes.ContentState {
 
 /// Một Live Activity đang hiện, đọc từ ActivityKit. Chỉ gồm dữ liệu `Sendable`: đối tượng `Activity`
 /// của ActivityKit không `Sendable`, nên không mang nó qua lại giữa các luồng (xem LiveBuildActivities.swift).
-struct RunningBuildActivity: Equatable, Sendable {
+public struct RunningBuildActivity: Equatable, Sendable {
     /// `Activity.id`: dùng để tìm lại Live Activity khi cập nhật.
-    let id: String
-    let jobID: String
-    let state: BuildActivityAttributes.ContentState
-    let staleDate: Date?
+    public let id: String
+    public let jobID: String
+    public let state: BuildActivityAttributes.ContentState
+    public let staleDate: Date?
+
+    public init(id: String, jobID: String, state: BuildActivityAttributes.ContentState, staleDate: Date?) {
+        self.id = id
+        self.jobID = jobID
+        self.state = state
+        self.staleDate = staleDate
+    }
 
     /// Có cần gửi bản cập nhật không: trạng thái đổi, hoặc bản hiện tại sắp "cũ" (còn dưới nửa
     /// `staleInterval`). Không đổi gì thì thôi: iOS giới hạn số lần cập nhật Live Activity.
@@ -66,7 +76,7 @@ struct RunningBuildActivity: Equatable, Sendable {
 
 /// Đọc, cập nhật, kết thúc Live Activity. App dùng `LiveBuildActivities` (ActivityKit),
 /// unit test dùng bản giả ghi lại.
-protocol BuildActivityManaging: Sendable {
+public protocol BuildActivityManaging: Sendable {
     func running() async -> [RunningBuildActivity]
     func update(_ id: String, to state: BuildActivityAttributes.ContentState, staleDate: Date) async
     /// - Parameter state: trạng thái cuối, `nil` = giữ nguyên nội dung đang hiện.
@@ -88,11 +98,11 @@ enum BuildActivityChange: Equatable, Sendable {
 /// Watcher không tự nhớ job nào đang được theo dõi: mỗi lần hỏi, nó đọc danh sách Live Activity
 /// từ ActivityKit. Nhờ vậy app bị tắt hẳn rồi mở lại vẫn tiếp tục cập nhật đúng các Live Activity cũ.
 @MainActor
-final class BuildActivityWatcher {
+public final class BuildActivityWatcher {
     private let api: any CIAPI
     private let activities: any BuildActivityManaging
 
-    init(api: any CIAPI, activities: any BuildActivityManaging) {
+    public init(api: any CIAPI, activities: any BuildActivityManaging) {
         self.api = api
         self.activities = activities
     }
@@ -129,7 +139,7 @@ final class BuildActivityWatcher {
     }
 
     /// Hỏi mãi tới khi Task bị huỷ. Gọi trong `.task` của View để tự dừng khi View biến mất.
-    func run() async {
+    public func run() async {
         while !Task.isCancelled {
             await check()
             try? await Task.sleep(for: AppConfig.Refresh.jobDetail)

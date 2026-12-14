@@ -1,3 +1,5 @@
+import CIModels
+import CINetworking
 import Foundation
 import Observation
 
@@ -8,8 +10,8 @@ import Observation
 /// Không biết gì về FoundationModels hay SwiftUI: unit test chạy cả trên Windows với bản giả.
 @MainActor
 @Observable
-final class LogSummaryViewModel {
-    enum Phase: Equatable {
+public final class LogSummaryViewModel {
+    public enum Phase: Equatable, Sendable {
         case idle
         case readingLog
         /// Đang sinh: các trường hiện dần.
@@ -19,7 +21,7 @@ final class LogSummaryViewModel {
     }
 
     /// Lý do không tóm tắt được, để giao diện hiện câu dịch được.
-    enum Failure: Equatable {
+    public enum Failure: Equatable, Sendable {
         case unavailable
         case contextTooLong
         case guardrail
@@ -34,12 +36,12 @@ final class LogSummaryViewModel {
         case other(String)
     }
 
-    private(set) var availability: LogSummaryAvailability
-    private(set) var phase: Phase = .idle
+    public private(set) var availability: LogSummaryAvailability
+    public private(set) var phase: Phase = .idle
     /// Đoạn log đã đưa cho mô hình ở lần gần nhất (để ghi "dựa trên N dòng cuối").
-    private(set) var excerpt: LogExcerpt?
+    public private(set) var excerpt: LogExcerpt?
     /// Mô hình chưa hỗ trợ ngôn ngữ của app nên trả lời bằng tiếng Anh.
-    private(set) var usesFallbackLanguage = false
+    public private(set) var usesFallbackLanguage = false
 
     private let api: any CIAPI
     private let jobID: String
@@ -53,8 +55,8 @@ final class LogSummaryViewModel {
     /// Chỉ giữ chừng này dòng cuối khi đọc log: đủ cho `LogExcerpt`, không tốn RAM với log rất dài.
     static let keptLogLines = 2_000
 
-    init(api: any CIAPI, jobID: String, summarizer: any LogSummarizing,
-         appLanguage: ResponseLanguage = .appLanguage, budget: LogExcerpt.Budget = .standard) {
+    public init(api: any CIAPI, jobID: String, summarizer: any LogSummarizing,
+                appLanguage: ResponseLanguage = .appLanguage, budget: LogExcerpt.Budget = .standard) {
         self.api = api
         self.jobID = jobID
         self.summarizer = summarizer
@@ -72,21 +74,21 @@ final class LogSummaryViewModel {
     }
 
     /// Đọc lại trạng thái của mô hình (gọi khi màn hình hiện ra).
-    func refreshAvailability() {
+    public func refreshAvailability() {
         availability = summarizer.availability
     }
 
     /// Bấm nút. Đổi `phase` ngay (nút bị khoá từ lúc này, bấm hai lần không chạy hai lượt),
     /// rồi làm việc trong một Task. Rời màn hình thì Task vẫn chạy nốt: mô hình trên máy xong trong
     /// vài giây, quay lại màn hình (ví dụ sau khi xem log) vẫn thấy kết quả.
-    func start(job: Job) {
+    public func start(job: Job) {
         guard !isWorking else { return }
         phase = .readingLog
         Task { await run(job: job) }
     }
 
     /// Đọc log rồi tóm tắt (unit test gọi thẳng hàm này và chờ xong).
-    func summarize(job: Job) async {
+    public func summarize(job: Job) async {
         guard !isWorking else { return }
         phase = .readingLog
         await run(job: job)

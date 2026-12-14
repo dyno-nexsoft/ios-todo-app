@@ -8,15 +8,15 @@ import Foundation
 /// (xem Config/*.entitlements) đều đọc ghi được.
 ///
 /// Logic thuần: unit test truyền UserDefaults riêng vào, chạy được cả trên Windows.
-struct JobSummaryStore {
+public struct JobSummaryStore {
     /// Tên App Group, phải trùng trong Config/CIApp.entitlements và Config/CIAppWidget.entitlements.
     static let appGroupID = "group.io.github.dynonexsoft.ciapp"
     /// Khoá trong UserDefaults. Đổi cấu trúc `JobSummary` thì đổi số phiên bản ở đây.
-    static let key = "widget.jobSummary.v1"
+    public static let key = "widget.jobSummary.v1"
 
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults) {
+    public init(defaults: UserDefaults) {
         self.defaults = defaults
     }
 
@@ -25,11 +25,11 @@ struct JobSummaryStore {
     /// Lưu ý: app cài bằng Sideloadly với Apple ID miễn phí có thể không được cấp App Group thật.
     /// Khi đó mỗi bên đọc ghi kho RIÊNG của mình: app vẫn chạy bình thường, còn widget không thấy
     /// dữ liệu và hiện "Chưa có dữ liệu" (xem docs/widget-va-app-intents.md).
-    static func appGroup() -> JobSummaryStore? {
+    public static func appGroup() -> JobSummaryStore? {
         UserDefaults(suiteName: appGroupID).map(JobSummaryStore.init(defaults:))
     }
 
-    func load() -> JobSummary? {
+    public func load() -> JobSummary? {
         guard let data = defaults.data(forKey: Self.key) else { return nil }
         return JobSummary.decoded(from: data)
     }
@@ -37,13 +37,13 @@ struct JobSummaryStore {
     /// Ghi bản tóm tắt nếu cần (xem `JobSummary.shouldReplace`).
     /// - Returns: `true` nếu đã ghi, khi đó app bảo widget vẽ lại.
     @discardableResult
-    func save(_ summary: JobSummary) -> Bool {
+    public func save(_ summary: JobSummary) -> Bool {
         guard summary.shouldReplace(load()), let data = try? summary.encoded() else { return false }
         defaults.set(data, forKey: Self.key)
         return true
     }
 
-    func clear() {
+    public func clear() {
         defaults.removeObject(forKey: Self.key)
     }
 }

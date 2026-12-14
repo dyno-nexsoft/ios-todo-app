@@ -1,38 +1,40 @@
 import Foundation
 import Observation
+import CIModels
+import CINetworking
 
 /// ViewModel form build: tải mô tả form từ `openapi.json`, kiểm tra dữ liệu nhập, gửi yêu cầu build.
 @MainActor
 @Observable
-final class BuildViewModel {
-    private(set) var fields: [FormField] = []
-    var values = BuildFormValues()
-    private(set) var isLoadingForm = false
-    private(set) var isSubmitting = false
-    private(set) var errorMessage: String?
+public final class BuildViewModel {
+    public private(set) var fields: [FormField] = []
+    public var values = BuildFormValues()
+    public private(set) var isLoadingForm = false
+    public private(set) var isSubmitting = false
+    public private(set) var errorMessage: String?
     /// Job vừa tạo: màn hình chuyển sang chi tiết job này.
-    var createdJob: Job?
+    public var createdJob: Job?
 
     private let api: any CIAPI
     /// Analytics (Bài 20): đếm số lần bắt đầu build. Mặc định không gửi gì (unit test cũ, Preview).
     private let telemetry: Telemetry
 
-    init(api: any CIAPI, telemetry: Telemetry = .disabled) {
+    public init(api: any CIAPI, telemetry: Telemetry = .disabled) {
         self.api = api
         self.telemetry = telemetry
     }
 
-    var requiredFields: [FormField] { fields.filter(\.isRequired) }
-    var optionalFields: [FormField] { fields.filter { !$0.isRequired } }
+    public var requiredFields: [FormField] { fields.filter(\.isRequired) }
+    public var optionalFields: [FormField] { fields.filter { !$0.isRequired } }
 
     /// Đủ ô bắt buộc thì mới bật nút "Bắt đầu build".
-    var canSubmit: Bool {
+    public var canSubmit: Bool {
         !fields.isEmpty && !isSubmitting && requiredFields.allSatisfy {
             !values.text[$0.id, default: ""].trimmingCharacters(in: .whitespaces).isEmpty
         }
     }
 
-    func loadForm() async {
+    public func loadForm() async {
         guard fields.isEmpty else { return }
         isLoadingForm = true
         defer { isLoadingForm = false }
@@ -46,7 +48,7 @@ final class BuildViewModel {
         }
     }
 
-    func submit() async {
+    public func submit() async {
         isSubmitting = true
         defer { isSubmitting = false }
         do {
@@ -61,7 +63,7 @@ final class BuildViewModel {
     }
 
     /// Về giá trị ban đầu (sau khi build xong, muốn build tiếp).
-    func reset() {
+    public func reset() {
         values = BuildFormValues(fields: fields)
     }
 }

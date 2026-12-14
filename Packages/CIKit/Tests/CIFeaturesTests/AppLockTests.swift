@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIShared
 
 // Bài 10: khoá app bằng Face ID. Face ID thật (LAContext) không chạy được trong unit test, nên
 // test dùng `FakeAuthenticator`. Toàn logic thuần nên chạy được cả bằng `swift test` trên Windows.

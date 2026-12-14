@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
 
 // Bài 23: đổi Job thành nội dung tìm kiếm của Spotlight. Logic thuần, chạy được trên Windows.
 // Phần Core Spotlight (NSUserActivity) thử ở SpotlightActivityTests, chỉ chạy trên CI macOS.

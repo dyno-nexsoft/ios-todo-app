@@ -1,8 +1,11 @@
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 import Observation
 
-// Tách khỏi LogView.swift để không phụ thuộc SwiftUI: Package.swift biên dịch file này
-// và chạy unit test trên Windows/Linux (xem docs/test-tren-windows.md).
+// Tách khỏi LogView.swift (target app) để không phụ thuộc SwiftUI: nằm trong module CIFeatures,
+// unit test chạy được trên Windows/Linux (xem docs/test-tren-windows.md).
 
 /// ViewModel của log: đọc log theo từng đoạn byte, đọc tiếp khi job còn chạy.
 ///
@@ -10,13 +13,13 @@ import Observation
 /// Rời màn hình (hoặc job xong) thì lưu phần cuối của log để lần sau xem được khi mất mạng.
 @MainActor
 @Observable
-final class LogViewModel {
-    private(set) var buffer = LogBuffer()
-    private(set) var errorMessage: String?
-    private(set) var isFinished: Bool
-    private(set) var hasLoaded = false
+public final class LogViewModel {
+    public private(set) var buffer = LogBuffer()
+    public private(set) var errorMessage: String?
+    public private(set) var isFinished: Bool
+    public private(set) var hasLoaded = false
     /// Khác `nil`: đang hiện log đã lưu lúc này, chưa đọc được bản mới từ máy chủ.
-    private(set) var cachedAt: Date?
+    public private(set) var cachedAt: Date?
 
     private let api: any CIAPI
     private let jobID: String
@@ -26,7 +29,7 @@ final class LogViewModel {
     /// Đã đọc được log từ máy chủ ít nhất một lần: chỉ khi đó mới có log mới để lưu.
     private var hasFetched = false
 
-    init(api: any CIAPI, jobID: String, isFinished: Bool, cache: OfflineCache? = nil) {
+    public init(api: any CIAPI, jobID: String, isFinished: Bool, cache: OfflineCache? = nil) {
         self.api = api
         self.jobID = jobID
         self.isFinished = isFinished
@@ -37,7 +40,7 @@ final class LogViewModel {
     ///
     /// Đây là kiểu "polling": hỏi máy chủ định kỳ. API này không có WebSocket/streaming,
     /// nên polling là cách đơn giản và đủ dùng.
-    func follow() async {
+    public func follow() async {
         showCachedLog()
         while !Task.isCancelled {
             await fetchNewPart()

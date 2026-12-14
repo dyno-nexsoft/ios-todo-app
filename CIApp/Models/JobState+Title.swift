@@ -1,8 +1,8 @@
+import CIModels
 import Foundation
 
-// Tách khỏi Job.swift: `LocalizedStringResource` chỉ có trên nền tảng Apple.
-// File này KHÔNG nằm trong Package.swift (chạy `swift test` trên Windows/Linux),
-// còn Job.swift thì có. Target Xcode lấy cả thư mục nên vẫn có đủ cả hai.
+// Tách khỏi Job.swift (module CIModels): `LocalizedStringResource` chỉ có trên nền tảng Apple, nên phần
+// này nằm trong target app. Job.swift ở trong package nên vẫn chạy được `swift test` trên Windows/Linux.
 extension JobState {
     /// Tên hiển thị, dịch được.
     var title: LocalizedStringResource {

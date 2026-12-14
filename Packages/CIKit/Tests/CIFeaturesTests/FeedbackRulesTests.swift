@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
 
 // Haptics và mức hiệu ứng (Bài 19): logic thuần, chạy được cả trên Windows (`swift test`).
 // Rung thật thì không test được: Simulator không có Taptic Engine, XCUITest cũng không đọc được rung.

@@ -1,10 +1,13 @@
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 
 /// Gửi thông báo "job đã xong". App dùng `JobNotifier` (UserNotifications), unit test dùng bản ghi lại.
 ///
 /// `Sendable`: watcher chạy trên MainActor gọi sang notifier, nên notifier phải an toàn khi dùng
 /// từ nhiều luồng.
-protocol JobFinishNotifying: Sendable {
+public protocol JobFinishNotifying: Sendable {
     func jobFinished(_ job: Job) async
 }
 
@@ -31,7 +34,7 @@ enum JobWatch {
 /// để làm mới nền (Bài 23, `BackgroundRefresher`); muốn được báo NGAY thì máy chủ phải gửi push qua
 /// APNs (cần tài khoản Apple Developer trả phí). CI thử đường push đó trên Simulator bằng `xcrun simctl push`.
 @MainActor
-final class JobWatcher {
+public final class JobWatcher {
     private let api: any CIAPI
     private let notifier: any JobFinishNotifying
     /// Lần thấy gần nhất lưu xuống máy (Bài 23), dùng chung với lần chạy nền. `nil` = chỉ nhớ trong RAM.
@@ -43,7 +46,7 @@ final class JobWatcher {
     /// - Parameter seenJobs: có thì đọc và ghi "lần thấy gần nhất" vào đó thay vì chỉ nhớ trong RAM:
     ///   vòng theo dõi tạo lại (app trở lại từ nền) vẫn biết job nào lần trước còn đang chạy, và lần
     ///   chạy nền không báo lại job vòng này đã báo.
-    init(api: any CIAPI, notifier: any JobFinishNotifying, seenJobs: SeenJobsStore? = nil) {
+    public init(api: any CIAPI, notifier: any JobFinishNotifying, seenJobs: SeenJobsStore? = nil) {
         self.api = api
         self.notifier = notifier
         self.seenJobs = seenJobs
@@ -75,7 +78,7 @@ final class JobWatcher {
     }
 
     /// Hỏi mãi tới khi Task bị huỷ. Gọi trong `.task` của View để tự dừng khi View biến mất.
-    func run() async {
+    public func run() async {
         while !Task.isCancelled {
             await check()
             try? await Task.sleep(for: AppConfig.Refresh.jobList)

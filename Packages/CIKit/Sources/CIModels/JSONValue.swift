@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Dùng khi không biết trước cấu trúc, ví dụ `action_params` của job (mỗi action có tham số khác nhau)
 /// hoặc khi đọc file `openapi.json` để dựng form build.
-enum JSONValue: Codable, Hashable, Sendable {
+public enum JSONValue: Codable, Hashable, Sendable {
     case string(String)
     case number(Double)
     case bool(Bool)
@@ -12,7 +12,7 @@ enum JSONValue: Codable, Hashable, Sendable {
     case object([String: JSONValue])
     case null
 
-    init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         // Thứ tự thử quan trọng: Bool phải thử trước Double, vì JSON `true` có thể bị hiểu nhầm là số.
         if container.decodeNil() {
@@ -30,7 +30,7 @@ enum JSONValue: Codable, Hashable, Sendable {
         }
     }
 
-    func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         switch self {
         case .string(let value): try container.encode(value)
@@ -50,12 +50,12 @@ enum JSONValue: Codable, Hashable, Sendable {
 
     // MARK: Truy cập tiện lợi
 
-    subscript(key: String) -> JSONValue? {
+    public subscript(key: String) -> JSONValue? {
         if case .object(let dict) = self { return dict[key] }
         return nil
     }
 
-    var stringValue: String? {
+    public var stringValue: String? {
         if case .string(let value) = self { return value }
         return nil
     }
@@ -76,7 +76,7 @@ enum JSONValue: Codable, Hashable, Sendable {
     }
 
     /// Chuỗi ngắn gọn để hiển thị cho người đọc.
-    var displayText: String {
+    public var displayText: String {
         switch self {
         case .string(let value): value
         case .number(let value):

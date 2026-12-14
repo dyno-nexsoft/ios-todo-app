@@ -7,7 +7,7 @@
 
 	Apple yêu cầu mỗi bundle có file thực thi dùng required reason API phải có Privacy Manifest riêng:
 	CIAppWidget.appex là chương trình riêng (nằm trong CIApp.app/PlugIns/), không dùng chung file của app
-	(CIApp/Resources/PrivacyInfo.xcprivacy). CIAppTests/PrivacyManifestTests.swift kiểm tra file này.
+	(CIApp/Resources/PrivacyInfo.xcprivacy). Packages/CIKit/Tests/PrivacyManifestTests/PrivacyManifestTests.swift kiểm tra file này.
 	-->
 	<key>NSPrivacyTracking</key>
 	<false/>

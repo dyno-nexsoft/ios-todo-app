@@ -1,3 +1,4 @@
+import CIShared
 import UIKit
 import XCTest
 

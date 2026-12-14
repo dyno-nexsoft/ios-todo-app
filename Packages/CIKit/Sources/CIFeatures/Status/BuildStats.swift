@@ -1,17 +1,18 @@
+import CIModels
 import Foundation
 
 // Logic thuần của mục "Thống kê" (Bài 16): chỉ Foundation, không SwiftUI hay Charts.
-// Package.swift biên dịch file này để `swift test` chạy được trên Windows/Linux. Phần vẽ biểu đồ
-// nằm ở BuildStatsSection.swift (chỉ có trên nền tảng Apple).
+// Nằm trong module CIFeatures để `swift test` chạy được trên Windows/Linux. Phần vẽ biểu đồ
+// nằm ở BuildStatsSection.swift (target app, chỉ có trên nền tảng Apple).
 
 /// Kết quả của một job ĐÃ XONG. Job đang chạy, đang chờ hay trạng thái lạ không có kết quả.
-enum BuildOutcome: CaseIterable, Hashable, Sendable {
+public enum BuildOutcome: CaseIterable, Hashable, Sendable {
     case succeeded
     case failed
     case cancelled
 
     /// `nil` nếu job chưa xong: thống kê bỏ qua những job này.
-    init?(_ state: JobState) {
+    public init?(_ state: JobState) {
         switch state {
         case .succeeded: self = .succeeded
         case .failed: self = .failed
@@ -21,7 +22,7 @@ enum BuildOutcome: CaseIterable, Hashable, Sendable {
     }
 
     /// Trạng thái tương ứng, để dùng lại tên và màu của trạng thái job.
-    var state: JobState {
+    public var state: JobState {
         switch self {
         case .succeeded: .succeeded
         case .failed: .failed
@@ -34,32 +35,47 @@ enum BuildOutcome: CaseIterable, Hashable, Sendable {
 ///
 /// Là `struct` thuần, tính một lần khi tải xong danh sách: view chỉ việc vẽ, còn unit test
 /// kiểm tra được từng con số mà không cần Simulator.
-struct BuildStats: Equatable, Sendable {
+public struct BuildStats: Equatable, Sendable {
     /// Một cột của biểu đồ thời gian chạy: một job đã xong.
-    struct Run: Identifiable, Equatable, Sendable {
-        let id: String
-        let runNumber: Int?
-        let outcome: BuildOutcome
-        let finishedAt: Date
+    public struct Run: Identifiable, Equatable, Sendable {
+        public let id: String
+        public let runNumber: Int?
+        public let outcome: BuildOutcome
+        public let finishedAt: Date
         /// Số giây từ lúc bắt đầu tới lúc xong.
-        let duration: TimeInterval
+        public let duration: TimeInterval
+
+        public init(id: String, runNumber: Int?, outcome: BuildOutcome, finishedAt: Date, duration: TimeInterval) {
+            self.id = id
+            self.runNumber = runNumber
+            self.outcome = outcome
+            self.finishedAt = finishedAt
+            self.duration = duration
+        }
 
         /// Nhãn trục ngang: "#107". Job không có số lần chạy thì dùng id.
-        var label: String { runNumber.map { "#\($0)" } ?? id }
+        public var label: String { runNumber.map { "#\($0)" } ?? id }
     }
 
     /// Một cột của biểu đồ theo ngày: số job xong trong ngày, chia theo kết quả.
-    struct Day: Identifiable, Equatable, Sendable {
+    public struct Day: Identifiable, Equatable, Sendable {
         /// Đầu ngày (00:00 theo lịch của máy).
-        let date: Date
-        var succeeded = 0
-        var failed = 0
-        var cancelled = 0
+        public let date: Date
+        public var succeeded = 0
+        public var failed = 0
+        public var cancelled = 0
 
-        var id: Date { date }
+        public init(date: Date, succeeded: Int = 0, failed: Int = 0, cancelled: Int = 0) {
+            self.date = date
+            self.succeeded = succeeded
+            self.failed = failed
+            self.cancelled = cancelled
+        }
+
+        public var id: Date { date }
         var total: Int { succeeded + failed + cancelled }
 
-        func count(_ outcome: BuildOutcome) -> Int {
+        public func count(_ outcome: BuildOutcome) -> Int {
             switch outcome {
             case .succeeded: succeeded
             case .failed: failed
@@ -67,7 +83,7 @@ struct BuildStats: Equatable, Sendable {
             }
         }
 
-        mutating func add(_ outcome: BuildOutcome) {
+        public mutating func add(_ outcome: BuildOutcome) {
             switch outcome {
             case .succeeded: succeeded += 1
             case .failed: failed += 1
@@ -77,23 +93,23 @@ struct BuildStats: Equatable, Sendable {
     }
 
     /// Bao nhiêu job gần nhất lên biểu đồ thời gian chạy. Nhiều hơn thì cột quá mảnh, nhãn chồng nhau.
-    static let recentRunLimit = 10
+    public static let recentRunLimit = 10
     /// Biểu đồ theo ngày: hôm nay và 6 ngày trước.
-    static let dayCount = 7
+    public static let dayCount = 7
 
     /// Các job xong gần nhất, xếp CŨ → MỚI (trái sang phải trên biểu đồ).
-    let runs: [Run]
+    public let runs: [Run]
     /// Đủ `dayCount` ngày, cũ → mới, kể cả ngày không có job nào (cột trống vẫn có chỗ trên trục).
-    let days: [Day]
+    public let days: [Day]
     /// Thời gian chạy trung bình của các cột trong `runs`, KHÔNG tính job bị huỷ (huỷ giữa chừng
     /// nên thời gian không phản ánh một lần build thật). `nil` nếu không có job nào để tính.
-    let averageDuration: TimeInterval?
+    public let averageDuration: TimeInterval?
 
     /// - Parameters:
     ///   - jobs: danh sách job theo bất kỳ thứ tự nào (máy chủ trả mới → cũ).
     ///   - now: thời điểm tính, để xác định "hôm nay". Test truyền ngày cố định.
     ///   - calendar: lịch dùng để chia ngày (múi giờ của máy). Test truyền lịch UTC cố định.
-    init(
+    public init(
         jobs: [Job],
         now: Date,
         calendar: Calendar = .current,
@@ -145,12 +161,12 @@ struct BuildStats: Equatable, Sendable {
 
     /// Tỉ lệ thành công (0…1) trong `days`: thành công / (thành công + lỗi). Job bị huỷ không tính
     /// là lỗi, vì thường là người dùng tự huỷ. `nil` khi chưa có job nào thành công hay lỗi.
-    var successRate: Double? {
+    public var successRate: Double? {
         let succeeded = total(.succeeded)
         let decided = succeeded + total(.failed)
         return decided == 0 ? nil : Double(succeeded) / Double(decided)
     }
 
     /// Không có gì để vẽ: chưa có job nào xong.
-    var isEmpty: Bool { runs.isEmpty && days.allSatisfy { $0.total == 0 } }
+    public var isEmpty: Bool { runs.isEmpty && days.allSatisfy { $0.total == 0 } }
 }

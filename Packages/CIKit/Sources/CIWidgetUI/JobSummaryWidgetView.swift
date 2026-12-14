@@ -1,3 +1,6 @@
+// SwiftUI chỉ có trên nền tảng Apple: trên Windows/Linux (`swift test`) `#if` bỏ cả file, module CIWidgetUI rỗng.
+#if canImport(SwiftUI)
+import CIModels
 import SwiftUI
 
 // Giao diện của widget, dùng chung cho widget extension (CIAppWidget/) và unit test của app
@@ -9,12 +12,12 @@ import SwiftUI
 
 /// Cỡ widget. Tự định nghĩa thay vì dùng `WidgetFamily` của WidgetKit để view không phụ thuộc
 /// ngữ cảnh widget và vẽ được ở bất kỳ đâu.
-enum JobSummaryWidgetLayout {
+public enum JobSummaryWidgetLayout: Sendable {
     case small
     case medium
 
     /// Kích thước widget trên iPhone màn 6,7 inch (điểm), dùng khi vẽ ảnh trong unit test.
-    var size: CGSize {
+    public var size: CGSize {
         switch self {
         case .small: CGSize(width: 170, height: 170)
         case .medium: CGSize(width: 364, height: 170)
@@ -24,11 +27,16 @@ enum JobSummaryWidgetLayout {
 
 /// Nội dung widget: số job đang chạy, đang chờ, job lỗi gần nhất.
 /// `summary == nil`: app chưa ghi bản tóm tắt nào (chưa mở app, hoặc không có App Group).
-struct JobSummaryWidgetView: View {
-    let summary: JobSummary?
-    let layout: JobSummaryWidgetLayout
+public struct JobSummaryWidgetView: View {
+    public let summary: JobSummary?
+    public let layout: JobSummaryWidgetLayout
 
-    var body: some View {
+    public init(summary: JobSummary?, layout: JobSummaryWidgetLayout) {
+        self.summary = summary
+        self.layout = layout
+    }
+
+    public var body: some View {
         Group {
             if let summary {
                 switch layout {
@@ -177,3 +185,4 @@ struct JobSummaryWidgetView: View {
         .padding()
         .frame(width: 364, height: 170)
 }
+#endif

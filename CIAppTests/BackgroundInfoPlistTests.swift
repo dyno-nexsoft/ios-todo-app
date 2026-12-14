@@ -1,3 +1,4 @@
+import CIFeatures
 import Foundation
 import Testing
 @testable import CIApp
@@ -8,7 +9,7 @@ import Testing
 /// iOS không bao giờ chạy tác vụ; thiếu chế độ nền "fetch" thì iOS không đánh thức app. Simulator
 /// không tự chạy làm mới nền, nên đây là cách duy nhất để CI biết cấu hình đúng.
 ///
-/// Chỉ chạy trên CI macOS (Package.swift loại file này: trên Windows không có app đã build).
+/// Chỉ chạy trên CI macOS (CIAppTests chỉ chạy trong Xcode, không thuộc package CIKit: trên Windows không có app đã build).
 struct BackgroundInfoPlistTests {
     private func infoPlist() throws -> [String: Any] {
         let url = Bundle.main.bundleURL.appendingPathComponent("Info.plist")

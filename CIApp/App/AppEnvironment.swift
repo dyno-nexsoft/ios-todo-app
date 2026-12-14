@@ -1,3 +1,5 @@
+import CIFeatures
+import CIShared
 import SwiftUI
 
 /// Thông tin về môi trường app đang chạy.

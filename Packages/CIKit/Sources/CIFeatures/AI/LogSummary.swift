@@ -1,20 +1,21 @@
+import CIModels
 import Foundation
 
 // Bài 24: tóm tắt log lỗi bằng mô hình AI chạy trên máy (Foundation Models, iOS 26).
 //
-// File này là phần THUẦN: không import SwiftUI hay FoundationModels, nên Package.swift biên dịch
-// được và unit test chạy cả trên Windows (xem docs/test-tren-windows.md). Bản dùng mô hình thật
+// File này là phần THUẦN: không import SwiftUI hay FoundationModels, nên nằm được trong module
+// CIFeatures và unit test chạy cả trên Windows (xem docs/test-tren-windows.md). Bản dùng mô hình thật
 // nằm ở FoundationModelsLogSummarizer.swift (chỉ có trên Apple), bản giả ở FakeLogSummarizer.swift.
 // Giải thích chung: docs/ai-tren-may.md
 
 /// Mô hình AI trên máy có dùng được không, và nếu không thì vì sao.
 ///
 /// Gương của `SystemLanguageModel.Availability` (FoundationModels), thêm trường hợp iOS cũ hơn 26.
-enum LogSummaryAvailability: Equatable, Sendable {
+public enum LogSummaryAvailability: Equatable, Sendable {
     case available
     case unavailable(Reason)
 
-    enum Reason: Equatable, Sendable {
+    public enum Reason: Equatable, Sendable {
         /// iOS cũ hơn 26: chưa có framework Foundation Models.
         case osTooOld
         /// Máy không hỗ trợ Apple Intelligence (iPhone đời cũ, Simulator trên máy ảo…).
@@ -29,7 +30,7 @@ enum LogSummaryAvailability: Equatable, Sendable {
 
     /// Có hiện mục "Tóm tắt bằng AI" không. Máy không bao giờ dùng được (iOS cũ, máy không hỗ trợ)
     /// thì ẩn hẳn; còn lại thì hiện nút, hoặc lời giải thích người dùng làm gì để dùng được.
-    var showsSection: Bool {
+    public var showsSection: Bool {
         switch self {
         case .available, .unavailable(.appleIntelligenceNotEnabled), .unavailable(.modelNotReady):
             true
@@ -40,12 +41,12 @@ enum LogSummaryAvailability: Equatable, Sendable {
 }
 
 /// Ngôn ngữ mô hình trả lời: theo ngôn ngữ của app (vi/en).
-enum ResponseLanguage: String, CaseIterable, Sendable {
+public enum ResponseLanguage: String, CaseIterable, Sendable {
     case vietnamese = "vi"
     case english = "en"
 
     /// Locale đưa cho mô hình (`SystemLanguageModel.supportsLocale`, câu "The person's locale is …").
-    var localeIdentifier: String {
+    public var localeIdentifier: String {
         switch self {
         case .vietnamese: "vi_VN"
         case .english: "en_US"
@@ -61,12 +62,12 @@ enum ResponseLanguage: String, CaseIterable, Sendable {
     }
 
     /// Ngôn ngữ của app từ mã localization đang dùng ("vi", "en", "en-GB"…). Lạ thì tiếng Anh.
-    static func from(localization: String?) -> ResponseLanguage {
+    public static func from(localization: String?) -> ResponseLanguage {
         localization?.lowercased().hasPrefix("vi") == true ? .vietnamese : .english
     }
 
     /// Ngôn ngữ app đang hiện (người dùng có thể chọn riêng cho app trong Cài đặt của iOS).
-    static var appLanguage: ResponseLanguage {
+    public static var appLanguage: ResponseLanguage {
         from(localization: Bundle.main.preferredLocalizations.first)
     }
 
@@ -91,15 +92,15 @@ enum ResponseLanguage: String, CaseIterable, Sendable {
 ///
 /// Mô hình trên máy có context window nhỏ (khoảng 4096 token cho CẢ instructions, prompt, schema và
 /// câu trả lời), nên không đưa được cả log. Lỗi thường nằm ở cuối log, nên giữ các dòng CUỐI.
-struct LogExcerpt: Equatable, Sendable {
+public struct LogExcerpt: Equatable, Sendable {
     /// Giới hạn độ dài của đoạn log. Đếm ký tự thay vì token: đếm token cần chính mô hình, mà
     /// ở đây cần chạy được cả trên Windows. Log toàn ký hiệu, đường dẫn nên khoảng 3 ký tự = 1 token.
-    struct Budget: Equatable, Sendable {
+    public struct Budget: Equatable, Sendable {
         var maxLines: Int
         var maxCharacters: Int
 
         /// Khoảng 1000 token: còn đủ chỗ cho instructions, schema và câu trả lời.
-        static let standard = Budget(maxLines: 80, maxCharacters: 3_000)
+        public static let standard = Budget(maxLines: 80, maxCharacters: 3_000)
 
         /// Một nửa: dùng khi mô hình vẫn báo vượt context window.
         var halved: Budget {
@@ -108,19 +109,19 @@ struct LogExcerpt: Equatable, Sendable {
     }
 
     /// Các dòng cuối của log, đã bỏ mã màu ANSI và dòng trống.
-    let text: String
+    public let text: String
     /// Số dòng có chữ đưa cho mô hình.
-    let includedLines: Int
+    public let includedLines: Int
     /// Số dòng có chữ của cả log.
     let totalLines: Int
 
     /// Log bị cắt bớt phần đầu.
-    var isTrimmed: Bool { includedLines < totalLines }
+    public var isTrimmed: Bool { includedLines < totalLines }
 
     /// Dấu đặt trước dòng bị cắt mất phần đầu (dòng cuối quá dài so với giới hạn ký tự).
     static let ellipsis = "…"
 
-    static func tail(of log: String, budget: Budget = .standard) -> LogExcerpt {
+    public static func tail(of log: String, budget: Budget = .standard) -> LogExcerpt {
         let lines = LogText.stripANSI(log)
             .replacingOccurrences(of: "\r\n", with: "\n")
             .components(separatedBy: "\n")
@@ -202,27 +203,39 @@ enum LogSummaryPrompt {
 ///
 /// Gương của `LogDiagnosis` (`@Generable`, trong FoundationModelsLogSummarizer.swift): khi stream,
 /// các trường hiện dần theo thứ tự khai báo, trường chưa sinh tới là `nil` / rỗng.
-struct LogDiagnosisDraft: Equatable, Sendable {
-    var summary: String?
-    var failedStep: String?
-    var likelyCause: String?
-    var suggestions: [String] = []
+public struct LogDiagnosisDraft: Equatable, Sendable {
+    public var summary: String?
+    public var failedStep: String?
+    public var likelyCause: String?
+    public var suggestions: [String] = []
+
+    public init(summary: String? = nil, failedStep: String? = nil, likelyCause: String? = nil, suggestions: [String] = []) {
+        self.summary = summary
+        self.failedStep = failedStep
+        self.likelyCause = likelyCause
+        self.suggestions = suggestions
+    }
 
     /// Chưa có trường nào có chữ.
-    var isEmpty: Bool {
+    public var isEmpty: Bool {
         [summary, failedStep, likelyCause].allSatisfy { ($0 ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
             && suggestions.isEmpty
     }
 }
 
 /// Một yêu cầu tóm tắt: instructions + prompt đã dựng sẵn.
-struct LogSummaryRequest: Equatable, Sendable {
-    var instructions: String
-    var prompt: String
+public struct LogSummaryRequest: Equatable, Sendable {
+    public var instructions: String
+    public var prompt: String
+
+    public init(instructions: String, prompt: String) {
+        self.instructions = instructions
+        self.prompt = prompt
+    }
 }
 
 /// Lỗi khi sinh câu trả lời, đã đổi từ `LanguageModelSession.GenerationError` sang dạng thuần.
-enum LogSummaryError: Error, Equatable, Sendable {
+public enum LogSummaryError: Error, Equatable, Sendable {
     /// Vượt context window (`exceededContextWindowSize`).
     case contextTooLong
     /// Bộ lọc an toàn của Apple chặn nội dung (`guardrailViolation`), hoặc mô hình từ chối (`refusal`).
@@ -240,7 +253,7 @@ enum LogSummaryError: Error, Equatable, Sendable {
 /// Thứ tóm tắt được log: bản thật (Foundation Models) hoặc bản giả (UI test, Preview, máy iOS cũ).
 ///
 /// Đây là Dependency Injection: ViewModel chỉ biết protocol này, không biết bản nào.
-protocol LogSummarizing: Sendable {
+public protocol LogSummarizing: Sendable {
     /// Đọc mỗi lần mở màn hình: người dùng có thể vừa bật Apple Intelligence, mô hình vừa tải xong.
     var availability: LogSummaryAvailability { get }
 

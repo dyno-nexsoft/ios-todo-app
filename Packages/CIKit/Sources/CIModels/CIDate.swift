@@ -6,7 +6,7 @@ import Foundation
 /// Chiến lược đó KHÔNG hiểu phần giây lẻ (`.668286`), nên cả trang job sẽ decode lỗi.
 /// `ISO8601DateFormatter` với `.withFractionalSeconds` thì chỉ hiểu tối đa 3 chữ số,
 /// nên ta cắt phần lẻ còn 3 chữ số (mili giây) trước khi đọc.
-enum CIDate {
+package enum CIDate {
     static func parse(_ text: String) -> Date? {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -28,7 +28,7 @@ enum CIDate {
     }
 
     /// JSONDecoder dùng chung cho mọi câu trả lời của máy chủ.
-    static func makeDecoder() -> JSONDecoder {
+    package static func makeDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()

@@ -1,16 +1,18 @@
+import CIModels
+import CIShared
 import Foundation
 
 /// Gọi máy chủ CI thật qua HTTP(S), dùng `URLSession` + `async/await`.
-final class HTTPCIClient: CIAPI {
+public final class HTTPCIClient: CIAPI {
     /// Ví dụ `https://ci.local/api/v1`. Mọi đường dẫn (`jobs`, `health`…) nối vào sau.
-    let baseURL: URL
+    public let baseURL: URL
     private let apiKey: String?
     private let trustDelegate: TrustDelegate
     private let session: URLSession
 
     /// - Parameter configuration: mặc định `.ephemeral` (không lưu cache, cookie ra đĩa).
     ///   Unit test truyền vào cấu hình có `protocolClasses` giả để không cần mạng thật.
-    init(
+    public init(
         baseURL: URL,
         apiKey: String?,
         pinnedFingerprint: String?,
@@ -30,15 +32,15 @@ final class HTTPCIClient: CIAPI {
 
     // MARK: - Đọc (không cần API key)
 
-    func health() async throws -> ServerHealth {
+    public func health() async throws -> ServerHealth {
         try await decode(ServerHealth.self, from: send(request("health")).data)
     }
 
-    func status() async throws -> ServerStatus {
+    public func status() async throws -> ServerStatus {
         try await decode(ServerStatus.self, from: send(request("status")).data)
     }
 
-    func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage {
+    public func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage {
         var query = [
             URLQueryItem(name: "limit", value: String(limit)),
             URLQueryItem(name: "fields", value: "summary"),   // bỏ các trường nặng không cần cho danh sách
@@ -48,11 +50,11 @@ final class HTTPCIClient: CIAPI {
         return try await decode(JobPage.self, from: send(request("jobs", query: query)).data)
     }
 
-    func job(id: String) async throws -> Job {
+    public func job(id: String) async throws -> Job {
         try await decode(Job.self, from: send(request("jobs/\(id)")).data)
     }
 
-    func log(id: String, offset: Int) async throws -> LogChunk {
+    public func log(id: String, offset: Int) async throws -> LogChunk {
         let (data, response) = try await send(
             request("jobs/\(id)/log", query: [URLQueryItem(name: "offset", value: String(offset))]))
         // Header cho biết lần sau đọc từ byte nào. Thiếu header thì tự cộng số byte vừa nhận.
@@ -61,25 +63,25 @@ final class HTTPCIClient: CIAPI {
         return LogChunk(data: data, nextOffset: next)
     }
 
-    func openAPISpec() async throws -> Data {
+    public func openAPISpec() async throws -> Data {
         try await send(request("openapi.json")).data
     }
 
     // MARK: - Thao tác (cần API key)
 
-    func cancel(id: String) async throws -> Job {
+    public func cancel(id: String) async throws -> Job {
         try await decode(Job.self, from: send(request("jobs/\(id)/cancel", method: "POST", needsKey: true)).data)
     }
 
-    func retry(id: String) async throws -> Job {
+    public func retry(id: String) async throws -> Job {
         try await decode(Job.self, from: send(request("jobs/\(id)/retry", method: "POST", needsKey: true)).data)
     }
 
-    func promote(id: String) async throws -> Job {
+    public func promote(id: String) async throws -> Job {
         try await decode(Job.self, from: send(request("jobs/\(id)/promote", method: "POST", needsKey: true)).data)
     }
 
-    func startBuild(_ parameters: [String: JSONValue]) async throws -> Job {
+    public func startBuild(_ parameters: [String: JSONValue]) async throws -> Job {
         let body = try JSONEncoder().encode(parameters)
         return try await decode(Job.self, from: send(
             request("jobs/build", method: "POST", body: body, needsKey: true)).data)
@@ -156,15 +158,16 @@ final class HTTPCIClient: CIAPI {
 }
 
 /// Dùng khi chưa chọn máy chủ: mọi lệnh đều báo "Chưa chọn máy chủ CI".
-struct UnconfiguredCIAPI: CIAPI {
-    func health() async throws -> ServerHealth { throw CIError.noServerConfigured }
-    func status() async throws -> ServerStatus { throw CIError.noServerConfigured }
-    func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage { throw CIError.noServerConfigured }
-    func job(id: String) async throws -> Job { throw CIError.noServerConfigured }
-    func log(id: String, offset: Int) async throws -> LogChunk { throw CIError.noServerConfigured }
-    func cancel(id: String) async throws -> Job { throw CIError.noServerConfigured }
-    func retry(id: String) async throws -> Job { throw CIError.noServerConfigured }
-    func promote(id: String) async throws -> Job { throw CIError.noServerConfigured }
-    func startBuild(_ parameters: [String: JSONValue]) async throws -> Job { throw CIError.noServerConfigured }
-    func openAPISpec() async throws -> Data { throw CIError.noServerConfigured }
+public struct UnconfiguredCIAPI: CIAPI {
+    public init() {}
+    public func health() async throws -> ServerHealth { throw CIError.noServerConfigured }
+    public func status() async throws -> ServerStatus { throw CIError.noServerConfigured }
+    public func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage { throw CIError.noServerConfigured }
+    public func job(id: String) async throws -> Job { throw CIError.noServerConfigured }
+    public func log(id: String, offset: Int) async throws -> LogChunk { throw CIError.noServerConfigured }
+    public func cancel(id: String) async throws -> Job { throw CIError.noServerConfigured }
+    public func retry(id: String) async throws -> Job { throw CIError.noServerConfigured }
+    public func promote(id: String) async throws -> Job { throw CIError.noServerConfigured }
+    public func startBuild(_ parameters: [String: JSONValue]) async throws -> Job { throw CIError.noServerConfigured }
+    public func openAPISpec() async throws -> Data { throw CIError.noServerConfigured }
 }

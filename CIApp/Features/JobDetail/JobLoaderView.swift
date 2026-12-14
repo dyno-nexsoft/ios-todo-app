@@ -1,3 +1,5 @@
+import CIModels
+import CINetworking
 import SwiftUI
 
 /// Mở chi tiết job khi mới chỉ có id (từ deep link hoặc thông báo): tải job rồi hiện `JobDetailView`.

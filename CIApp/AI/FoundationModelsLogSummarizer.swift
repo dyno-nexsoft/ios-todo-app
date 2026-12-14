@@ -1,10 +1,12 @@
+import CIFeatures
 import Foundation
 import FoundationModels
 
 // Bài 24: bản thật của `LogSummarizing`, dùng mô hình ngôn ngữ chạy trên máy của Apple
 // (framework Foundation Models, iOS 26). Giải thích: docs/ai-tren-may.md
 //
-// - Chỉ có trên nền tảng Apple: Package.swift loại file này khỏi `swift test` trên Windows.
+// - Chỉ có trên nền tảng Apple: file nằm trong target app, không thuộc package CIKit, nên `swift test`
+//   trên Windows không biên dịch nó.
 // - App vẫn hỗ trợ iOS 17, nên mọi thứ ở đây có `@available(iOS 26, *)`; AppEnvironment chỉ tạo
 //   bản này sau `if #available(iOS 26, *)`. project.yml liên kết framework dạng weak để app vẫn mở
 //   được trên iOS 17–18 (máy không có FoundationModels.framework).

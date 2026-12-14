@@ -1,3 +1,5 @@
+import CIModels
+import CIShared
 import Foundation
 
 /// "Hợp đồng" của máy chủ CI: mọi thứ app cần làm với máy chủ.
@@ -6,7 +8,7 @@ import Foundation
 /// Nhờ vậy cùng một màn hình chạy được với:
 /// - `HTTPCIClient`: máy chủ thật trong LAN
 /// - `DemoCIServer`: máy chủ giả lập (chế độ demo, UI test, ảnh chụp trên CI, Xcode Preview)
-protocol CIAPI: Sendable {
+public protocol CIAPI: Sendable {
     func health() async throws -> ServerHealth
     func status() async throws -> ServerStatus
     func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage
@@ -21,7 +23,7 @@ protocol CIAPI: Sendable {
 }
 
 /// Mọi lỗi app có thể gặp khi nói chuyện với máy chủ, kèm câu giải thích cho người dùng.
-enum CIError: LocalizedError, Equatable {
+public enum CIError: LocalizedError, Equatable {
     case invalidServerURL
     case noServerConfigured
     case missingAPIKey
@@ -32,7 +34,7 @@ enum CIError: LocalizedError, Equatable {
     case transport(String)
     case decoding(String)
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .invalidServerURL:
             String(localized: "Địa chỉ máy chủ không hợp lệ.")
@@ -68,6 +70,6 @@ enum CIError: LocalizedError, Equatable {
 }
 
 /// Câu mô tả lỗi để hiển thị, dùng cho mọi loại Error.
-func describe(_ error: Error) -> String {
+public func describe(_ error: Error) -> String {
     (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
 }

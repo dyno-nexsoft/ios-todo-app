@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Bộ nhớ offline (Bài 15): danh sách job và log đã xem vẫn xem được khi mất mạng.

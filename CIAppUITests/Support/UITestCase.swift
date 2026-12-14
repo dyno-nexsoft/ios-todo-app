@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Lớp cha cho mọi UI test: mở app, tìm phần tử, gõ chữ, chụp màn hình.

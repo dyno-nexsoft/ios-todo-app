@@ -6,7 +6,7 @@
 	App Transport Security (ATS): mặc định iOS chỉ cho gọi HTTPS có chứng chỉ hợp lệ.
 	NSAllowsLocalNetworking: cho phép gọi máy trong mạng nội bộ (tên *.local, địa chỉ IP LAN)
 	bằng HTTP thường. Máy chủ CI chỉ chạy trong LAN nên cần khoá này.
-	Chứng chỉ HTTPS tự ký thì app tự xử lý (xem CIApp/Networking/TrustDelegate.swift).
+	Chứng chỉ HTTPS tự ký thì app tự xử lý (xem Packages/CIKit/Sources/CINetworking/TrustDelegate.swift).
 	-->
 	<!-- iOS hỏi quyền "Mạng cục bộ" lần đầu app gọi tới máy trong LAN; đây là lý do hiển thị -->
 	<key>NSLocalNetworkUsageDescription</key>
@@ -34,7 +34,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<!--
-	Deep link: iOS mở app này khi gặp URL bắt đầu bằng "ciapp://" (xem CIApp/Shared/DeepLink.swift).
+	Deep link: iOS mở app này khi gặp URL bắt đầu bằng "ciapp://" (xem Packages/CIKit/Sources/CIShared/DeepLink.swift).
 	CFBundleURLName: tên định danh, thường là Bundle ID đảo ngược.
 	-->
 	<key>CFBundleURLTypes</key>
@@ -52,7 +52,7 @@
 	Làm mới nền (Bài 23): iOS thỉnh thoảng đánh thức app để hỏi máy chủ, báo job vừa xong và cập nhật
 	widget. Xem docs/chay-nen-va-spotlight.md.
 	BGTaskSchedulerPermittedIdentifiers: danh sách tên tác vụ nền app được phép lên lịch. Tên phải trùng
-	`BackgroundRefresh.taskIdentifier` (CIApp/Background/BackgroundRefresh.swift); thiếu thì
+	`BackgroundRefresh.taskIdentifier` (Packages/CIKit/Sources/CIFeatures/Background/BackgroundRefresh.swift); thiếu thì
 	`BGTaskScheduler.submit` báo lỗi và iOS không bao giờ chạy tác vụ đó.
 	-->
 	<key>BGTaskSchedulerPermittedIdentifiers</key>

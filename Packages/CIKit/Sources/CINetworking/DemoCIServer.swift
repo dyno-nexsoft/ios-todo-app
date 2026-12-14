@@ -1,3 +1,5 @@
+import CIModels
+import CIShared
 import Foundation
 
 /// Máy chủ CI GIẢ LẬP, chạy ngay trong app.
@@ -10,10 +12,10 @@ import Foundation
 ///
 /// Dữ liệu mẫu là CI kiểu Xcode Cloud cho một app giả tên "Notes" chạy trên mọi nền tảng của Apple
 /// (iPhone, iPad, Mac, Apple Watch, Apple TV, Apple Vision Pro). Không chứa thông tin của máy chủ thật.
-actor DemoCIServer: CIAPI {
+public actor DemoCIServer: CIAPI {
     /// Máy chủ giả lập dùng chung trong app. UI test thông báo mở app với `LaunchArgument.fastDemoJobs`
     /// để job mới chạy xong sau vài giây; UI test offline mở với `LaunchArgument.offline` để giả lập mất mạng.
-    static let shared = DemoCIServer(
+    public static let shared = DemoCIServer(
         jobDuration: ProcessInfo.processInfo.arguments.contains(LaunchArgument.fastDemoJobs) ? 3 : 40,
         isOffline: ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting)
             && ProcessInfo.processInfo.arguments.contains(LaunchArgument.offline))
@@ -30,7 +32,7 @@ actor DemoCIServer: CIAPI {
     /// Giả lập mất mạng: mọi yêu cầu đều ném lỗi giống `HTTPCIClient` khi không có mạng.
     private let isOffline: Bool
 
-    init(now: Date = .now, queueDelay: TimeInterval = 4, jobDuration: TimeInterval = 40, isOffline: Bool = false) {
+    public init(now: Date = .now, queueDelay: TimeInterval = 4, jobDuration: TimeInterval = 40, isOffline: Bool = false) {
         bootedAt = now
         self.queueDelay = queueDelay
         self.jobDuration = jobDuration
@@ -41,7 +43,7 @@ actor DemoCIServer: CIAPI {
 
     // MARK: - CIAPI
 
-    func health() async throws -> ServerHealth {
+    public func health() async throws -> ServerHealth {
         try await latency()
         return ServerHealth(
             ok: true,
@@ -56,7 +58,7 @@ actor DemoCIServer: CIAPI {
             ])
     }
 
-    func status() async throws -> ServerStatus {
+    public func status() async throws -> ServerStatus {
         try await latency()
         let all = currentJobs()
         return ServerStatus(
@@ -64,7 +66,7 @@ actor DemoCIServer: CIAPI {
             queued: all.filter { $0.state == .queued })
     }
 
-    func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage {
+    public func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage {
         try await latency()
         var list = currentJobs()
         if let state { list = list.filter { $0.state == state } }
@@ -76,13 +78,13 @@ actor DemoCIServer: CIAPI {
         return JobPage(jobs: page, nextCursor: hasMore ? page.last?.id : nil)
     }
 
-    func job(id: String) async throws -> Job {
+    public func job(id: String) async throws -> Job {
         try await latency()
         guard let job = currentJobs().first(where: { $0.id == id }) else { throw notFound(id) }
         return job
     }
 
-    func log(id: String, offset: Int) async throws -> LogChunk {
+    public func log(id: String, offset: Int) async throws -> LogChunk {
         try await latency()
         guard let job = currentJobs().first(where: { $0.id == id }) else { throw notFound(id) }
         var text = logs[id] ?? ""
@@ -101,7 +103,7 @@ actor DemoCIServer: CIAPI {
         return LogChunk(data: bytes.subdata(in: start..<bytes.count), nextOffset: bytes.count)
     }
 
-    func cancel(id: String) async throws -> Job {
+    public func cancel(id: String) async throws -> Job {
         try await latency()
         guard var job = currentJobs().first(where: { $0.id == id }) else { throw notFound(id) }
         guard !job.state.isFinished else {
@@ -115,13 +117,13 @@ actor DemoCIServer: CIAPI {
         return job
     }
 
-    func retry(id: String) async throws -> Job {
+    public func retry(id: String) async throws -> Job {
         try await latency()
         guard let original = currentJobs().first(where: { $0.id == id }) else { throw notFound(id) }
         return enqueue(action: original.actionName ?? "xcode.build", params: original.actionParams ?? [:])
     }
 
-    func promote(id: String) async throws -> Job {
+    public func promote(id: String) async throws -> Job {
         try await latency()
         guard var job = currentJobs().first(where: { $0.id == id }) else { throw notFound(id) }
         guard job.state == .queued else {
@@ -136,7 +138,7 @@ actor DemoCIServer: CIAPI {
         return job
     }
 
-    func startBuild(_ parameters: [String: JSONValue]) async throws -> Job {
+    public func startBuild(_ parameters: [String: JSONValue]) async throws -> Job {
         try await latency()
         guard parameters["branch"]?.stringValue?.isEmpty == false else {
             throw CIError.server(status: 400, code: "params.invalid", message: "`branch` is required.")
@@ -147,7 +149,7 @@ actor DemoCIServer: CIAPI {
         return enqueue(action: "xcode.build", params: params)
     }
 
-    func openAPISpec() async throws -> Data {
+    public func openAPISpec() async throws -> Data {
         try await latency()
         return Data(Self.openAPI.utf8)
     }
@@ -225,7 +227,7 @@ actor DemoCIServer: CIAPI {
 
 extension DemoCIServer {
     // swiftlint:disable:next function_body_length
-    static func sampleJobs(now: Date) -> [Job] {   // dài vì toàn là dữ liệu mẫu
+    public static func sampleJobs(now: Date) -> [Job] {   // dài vì toàn là dữ liệu mẫu
         func ago(_ minutes: Double) -> Date { now.addingTimeInterval(-minutes * 60) }
         func params(_ branch: String, _ platform: String, _ configuration: String = "Debug") -> [String: JSONValue] {
             ["branch": .string(branch), "platform": .string(platform), "configuration": .string(configuration)]

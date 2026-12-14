@@ -9,12 +9,12 @@ import Foundation
 ///
 /// Không import SwiftUI: logic thuần, unit test chạy được bằng `swift test` trên Windows.
 /// Phần SwiftUI nằm ở DesignSystem/Components/ReadableContentWidth.swift.
-enum ReadableWidth {
+public enum ReadableWidth {
     /// Độ rộng tối đa của nội dung (điểm), gần bằng readable content guide của UIKit.
-    static let maxWidth: CGFloat = 700
+    public static let maxWidth: CGFloat = 700
 
     /// Lề mỗi bên để nội dung không rộng quá `maxWidth`. Màn hẹp (iPhone) thì lề 0: dùng hết chiều ngang.
-    static func horizontalMargin(containerWidth: CGFloat, maxWidth: CGFloat = maxWidth) -> CGFloat {
+    public static func horizontalMargin(containerWidth: CGFloat, maxWidth: CGFloat = maxWidth) -> CGFloat {
         guard containerWidth > maxWidth else { return 0 }
         return ((containerWidth - maxWidth) / 2).rounded(.down)
     }

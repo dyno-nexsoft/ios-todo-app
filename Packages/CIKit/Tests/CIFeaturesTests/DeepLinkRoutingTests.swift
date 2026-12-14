@@ -1,6 +1,8 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
 
 // Bài 9: điều hướng từ ngoài vào (deep link, thông báo) và theo dõi job để gửi thông báo.
 // Toàn logic thuần nên chạy được cả bằng `swift test` trên Windows.

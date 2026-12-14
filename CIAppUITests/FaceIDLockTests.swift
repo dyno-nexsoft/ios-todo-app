@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Khoá app bằng Face ID: bật công tắc → rời app → mở lại → màn khoá → mở khoá.

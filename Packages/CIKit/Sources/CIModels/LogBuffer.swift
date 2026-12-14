@@ -3,32 +3,32 @@ import Foundation
 /// Ghép các đoạn log (byte) nhận được dần dần thành danh sách dòng để hiển thị.
 ///
 /// `struct` thuần, không biết gì về mạng hay SwiftUI, nên test được rất dễ.
-struct LogBuffer: Equatable {
+public struct LogBuffer: Equatable, Sendable {
     /// Các dòng đã hoàn chỉnh (đã gặp ký tự xuống dòng).
-    private(set) var lines: [String] = []
+    public private(set) var lines: [String] = []
     /// Dòng cuối chưa có "\n": máy chủ còn đang in tiếp.
     private(set) var partialLine = ""
     /// Byte cuối chưa đủ để thành một ký tự UTF-8 (xem `LogText.splitCompleteUTF8`).
     private var pendingBytes = Data()
 
     /// Giới hạn số dòng giữ trong bộ nhớ: log build có thể dài hàng trăm nghìn dòng.
-    let maxLines: Int
+    package let maxLines: Int
 
-    init(maxLines: Int = 20_000) {
+    public init(maxLines: Int = 20_000) {
         self.maxLines = maxLines
     }
 
     /// Mọi dòng để hiển thị, kể cả dòng đang in dở.
-    var displayLines: [String] {
+    public var displayLines: [String] {
         partialLine.isEmpty ? lines : lines + [partialLine]
     }
 
     /// Toàn bộ log dạng văn bản (để chia sẻ / sao chép).
-    var text: String {
+    public var text: String {
         displayLines.joined(separator: "\n")
     }
 
-    mutating func append(_ data: Data) {
+    public mutating func append(_ data: Data) {
         guard !data.isEmpty else { return }
         let (complete, remainder) = LogText.splitCompleteUTF8(pendingBytes + data)
         pendingBytes = remainder

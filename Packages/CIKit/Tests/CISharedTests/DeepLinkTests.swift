@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIShared
 
 // Bài 9: deep link, điều hướng từ ngoài vào, theo dõi job để gửi thông báo.
 // Toàn logic thuần nên chạy được cả bằng `swift test` trên Windows.

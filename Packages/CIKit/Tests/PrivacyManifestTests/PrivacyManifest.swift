@@ -6,11 +6,15 @@ enum PrivacyManifestFile: String, CaseIterable, Sendable {
     case app = "CIApp/Resources/PrivacyInfo.xcprivacy"
     case widget = "CIAppWidget/PrivacyInfo.xcprivacy"
 
-    /// Thư mục code biên dịch vào bundle tương ứng (khớp `sources` trong project.yml).
+    /// Thư mục code biên dịch vào bundle tương ứng: `sources` của target trong project.yml và code của
+    /// các module trong Packages/CIKit mà target đó phụ thuộc (`dependencies`), vì code của module được
+    /// build thẳng vào app, vào widget.
     var sourceDirectories: [String] {
         switch self {
-        case .app: ["CIApp"]
-        case .widget: ["CIAppWidget", "CIApp/WidgetShared", "CIApp/Shared"]
+        // App dùng cả 5 module (CIWidgetUI để unit test vẽ ảnh widget trong app)
+        case .app: ["CIApp", "Packages/CIKit/Sources"]
+        case .widget: ["CIAppWidget", "Packages/CIKit/Sources/CIShared", "Packages/CIKit/Sources/CIModels",
+                       "Packages/CIKit/Sources/CIWidgetUI"]
         }
     }
 
@@ -73,9 +77,15 @@ enum PrivacyManifest {
         "ProductPersonalization", "AppFunctionality", "Other",
     ].map { "NSPrivacyCollectedDataTypePurpose" + $0 })
 
-    /// Thư mục gốc của repo, tính từ vị trí file test này (CIAppTests/…). Chạy được cả `swift test` trên
-    /// Windows/Linux lẫn test trên Simulator (Simulator đọc được file của máy Mac đang chạy nó).
-    static let repoRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+    /// Thư mục gốc của repo, tính từ vị trí file này (Packages/CIKit/Tests/PrivacyManifestTests/…: lùi 5 cấp).
+    /// Chạy được cả `swift test` trên Windows/Linux lẫn test trên Simulator (Simulator đọc được file của
+    /// máy Mac đang chạy nó). CIAppTests của Xcode biên dịch chính file này nên `#filePath` vẫn đúng.
+    static let repoRoot = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()   // PrivacyManifestTests/
+        .deletingLastPathComponent()   // Tests/
+        .deletingLastPathComponent()   // CIKit/
+        .deletingLastPathComponent()   // Packages/
+        .deletingLastPathComponent()   // gốc repo
 
     /// Đọc một file plist (XML hay nhị phân) thành dictionary.
     static func load(_ url: URL) throws -> [String: Any] {

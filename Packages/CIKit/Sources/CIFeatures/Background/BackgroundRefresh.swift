@@ -1,3 +1,6 @@
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 
 // Bài 23: làm mới nền. File này là logic thuần (chỉ Foundation), KHÔNG import BackgroundTasks hay
@@ -5,10 +8,10 @@ import Foundation
 // `.backgroundTask` của SwiftUI) nằm ở AppRefresh.swift. Xem docs/chay-nen-va-spotlight.md.
 
 /// Hằng số và quy tắc của việc làm mới nền.
-enum BackgroundRefresh {
+public enum BackgroundRefresh {
     /// Tên tác vụ làm mới nền. Phải có trong `BGTaskSchedulerPermittedIdentifiers` của
     /// Config/CIApp-Info.plist, nếu không iOS từ chối lên lịch (unit test BackgroundInfoPlistTests kiểm tra).
-    static let taskIdentifier = "io.github.dynonexsoft.ciapp.refresh"
+    public static let taskIdentifier = "io.github.dynonexsoft.ciapp.refresh"
 
     /// Xin iOS đánh thức app sớm nhất sau 15 phút. Đây chỉ là mốc SỚM NHẤT: iOS tự quyết định giờ
     /// chạy thật (tuỳ pin, mạng, thói quen dùng app), có khi vài giờ sau, có khi không chạy.
@@ -18,7 +21,7 @@ enum BackgroundRefresh {
     static let maximumNotifications = 5
 
     /// Thời điểm sớm nhất cho lần chạy nền tiếp theo (`BGAppRefreshTaskRequest.earliestBeginDate`).
-    static func earliestBeginDate(after now: Date) -> Date {
+    public static func earliestBeginDate(after now: Date) -> Date {
         now.addingTimeInterval(minimumInterval)
     }
 
@@ -43,18 +46,32 @@ enum BackgroundRefresh {
 ///
 /// `@MainActor`: `JobSummaryPublishing` (widget) và `SeenJobsStore` dùng trên main thread.
 @MainActor
-struct BackgroundRefresher {
-    let api: any CIAPI
-    let notifier: any JobFinishNotifying
+public struct BackgroundRefresher {
+    public let api: any CIAPI
+    public let notifier: any JobFinishNotifying
     /// Widget (Bài 11). `nil` = không cập nhật (unit test không cần).
-    let summaryPublisher: (any JobSummaryPublishing)?
-    let seenJobs: SeenJobsStore
-    let notificationsEnabled: Bool
+    public let summaryPublisher: (any JobSummaryPublishing)?
+    public let seenJobs: SeenJobsStore
+    public let notificationsEnabled: Bool
+
+    public init(
+        api: any CIAPI,
+        notifier: any JobFinishNotifying,
+        summaryPublisher: (any JobSummaryPublishing)?,
+        seenJobs: SeenJobsStore,
+        notificationsEnabled: Bool
+    ) {
+        self.api = api
+        self.notifier = notifier
+        self.summaryPublisher = summaryPublisher
+        self.seenJobs = seenJobs
+        self.notificationsEnabled = notificationsEnabled
+    }
 
     /// - Returns: các job đã báo; `nil` nếu không hỏi được máy chủ (mất mạng…). Khi đó lần thấy
     ///   cũ giữ nguyên để lần chạy sau so sánh.
     @discardableResult
-    func run(now: Date = .now) async -> [Job]? {
+    public func run(now: Date = .now) async -> [Job]? {
         guard let page = try? await api.jobs(state: nil, before: nil, limit: AppConfig.jobPageSize) else {
             return nil
         }

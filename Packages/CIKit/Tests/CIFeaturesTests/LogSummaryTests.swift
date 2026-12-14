@@ -1,6 +1,9 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIFeatures
+@testable import CIModels
+@testable import CINetworking
+@testable import CIShared
 
 // Bài 24: tóm tắt log lỗi bằng AI trên máy. Đây là phần thuần (cắt log, dựng prompt, chọn ngôn ngữ,
 // ViewModel với bản giả), chạy được trên Windows. Mô hình thật chỉ có trên iPhone/iPad hỗ trợ

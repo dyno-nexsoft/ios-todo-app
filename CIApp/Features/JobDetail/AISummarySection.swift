@@ -1,3 +1,7 @@
+import CIFeatures
+import CIModels
+import CINetworking
+import CIShared
 import SwiftUI
 
 /// Mục "Tóm tắt bằng AI" trên màn chi tiết job lỗi (Bài 24).

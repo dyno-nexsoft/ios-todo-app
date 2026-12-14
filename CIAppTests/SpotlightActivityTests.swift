@@ -1,3 +1,4 @@
+import CIFeatures
 import CoreSpotlight
 import Foundation
 import Testing
@@ -5,7 +6,7 @@ import Testing
 
 /// Bài 23: đọc lại job từ `NSUserActivity` iOS đưa cho app khi người dùng chạm kết quả Spotlight.
 ///
-/// Chỉ chạy trên CI macOS (Package.swift loại file này: Core Spotlight chỉ có trên nền tảng Apple).
+/// Chỉ chạy trên CI macOS (CIAppTests chỉ chạy trong Xcode, không thuộc package CIKit: Core Spotlight chỉ có trên nền tảng Apple).
 struct SpotlightActivityTests {
     @Test func activityOpensJob() {
         let activity = JobSpotlight.activity(forJobID: "j-demo-105")

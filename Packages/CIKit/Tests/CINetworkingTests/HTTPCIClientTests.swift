@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-@testable import CIApp
+@testable import CIModels
+@testable import CINetworking
 
 /// Giá trị dùng chung giữa nhiều thread, có khoá bảo vệ.
 ///

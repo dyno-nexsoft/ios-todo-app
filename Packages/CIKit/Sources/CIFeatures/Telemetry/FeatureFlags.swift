@@ -11,7 +11,7 @@ import Observation
 // thật nằm ở FirebaseTelemetry.swift.
 
 /// Giá trị các cờ app đang dùng.
-struct FeatureFlagValues: Equatable, Sendable {
+public struct FeatureFlagValues: Equatable, Sendable {
     /// Tên tham số trên Firebase Console (Remote Config). Đổi tên ở đây thì đổi cả trên Console.
     enum Key {
         static let statsEnabled = "stats_enabled"
@@ -19,7 +19,7 @@ struct FeatureFlagValues: Equatable, Sendable {
     }
 
     /// Hiện mục "Thống kê" (biểu đồ, Bài 16) ở tab Máy chủ.
-    var statsEnabled = true
+    public var statsEnabled = true
     /// Tab Job tự làm mới sau bao nhiêu giây. Mặc định 5 giây, như `AppConfig.Refresh.jobList`.
     var jobRefreshSeconds = 5
 
@@ -28,13 +28,13 @@ struct FeatureFlagValues: Equatable, Sendable {
     static let jobRefreshRange = 2...60
 
     /// Giá trị mặc định trong app.
-    static let defaults = FeatureFlagValues()
+    public static let defaults = FeatureFlagValues()
 
-    init() {}
+    public init() {}
 
     /// Đọc từ Remote Config. `lookup` trả giá trị dạng chữ của một tham số, hoặc `nil` khi máy chủ
     /// chưa đặt. Giá trị đọc không được ("abc" cho một số) thì giữ mặc định.
-    init(lookup: (String) -> String?) {
+    public init(lookup: (String) -> String?) {
         if let text = lookup(Key.statsEnabled), let value = Self.bool(from: text) {
             statsEnabled = value
         }
@@ -45,10 +45,10 @@ struct FeatureFlagValues: Equatable, Sendable {
     }
 
     /// Thời gian chờ giữa hai lần tự làm mới danh sách job.
-    var jobRefreshInterval: Duration { .seconds(jobRefreshSeconds) }
+    public var jobRefreshInterval: Duration { .seconds(jobRefreshSeconds) }
 
     /// Kiểu Boolean của Remote Config: nhận "true"/"false" (Console ghi như vậy), cả "1"/"0", "yes"/"no".
-    static func bool(from text: String) -> Bool? {
+    public static func bool(from text: String) -> Bool? {
         switch text.trimmingCharacters(in: .whitespaces).lowercased() {
         case "true", "1", "yes", "on": true
         case "false", "0", "no", "off": false
@@ -61,7 +61,7 @@ struct FeatureFlagValues: Equatable, Sendable {
 ///
 /// `@MainActor`: chỉ `FeatureFlagStore` (chạy trên main thread) gọi vào.
 @MainActor
-protocol FeatureFlags: AnyObject {
+public protocol FeatureFlags: AnyObject {
     /// Giá trị đang dùng (đã kích hoạt) của tham số `key` lấy từ máy chủ, dạng chữ.
     /// `nil` = máy chủ chưa đặt tham số này: app dùng giá trị mặc định của mình.
     func remoteValue(forKey key: String) -> String?
@@ -71,26 +71,28 @@ protocol FeatureFlags: AnyObject {
 
 /// Không có cờ từ xa: luôn dùng giá trị mặc định.
 @MainActor
-final class DefaultFeatureFlags: FeatureFlags {
-    func remoteValue(forKey _: String) -> String? { nil }
-    func refresh() async {}
+public final class DefaultFeatureFlags: FeatureFlags {
+    public init() {}
+
+    public func remoteValue(forKey _: String) -> String? { nil }
+    public func refresh() async {}
 }
 
 /// Giữ giá trị các cờ cho cả app. `@Observable`: tải xong giá trị mới thì các View đang đọc vẽ lại.
 @MainActor
 @Observable
-final class FeatureFlagStore {
-    private(set) var values: FeatureFlagValues
+public final class FeatureFlagStore {
+    public private(set) var values: FeatureFlagValues
     private let source: any FeatureFlags
 
-    init(source: any FeatureFlags) {
+    public init(source: any FeatureFlags) {
         self.source = source
         // Giá trị đã kích hoạt từ lần mở app trước (Remote Config lưu trên máy), hoặc mặc định
         values = FeatureFlagValues { source.remoteValue(forKey: $0) }
     }
 
     /// Gọi một lần khi app khởi động. Giá trị mới có hiệu lực ngay khi tải xong.
-    func refresh() async {
+    public func refresh() async {
         await source.refresh()
         let source = source
         values = FeatureFlagValues { source.remoteValue(forKey: $0) }

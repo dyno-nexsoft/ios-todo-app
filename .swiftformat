@@ -2,7 +2,7 @@
 # Chạy trên máy: xem docs/lint-va-dinh-dang.md
 --swiftversion 6.0
 --indent 4
---exclude .build,DerivedData,.claude,CIApp.xcodeproj
+--exclude .build,Packages/CIKit/.build,DerivedData,.claude,CIApp.xcodeproj
 
 # Giữ phong cách Swift của Apple và code hiện có:
 --ranges no-space          # 0..<40, không phải 0 ..< 40

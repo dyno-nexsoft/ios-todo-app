@@ -1,3 +1,5 @@
+import CINetworking
+import CIShared
 import Foundation
 
 // Bài 20: lớp trừu tượng cho Firebase Analytics và Crashlytics.
@@ -15,7 +17,7 @@ import Foundation
 ///
 /// Chỉ có tên chung và tham số lấy từ danh sách cố định: KHÔNG gửi địa chỉ máy chủ, API key, tên job,
 /// tên nhánh hay log. Muốn đo thêm gì thì thêm `case` ở đây, đừng gửi chuỗi tự do.
-enum AnalyticsEvent: Equatable, Sendable {
+public enum AnalyticsEvent: Equatable, Sendable {
     /// Mở một tab.
     case tabOpened(AppTab)
     /// Gửi yêu cầu build thành công.
@@ -23,14 +25,14 @@ enum AnalyticsEvent: Equatable, Sendable {
     /// Vừa kết nối: máy chủ giả lập (demo) hay máy chủ thật. Không kèm địa chỉ.
     case serverConnected(ServerKind)
 
-    enum ServerKind: String, Sendable {
+    public enum ServerKind: String, Sendable {
         case demo
         case server
     }
 
     /// Tên sự kiện. Quy định của Analytics: chữ, số và "_", bắt đầu bằng chữ, tối đa 40 ký tự,
     /// không bắt đầu bằng "firebase_", "google_" hay "ga_" (dành cho Firebase).
-    var name: String {
+    public var name: String {
         switch self {
         case .tabOpened: "tab_opened"
         case .buildStarted: "build_started"
@@ -39,7 +41,7 @@ enum AnalyticsEvent: Equatable, Sendable {
     }
 
     /// Tham số của sự kiện. Giá trị cũng chỉ lấy từ các enum của app.
-    var parameters: [String: String] {
+    public var parameters: [String: String] {
         switch self {
         case .tabOpened(let tab): ["tab": tab.rawValue]
         case .buildStarted: [:]
@@ -59,7 +61,7 @@ enum AnalyticsEvent: Equatable, Sendable {
 ///
 /// `Sendable`: bản Firebase không có trạng thái riêng (SDK tự lo việc gửi ở luồng nền), nên gọi
 /// được từ bất kỳ đâu, và `Telemetry` đặt được vào Environment của SwiftUI.
-protocol AnalyticsTracking: Sendable {
+public protocol AnalyticsTracking: Sendable {
     func track(_ event: AnalyticsEvent)
     /// Bật/tắt thu thập (công tắc "Gửi báo cáo lỗi ẩn danh" trong Cài đặt).
     func setCollectionEnabled(_ enabled: Bool)
@@ -71,7 +73,7 @@ protocol AnalyticsTracking: Sendable {
 ///
 /// Crash thật (app bị tắt đột ngột) thì Crashlytics tự bắt, không cần gọi gì. Protocol này cho hai việc
 /// app chủ động làm: ghi breadcrumb, và báo lỗi KHÔNG làm app crash (non-fatal).
-protocol CrashReporting: Sendable {
+public protocol CrashReporting: Sendable {
     /// Breadcrumb: một dòng log gửi kèm báo cáo lỗi tiếp theo. Không ghi dữ liệu cá nhân vào đây.
     func log(_ message: String)
     /// Lỗi không làm app crash, ví dụ không tải được danh sách job nhiều lần liền.
@@ -81,24 +83,24 @@ protocol CrashReporting: Sendable {
 }
 
 /// Một lỗi non-fatal gửi lên Crashlytics, đã bỏ hết thông tin có thể lộ dữ liệu.
-struct NonFatalReport: Equatable, Sendable {
+public struct NonFatalReport: Equatable, Sendable {
     /// Nơi xảy ra lỗi, chọn từ `Context`.
-    let context: String
+    public let context: String
     /// Loại lỗi, ví dụ "CIError.transport" (không kết nối được) hay "NSURLErrorDomain".
     let domain: String
     /// Mã lỗi trong loại đó: mã HTTP với "CIError.server" (ví dụ 500), mã của Apple với lỗi hệ thống.
-    let code: Int
+    public let code: Int
     /// Bị lỗi bao nhiêu lần liền tới lúc báo.
     let consecutiveFailures: Int
 
     /// Nơi xảy ra lỗi. Chuỗi cố định để gom nhóm trên Crashlytics.
-    enum Context {
-        static let jobList = "job_list"
+    public enum Context {
+        public static let jobList = "job_list"
     }
 
     /// Chỉ giữ loại lỗi và mã lỗi của `error`. `userInfo` và câu mô tả của lỗi gốc bị bỏ:
     /// `URLError` chứa địa chỉ máy chủ, lỗi máy chủ trả về chứa câu chữ tự do.
-    init(_ error: any Error, context: String, consecutiveFailures: Int) {
+    public init(_ error: any Error, context: String, consecutiveFailures: Int) {
         if let ciError = error as? CIError {
             let kind = Self.kind(of: ciError)
             domain = kind.domain
@@ -127,7 +129,7 @@ struct NonFatalReport: Equatable, Sendable {
     }
 
     /// Lỗi gửi lên Crashlytics. Crashlytics nhóm theo domain + code, hiện `userInfo` trong báo cáo.
-    var nsError: NSError {
+    public var nsError: NSError {
         NSError(domain: domain, code: code, userInfo: [
             "context": context,
             "consecutive_failures": consecutiveFailures,
@@ -162,26 +164,32 @@ struct FailureStreak: Equatable, Sendable {
 // MARK: - Gộp lại
 
 /// Analytics và Crashlytics gộp làm một để tiêm vào app (Environment, init của ViewModel).
-struct Telemetry: Sendable {
-    let analytics: any AnalyticsTracking
-    let crashes: any CrashReporting
+public struct Telemetry: Sendable {
+    public let analytics: any AnalyticsTracking
+    public let crashes: any CrashReporting
     /// Firebase đang chạy (có file cấu hình và không phải UI test). Cài đặt dùng để giải thích công tắc.
-    let isFirebaseEnabled: Bool
+    public let isFirebaseEnabled: Bool
+
+    public init(analytics: any AnalyticsTracking, crashes: any CrashReporting, isFirebaseEnabled: Bool) {
+        self.analytics = analytics
+        self.crashes = crashes
+        self.isFirebaseEnabled = isFirebaseEnabled
+    }
 
     /// Không gửi gì: thiếu Firebase, UI test, Preview, unit test cũ.
-    static let disabled = Telemetry(analytics: NoOpTelemetry(), crashes: NoOpTelemetry(), isFirebaseEnabled: false)
+    public static let disabled = Telemetry(analytics: NoOpTelemetry(), crashes: NoOpTelemetry(), isFirebaseEnabled: false)
 
     /// Gửi sự kiện lên Analytics, đồng thời ghi breadcrumb cho Crashlytics.
-    func track(_ event: AnalyticsEvent) {
+    public func track(_ event: AnalyticsEvent) {
         analytics.track(event)
         crashes.log(event.breadcrumb)
     }
 
-    func record(_ report: NonFatalReport) {
+    public func record(_ report: NonFatalReport) {
         crashes.record(report)
     }
 
-    func setCollectionEnabled(_ enabled: Bool) {
+    public func setCollectionEnabled(_ enabled: Bool) {
         analytics.setCollectionEnabled(enabled)
         crashes.setCollectionEnabled(enabled)
     }
@@ -198,26 +206,26 @@ struct NoOpTelemetry: AnalyticsTracking, CrashReporting {
 // MARK: - Bật hay tắt
 
 /// Công tắc "Gửi báo cáo lỗi ẩn danh" trong Cài đặt.
-enum TelemetryConsent {
+public enum TelemetryConsent {
     /// Khoá trong `UserDefaults.standard` (cùng khoá với `@AppStorage` của Cài đặt).
-    static let enabledKey = "telemetry.sendsReports"
+    public static let enabledKey = "telemetry.sendsReports"
     /// Chưa từng bật thì coi như TẮT: App Store (Guideline 5.1.1(ii)) yêu cầu người dùng đồng ý trước khi
     /// app thu thập dữ liệu, kể cả ẩn danh. Người dùng tự bật công tắc trong Cài đặt.
-    static let defaultValue = false
+    public static let defaultValue = false
 
-    static func isGranted(in defaults: UserDefaults = .standard) -> Bool {
+    public static func isGranted(in defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: enabledKey) as? Bool ?? defaultValue
     }
 }
 
 /// Quyết định lúc khởi động: dùng Firebase thật hay bản không làm gì.
-enum TelemetrySetup {
-    enum Decision: Equatable {
+public enum TelemetrySetup {
+    public enum Decision: Equatable, Sendable {
         case firebase
         case off(Reason)
     }
 
-    enum Reason: Equatable {
+    public enum Reason: Equatable, Sendable {
         /// UI test: không làm bẩn số liệu thật, không chờ mạng.
         case uiTesting
         /// Unit test: CIAppTests chạy BÊN TRONG app (app là "host"), nên app cũng khởi động.
@@ -226,7 +234,7 @@ enum TelemetrySetup {
         case missingConfigFile
     }
 
-    static func decide(hasConfigFile: Bool, isUITesting: Bool, isUnitTestHost: Bool) -> Decision {
+    public static func decide(hasConfigFile: Bool, isUITesting: Bool, isUnitTestHost: Bool) -> Decision {
         // Xét test trước: máy CI CÓ file cấu hình (từ GitHub Secret) mà vẫn phải tắt.
         if isUITesting { return .off(.uiTesting) }
         if isUnitTestHost { return .off(.unitTesting) }
@@ -237,7 +245,7 @@ enum TelemetrySetup {
     /// App mở bình thường và app trong UI test (tiến trình riêng) không có các biến này.
     static let unitTestEnvironmentKeys = ["XCTestConfigurationFilePath", "XCTestBundlePath", "XCTestSessionIdentifier"]
 
-    static func isUnitTestHost(environment: [String: String]) -> Bool {
+    public static func isUnitTestHost(environment: [String: String]) -> Bool {
         unitTestEnvironmentKeys.contains { environment[$0] != nil }
     }
 }

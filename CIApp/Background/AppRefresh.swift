@@ -1,4 +1,5 @@
 import BackgroundTasks
+import CIFeatures
 import Foundation
 import os
 import UIKit
@@ -19,8 +20,9 @@ let backgroundLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "
 /// `BGAppRefreshTaskRequest` chỉ dùng trong các hàm này, không chuyền sang luồng khác, nên không cần
 /// biết chúng có `Sendable` hay không.
 ///
-/// Không nằm trong Package.swift (BackgroundTasks, UIKit chỉ có trên nền tảng Apple). Logic so sánh,
-/// chọn job cần báo, tính giờ lên lịch nằm ở BackgroundRefresh.swift và có unit test.
+/// Nằm trong target app, không thuộc package CIKit (BackgroundTasks, UIKit chỉ có trên nền tảng Apple).
+/// Logic so sánh, chọn job cần báo, tính giờ lên lịch nằm ở BackgroundRefresh.swift (module CIFeatures)
+/// và có unit test.
 @MainActor
 enum AppRefresh {
     /// UI test (`LaunchArgument.backgroundRefresh`): vào nền rồi chờ chừng này mới giả lập iOS đánh

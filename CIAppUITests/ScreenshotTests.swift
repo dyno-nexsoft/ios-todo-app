@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Đi qua các màn hình chính và chụp lại để xem giao diện trên CI.

@@ -1,31 +1,34 @@
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 import Observation
 
-// Tách khỏi StatusView.swift để không phụ thuộc SwiftUI: Package.swift biên dịch file này
-// và chạy unit test trên Windows/Linux (xem docs/test-tren-windows.md).
+// Tách khỏi StatusView.swift (target app) để không phụ thuộc SwiftUI: nằm trong module CIFeatures,
+// unit test chạy được trên Windows/Linux (xem docs/test-tren-windows.md).
 
 /// ViewModel tab "Máy chủ": tình trạng máy chủ, các dịch vụ, job đang chạy và hàng đợi,
 /// và số liệu cho biểu đồ thống kê (Bài 16).
 @MainActor
 @Observable
-final class StatusViewModel {
-    private(set) var health: ServerHealth?
-    private(set) var status: ServerStatus?
-    private(set) var errorMessage: String?
+public final class StatusViewModel {
+    public private(set) var health: ServerHealth?
+    public private(set) var status: ServerStatus?
+    public private(set) var errorMessage: String?
     /// Số liệu cho mục "Thống kê". `nil` khi chưa tải được lần nào.
-    private(set) var stats: BuildStats?
+    public private(set) var stats: BuildStats?
     /// Lúc tải thống kê gần nhất, để không tải lại 100 job mỗi 5 giây.
     @ObservationIgnored private var statsLoadedAt: Date?
 
     private let api: any CIAPI
 
-    init(api: any CIAPI) {
+    public init(api: any CIAPI) {
         self.api = api
     }
 
     /// Gọi hai API CÙNG LÚC bằng `async let`, nhanh gấp đôi so với gọi lần lượt.
     /// Sau đó tải thống kê nếu đã quá `AppConfig.Stats.refreshInterval` (hoặc `forceStats`: kéo để làm mới).
-    func load(now: Date = .now, forceStats: Bool = false) async {
+    public func load(now: Date = .now, forceStats: Bool = false) async {
         async let healthRequest = api.health()   // đặt tên khác thuộc tính `health` để khỏi nhầm
         async let statusRequest = api.status()
         do {
@@ -57,7 +60,7 @@ final class StatusViewModel {
         }
     }
 
-    func promote(_ job: Job) async {
+    public func promote(_ job: Job) async {
         do {
             _ = try await api.promote(id: job.id)
             await load()

@@ -1,3 +1,5 @@
+import CINetworking
+import CIShared
 import Foundation
 
 /// Đọc nội dung một mã QR thành địa chỉ máy chủ, để điền vào ô "Địa chỉ máy chủ" (Bài 12).
@@ -7,7 +9,7 @@ import Foundation
 /// - deep link `ciapp://connect?server=<địa chỉ>` (xem DeepLink.swift).
 ///
 /// Không import SwiftUI hay Vision: logic thuần, unit test chạy được cả bằng `swift test` trên Windows.
-enum ServerQRCode {
+public enum ServerQRCode {
     enum ParseError: LocalizedError, Equatable {
         /// Ảnh không có mã QR nào.
         case noQRCode
@@ -34,7 +36,7 @@ enum ServerQRCode {
 
     /// Địa chỉ máy chủ trong mã QR, giữ nguyên như người dùng gõ (bỏ khoảng trắng ở hai đầu).
     /// Việc thêm `https://` và `/api/v1` để `ServerAddress.normalize` làm lúc bấm Kết nối.
-    static func serverAddress(from payload: String) throws -> String {
+    public static func serverAddress(from payload: String) throws -> String {
         let text = payload.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw ParseError.empty }
 
@@ -49,7 +51,7 @@ enum ServerQRCode {
 
     /// Ảnh có thể chứa nhiều mã QR: lấy mã ĐẦU TIÊN là địa chỉ máy chủ hợp lệ.
     /// Không mã nào hợp lệ thì báo lỗi của mã đầu tiên.
-    static func serverAddress(fromAnyOf payloads: [String]) throws -> String {
+    public static func serverAddress(fromAnyOf payloads: [String]) throws -> String {
         guard let first = payloads.first else { throw ParseError.noQRCode }
         for payload in payloads {
             if let address = try? serverAddress(from: payload) { return address }

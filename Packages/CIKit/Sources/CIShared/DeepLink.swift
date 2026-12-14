@@ -18,18 +18,18 @@ import Foundation
 /// phím tắt Shortcuts, hoặc lệnh `xcrun simctl openurl booted ciapp://job/j-demo-107` trên máy Mac.
 /// iOS biết app nhận scheme `ciapp` nhờ khoá `CFBundleURLTypes` trong Config/CIApp-Info.plist.
 ///
-/// Nằm trong Shared/ để UI test dựng URL bằng chính code này (xem LaunchArgument.swift).
-enum DeepLink: Equatable {
+/// Nằm trong CIShared để UI test dựng URL bằng chính code này (xem LaunchArgument.swift).
+public enum DeepLink: Equatable, Sendable {
     case tab(AppTab)
     case job(id: String)
     /// Điền sẵn địa chỉ máy chủ vào màn Kết nối (Bài 12, mã QR). Người dùng tự bấm Kết nối.
     case connect(server: String)
 
-    static let scheme = "ciapp"
+    package static let scheme = "ciapp"
 
     /// Phân tích URL. Trả về `nil` nếu URL không phải của app hoặc sai dạng: app bỏ qua
     /// link lạ thay vì mở một màn hình sai.
-    init?(url: URL) {
+    public init?(url: URL) {
         guard url.scheme?.lowercased() == Self.scheme,
               let host = url.host()?.lowercased()
         else { return nil }
@@ -55,7 +55,7 @@ enum DeepLink: Equatable {
     }
 
     /// URL của link, ví dụ để gắn vào thông báo.
-    var url: URL {
+    public var url: URL {
         var components = URLComponents()
         components.scheme = Self.scheme
         switch self {

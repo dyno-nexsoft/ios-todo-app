@@ -1,3 +1,5 @@
+import CIModels
+import CIWidgetUI
 import SwiftUI
 import Testing
 import UIKit
@@ -6,11 +8,11 @@ import UIKit
 /// Vẽ Live Activity thành ảnh PNG (23-live-activity.png, 24-dynamic-island.png) để xem giao diện trên CI.
 ///
 /// UI test không chụp được màn hình khoá một cách ổn định, nên giống WidgetSnapshotTests (Bài 11),
-/// ở đây vẽ thẳng view của Live Activity (CIApp/WidgetShared/BuildActivityViews.swift, cùng file widget
+/// ở đây vẽ thẳng view của Live Activity (module CIWidgetUI, cùng view widget
 /// extension dùng) bằng `ImageRenderer`. Phần riêng của hệ thống được làm lại gần giống: thẻ bo góc
 /// trên hình nền màn hình khoá, và "viên thuốc" đen của Dynamic Island ở dạng mở rộng.
 ///
-/// Chỉ chạy trên CI macOS (Package.swift loại file này: SwiftUI và UIKit không có trên Windows).
+/// Chỉ chạy trên CI macOS (CIAppTests chỉ chạy trong Xcode, không thuộc package CIKit: SwiftUI và UIKit không có trên Windows).
 @MainActor
 struct LiveActivitySnapshotTests {
     private let attributes = BuildActivityAttributes(jobID: "j-demo-111", runNumber: 111, jobName: "Build ứng dụng")

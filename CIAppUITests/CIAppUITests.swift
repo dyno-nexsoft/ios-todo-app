@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Các luồng chính của app, chạy trên máy chủ giả lập (GitHub Actions không vào được LAN của bạn).

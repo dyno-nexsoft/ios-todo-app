@@ -1,3 +1,6 @@
+// SwiftUI chỉ có trên nền tảng Apple: trên Windows/Linux (`swift test`) `#if` bỏ cả file, module CIWidgetUI rỗng.
+#if canImport(SwiftUI)
+import CIModels
 import SwiftUI
 
 // Giao diện Live Activity, dùng chung cho widget extension (CIAppWidget/BuildLiveActivity.swift) và
@@ -7,7 +10,7 @@ import SwiftUI
 // `DynamicIsland`, `widgetURL`) nằm ở CIAppWidget/BuildLiveActivity.swift. Màu dùng màu hệ thống:
 // extension không có DesignSystem/Tokens.swift của app.
 
-extension BuildActivityPhase {
+public extension BuildActivityPhase {
     /// Tên trạng thái, dịch được. Cùng chữ với `JobState.title` của app nên dùng chung bản dịch.
     var title: LocalizedStringKey {
         switch self {
@@ -20,7 +23,7 @@ extension BuildActivityPhase {
         }
     }
 
-    var symbolName: String {
+    internal var symbolName: String {
         switch self {
         case .queued: "clock.fill"
         case .running: "hammer.fill"
@@ -76,13 +79,19 @@ struct BuildActivityElapsed: View {
 // MARK: - Màn hình khoá
 
 /// Live Activity trên màn hình khoá (và banner khi iPhone không có Dynamic Island).
-struct BuildActivityLockScreenView: View {
-    let attributes: BuildActivityAttributes
-    let state: BuildActivityAttributes.ContentState
+public struct BuildActivityLockScreenView: View {
+    public let attributes: BuildActivityAttributes
+    public let state: BuildActivityAttributes.ContentState
     /// Quá `staleDate` mà chưa có bản cập nhật mới (app đã đóng).
-    var isStale = false
+    public var isStale = false
 
-    var body: some View {
+    public init(attributes: BuildActivityAttributes, state: BuildActivityAttributes.ContentState, isStale: Bool = false) {
+        self.attributes = attributes
+        self.state = state
+        self.isStale = isStale
+    }
+
+    public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Build CI", systemImage: "hammer")
@@ -134,8 +143,8 @@ struct BuildActivityLockScreenView: View {
 /// Là một `View` (không phải struct chứa các thuộc tính trả về view): tạo View ở đâu cũng được, còn
 /// các modifier của SwiftUI (`.font`, `.frame`…) chỉ chạy trong `body`, trên main actor. Nhờ vậy không
 /// phụ thuộc vào việc closure của `DynamicIsland` chạy trên actor nào.
-struct BuildActivityIslandRegion: View {
-    enum Region {
+public struct BuildActivityIslandRegion: View {
+    public enum Region: Sendable {
         // Mở rộng (chạm giữ vào Dynamic Island)
         case leading, trailing, center, bottom
         // Thu gọn (app khác đang mở) và tối giản (có hai Live Activity cùng lúc)
@@ -144,11 +153,17 @@ struct BuildActivityIslandRegion: View {
 
     // Dùng init tự sinh (memberwise), không tự viết init: init tự viết của một View thuộc main actor,
     // còn init tự sinh thì không (mọi thuộc tính đều `Sendable`), gọi được từ mọi closure.
-    let region: Region
-    let attributes: BuildActivityAttributes
-    let state: BuildActivityAttributes.ContentState
+    public let region: Region
+    public let attributes: BuildActivityAttributes
+    public let state: BuildActivityAttributes.ContentState
 
-    var body: some View {
+    public init(region: Region, attributes: BuildActivityAttributes, state: BuildActivityAttributes.ContentState) {
+        self.region = region
+        self.attributes = attributes
+        self.state = state
+    }
+
+    public var body: some View {
         switch region {
         case .leading: leading
         case .trailing: trailing
@@ -220,3 +235,4 @@ struct BuildActivityIslandRegion: View {
                      finishedAt: nil))
         .padding()
 }
+#endif

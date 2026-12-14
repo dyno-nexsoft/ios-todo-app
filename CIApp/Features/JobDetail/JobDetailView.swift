@@ -1,3 +1,7 @@
+import CIFeatures
+import CIModels
+import CINetworking
+import CIShared
 import SwiftUI
 import UIKit
 

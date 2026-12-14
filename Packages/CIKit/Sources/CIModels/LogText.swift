@@ -1,7 +1,7 @@
 import Foundation
 
 /// Xử lý văn bản log đọc theo từng đoạn byte.
-enum LogText {
+package enum LogText {
     /// Tách `data` thành phần UTF-8 hoàn chỉnh và phần thừa ở cuối.
     ///
     /// Log được đọc theo BYTE (`offset`), nên một đoạn có thể bị cắt giữa một ký tự nhiều byte
@@ -37,7 +37,7 @@ enum LogText {
     }
 
     /// Bỏ mã màu ANSI (ví dụ `\u{1B}[32m`) mà script trên máy chủ in ra cho terminal.
-    static func stripANSI(_ text: String) -> String {
+    package static func stripANSI(_ text: String) -> String {
         text.replacing(/\u{1B}\[[0-9;?]*[A-Za-z]/, with: "")
     }
 }

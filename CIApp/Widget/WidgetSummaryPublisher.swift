@@ -1,3 +1,5 @@
+import CIFeatures
+import CIModels
 import Foundation
 import WidgetKit
 
@@ -8,7 +10,7 @@ import WidgetKit
 /// Chỉ gọi khi bản tóm tắt thật sự đổi (xem `JobSummary.shouldReplace`), vì app tải lại danh
 /// sách mỗi 5 giây.
 ///
-/// Không nằm trong Package.swift (WidgetKit chỉ có trên nền tảng Apple).
+/// Nằm trong target app (WidgetKit chỉ có trên nền tảng Apple).
 @MainActor
 struct WidgetSummaryPublisher: JobSummaryPublishing {
     func publish(_ summary: JobSummary) {

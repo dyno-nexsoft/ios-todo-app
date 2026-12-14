@@ -7,7 +7,7 @@ import Testing
 /// `PrivacyInfo.xcprivacy` của app ở gốc CIApp.app, của widget ở gốc CIApp.app/PlugIns/CIAppWidget.appex.
 /// App Store Connect chỉ đọc file nằm trong bundle; file có trong repo mà không được build vào thì như không có.
 ///
-/// Chỉ chạy trên CI macOS (Package.swift loại file này: trên Windows không có app đã build).
+/// Chỉ chạy trên CI macOS (CIAppTests chỉ chạy trong Xcode, không thuộc package CIKit: trên Windows không có app đã build).
 /// Test host là app, nên `Bundle.main` chính là CIApp.app.
 struct PrivacyManifestBundleTests {
     @Test func appBundleContainsPrivacyManifest() throws {
