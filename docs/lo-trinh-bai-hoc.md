@@ -27,6 +27,7 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 25 | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
 | 26 | Swift Concurrency nâng cao: log trực tiếp bằng `AsyncStream` qua `actor` dùng chung (reentrancy), `withTaskGroup` có giới hạn số task, huỷ task và debounce ô tìm trong log, đồng hồ giả trong test |
 | 27 | Widget tương tác: nút "Đã xem" (`Button(intent:)`, intent chạy trong tiến trình widget, `invalidatableContent`); control "Mở job CI" trong Trung tâm điều khiển (`ControlWidgetButton`, iOS 18, `if #available` trong `WidgetBundle`) |
+| 29 | Tối ưu theo số đo: đọc JSON 5 000 job từ khoảng 1,9 giây xuống 0,14 giây (Windows, debug) nhờ tự đọc ngày giờ định dạng cố định của máy chủ; thống kê nhanh hơn 5 lần; test so với cách cũ |
 | — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
 
 ## Đang làm
@@ -34,7 +35,6 @@ Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | Bài | Nội dung | Công nghệ | |
 | --- | --- | --- | --- |
 | 28 | Bản địa hoá nâng cao | Số nhiều (variations trong String Catalog), định dạng theo vùng, bố cục phải sang trái (RTL), ngôn ngữ giả | ✅ |
-| 29 | Tối ưu theo số đo | Sửa chỗ chậm mà performance test Bài 22 tìm ra (`CIDate.parse`), đo lại trước và sau | ✅ |
 
 ## Làm tiếp, theo thứ tự
 
@@ -73,7 +73,7 @@ Những bài này cần Mac (Xcode, Instruments) hoặc tài khoản Apple Devel
 | Bài | Nội dung | Công nghệ | Cần |
 | --- | --- | --- | --- |
 | M1 | Dùng Xcode thành thạo | Debugger, breakpoint, Xcode Previews, View Hierarchy, Memory Graph | Mac |
-| M2 | Đo và tối ưu hiệu năng | Instruments: Time Profiler, Allocations, Leaks, SwiftUI, Hangs; tìm nguyên nhân các số đo của performance test Bài 22 (ví dụ đọc JSON chậm vì `CIDate`) | Mac |
+| M2 | Đo và tối ưu hiệu năng | Instruments: Time Profiler, Allocations, Leaks, SwiftUI, Hangs; tìm nguyên nhân bằng profiler thay vì tự chia nhỏ phép đo như Bài 29, đo lại bản release trên iPhone thật các chỗ Bài 29 đã tối ưu | Mac |
 | M3 | Push thật | APNs (khoá `.p8`), Firebase Cloud Messaging, push cập nhật Live Activity và widget khi app đóng | Tài khoản trả phí |
 | M4 | Universal Links | File `apple-app-site-association`, Associated Domains, mở `https://…` thẳng vào app | Tài khoản trả phí + tên miền |
 | M5 | Đăng nhập | Sign in with Apple, Passkeys | Tài khoản trả phí |

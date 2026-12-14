@@ -45,12 +45,17 @@ final class HotPathPerformanceTests: XCTestCase {
         XCTAssertEqual(result.days.count, BuildStats.dayCount)
     }
 
-    /// Đọc JSON một trang 5 000 job (khoảng 2,7 MB), bằng đúng JSONDecoder app dùng (CIDate.makeDecoder).
+    /// Đọc JSON một trang 5 000 job (khoảng 2,2 MB), bằng đúng JSONDecoder app dùng (CIDate.makeDecoder).
+    ///
+    /// Ngưỡng thô 5 giây (Bài 29, trước đó 20 giây khi `CIDate.parse` còn tạo formatter cho mỗi ngày).
+    /// Số đo bây giờ: khoảng 0,1 giây trên Windows, bản debug. Chừa gấp hàng chục lần vì máy CI dùng
+    /// chung dao động mạnh (cùng code cũ, CI Linux đo được lúc 1,0 lúc 2,8 giây). Việc "lỡ quay lại
+    /// cách đọc chậm" thì test CIDateFastPathTests bắt chắc chắn hơn, không dựa vào đồng hồ.
     func testDecodingLargeJobPage() throws {
         let json = PerformanceFixtures.jobPageJSON(count: 5_000)
         var page: JobPage?
         var failure: Error?
-        measureHotPath("Đọc JSON trang 5 000 job (\(json.count / 1_024) KB)", limit: .seconds(20)) {
+        measureHotPath("Đọc JSON trang 5 000 job (\(json.count / 1_024) KB)", limit: .seconds(5)) {
             do {
                 page = try CIDate.makeDecoder().decode(JobPage.self, from: json)
             } catch {
@@ -66,6 +71,17 @@ final class HotPathPerformanceTests: XCTestCase {
         // Giờ trong JSON có phần lẻ .668286 giây; CIDate giữ tới mili giây
         let createdAt = try XCTUnwrap(first.createdAt).timeIntervalSince1970
         XCTAssertEqual(createdAt, PerformanceFixtures.now.timeIntervalSince1970 + 0.668, accuracy: 0.000_1)
+    }
+
+    /// Đọc 10 000 chuỗi thời gian đúng định dạng máy chủ (Bài 29): phần chiếm gần hết thời gian đọc JSON
+    /// trước khi tối ưu (1,1 giây trên Windows; sau: vài mili giây). Ngưỡng thô như các test khác.
+    func testParsingTenThousandDates() {
+        let texts = PerformanceFixtures.serverTimes(count: 10_000)
+        var parsed = 0
+        measureHotPath("Đọc 10 000 chuỗi thời gian (CIDate.parse)", limit: .seconds(5)) {
+            parsed = texts.compactMap { CIDate.parse($0) }.count
+        }
+        XCTAssertEqual(parsed, texts.count)
     }
 
     /// Cắt phần cuối của log 50 000 dòng để đưa cho mô hình AI (Bài 24).

@@ -52,8 +52,8 @@ swift test --package-path Packages/CIKit --filter BuildFormTests
 Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing); build
 sạch sau đó khoảng 30–40 giây; khi chỉ sửa vài file, cả build lẫn test xong trong khoảng 5–20 giây.
 Mỗi target test in một dòng kết quả, ví dụ `Test run with 278 tests in 61 suites passed`; cộng lại cả
-6 target Swift Testing là 380 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
-riêng dòng `Executed 4 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
+6 target Swift Testing là 383 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+riêng dòng `Executed 5 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
 chỉ cần kiểm tra nhanh:
 
 ```powershell
@@ -66,6 +66,7 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 |---|---|---|
 | `CISharedTests/DeepLinkTests.swift`: đọc và dựng deep link `ciapp://` | ✅ | ✅ |
 | `CIModelsTests/ModelTests.swift`: ngày giờ, `JSONValue`, chữ trong log, `LogBuffer` | ✅ | ✅ |
+| `CIModelsTests/CIDateFastPathTests.swift`: đường đọc ngày giờ nhanh (Bài 29) cho đúng kết quả của `ISO8601DateFormatter` (định dạng máy chủ, 21 chuỗi lạ, 3 000 chuỗi tạo theo hạt giống cố định) | ✅ | ✅ |
 | `CIModelsTests/SeenFailureTests.swift`: nút "Đã xem" của widget tương tác (Bài 27): hiện đỏ/xám/không gì theo id đã xem, kho App Group, không ghi đè bản tóm tắt | ✅ | ✅ |
 | `CINetworkingTests/NetworkingTests.swift`: địa chỉ máy chủ, decode JSON, dấu vân tay | ✅ | ✅ |
 | `CINetworkingTests/HTTPCIClientTests.swift`: HTTPCIClient thật qua `URLProtocol` giả | ✅ | ✅ |
@@ -99,7 +100,7 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `CIAppTests/PrivacyManifestBundleTests.swift`: Privacy Manifest nằm đúng trong CIApp.app và CIAppWidget.appex đã build, Info.plist đã build có khoá mã hoá | ❌ | ✅ |
 | `CIAppTests/QRImageReaderTests.swift`: đọc mã QR từ ảnh (Vision) | ❌ | ✅ |
 | `CISnapshotTests/`: bộ so ảnh của snapshot test (Bài 22): đọc/ghi PNG (file do zlib thật tạo), giải nén DEFLATE, CRC-32, Adler-32, đếm pixel khác và ngưỡng, quy trình ảnh mẫu (ghi lần đầu, ghi lại, báo đỏ) trong thư mục tạm | ✅ | ✅ |
-| `CIPerformanceTests/HotPathPerformanceTests.swift`: thời gian lọc 10 000 job, thống kê 5 000 job, đọc JSON 5 000 job, cắt log 50 000 dòng; ngưỡng thô (XCTest). Trên Apple thêm `measure(metrics:)` | ✅ | ✅ |
+| `CIPerformanceTests/HotPathPerformanceTests.swift`: thời gian lọc 10 000 job, thống kê 5 000 job, đọc JSON 5 000 job, đọc 10 000 chuỗi thời gian (Bài 29), cắt log 50 000 dòng; ngưỡng thô (XCTest). Trên Apple thêm `measure(metrics:)` | ✅ | ✅ |
 | `CIAppTests/ComponentSnapshotTests.swift`: vẽ dòng job, icon trạng thái, widget, widget tương tác (Bài 27), Live Activity, mục Thống kê (sáng + tối) bằng `ImageRenderer` và so với ảnh mẫu trong `CIAppTests/__Snapshots__/` | ❌ | ✅ |
 | `CIAppUITests/`: UI test, kiểm tra trợ năng, ảnh chụp màn hình | ❌ | ✅ |
 

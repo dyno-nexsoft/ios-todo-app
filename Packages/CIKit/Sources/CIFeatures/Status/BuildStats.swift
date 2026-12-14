@@ -146,8 +146,12 @@ public struct BuildStats: Equatable, Sendable {
         }
         for (job, outcome) in finished {
             // Job xong mà máy chủ không gửi giờ xong thì lấy giờ gần nhất có được.
-            guard let date = job.finishedAt ?? job.startedAt ?? job.createdAt,
-                  let index = days.firstIndex(where: { $0.date == calendar.startOfDay(for: date) })
+            guard let date = job.finishedAt ?? job.startedAt ?? job.createdAt else { continue }
+            // Tính `startOfDay` MỘT lần cho mỗi job, ngoài closure của `firstIndex` (Bài 29): trước đây
+            // nó nằm trong closure nên bị tính lại cho từng ngày được so, mà trên Windows mỗi lần tốn
+            // vài chục micro giây. Xem docs/toi-uu-theo-so-do.md
+            let day = calendar.startOfDay(for: date)
+            guard let index = days.firstIndex(where: { $0.date == day })
             else { continue }   // ngoài khoảng `dayCount` ngày
             days[index].add(outcome)
         }
