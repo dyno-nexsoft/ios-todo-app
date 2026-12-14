@@ -47,7 +47,7 @@ struct BuildFormTests {
             "xcode": .string("Latest release"),
             "testflight_groups": .array([.string("Internal"), .string("Beta")]),
             "build_number": .number(42),
-            "run_tests": .bool(true),
+            // run_tests vẫn là mặc định (bật) nên không gửi; chỉ gửi bật/tắt đã đổi so với mặc định
             "upload_testflight": .bool(true),
         ])
     }

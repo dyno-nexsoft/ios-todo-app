@@ -23,7 +23,7 @@ final class CIAppUITests: UITestCase {
         let app = launchDemo()
         openJob("j-demo-107", in: app)
         XCTAssertEqual(element(AccessibilityID.jobState, in: app).label, "Lỗi")
-        XCTAssertTrue(element(containing: "found 3 error(s)", in: app).exists)
+        XCTAssertTrue(element(containing: "2 tests failed", in: app).exists)
 
         element(AccessibilityID.openLogButton, in: app).tap()
         XCTAssertTrue(element(containing: "testMergeKeepsNewest", in: app).waitForExistence(timeout: 10))

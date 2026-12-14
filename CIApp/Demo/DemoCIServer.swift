@@ -299,11 +299,14 @@ extension DemoCIServer {
 
     static func sampleLogs() -> [String: String] {
         let success = buildScript.joined(separator: "\n") + "\n"
+        // Định dạng gọn kiểu xcbeautify: mỗi dòng ngắn, đọc được trên màn hình iPhone
         let failed = (Array(buildScript.prefix(8)) + [
-            "Test Case '-[NotesTests.SyncServiceTests testMergeKeepsNewest]' started.",
-            "NotesTests/SyncServiceTests.swift:42: error: -[NotesTests.SyncServiceTests testMergeKeepsNewest] : XCTAssertEqual failed: (\"2\") is not equal to (\"3\")",
-            "Test Case '-[NotesTests.SyncServiceTests testMergeKeepsNewest]' failed (0.012 seconds).",
-            "NotesTests/NoteStoreTests.swift:88: error: -[NotesTests.NoteStoreTests testDeleteRemovesAttachments] : XCTAssertTrue failed",
+            "Test Suite 'SyncServiceTests' started",
+            "  ✖ testMergeKeepsNewest, XCTAssertEqual failed: (\"2\") is not equal to (\"3\")",
+            "    SyncServiceTests.swift:42",
+            "Test Suite 'NoteStoreTests' started",
+            "  ✖ testDeleteRemovesAttachments, XCTAssertTrue failed",
+            "    NoteStoreTests.swift:88",
             "Executed 214 tests, with 2 failures (12.4s)",
             "🧪 2 tests failed on the iPhone simulator. Fix them on the branch, push, then run the job again.",
             "❌ Failed (exit 65)",
