@@ -1,0 +1,169 @@
+import SwiftUI
+import UIKit
+
+/// Tab "Cài đặt": máy chủ, API key, chế độ màu, ngôn ngữ, thông tin phiên bản.
+struct SettingsView: View {
+    @Environment(ServerStore.self) private var store
+
+    /// Đọc và ghi lựa chọn chế độ màu trong UserDefaults. `RootView` cũng đọc cùng khoá này,
+    /// nên đổi ở đây thì cả app đổi màu ngay.
+    @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
+
+    /// Hàm mở một URL (trang web, hoặc trang Cài đặt của iOS), do hệ thống cung cấp.
+    @Environment(\.openURL) private var openURL
+
+    /// Chữ trong ô API key. Chỉ nằm trong bộ nhớ, bấm "Lưu" mới ghi vào Keychain.
+    @State private var newAPIKey = ""
+    @State private var keyError: String?
+    @State private var confirmingDisconnect = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                serverSection
+                apiKeySection
+
+                Section {
+                    // Picker dạng .inline: mỗi lựa chọn là một dòng, có dấu ✓ ở dòng đang chọn.
+                    Picker("Chế độ màu", selection: $appearance) {
+                        ForEach(AppAppearance.allCases) { option in
+                            Text(option.title).tag(option)
+                        }
+                    }
+                    .pickerStyle(.inline)
+
+                    // iOS có sẵn trang chọn ngôn ngữ RIÊNG cho từng app (Cài đặt → CI → Ngôn ngữ).
+                    Button {
+                        openURL(URL(string: UIApplication.openSettingsURLString)!)
+                    } label: {
+                        LabeledContent("Ngôn ngữ") {
+                            Text(currentLanguageName)
+                                .foregroundStyle(Color.secondaryText)
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                    .accessibilityHint("Mở Cài đặt của iPhone để đổi ngôn ngữ cho app")
+                } header: {
+                    SectionHeader("Giao diện")
+                }
+
+                Section {
+                    LabeledContent("Phiên bản") {
+                        Text(AppInfo.versionString())
+                            .foregroundStyle(Color.secondaryText)
+                    }
+                    Link(destination: AppConfig.sourceCodeURL) {
+                        Label("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
+                    }
+                } header: {
+                    SectionHeader("Thông tin")
+                }
+            }
+            .navigationTitle("Cài đặt")
+            .hidesTabBarDuringAudit()
+            .confirmationDialog("Ngắt kết nối máy chủ?", isPresented: $confirmingDisconnect,
+                                titleVisibility: .visible) {
+                Button("Ngắt kết nối", role: .destructive) { store.disconnect() }
+                    .accessibilityIdentifier(AccessibilityID.confirmDisconnectButton)
+            } message: {
+                Text("API key vẫn được giữ trong Keychain cho lần kết nối sau.")
+            }
+        }
+    }
+
+    // MARK: - Máy chủ
+
+    private var serverSection: some View {
+        Section {
+            LabeledContent("Địa chỉ") {
+                Group {
+                    if let url = store.serverURL {
+                        Text(verbatim: url.absoluteString)
+                    } else {
+                        Text("Máy chủ giả lập (demo)")
+                    }
+                }
+                .foregroundStyle(Color.secondaryText)
+                .multilineTextAlignment(.trailing)
+            }
+
+            if let fingerprint = store.pinnedFingerprint {
+                // Hiện 4 cặp đầu và cuối, đủ để so với máy chủ mà không chiếm chỗ
+                LabeledContent("Chứng chỉ tin cậy") {
+                    Text(verbatim: Self.shortFingerprint(fingerprint))
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(Color.secondaryText)
+                }
+            }
+
+            Button("Ngắt kết nối", role: .destructive) { confirmingDisconnect = true }
+                .foregroundStyle(Color.dangerText)
+                .accessibilityIdentifier(AccessibilityID.disconnectButton)
+        } header: {
+            SectionHeader("Máy chủ")
+        }
+    }
+
+    static func shortFingerprint(_ fingerprint: String) -> String {
+        let parts = fingerprint.split(separator: ":")
+        guard parts.count > 8 else { return fingerprint }
+        return parts.prefix(4).joined(separator: ":") + " … " + parts.suffix(4).joined(separator: ":")
+    }
+
+    // MARK: - API key
+
+    private var apiKeySection: some View {
+        Section {
+            if store.hasAPIKey {
+                LabeledContent("API key") {
+                    Label("Đã lưu", systemImage: "lock.fill")
+                        .foregroundStyle(Color.successText)
+                }
+                .accessibilityIdentifier(AccessibilityID.apiKeySaved)
+                Button("Xoá API key", role: .destructive) { store.deleteAPIKey() }
+                    .foregroundStyle(Color.dangerText)
+                    .accessibilityIdentifier(AccessibilityID.deleteAPIKeyButton)
+            } else {
+                // SecureField: ô nhập ẩn ký tự (••••), không gợi ý, không lưu vào bàn phím
+                SecureField("API key", text: $newAPIKey, prompt: Text("Dán API key"))
+                    .textContentType(.password)
+                    .accessibilityIdentifier(AccessibilityID.apiKeyField)
+                Button("Lưu vào Keychain", action: saveKey)
+                    .disabled(newAPIKey.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .accessibilityIdentifier(AccessibilityID.saveAPIKeyButton)
+            }
+            if let keyError {
+                Text(verbatim: keyError)
+                    .foregroundStyle(Color.dangerText)
+            }
+        } header: {
+            SectionHeader("API key")
+        } footer: {
+            SectionHeader("Cần để bắt đầu build, huỷ hoặc chạy lại job. Xem job và log thì không cần. Key được mã hoá trong Keychain và chỉ nằm trên iPhone này.", isFooter: true)
+        }
+    }
+
+    private func saveKey() {
+        do {
+            try store.saveAPIKey(newAPIKey)
+            newAPIKey = ""
+            keyError = nil
+        } catch {
+            keyError = String(localized: "Không lưu được vào Keychain.")
+        }
+    }
+
+    // MARK: - Ngôn ngữ
+
+    /// Tên ngôn ngữ app đang dùng, viết bằng chính ngôn ngữ đó: "Tiếng Việt", "English".
+    private var currentLanguageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "vi"
+        let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
+        return name.capitalized(with: Locale(identifier: code))
+    }
+}
+
+#Preview {
+    SettingsView()
+        .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
+}

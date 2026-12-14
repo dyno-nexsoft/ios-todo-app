@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	App Transport Security (ATS): mặc định iOS chỉ cho gọi HTTPS có chứng chỉ hợp lệ.
+	NSAllowsLocalNetworking: cho phép gọi máy trong mạng nội bộ (tên *.local, địa chỉ IP LAN)
+	bằng HTTP thường. Máy chủ CI chỉ chạy trong LAN nên cần khoá này.
+	Chứng chỉ HTTPS tự ký thì app tự xử lý (xem CIApp/Networking/TrustDelegate.swift).
+	-->
+	<!-- iOS hỏi quyền "Mạng cục bộ" lần đầu app gọi tới máy trong LAN; đây là lý do hiển thị -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Kết nối tới máy chủ CI trong mạng nội bộ của bạn.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

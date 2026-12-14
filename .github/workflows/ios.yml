@@ -2,7 +2,7 @@ name: iOS CI
 
 # Luồng làm việc:
 #   nhánh bài học → Pull Request vào main
-#     1. xcodeproj : sinh lại TodoApp.xcodeproj từ project.yml; nếu khác thì commit vào nhánh PR
+#     1. xcodeproj : sinh lại CIApp.xcodeproj từ project.yml; nếu khác thì commit vào nhánh PR
 #     2. test      : chạy unit test + UI test trên Simulator, chụp màn hình, quay video
 #     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật
 #     4. screenshots: đăng ảnh giao diện vào comment của PR (và cập nhật ảnh cho README khi vào main)
@@ -24,13 +24,13 @@ permissions:
   pull-requests: write   # comment ảnh vào PR
 
 env:
-  SCHEME: TodoApp
-  PROJECT: TodoApp.xcodeproj
+  SCHEME: CIApp
+  PROJECT: CIApp.xcodeproj
   XCODEGEN_VERSION: "2.49.1"   # ghim phiên bản để file project sinh ra luôn ổn định
 
 jobs:
   xcodeproj:
-    name: Đồng bộ TodoApp.xcodeproj
+    name: Đồng bộ CIApp.xcodeproj
     runs-on: macos-latest
     timeout-minutes: 10
     outputs:
@@ -53,18 +53,18 @@ jobs:
         run: |
           xcodegen generate
           if [ -z "$(git status --porcelain -- "$PROJECT")" ]; then
-            echo "::notice::TodoApp.xcodeproj đã khớp với project.yml"
+            echo "::notice::CIApp.xcodeproj đã khớp với project.yml"
           elif [ "${{ github.event_name }}" = "pull_request" ]; then
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- "$PROJECT"
             # [skip ci]: không tạo thêm run mới, vì các job sau trong run này đã test đúng commit vừa push
-            git commit -m "chore(ci): đồng bộ TodoApp.xcodeproj từ project.yml [skip ci]"
+            git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml [skip ci]"
             git push
-            echo "::notice::Đã commit TodoApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
+            echo "::notice::Đã commit CIApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
           else
             git status --porcelain -- "$PROJECT"
-            echo "::error::TodoApp.xcodeproj chưa khớp project.yml. Hãy thay đổi qua Pull Request để CI tự đồng bộ."
+            echo "::error::CIApp.xcodeproj chưa khớp project.yml. Hãy thay đổi qua Pull Request để CI tự đồng bộ."
             exit 1
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -198,15 +198,15 @@ jobs:
       - name: Đóng gói .ipa
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/TodoApp.app Payload/
-          zip -qry TodoApp-unsigned.ipa Payload
-          ls -la TodoApp-unsigned.ipa
+          cp -R build/Build/Products/Release-iphoneos/CIApp.app Payload/
+          zip -qry CIApp-unsigned.ipa Payload
+          ls -la CIApp-unsigned.ipa
 
       - name: Upload IPA
         uses: actions/upload-artifact@v7
         with:
-          name: TodoApp-unsigned-ipa
-          path: TodoApp-unsigned.ipa
+          name: CIApp-unsigned-ipa
+          path: CIApp-unsigned.ipa
           retention-days: 14
 
   screenshots:

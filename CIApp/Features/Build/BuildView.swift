@@ -1,0 +1,219 @@
+import SwiftUI
+
+/// Tab "Build": form bắt đầu build, các ô nhập dựng tự động từ tài liệu API của máy chủ.
+struct BuildView: View {
+    @Environment(ServerStore.self) private var store
+    @State private var model: BuildViewModel
+    @Binding var selectedTab: AppTab
+    private let api: any CIAPI
+
+    init(api: any CIAPI, selectedTab: Binding<AppTab>) {
+        self.api = api
+        _selectedTab = selectedTab
+        _model = State(initialValue: BuildViewModel(api: api))
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if !store.hasAPIKey, store.connection != .demo {
+                    apiKeyNotice
+                }
+
+                if let message = model.errorMessage {
+                    Section {
+                        if model.fields.isEmpty {
+                            // Chưa tải được form: cho nút thử lại
+                            ErrorRow(message: message) {
+                                Task { await model.loadForm() }
+                            }
+                        } else {
+                            ErrorRow(message: message)
+                        }
+                    }
+                }
+
+                if !model.requiredFields.isEmpty {
+                    Section {
+                        ForEach(model.requiredFields) { field in
+                            FormFieldRow(field: field, values: $model.values)
+                        }
+                    } header: {
+                        SectionHeader("Mã nguồn")
+                    }
+                }
+
+                if !model.optionalFields.isEmpty {
+                    Section {
+                        ForEach(model.optionalFields) { field in
+                            FormFieldRow(field: field, values: $model.values)
+                        }
+                    } header: {
+                        SectionHeader("Tuỳ chọn")
+                    } footer: {
+                        SectionHeader("Ô để trống sẽ dùng giá trị mặc định của máy chủ.", isFooter: true)
+                    }
+                }
+            }
+            .overlay {
+                if model.isLoadingForm {
+                    ProgressView("Đang tải form…")
+                }
+            }
+            .navigationTitle("Build mới")
+            .hidesTabBarDuringAudit()
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Đặt lại") { model.reset() }
+                        .disabled(model.fields.isEmpty || model.isSubmitting)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    if model.isSubmitting {
+                        ProgressView()
+                    } else {
+                        Button("Build") {
+                            Task { await model.submit() }
+                        }
+                        .disabled(!model.canSubmit)
+                        .accessibilityIdentifier(AccessibilityID.startBuildButton)
+                    }
+                }
+            }
+            .navigationDestination(item: $model.createdJob) { job in
+                JobDetailView(api: api, job: job)
+            }
+            .task { await model.loadForm() }
+        }
+    }
+
+    /// Nhắc nhập API key: xem job thì không cần, nhưng bắt đầu build thì cần.
+    private var apiKeyNotice: some View {
+        Section {
+            Label {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Cần API key")
+                        .font(.headline)
+                    Text("Bắt đầu build cần API key. Nhập API key trong tab Cài đặt.")
+                        .foregroundStyle(Color.secondaryText)
+                }
+            } icon: {
+                Image(systemName: "key.fill")
+                    .foregroundStyle(Color.warningText)
+            }
+            Button("Mở Cài đặt") { selectedTab = .settings }
+        }
+    }
+}
+
+/// Một ô nhập, kiểu ô tuỳ theo loại tham số trong tài liệu API.
+struct FormFieldRow: View {
+    let field: FormField
+    @Binding var values: BuildFormValues
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            control
+            if let summary = field.summary {
+                // Mô tả lấy từ máy chủ (tiếng Anh), là dữ liệu nên không dịch
+                Text(verbatim: summary)
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondaryText)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var control: some View {
+        switch field.kind {
+        case .boolean:
+            Toggle(isOn: flagBinding) { title }
+                .accessibilityIdentifier(AccessibilityID.field(field.id))
+        case .choice(let options):
+            // Menu chứa Picker thay vì Picker dạng menu mặc định: giá trị đang chọn của Picker
+            // mặc định có màu xám hệ thống quá nhạt (audit báo "Contrast failed").
+            // Tự vẽ nhãn thì chọn được màu từ Design System.
+            Menu {
+                Picker(selection: textBinding) {
+                    if !field.isRequired, field.initialValue == nil {
+                        Text("Mặc định").tag("")
+                    }
+                    ForEach(options, id: \.self) { option in
+                        Text(verbatim: option).tag(option)
+                    }
+                } label: {
+                    title
+                }
+            } label: {
+                LabeledContent {
+                    HStack(spacing: Spacing.xxs) {
+                        choiceText
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.footnote)
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(Color.secondaryText)
+                } label: {
+                    title
+                }
+                .foregroundStyle(Color.primary)   // nhãn của Menu mặc định có màu nhấn (xanh)
+            }
+            .accessibilityIdentifier(AccessibilityID.field(field.id))
+        case .text, .integer, .list:
+            // LabeledContent: tên tham số bên trái, ô nhập bên phải
+            LabeledContent {
+                TextField(text: textBinding, prompt: prompt) { title }
+                    .multilineTextAlignment(.trailing)
+                    // Tên nhánh, mã commit phải giữ nguyên: tắt tự viết hoa và tự sửa chữ
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(field.kind == .integer ? .numberPad : .default)
+                    .accessibilityIdentifier(AccessibilityID.field(field.id))
+            } label: {
+                title
+            }
+        }
+    }
+
+    /// Giá trị đang chọn; ô trống nghĩa là "Mặc định" (máy chủ tự chọn).
+    private var choiceText: Text {
+        let value = values.text[field.id, default: ""]
+        return value.isEmpty ? Text("Mặc định") : Text(verbatim: value)
+    }
+
+    private var title: some View {
+        Text(verbatim: field.id)
+            .font(.body.monospaced())
+    }
+
+    /// Chữ mờ gợi ý trong ô trống.
+    /// Chú ý: viết `cond ? Text("A") : Text("B")`, KHÔNG viết `Text(cond ? "A" : "B")`:
+    /// cách sau biến chữ thành `String` thường và sẽ không được dịch.
+    private var prompt: Text {
+        let text = switch field.kind {
+        case .list: Text("Cách nhau bằng dấu phẩy")
+        case .integer: Text(verbatim: "0")
+        default: field.isRequired ? Text("Bắt buộc") : Text("Không bắt buộc")
+        }
+        // Màu chữ gợi ý mặc định của iOS rất nhạt (dưới chuẩn tương phản): dùng token của Design System
+        return text.foregroundStyle(Color.secondaryText)
+    }
+
+    /// Binding tới đúng một ô trong `values.text`.
+    /// `Binding(get:set:)`: tự định nghĩa cách đọc và ghi giá trị.
+    private var textBinding: Binding<String> {
+        Binding(
+            get: { values.text[field.id, default: ""] },
+            set: { values.text[field.id] = $0 })
+    }
+
+    private var flagBinding: Binding<Bool> {
+        Binding(
+            get: { values.flags[field.id, default: false] },
+            set: { values.flags[field.id] = $0 })
+    }
+}
+
+#Preview {
+    BuildView(api: DemoCIServer.shared, selectedTab: .constant(.build))
+        .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
+}

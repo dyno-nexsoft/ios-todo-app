@@ -1,0 +1,237 @@
+import SwiftUI
+import UIKit
+
+/// Màn chi tiết một job: trạng thái, lỗi, thông tin, tham số, lệnh, nút xem log và các thao tác.
+struct JobDetailView: View {
+    @State private var model: JobDetailViewModel
+    @State private var confirmingCancel = false
+    private let api: any CIAPI
+
+    init(api: any CIAPI, job: Job) {
+        self.api = api
+        _model = State(initialValue: JobDetailViewModel(api: api, job: job))
+    }
+
+    private var job: Job { model.job }
+
+    var body: some View {
+        List {
+            header
+
+            if let message = model.errorMessage {
+                ErrorRow(message: message)
+            }
+
+            if let failure = job.failure {
+                Section {
+                    Text(verbatim: JobFormat.withoutLeadingSymbol(failure))
+                        .copyMenu(failure)   // nhấn giữ để sao chép
+                } header: {
+                    SectionHeader("Nguyên nhân lỗi")
+                }
+            }
+
+            Section {
+                // NavigationLink(destination:) đẩy thẳng một View, không cần navigationDestination
+                NavigationLink {
+                    LogView(api: api, jobID: job.id, isFinished: job.state.isFinished)
+                } label: {
+                    Label("Xem log", systemImage: "text.alignleft")
+                }
+                .accessibilityIdentifier(AccessibilityID.openLogButton)
+            }
+
+            infoSection
+
+            if !model.sortedParameters.isEmpty {
+                Section {
+                    ForEach(model.sortedParameters) { parameter in
+                        LabeledContent {
+                            Text(verbatim: parameter.value.displayText)
+                                .foregroundStyle(Color.secondaryText)
+                        } label: {
+                            Text(verbatim: parameter.id)
+                                .font(.body.monospaced())
+                        }
+                    }
+                } header: {
+                    SectionHeader("Tham số")
+                }
+            }
+
+            if let command = job.command {
+                Section {
+                    Text(verbatim: command)
+                        .font(.footnote.monospaced())
+                        .copyMenu(command)
+                } header: {
+                    SectionHeader("Lệnh")
+                }
+            }
+        }
+        // Tiêu đề ngắn: thanh điều hướng có nút ở hai bên, tên dài như "Build ứng dụng" bị cắt
+        // khi chữ lớn (audit báo "Text clipped"). Tên đầy đủ nằm trong thẻ đầu trang.
+        .navigationTitle(shortTitle)
+        .hidesTabBarDuringAudit()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { actionsMenu }
+        .refreshable { await model.reload() }
+        // Theo dõi tới khi job xong. `.task` tự huỷ vòng lặp khi rời màn hình.
+        .task { await model.followUntilFinished() }
+        .confirmationDialog("Huỷ job này?", isPresented: $confirmingCancel, titleVisibility: .visible) {
+            Button("Huỷ job", role: .destructive) {
+                Task { await model.perform(.cancel) }
+            }
+            .accessibilityIdentifier(AccessibilityID.confirmCancelButton)
+            Button("Không", role: .cancel) {}
+        } message: {
+            Text("Job đang chạy sẽ dừng ngay. Các bước đã chạy không được hoàn tác.")
+        }
+        // Chạy lại thành công → chuyển sang màn chi tiết của job mới
+        .navigationDestination(item: $model.retriedJob) { newJob in
+            JobDetailView(api: api, job: newJob)
+        }
+    }
+
+    /// "#107", hoặc tên job khi máy chủ không trả số lần chạy.
+    private var shortTitle: Text {
+        if let runNumber = job.runNumber {
+            Text(verbatim: "#\(runNumber)")
+        } else {
+            job.titleText
+        }
+    }
+
+    // MARK: - Các phần của màn hình
+
+    /// Thẻ đầu trang: icon lớn, trạng thái, số lần chạy.
+    private var header: some View {
+        Section {
+            HStack(spacing: Spacing.md) {
+                Image(systemName: job.state.systemImage)
+                    .font(.system(size: 44))
+                    .foregroundStyle(job.state.color)
+                    .accessibilityHidden(true)   // trạng thái đã có ở dòng chữ bên cạnh
+
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(job.state.title)
+                        .font(.title2.bold())
+                        .foregroundStyle(job.state.color)
+                        .accessibilityIdentifier(AccessibilityID.jobState)
+                    job.titleText
+                        .font(.headline)
+                    if let runNumber = job.runNumber {
+                        Text("Lần chạy #\(runNumber)")
+                            .foregroundStyle(Color.secondaryText)
+                    }
+                    if job.promoted == true {
+                        Label("Chạy ngay, không chờ hàng đợi", systemImage: "bolt.fill")
+                            .font(.footnote)
+                            .foregroundStyle(Color.secondaryText)
+                    }
+                }
+            }
+            .padding(.vertical, Spacing.xs)
+        }
+    }
+
+    private var infoSection: some View {
+        Section {
+            if let action = job.actionName {
+                row("Loại job", value: action, isIdentifier: true)
+            }
+            if let createdBy = job.createdBy {
+                row("Người tạo", value: createdBy, isIdentifier: true)
+            }
+            if let machine = job.machine {
+                row("Máy chạy", value: machine, isIdentifier: true)
+            }
+            if let createdAt = job.createdAt {
+                row("Tạo lúc", value: createdAt.formatted(date: .abbreviated, time: .shortened))
+            }
+            if let startedAt = job.startedAt {
+                row("Bắt đầu", value: startedAt.formatted(date: .omitted, time: .standard))
+            }
+            if let finishedAt = job.finishedAt {
+                row("Kết thúc", value: finishedAt.formatted(date: .omitted, time: .standard))
+            }
+            if let duration = job.duration() {
+                row("Thời gian chạy", value: JobFormat.duration(duration))
+            }
+            if let exitCode = job.exitCode {
+                row("Mã thoát", value: String(exitCode))
+            }
+            if job.timedOut == true {
+                row("Quá thời gian", value: String(localized: "Có"))
+            }
+        } header: {
+            SectionHeader("Thông tin")
+        }
+    }
+
+    /// Một dòng "nhãn — giá trị". Nhãn dịch được (`LocalizedStringKey`), giá trị là dữ liệu.
+    /// - Parameter isIdentifier: giá trị là mã kỹ thuật ("linh.pham", "ci.build"):
+    ///   cho VoiceOver đọc bản đã thay dấu chấm, gạch bằng khoảng trắng.
+    private func row(_ title: LocalizedStringKey, value: String, isIdentifier: Bool = false) -> some View {
+        LabeledContent {
+            Text(verbatim: value)
+                .foregroundStyle(Color.secondaryText)
+                .accessibilityLabel(Text(verbatim: isIdentifier ? spokenIdentifier(value) : value))
+        } label: {
+            Text(title)
+        }
+    }
+
+    /// Menu "…" ở góc phải với các thao tác hợp lệ theo trạng thái job.
+    @ToolbarContentBuilder
+    private var actionsMenu: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                if model.canPromote {
+                    Button("Chạy ngay", systemImage: "bolt") {
+                        Task { await model.perform(.promote) }
+                    }
+                }
+                if model.canRetry {
+                    Button("Chạy lại", systemImage: "arrow.clockwise") {
+                        Task { await model.perform(.retry) }
+                    }
+                    .accessibilityIdentifier(AccessibilityID.retryButton)
+                }
+                if model.canCancel {
+                    Button("Huỷ job", systemImage: "stop.circle", role: .destructive) {
+                        confirmingCancel = true
+                    }
+                    .accessibilityIdentifier(AccessibilityID.cancelJobButton)
+                }
+            } label: {
+                // Nhãn luôn là MỘT Label cố định. Nếu đổi qua lại giữa ProgressView và Label, SwiftUI
+                // phải nhúng view tuỳ biến vào thanh điều hướng: chữ "Thao tác" vẫn nằm trong cây
+                // trợ năng nhưng bị ẩn, và audit báo "Text clipped".
+                Label("Thao tác", systemImage: "ellipsis.circle")
+            }
+            .disabled(model.runningAction != nil)   // đang chạy thao tác: làm mờ nút, tránh bấm hai lần
+            .accessibilityIdentifier(AccessibilityID.jobActionsMenu)
+        }
+    }
+}
+
+private extension View {
+    /// Nhấn giữ → menu "Sao chép".
+    ///
+    /// Không dùng `.textSelection(.enabled)`: mỗi đoạn chữ sẽ thành phần tử tương tác,
+    /// và accessibility audit báo "Hit area is too small" / "Text clipped".
+    func copyMenu(_ text: String) -> some View {
+        contextMenu {
+            Button("Sao chép", systemImage: "doc.on.doc") {
+                UIPasteboard.general.string = text
+            }
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        JobDetailView(api: DemoCIServer.shared, job: DemoCIServer.sampleJobs(now: .now)[2])
+    }
+}
