@@ -118,6 +118,28 @@
                ReferencedContainer = "container:Packages/CIKit">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CISnapshotTests"
+               BuildableName = "CISnapshotTests"
+               BlueprintName = "CISnapshotTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CIPerformanceTests"
+               BuildableName = "CIPerformanceTests"
+               BlueprintName = "CIPerformanceTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>
