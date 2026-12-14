@@ -13,10 +13,10 @@ Biểu đồ vẽ bằng **Swift Charts**, framework của Apple có từ iOS 16
 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
-| Logic thuần | `Features/Status/BuildStats.swift` | Bỏ job chưa xong, chọn 10 job gần nhất, tính trung bình, nhóm theo ngày, tỉ lệ thành công. Chỉ import Foundation |
-| Tải dữ liệu | `Features/Status/StatusViewModel.swift` | Gọi `CIAPI.jobs` lấy 100 job gần nhất, tạo `BuildStats`. Tối đa 1 phút một lần |
+| Logic thuần | `Packages/CIKit/Sources/CIFeatures/Status/BuildStats.swift` | Bỏ job chưa xong, chọn 10 job gần nhất, tính trung bình, nhóm theo ngày, tỉ lệ thành công. Chỉ import Foundation |
+| Tải dữ liệu | `Packages/CIKit/Sources/CIFeatures/Status/StatusViewModel.swift` | Gọi `CIAPI.jobs` lấy 100 job gần nhất, tạo `BuildStats`. Tối đa 1 phút một lần |
 | Vẽ | `Features/Status/BuildStatsSection.swift` | Mục "Thống kê": các dòng số liệu, chú thích màu, hai biểu đồ |
-| Cấu hình | `App/AppConfig.swift` (`AppConfig.Stats`) | Số job (100), khoảng thời gian tải lại (60 giây) |
+| Cấu hình | `Packages/CIKit/Sources/CIShared/AppConfig.swift` (`AppConfig.Stats`) | Số job (100), khoảng thời gian tải lại (60 giây) |
 
 Không cần API mới trên máy chủ: thống kê tính từ chính danh sách job mà tab Job vẫn dùng (`GET /jobs?limit=100`).
 
@@ -156,7 +156,7 @@ Chữ trên trục dùng text style (`.caption`) nên to theo Dynamic Type. Chi�
 
 | Test | Ở đâu | Kiểm tra gì |
 | --- | --- | --- |
-| `CIAppTests/BuildStatsTests.swift` | Windows và CI | Bỏ job chưa xong, 10 job gần nhất, trung bình, nhóm theo ngày, tỉ lệ; dữ liệu demo đủ cho biểu đồ; ViewModel chỉ tải lại sau 1 phút |
+| `Packages/CIKit/Tests/CIFeaturesTests/BuildStatsTests.swift` | Windows và CI | Bỏ job chưa xong, 10 job gần nhất, trung bình, nhóm theo ngày, tỉ lệ; dữ liệu demo đủ cho biểu đồ; ViewModel chỉ tải lại sau 1 phút |
 | `CIAppUITests/StatsChartTests.swift` | Chỉ CI macOS | Cuộn tới mục Thống kê, thấy hai biểu đồ, cột #107 có nhãn và giá trị cho VoiceOver; ảnh `26-thong-ke`, `27-thong-ke-toi` (chế độ tối) |
 | `CIAppUITests/AccessibilityAuditTests.swift` (`testAuditStatsCharts`) | Chỉ CI macOS | Cuộn tới mục Thống kê rồi chạy accessibility audit (tương phản, Dynamic Type, nhãn) |
 

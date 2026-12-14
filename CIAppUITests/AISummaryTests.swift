@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Bài 24: tóm tắt log lỗi bằng AI trên máy (Foundation Models).

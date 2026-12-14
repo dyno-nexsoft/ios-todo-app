@@ -1,3 +1,5 @@
+import CIFeatures
+import CIShared
 import CoreSpotlight
 import Foundation
 import os
@@ -17,8 +19,8 @@ let spotlightLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "s
 /// trên luồng khác, mà closure viết trong code `@MainActor` không có `@Sendable` thì bị coi là thuộc
 /// main actor, Swift 6 dừng app khi thấy nó chạy sai luồng. Bên trong chỉ ghi log (Logger là Sendable).
 ///
-/// Không nằm trong Package.swift (Core Spotlight chỉ có trên nền tảng Apple). Logic đổi Job thành
-/// nội dung tìm kiếm nằm ở JobSpotlight.swift và có unit test.
+/// Nằm trong target app (Core Spotlight chỉ có trên nền tảng Apple). Logic đổi Job thành nội dung tìm
+/// kiếm nằm ở JobSpotlight.swift (module CIFeatures) và có unit test.
 struct CoreSpotlightIndex: JobSpotlightIndexing {
     func index(_ entries: [JobSpotlightEntry]) {
         // Một số máy (hoặc Simulator cũ) không có Spotlight: bỏ qua, app vẫn chạy bình thường

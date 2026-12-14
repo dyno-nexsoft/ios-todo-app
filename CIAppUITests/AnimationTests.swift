@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Bài 19: hiệu ứng chuyển động và haptics, chạy với hiệu ứng BẬT (`LaunchArgument.animations`)
@@ -8,7 +9,7 @@ import XCTest
 /// không bắt được khung hình đang chuyển dở (xem `MotionLevel`, docs/animation-va-haptics.md).
 ///
 /// Haptics (rung) KHÔNG kiểm tra được ở đây: Simulator không có Taptic Engine, và XCUITest không có
-/// API đọc rung. Quy tắc "khi nào rung" được unit test (CIAppTests/FeedbackRulesTests.swift); test này
+/// API đọc rung. Quy tắc "khi nào rung" được unit test (Packages/CIKit/Tests/CIFeaturesTests/FeedbackRulesTests.swift); test này
 /// chỉ chạy qua các chỗ gọi `.sensoryFeedback` để chắc app không lỗi.
 final class AnimationTests: UITestCase {
     @MainActor

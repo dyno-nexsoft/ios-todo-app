@@ -1,4 +1,6 @@
 import ActivityKit
+import CIModels
+import CIWidgetUI
 import SwiftUI
 import WidgetKit
 
@@ -8,7 +10,8 @@ import WidgetKit
 /// còn giao diện thì do extension này vẽ, giống widget. iOS tìm `ActivityConfiguration` có cùng kiểu
 /// `BuildActivityAttributes` trong widget bundle của app (CIAppWidgetBundle.swift).
 ///
-/// Giao diện nằm ở CIApp/WidgetShared/BuildActivityViews.swift để unit test vẽ được thành ảnh.
+/// Giao diện nằm ở module CIWidgetUI (Packages/CIKit/Sources/CIWidgetUI/BuildActivityViews.swift) để unit
+/// test của app vẽ được thành ảnh.
 struct BuildLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: BuildActivityAttributes.self) { context in

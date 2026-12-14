@@ -18,8 +18,8 @@ Tiền ủng hộ là **consumable**: mua xong là "dùng" ngay (lời cảm ơn
 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
-| Mã gói | `Shared/TipProduct.swift` | Ba mã `io.github.dynonexsoft.ciapp.tip.small/medium/large`, thứ tự hiển thị |
-| Trạng thái | `Tips/TipState.swift` | Đang tải, đang mua gói nào, câu thông báo. Không dính StoreKit nên test được trên Windows |
+| Mã gói | `Packages/CIKit/Sources/CIShared/TipProduct.swift` | Ba mã `io.github.dynonexsoft.ciapp.tip.small/medium/large`, thứ tự hiển thị |
+| Trạng thái | `Packages/CIKit/Sources/CIFeatures/Tips/TipState.swift` | Đang tải, đang mua gói nào, câu thông báo. Không dính StoreKit nên test được trên Windows |
 | Cửa hàng | `Tips/TipStore.swift` | Gọi StoreKit: tải gói, mua, nghe `Transaction.updates` |
 | Giao diện | `Features/Settings/TipSection.swift` | Mục trong Cài đặt |
 | Cửa hàng giả | `Config/Products.storekit` | Ba gói, tên và mô tả tiếng Việt + tiếng Anh, giá |
@@ -71,7 +71,7 @@ Với file này, Simulator mua được mà không cần App Store Connect, tài
 
 ## Test
 
-- **Unit test, chạy cả trên Windows** (`CIAppTests/TipTests.swift`): xếp gói, ánh xạ kết quả mua ra câu thông báo, không cho mua hai gói cùng lúc, chỉ cảm ơn giao dịch hợp lệ từ `Transaction.updates`.
+- **Unit test, chạy cả trên Windows** (`Packages/CIKit/Tests/CIFeaturesTests/TipTests.swift`): xếp gói, ánh xạ kết quả mua ra câu thông báo, không cho mua hai gói cùng lúc, chỉ cảm ơn giao dịch hợp lệ từ `Transaction.updates`.
 - **Unit test với StoreKitTest, chỉ trên CI** (`CIAppTests/TipStoreKitTests.swift`): tải đủ 3 gói consumable đúng thứ tự và giá; `SKTestSession.buyProduct` rồi kiểm giao dịch đã `finish()`; kết quả huỷ và chờ duyệt. Xcode 26.6 có báo cáo `buyProduct` ném `notEntitled` dù cấu hình đúng: chỉ đúng lỗi đó được đánh dấu "lỗi đã biết" (`withKnownIssue`), lỗi khác vẫn làm test đỏ.
 - **UI test** (`CIAppUITests/TipSectionTests.swift`): mở Cài đặt, cuộn tới mục Ủng hộ, kiểm tra 3 gói có giá, chụp ảnh 22. Test **không bấm mua**: hộp thoại xác nhận thuộc hệ thống, và trên Simulator iOS 26 có báo cáo `disableDialogs` không tắt được nó, test sẽ treo.
 

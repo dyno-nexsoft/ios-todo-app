@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Xcode tự kiểm tra trợ năng (accessibility audit) trên từng màn hình.

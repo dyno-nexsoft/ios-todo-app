@@ -1,3 +1,4 @@
+import CIFeatures
 import SwiftUI
 
 // Đổi quy tắc thuần ở FeedbackRules.swift sang kiểu của SwiftUI (Bài 19).

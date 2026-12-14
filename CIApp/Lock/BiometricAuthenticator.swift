@@ -1,3 +1,4 @@
+import CIFeatures
 import Foundation
 import LocalAuthentication
 

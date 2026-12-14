@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Bài 12: link `ciapp://connect?server=…` (nội dung mã QR) điền sẵn địa chỉ vào màn Kết nối.

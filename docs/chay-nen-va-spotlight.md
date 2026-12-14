@@ -136,8 +136,8 @@ iOS 18 có `IndexedEntity`: một `AppEntity` tự vào Spotlight và dùng đư
 
 | Test | Chạy ở đâu | Kiểm tra |
 | --- | --- | --- |
-| `CIAppTests/BackgroundRefreshTests.swift` | Windows (`swift test`) và CI | Lần thấy (chỉ id job chưa xong, quá 24 giờ thì bỏ), chọn job cần báo, giờ lên lịch; một lần làm mới nền với máy chủ demo: lần đầu chỉ ghi nhận, build xong thì báo và cập nhật widget, công tắc tắt thì không báo, mất mạng giữ lần thấy cũ; không báo trùng với vòng theo dõi lúc app mở |
-| `CIAppTests/SpotlightTests.swift` | Windows và CI | Job → tiêu đề, mô tả, từ khoá; không có địa chỉ máy chủ, người tạo, máy build; id ↔ deep link, id lạ bị bỏ qua; chỉ ghi job mới hoặc đã đổi; ViewModel ghi chỉ mục sau khi tải |
+| `Packages/CIKit/Tests/CIFeaturesTests/BackgroundRefreshTests.swift` | Windows (`swift test`) và CI | Lần thấy (chỉ id job chưa xong, quá 24 giờ thì bỏ), chọn job cần báo, giờ lên lịch; một lần làm mới nền với máy chủ demo: lần đầu chỉ ghi nhận, build xong thì báo và cập nhật widget, công tắc tắt thì không báo, mất mạng giữ lần thấy cũ; không báo trùng với vòng theo dõi lúc app mở |
+| `Packages/CIKit/Tests/CIFeaturesTests/SpotlightTests.swift` | Windows và CI | Job → tiêu đề, mô tả, từ khoá; không có địa chỉ máy chủ, người tạo, máy build; id ↔ deep link, id lạ bị bỏ qua; chỉ ghi job mới hoặc đã đổi; ViewModel ghi chỉ mục sau khi tải |
 | `CIAppTests/BackgroundInfoPlistTests.swift` | CI | Info.plist có `BGTaskSchedulerPermittedIdentifiers` và `UIBackgroundModes` = `fetch` |
 | `CIAppTests/SpotlightActivityTests.swift` | CI | `NSUserActivity` của kết quả Spotlight → đúng job; loại activity khác thì bỏ qua |
 | `CIAppUITests/BackgroundRefreshTests.swift` (`BackgroundRefreshTests`) | CI (máy `flows`) | Bật thông báo, build, về màn hình chính lúc job còn chờ; banner `#111` hiện trên màn hình chính; bấm banner mở job. Ảnh `34-lam-moi-nen` |
@@ -171,11 +171,11 @@ Lệnh bắt đầu bằng `_` là API riêng của Apple, **chỉ dùng khi deb
 
 | File | Nội dung |
 | --- | --- |
-| `CIApp/Background/BackgroundRefresh.swift` | Logic thuần: identifier, giờ lên lịch, chọn job cần báo, `BackgroundRefresher` (một lần làm mới nền) |
+| `Packages/CIKit/Sources/CIFeatures/Background/BackgroundRefresh.swift` | Logic thuần: identifier, giờ lên lịch, chọn job cần báo, `BackgroundRefresher` (một lần làm mới nền) |
 | `CIApp/Background/AppRefresh.swift` | BackgroundTasks + UIKit: lên lịch, xử lý khi iOS đánh thức, hỏi lần cuối khi vào nền, giả lập cho UI test |
-| `CIApp/Notifications/SeenJobs.swift` | "Lần thấy" job (logic + lưu trong UserDefaults) |
-| `CIApp/Notifications/JobWatcher.swift` | Vòng theo dõi lúc app mở, nay dùng chung lần thấy |
-| `CIApp/Spotlight/JobSpotlight.swift` | Logic thuần: Job → nội dung tìm kiếm, id ↔ deep link, chỉ ghi mục đổi |
+| `Packages/CIKit/Sources/CIFeatures/Notifications/SeenJobs.swift` | "Lần thấy" job (logic + lưu trong UserDefaults) |
+| `Packages/CIKit/Sources/CIFeatures/Notifications/JobWatcher.swift` | Vòng theo dõi lúc app mở, nay dùng chung lần thấy |
+| `Packages/CIKit/Sources/CIFeatures/Spotlight/JobSpotlight.swift` | Logic thuần: Job → nội dung tìm kiếm, id ↔ deep link, chỉ ghi mục đổi |
 | `CIApp/Spotlight/CoreSpotlightIndex.swift` | Core Spotlight: ghi, xoá chỉ mục, đọc `NSUserActivity` |
 | `CIApp/App/CIApp.swift` | `.backgroundTask(.appRefresh(…))` |
 | `CIApp/App/RootView.swift` | Vào nền → `AppRefresh`; `.onContinueUserActivity`; đổi máy chủ → xoá chỉ mục và lần thấy |

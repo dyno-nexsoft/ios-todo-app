@@ -31,6 +31,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Chạy nền và Spotlight](docs/chay-nen-va-spotlight.md) | Làm mới nền (`BGAppRefreshTask`, `.backgroundTask`): báo job xong khi app đã đóng, cập nhật widget; tìm job trên màn hình chính bằng Core Spotlight |
 | [Tóm tắt log lỗi bằng AI trên máy](docs/ai-tren-may.md) | Foundation Models (iOS 26): `LanguageModelSession`, guided generation (`@Generable`, `@Guide`), stream, kiểm tra Apple Intelligence, context window, chạy hoàn toàn trên máy; bản giả cho CI |
 | [Chuẩn bị phát hành](docs/phat-hanh.md) | Privacy Manifest (lý do dùng API, dữ liệu Firebase thu thập), nhãn App Privacy, khai báo mã hoá, fastlane (test, build, TestFlight, App Store), App Review và checklist trước khi nộp |
+| [Chia module](docs/chia-module.md) | Package Swift nội bộ `CIKit` (5 module): sơ đồ phụ thuộc, `public`/`package`/`internal`, package nội bộ trong XcodeGen, test theo module, được và mất gì |
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |

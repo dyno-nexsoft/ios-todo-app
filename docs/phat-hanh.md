@@ -75,7 +75,7 @@ Vì Analytics và FirebaseSessions không tự khai, **app khai thay** những g
 
 | Test | Chạy ở | Kiểm tra |
 | --- | --- | --- |
-| `CIAppTests/PrivacyManifestTests.swift` | Windows (`swift test`), Linux, CI macOS | Đọc hai file trong repo: không tracking; mã lý do và loại dữ liệu nằm trong danh sách của Apple; đúng mã mong đợi; **quét code Swift** của từng bundle, dùng API nhóm nào thì phải khai nhóm đó (và không khai thừa); `ITSAppUsesNonExemptEncryption = NO` |
+| `Packages/CIKit/Tests/PrivacyManifestTests/PrivacyManifestTests.swift` | Windows (`swift test`), Linux, CI macOS | Đọc hai file trong repo: không tracking; mã lý do và loại dữ liệu nằm trong danh sách của Apple; đúng mã mong đợi; **quét code Swift** của từng bundle, dùng API nhóm nào thì phải khai nhóm đó (và không khai thừa); `ITSAppUsesNonExemptEncryption = NO` |
 | `CIAppTests/PrivacyManifestBundleTests.swift` | CI macOS | File nằm đúng ở gốc `CIApp.app` và `CIAppWidget.appex` đã build, nội dung giống file trong repo; Info.plist đã build có khoá mã hoá |
 
 Ví dụ: thêm `FileManager.default.attributesOfItem(atPath:)[.modificationDate]` vào code mà quên sửa manifest thì `swift test` đỏ, báo tên file và nhóm API còn thiếu.

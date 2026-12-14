@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Bài 23: làm mới nền. Bật "Báo khi job xong" → bắt đầu build → rời app ngay (job còn đang chờ) →

@@ -19,7 +19,7 @@ Deep link là URL mở thẳng một màn hình trong app:
 Bốn mảnh ghép:
 
 1. **Đăng ký scheme**: khoá `CFBundleURLTypes` trong `Config/CIApp-Info.plist` báo cho iOS biết URL `ciapp://…` thuộc về app này.
-2. **Phân tích URL**: `CIApp/Shared/DeepLink.swift` đổi URL thành `DeepLink.job(id:)` hoặc `DeepLink.tab(_)`. Link lạ hoặc sai dạng trả về `nil`, app bỏ qua chứ không mở màn hình sai.
+2. **Phân tích URL**: `Packages/CIKit/Sources/CIShared/DeepLink.swift` đổi URL thành `DeepLink.job(id:)` hoặc `DeepLink.tab(_)`. Link lạ hoặc sai dạng trả về `nil`, app bỏ qua chứ không mở màn hình sai.
 3. **Nhận URL**: `RootView` dùng `.onOpenURL`, SwiftUI gọi nó mỗi khi iOS mở app bằng một URL.
 4. **Mở màn hình**: `AppRouter` giữ tab đang chọn và ngăn xếp màn hình của tab Job. Trước bài này mỗi View tự giữ trạng thái điều hướng; để mở được màn hình **từ ngoài vào**, trạng thái đó phải nằm ở một chỗ chung:
    - `TabView(selection: $router.selectedTab)`
@@ -35,7 +35,7 @@ Bật trong **Cài đặt → Thông báo → Báo khi job xong**. Lần đầu 
 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
-| Theo dõi | `Notifications/JobWatcher.swift` | Khi app đang mở, hỏi máy chủ mỗi 5 giây. So với lần trước để tìm job vừa chuyển sang thành công, lỗi hoặc huỷ |
+| Theo dõi | `Packages/CIKit/Sources/CIFeatures/Notifications/JobWatcher.swift` | Khi app đang mở, hỏi máy chủ mỗi 5 giây. So với lần trước để tìm job vừa chuyển sang thành công, lỗi hoặc huỷ |
 | Gửi | `Notifications/JobNotifier.swift` | Tạo thông báo cục bộ: tiêu đề `#111 · Thành công`, kèm deep link trong `userInfo["link"]` |
 | Nhận | `JobNotificationDelegate` (cùng file) | App đang mở: vẫn hiện banner. Người dùng bấm: mở deep link |
 
@@ -49,7 +49,7 @@ iOS gọi delegate thông báo ngoài main thread. Gắn `@MainActor` cho delega
 
 ## Thử trên CI (Simulator)
 
-- **Unit test** (`CIAppTests/DeepLinkTests.swift`, chạy cả trên Windows): phân tích URL, router, logic tìm job vừa xong, và `JobWatcher` với máy chủ giả lập (job xong sau 0,3 giây).
+- **Unit test** (`Packages/CIKit/Tests/CISharedTests/DeepLinkTests.swift`, chạy cả trên Windows): phân tích URL, router, logic tìm job vừa xong, và `JobWatcher` với máy chủ giả lập (job xong sau 0,3 giây).
 - **UI test** (`CIAppUITests/NotificationTests.swift`):
   - `XCUIApplication.open(_:)` mở deep link y như khi người dùng chạm vào link.
   - Bật công tắc, bấm **Allow** trên hộp thoại xin quyền. Hộp thoại và banner thuộc SpringBoard (màn hình chính của iOS), không thuộc app.

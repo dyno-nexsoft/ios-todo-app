@@ -1,9 +1,12 @@
+import CIFeatures
+import CIModels
+import CIShared
 import Foundation
 import os
 import SwiftData
 
-// Bản SwiftData của `OfflineStore` (Bài 15). Chỉ biên dịch được trên nền tảng Apple, nên
-// Package.swift loại file này; logic chọn job, cắt log nằm ở OfflineCachePolicy.swift.
+// Bản SwiftData của `OfflineStore` (Bài 15). Chỉ biên dịch được trên nền tảng Apple, nên nằm trong
+// target app; logic chọn job, cắt log nằm ở OfflineCachePolicy.swift (module CIFeatures).
 
 /// Nhật ký lỗi của bộ nhớ offline (xem bằng Console.app hoặc `log stream` trên Simulator).
 let offlineLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "offline")

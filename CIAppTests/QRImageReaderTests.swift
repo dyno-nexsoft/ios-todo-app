@@ -1,3 +1,4 @@
+import CIFeatures
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import Foundation
@@ -6,8 +7,8 @@ import Testing
 
 /// Tạo ảnh mã QR bằng Core Image rồi đọc lại bằng hàm Vision của app (Bài 12).
 ///
-/// Chỉ chạy trên CI macOS (Core Image và Vision không có trên Windows): file này nằm trong
-/// `exclude` của testTarget trong Package.swift.
+/// Chỉ chạy trên CI macOS (Core Image và Vision không có trên Windows): CIAppTests chỉ chạy trong
+/// Xcode, không thuộc package CIKit.
 struct QRImageReaderTests {
     /// Ảnh PNG chứa mã QR của `text`, giống ảnh chụp màn hình một mã QR.
     private func qrCodePNG(_ text: String) throws -> Data {

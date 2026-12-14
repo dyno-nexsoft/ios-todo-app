@@ -1,3 +1,6 @@
+import CIFeatures
+import CINetworking
+import CIShared
 import PhotosUI
 import SwiftUI
 

@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Bật "Live Activity khi build" → bắt đầu build → app bắt đầu Live Activity, cập nhật rồi kết thúc nó

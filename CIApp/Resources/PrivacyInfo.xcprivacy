@@ -12,7 +12,7 @@
 	Mọi giá trị lấy đúng danh sách của Apple:
 	  "Describing use of required reason API" và TN3183 (NSPrivacyAccessedAPITypes)
 	  "Describing data use in privacy manifests" (NSPrivacyCollectedDataTypes)
-	CIAppTests/PrivacyManifestTests.swift kiểm tra giá trị hợp lệ, và quét code để không sót API.
+	Packages/CIKit/Tests/PrivacyManifestTests/PrivacyManifestTests.swift kiểm tra giá trị hợp lệ, và quét code để không sót API.
 	Widget extension là chương trình riêng nên có file riêng: CIAppWidget/PrivacyInfo.xcprivacy.
 	-->
 	<!--

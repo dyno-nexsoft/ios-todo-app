@@ -20,6 +20,7 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 | 18 | Giao diện iPad (`NavigationSplitView`, size class) |
 | 19 | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
 | 20 | Vận hành app với Firebase: Crashlytics, Analytics, Remote Config (🔑 dự án Firebase `ciapp-bai-hoc`) |
+| 21 | Chia module: package nội bộ `CIKit` (`CIShared`, `CIModels`, `CINetworking`, `CIFeatures`, `CIWidgetUI`), `public`/`package`/`internal`, test theo module (`swift test --package-path Packages/CIKit`) |
 | 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
 | 24 | Tóm tắt log lỗi bằng AI trên máy (Foundation Models, `@Generable`); CI dùng bản giả vì Simulator trên máy ảo không có Apple Intelligence |
 | 25 | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
@@ -27,9 +28,7 @@ Cập nhật: 14/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iP
 
 ## Đang làm
 
-| Bài | Nội dung | Công nghệ | |
-| --- | --- | --- | --- |
-| 21 | Chia module | Swift Package nội bộ (Models, Networking, DesignSystem…) | ✅ |
+Chưa có bài nào.
 
 ## Làm tiếp, theo thứ tự
 

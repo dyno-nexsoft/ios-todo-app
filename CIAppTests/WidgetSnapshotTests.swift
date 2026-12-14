@@ -1,3 +1,6 @@
+import CIModels
+import CINetworking
+import CIWidgetUI
 import SwiftUI
 import Testing
 import UIKit
@@ -6,11 +9,11 @@ import UIKit
 /// Vẽ widget thành ảnh PNG (19-widget-nho.png, 20-widget-vua.png) để xem giao diện trên CI.
 ///
 /// UI test khó thêm widget lên màn hình chính của Simulator, nên ở đây vẽ thẳng view của widget
-/// (CIApp/WidgetShared/JobSummaryWidgetView.swift, cùng file widget extension dùng) bằng
+/// (module CIWidgetUI, cùng view widget extension dùng) bằng
 /// `ImageRenderer` của SwiftUI. Phần riêng của WidgetKit (nền, lề) được làm lại gần giống:
 /// nền trắng bo góc, lề 16 điểm như lề mặc định của widget.
 ///
-/// Chỉ chạy trên CI macOS (Package.swift loại file này: SwiftUI và UIKit không có trên Windows).
+/// Chỉ chạy trên CI macOS (CIAppTests chỉ chạy trong Xcode, không thuộc package CIKit: SwiftUI và UIKit không có trên Windows).
 @MainActor
 struct WidgetSnapshotTests {
     /// 9:41 UTC, giờ "đẹp" giống thanh trạng thái trong ảnh chụp của UI test.

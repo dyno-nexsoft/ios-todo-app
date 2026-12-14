@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Bài 17: tìm kiếm, lọc job, chia sẻ và sao chép log, chia sẻ link job.

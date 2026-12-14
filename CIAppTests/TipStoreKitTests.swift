@@ -1,3 +1,4 @@
+import CIShared
 import Foundation
 import StoreKit
 import StoreKitTest
@@ -8,7 +9,7 @@ import Testing
 private final class TestBundleToken {}
 
 /// TipStore với cửa hàng giả của StoreKit (framework StoreKitTest): không cần App Store Connect,
-/// không cần mạng, không hiện hộp thoại. Chỉ chạy trên CI macOS (Package.swift loại file này).
+/// không cần mạng, không hiện hộp thoại. Chỉ chạy trên CI macOS (CIAppTests chỉ chạy trong Xcode).
 ///
 /// `.serialized`: cửa hàng giả là chung cho cả máy, hai test chạy song song sẽ giẫm lên nhau.
 @Suite(.serialized)

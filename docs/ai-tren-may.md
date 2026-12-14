@@ -164,9 +164,9 @@ AISummarySection (SwiftUI)  ──►  LogSummaryViewModel (@Observable)  ──
 
 | File | Nội dung | `swift test` trên Windows |
 | --- | --- | :---: |
-| `CIApp/AI/LogSummary.swift` | `LogSummarizing`, `LogSummaryAvailability`, `LogExcerpt` (cắt log), `LogSummaryPrompt` (instructions, prompt), `ResponseLanguage`, `LogDiagnosisDraft`, `LogSummaryError` | ✅ |
-| `CIApp/AI/LogSummaryViewModel.swift` | Đọc log, chọn ngôn ngữ, nhận stream, thử lại, đổi lỗi thành trạng thái hiển thị | ✅ |
-| `CIApp/AI/FakeLogSummarizer.swift` | Bản giả (kết quả cố định theo log job #107, stream từng bước) và bản cho iOS cũ | ✅ |
+| `Packages/CIKit/Sources/CIFeatures/AI/LogSummary.swift` | `LogSummarizing`, `LogSummaryAvailability`, `LogExcerpt` (cắt log), `LogSummaryPrompt` (instructions, prompt), `ResponseLanguage`, `LogDiagnosisDraft`, `LogSummaryError` | ✅ |
+| `Packages/CIKit/Sources/CIFeatures/AI/LogSummaryViewModel.swift` | Đọc log, chọn ngôn ngữ, nhận stream, thử lại, đổi lỗi thành trạng thái hiển thị | ✅ |
+| `Packages/CIKit/Sources/CIFeatures/AI/FakeLogSummarizer.swift` | Bản giả (kết quả cố định theo log job #107, stream từng bước) và bản cho iOS cũ | ✅ |
 | `CIApp/AI/FoundationModelsLogSummarizer.swift` | `@Generable LogDiagnosis`, kiểm tra availability, `streamResponse`, đổi lỗi | ❌ (chỉ có trên Apple) |
 | `CIApp/Features/JobDetail/AISummarySection.swift` | Giao diện mục AI | ❌ (SwiftUI) |
 
@@ -186,6 +186,6 @@ Vì vậy UI test mở app với `LaunchArgument.fakeAISummary`:
 
 `AISummaryTests.testRealModelAvailabilityDoesNotCrash` chạy **mô hình thật** của Simulator: chấp nhận mọi trạng thái (nút, lời giải thích hay ẩn), miễn app không crash, và đính kèm trạng thái thấy được (`trang-thai-mo-hinh-ai-that`) vào kết quả test để biết CI đang báo gì. Test không bấm nút với mô hình thật.
 
-Unit test (`CIAppTests/LogSummaryTests.swift`, chạy cả trên Windows): cắt log, instructions và prompt, chọn ngôn ngữ, bản giả, ViewModel (kết quả, đổi sang tiếng Anh, không khả dụng, mất mạng, log trống, đọc log theo nhiều đoạn, thử lại khi vượt context window, đổi lỗi).
+Unit test (`Packages/CIKit/Tests/CIFeaturesTests/LogSummaryTests.swift`, chạy cả trên Windows): cắt log, instructions và prompt, chọn ngôn ngữ, bản giả, ViewModel (kết quả, đổi sang tiếng Anh, không khả dụng, mất mạng, log trống, đọc log theo nhiều đoạn, thử lại khi vượt context window, đổi lỗi).
 
 Muốn thử mô hình thật: chạy app (bản không có tham số UI test) trên iPhone 15 Pro trở lên với iOS 26 và Apple Intelligence đã bật, kết nối máy chủ demo, mở job #107.

@@ -19,7 +19,7 @@ App có thêm hiệu ứng chuyển động và rung, nhưng **chỉ ở chỗ c
 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
-| Quy tắc (thuần) | `Feedback/FeedbackRules.swift` | `HapticRules`: khi nào rung, rung kiểu gì. `MotionLevel`: hiệu ứng đầy đủ, chỉ mờ (Giảm chuyển động) hay tắt (UI test). Không import SwiftUI, test được trên Windows |
+| Quy tắc (thuần) | `Packages/CIKit/Sources/CIFeatures/Feedback/FeedbackRules.swift` | `HapticRules`: khi nào rung, rung kiểu gì. `MotionLevel`: hiệu ứng đầy đủ, chỉ mờ (Giảm chuyển động) hay tắt (UI test). Không import SwiftUI, test được trên Windows |
 | Đổi sang SwiftUI | `Feedback/Feedback+SwiftUI.swift` | `Haptic` → `SensoryFeedback`; `MotionLevel` → `Animation`, `ContentTransition` |
 | Huy hiệu trong danh sách | `Features/Jobs/JobComponents.swift` (`JobStateIcon`) | `.contentTransition(.symbolEffect(.replace))` + `.animation(_:value:)` |
 | Danh sách | `Features/Jobs/JobsView.swift`, `JobsViewModel.swift` | Animation khi thêm/bớt dòng; rung khi đổi bộ lọc; `refresh()` tạo sự kiện rung khi kéo làm mới xong |
@@ -160,7 +160,7 @@ Rung không bị ảnh hưởng bởi Giảm chuyển động: rung không phả
 
 Simulator không có Taptic Engine, và XCUITest không có API nào đọc được máy vừa rung. Vì vậy:
 
-- **Quy tắc** chọn kiểu rung được unit test (`CIAppTests/FeedbackRulesTests.swift`, chạy cả trên Windows).
+- **Quy tắc** chọn kiểu rung được unit test (`Packages/CIKit/Tests/CIFeaturesTests/FeedbackRulesTests.swift`, chạy cả trên Windows).
 - **UI test** chỉ đi qua các chỗ gọi `.sensoryFeedback` (job xong, đổi bộ lọc) để chắc app không lỗi.
 - Cảm giác rung thật chỉ kiểm được trên iPhone thật ([Cài lên iPhone](cai-len-iphone.md)).
 
@@ -168,7 +168,7 @@ Simulator không có Taptic Engine, và XCUITest không có API nào đọc đư
 
 | Test | Chạy ở đâu | Kiểm tra |
 | --- | --- | --- |
-| `CIAppTests/FeedbackRulesTests.swift` | Windows (`swift test`) và CI | Job của mình xong → `.success`/`.error`; huỷ, job người khác, job đã xong từ trước → không rung; bộ lọc → `.selection`; kéo làm mới → chạm nhẹ / `.error`, mỗi lần một sự kiện mới, tự làm mới không rung; `MotionLevel` theo Giảm chuyển động và UI test |
+| `Packages/CIKit/Tests/CIFeaturesTests/FeedbackRulesTests.swift` | Windows (`swift test`) và CI | Job của mình xong → `.success`/`.error`; huỷ, job người khác, job đã xong từ trước → không rung; bộ lọc → `.selection`; kéo làm mới → chạm nhẹ / `.error`, mỗi lần một sự kiện mới, tự làm mới không rung; `MotionLevel` theo Giảm chuyển động và UI test |
 | `CIAppUITests/AnimationTests.swift` | CI macOS (máy `flows`) | Build với hiệu ứng bật tới khi xong, job mới hiện trong danh sách, đổi bộ lọc; ảnh `31-hieu-ung` |
 
 ## Thử trên iPhone

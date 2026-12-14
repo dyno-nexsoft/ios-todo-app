@@ -1,12 +1,16 @@
 import AppIntents
+import CIFeatures
+import CIModels
+import CINetworking
+import CIShared
 import Foundation
 
 // App Intents: các "việc" app cho Siri, Shortcuts và Spotlight gọi mà không cần mở giao diện.
 //
 // Mỗi intent là một struct có `title` và hàm `perform()`. Xcode đọc các struct này lúc build
 // (bước "Extract App Intents metadata") nên chúng xuất hiện trong app Phím tắt ngay khi cài app,
-// không cần đăng ký gì thêm. Không nằm trong Package.swift (AppIntents chỉ có trên nền tảng Apple);
-// logic thuần nằm ở IntentLogic.swift.
+// không cần đăng ký gì thêm. Nằm trong target app (AppIntents chỉ có trên nền tảng Apple, và Xcode
+// chỉ đọc intent trong target app); logic thuần nằm ở IntentLogic.swift (module CIFeatures).
 //
 // Swift 6: `AppIntent` là `Sendable`, nên struct intent không giữ trạng thái gì thay đổi được.
 // `perform()` chạy trên MainActor vì cần đọc `ServerStore` và mở màn hình qua `AppRouter`.

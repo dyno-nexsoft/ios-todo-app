@@ -2,6 +2,7 @@
   "sourceLanguage": "vi",
   "strings": {
     "%@ · Lỗi": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -22,6 +23,7 @@
       }
     },
     "API key không hợp lệ hoặc không đủ quyền: %@": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -72,6 +74,7 @@
       }
     },
     "Build CI": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -252,6 +255,7 @@
       }
     },
     "Chưa chọn máy chủ CI.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -262,6 +266,7 @@
       }
     },
     "Chưa có dữ liệu": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -272,6 +277,7 @@
       }
     },
     "Chưa có dữ liệu. Hãy mở app CI để tải danh sách job.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -292,6 +298,7 @@
       }
     },
     "Chưa cập nhật. Mở app CI để xem trạng thái mới.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -422,6 +429,7 @@
       }
     },
     "Chứng chỉ bảo mật của máy chủ chưa được tin cậy.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -462,6 +470,7 @@
       }
     },
     "Câu trả lời không phải HTTP.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -482,6 +491,7 @@
       }
     },
     "Có %lld job đang chạy và %lld job đang chờ.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -512,6 +522,7 @@
       }
     },
     "Cần nhập “%@”.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -532,6 +543,7 @@
       }
     },
     "Cập nhật %@": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -882,6 +894,7 @@
       }
     },
     "Không có job lỗi": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -912,6 +925,7 @@
       }
     },
     "Không kết nối được máy chủ: %@": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -962,6 +976,7 @@
       }
     },
     "Không tìm thấy mã QR trong ảnh.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1052,6 +1067,7 @@
       }
     },
     "Link ciapp:// trong mã QR không chứa địa chỉ máy chủ.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1232,6 +1248,7 @@
       }
     },
     "Lỗi gần nhất": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1302,6 +1319,7 @@
       }
     },
     "Máy chủ không mô tả form build.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1312,6 +1330,7 @@
       }
     },
     "Máy chủ trả dữ liệu không đọc được: %@": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1322,6 +1341,7 @@
       }
     },
     "Mã QR không chứa địa chỉ máy chủ CI.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1332,6 +1352,7 @@
       }
     },
     "Mã QR không có nội dung.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1492,6 +1513,7 @@
       }
     },
     "Mở app CI để tải danh sách job.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1522,6 +1544,7 @@
       }
     },
     "Mở khoá để xem dữ liệu CI": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1752,6 +1775,7 @@
       }
     },
     "Thao tác này cần API key. Hãy nhập API key trong Cài đặt.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2102,6 +2126,7 @@
       }
     },
     "Xác nhận khoá app bằng Face ID": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2322,6 +2347,7 @@
       }
     },
     "Địa chỉ máy chủ không hợp lệ.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -2342,6 +2368,7 @@
       }
     },
     "“%@” phải là số nguyên.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {

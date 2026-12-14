@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Firebase (Bài 20) trong UI test: app chạy bình thường với Firebase TẮT.

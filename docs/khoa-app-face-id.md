@@ -10,7 +10,7 @@ Bật trong **Cài đặt → Bảo mật → Khoá bằng Face ID**. Lúc bật
 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
-| Logic khoá/mở | `Lock/AppLock.swift` | Nhận các lần đổi `scenePhase`, quyết định khi nào che, khi nào khoá, khi nào mở |
+| Logic khoá/mở | `Packages/CIKit/Sources/CIFeatures/Lock/AppLock.swift` | Nhận các lần đổi `scenePhase`, quyết định khi nào che, khi nào khoá, khi nào mở |
 | Face ID thật | `Lock/BiometricAuthenticator.swift` | Gọi `LAContext` của framework LocalAuthentication |
 | Face ID giả | `FakeAuthenticator` (trong `AppLock.swift`) | Trả kết quả định sẵn, cho UI test và unit test |
 | Màn khoá | `Lock/LockScreen.swift` | Nền đặc che toàn màn hình, nút **Mở khoá** |
@@ -77,7 +77,7 @@ Cần bản giả vì Simulator trên CI chưa đăng ký khuôn mặt nào, g�
 
 ## Thử trên CI (Simulator)
 
-- **Unit test** (`CIAppTests/AppLockTests.swift`, chạy cả trên Windows): công tắc tắt thì không làm gì, `.inactive` chỉ che, `.background` thì khoá, Face ID sai vẫn khoá, iPhone không còn mật mã thì mở, tắt công tắc lúc đang khoá thì mở, và giá trị của `-fake-biometrics`.
+- **Unit test** (`Packages/CIKit/Tests/CIFeaturesTests/AppLockTests.swift`, chạy cả trên Windows): công tắc tắt thì không làm gì, `.inactive` chỉ che, `.background` thì khoá, Face ID sai vẫn khoá, iPhone không còn mật mã thì mở, tắt công tắc lúc đang khoá thì mở, và giá trị của `-fake-biometrics`.
 - **UI test** (`CIAppUITests/FaceIDLockTests.swift`):
   - `match`: bật công tắc → `XCUIDevice.shared.press(.home)` (app vào nền) → `app.activate()` (mở lại) → thấy màn khoá, chụp ảnh **18** → bấm **Mở khoá** → về lại đúng tab Cài đặt.
   - `matchOnce`: bật được công tắc, nhưng bấm **Mở khoá** hai lần đều sai: vẫn khoá, có lời nhắc thử lại.
