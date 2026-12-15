@@ -144,7 +144,7 @@ struct SettingsView: View {
             Toggle(isOn: $notifiesWhenFinished) {
                 SettingsLabel("Báo khi job xong", systemImage: "bell.badge.fill", tile: IconTile.red)
             }
-                .accessibilityIdentifier(AccessibilityID.notificationsToggle)
+            .accessibilityIdentifier(AccessibilityID.notificationsToggle)
             if notificationsDenied {
                 // Mở thẳng trang Thông báo của app trong Cài đặt của iPhone
                 Button("Mở Cài đặt") {
@@ -184,7 +184,7 @@ struct SettingsView: View {
             Toggle(isOn: $locksWithFaceID) {
                 SettingsLabel("Khoá bằng Face ID", systemImage: "faceid", tile: IconTile.green)
             }
-                .accessibilityIdentifier(AccessibilityID.appLockToggle)
+            .accessibilityIdentifier(AccessibilityID.appLockToggle)
         } header: {
             SectionHeader("Bảo mật")
         } footer: {
@@ -220,7 +220,7 @@ extension SettingsView {
             Toggle(isOn: $showsLiveActivity) {
                 SettingsLabel("Live Activity khi build", systemImage: "timer", tile: IconTile.orange)
             }
-                .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
+            .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
             if liveActivitiesDisabled {
                 Button("Mở Cài đặt") {
                     openURL(URL(string: UIApplication.openSettingsURLString)!)
@@ -300,7 +300,7 @@ extension SettingsView {
             Toggle(isOn: $sendsReports) {
                 SettingsLabel("Gửi báo cáo lỗi ẩn danh", systemImage: "chart.bar.fill", tile: IconTile.purple)
             }
-                .accessibilityIdentifier(AccessibilityID.crashReportsToggle)
+            .accessibilityIdentifier(AccessibilityID.crashReportsToggle)
         } header: {
             SectionHeader("Báo cáo lỗi")
         } footer: {

@@ -172,10 +172,10 @@ struct JobsView: View {
                 // Kiểu phẳng kẻ thêm một đường phía trên dòng đầu tiên, ngay dưới ô tìm kiếm; Mail không có
                 .listSectionSeparator(.hidden, edges: .top)
             })
-                // Danh sách phẳng, dòng trải hết bề ngang, đường kẻ thụt vào thẳng mép chữ: như hộp thư của
-                // Mail. Kiểu mặc định (.insetGrouped) gói cả danh sách vào một thẻ trắng lớn, hợp với trang
-                // cài đặt hơn là một luồng job dài.
-                .listStyle(.plain)
+            // Danh sách phẳng, dòng trải hết bề ngang, đường kẻ thụt vào thẳng mép chữ: như hộp thư của
+            // Mail. Kiểu mặc định (.insetGrouped) gói cả danh sách vào một thẻ trắng lớn, hợp với trang
+            // cài đặt hơn là một luồng job dài.
+            .listStyle(.plain)
         }
     }
 
@@ -274,9 +274,9 @@ struct JobsView: View {
                 .contextMenu { JobContextMenu(job: job) }
                 // Vuốt sang trái: thao tác hay dùng nhất, không phải mở màn chi tiết (như vuốt thư trong Mail)
                 .swipeActions(edge: .trailing) {
-                    JobSwipeActions(job: job, cancel: { jobToCancel = job }) {
-                        Task { await model.perform(.retry, on: job) }
-                    }
+                    JobSwipeActions(job: job,
+                                    cancel: { jobToCancel = job },
+                                    retry: { Task { await model.perform(.retry, on: job) } })
                 }
                 .accessibilityIdentifier(AccessibilityID.job(job.id))
                 // .task chạy khi dòng xuất hiện trên màn hình → gần cuối danh sách thì tải thêm
