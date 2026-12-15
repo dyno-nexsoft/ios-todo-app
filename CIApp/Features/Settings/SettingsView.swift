@@ -1,9 +1,14 @@
+import CIFeatures
+import CIModels
+import CIShared
 import SwiftUI
 import UIKit
 
-/// Tab "Cài đặt": máy chủ, API key, chế độ màu, ngôn ngữ, thông tin phiên bản.
+/// Tab "Cài đặt": máy chủ, thông báo, Live Activity, API key, khoá bằng Face ID, chế độ màu, ngôn ngữ,
+/// ủng hộ tác giả, dữ liệu offline, báo cáo lỗi, thông tin phiên bản.
 struct SettingsView: View {
     @Environment(ServerStore.self) private var store
+    @Environment(TipStore.self) private var tips
 
     /// Đọc và ghi lựa chọn chế độ màu trong UserDefaults. `RootView` cũng đọc cùng khoá này,
     /// nên đổi ở đây thì cả app đổi màu ngay.
@@ -17,11 +22,42 @@ struct SettingsView: View {
     @State private var keyError: String?
     @State private var confirmingDisconnect = false
 
+    /// Công tắc "Báo khi job xong". RootView đọc cùng khoá để bật/tắt vòng theo dõi job.
+    @AppStorage(JobNotifier.enabledKey) private var notifiesWhenFinished = false
+    /// Người dùng đã từ chối quyền thông báo (hộp thoại của iOS, hoặc tắt trong Cài đặt của iPhone).
+    @State private var notificationsDenied = false
+
+    /// Công tắc "Live Activity khi build". BuildView (bắt đầu) và RootView (cập nhật) đọc cùng khoá,
+    /// cùng `UserDefaults.standard` (không truyền `store:`), như công tắc thông báo.
+    @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
+    /// Live Activity của app bị tắt trong Cài đặt của iPhone.
+    @State private var liveActivitiesDisabled = false
+
+    /// Khoá app bằng Face ID: xác thực khi bật công tắc (xem `lockSection`).
+    @Environment(AppLock.self) private var lock
+    /// Công tắc "Khoá bằng Face ID". `AppLock` đọc cùng khoá mỗi khi app vào nền.
+    @AppStorage(AppLock.enabledKey) private var locksWithFaceID = false
+    /// iPhone chưa đặt mật mã: không khoá được, công tắc bị tắt lại.
+    @State private var lockUnavailable = false
+    /// Xác thực lúc bật công tắc không thành công (sai, hoặc bấm Huỷ).
+    @State private var lockConfirmFailed = false
+
+    /// Job và log đã lưu để xem offline (Bài 15). Đọc lại mỗi lần mở tab và sau khi xoá.
+    @State private var offlineUsage = OfflineUsage()
+
+    /// Công tắc "Gửi báo cáo lỗi ẩn danh" (Bài 20). Firebase đọc cùng khoá (`TelemetryConsent`).
+    @AppStorage(TelemetryConsent.enabledKey) private var sendsReports = TelemetryConsent.defaultValue
+    /// Analytics và Crashlytics: bật/tắt thu thập khi đổi công tắc.
+    @Environment(\.telemetry) private var telemetry
+
     var body: some View {
         NavigationStack {
             Form {
                 serverSection
+                notificationSection
+                liveActivitySection
                 apiKeySection
+                lockSection
 
                 Section {
                     // Picker dạng .inline: mỗi lựa chọn là một dòng, có dấu ✓ ở dòng đang chọn.
@@ -47,6 +83,12 @@ struct SettingsView: View {
                     SectionHeader("Giao diện")
                 }
 
+                TipSection()
+
+                offlineSection
+
+                reportSection
+
                 Section {
                     LabeledContent("Phiên bản") {
                         Text(AppInfo.versionString())
@@ -59,8 +101,15 @@ struct SettingsView: View {
                     SectionHeader("Thông tin")
                 }
             }
+            // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
+            .readableContentWidth()
             .navigationTitle("Cài đặt")
             .hidesTabBarDuringAudit()
+            // Tải các gói ủng hộ mỗi lần mở tab (đã tải được thì TipStore bỏ qua)
+            .task { await tips.loadProducts() }
+            // Đọc lại dung lượng offline mỗi lần mở tab: tab Job vừa lưu thêm job, log. Đặt ở Form chứ
+            // không ở Section: Form chỉ tạo các dòng sắp hiện lên, mục này nằm cuối nên tạo muộn.
+            .task { refreshOfflineUsage() }
             .confirmationDialog("Ngắt kết nối máy chủ?", isPresented: $confirmingDisconnect,
                                 titleVisibility: .visible) {
                 Button("Ngắt kết nối", role: .destructive) { store.disconnect() }
@@ -108,6 +157,75 @@ struct SettingsView: View {
         let parts = fingerprint.split(separator: ":")
         guard parts.count > 8 else { return fingerprint }
         return parts.prefix(4).joined(separator: ":") + " … " + parts.suffix(4).joined(separator: ":")
+    }
+
+    // MARK: - Thông báo
+
+    private var notificationSection: some View {
+        Section {
+            Toggle("Báo khi job xong", isOn: $notifiesWhenFinished)
+                .accessibilityIdentifier(AccessibilityID.notificationsToggle)
+            if notificationsDenied {
+                // Mở thẳng trang Thông báo của app trong Cài đặt của iPhone
+                Button("Mở Cài đặt") {
+                    openURL(URL(string: UIApplication.openNotificationSettingsURLString)!)
+                }
+            }
+        } header: {
+            SectionHeader("Thông báo")
+        } footer: {
+            if notificationsDenied {
+                SectionHeader("Thông báo của app đang bị tắt trong Cài đặt của iPhone.", isFooter: true)
+            } else {
+                SectionHeader("Khi app đang mở, app hỏi máy chủ mỗi 5 giây. Muốn được báo cả khi app đã đóng, máy chủ cần gửi push.", isFooter: true)
+            }
+        }
+        // Vừa bật công tắc: xin quyền. Bị từ chối thì tắt lại và chỉ đường vào Cài đặt của iPhone.
+        .onChange(of: notifiesWhenFinished) { _, isOn in
+            guard isOn else { return }
+            Task {
+                let granted = await JobNotifier().requestAuthorization()
+                notificationsDenied = !granted
+                if !granted { notifiesWhenFinished = false }
+            }
+        }
+        // Mở tab Cài đặt: kiểm tra lại, phòng khi người dùng đã tắt thông báo trong Cài đặt của iPhone
+        .task {
+            if notifiesWhenFinished {
+                notificationsDenied = await !JobNotifier().isAuthorized()
+            }
+        }
+    }
+
+    // MARK: - Khoá bằng Face ID
+
+    private var lockSection: some View {
+        Section {
+            Toggle("Khoá bằng Face ID", isOn: $locksWithFaceID)
+                .accessibilityIdentifier(AccessibilityID.appLockToggle)
+        } header: {
+            SectionHeader("Bảo mật")
+        } footer: {
+            if lockUnavailable {
+                SectionHeader("iPhone chưa đặt mật mã nên chưa khoá được app. Hãy đặt mật mã trong Cài đặt của iPhone.", isFooter: true)
+            } else if lockConfirmFailed {
+                SectionHeader("Chưa xác thực được nên chưa bật khoá.", isFooter: true)
+                    .accessibilityIdentifier(AccessibilityID.appLockFailed)
+            } else {
+                SectionHeader("Rời app thì nội dung được che lại. Mở lại app cần Face ID hoặc mật mã của iPhone.", isFooter: true)
+            }
+        }
+        // Vừa bật công tắc: xác thực một lần để xác nhận. Không thành công thì tắt lại, để không
+        // bật một chức năng khoá mà chính người bật cũng không mở được.
+        .onChange(of: locksWithFaceID) { _, isOn in
+            guard isOn else { return }
+            Task {
+                let result = await lock.confirmEnabling()
+                lockUnavailable = result == .unavailable
+                lockConfirmFailed = result == .failure
+                if result != .success { locksWithFaceID = false }
+            }
+        }
     }
 
     // MARK: - API key
@@ -163,7 +281,116 @@ struct SettingsView: View {
     }
 }
 
+// Hai mục thêm sau (Bài 14, Bài 15) nằm trong extension để thân struct không quá dài (SwiftLint
+// `type_body_length`). Cùng file nên vẫn đọc được các thuộc tính `private` ở trên.
+extension SettingsView {
+    // MARK: - Live Activity
+
+    private var liveActivitySection: some View {
+        Section {
+            Toggle("Live Activity khi build", isOn: $showsLiveActivity)
+                .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
+            if liveActivitiesDisabled {
+                Button("Mở Cài đặt") {
+                    openURL(URL(string: UIApplication.openSettingsURLString)!)
+                }
+            }
+        } header: {
+            SectionHeader("Live Activity")
+        } footer: {
+            if liveActivitiesDisabled {
+                SectionHeader("Live Activity của app đang bị tắt trong Cài đặt của iPhone.", isFooter: true)
+            } else {
+                SectionHeader("Bắt đầu build thì màn hình khoá và Dynamic Island hiện trạng thái và thời gian chạy của job. App chỉ cập nhật được khi đang mở.", isFooter: true)
+            }
+        }
+        // Live Activity không cần hỏi quyền như thông báo, nhưng người dùng có thể đã tắt nó cho app
+        // trong Cài đặt của iPhone. Khi đó tắt lại công tắc và chỉ đường vào Cài đặt.
+        .onChange(of: showsLiveActivity) { _, isOn in
+            if isOn {
+                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
+                if liveActivitiesDisabled { showsLiveActivity = false }
+            } else {
+                // Tắt công tắc: gỡ luôn các Live Activity đang hiện, vì app sẽ không cập nhật chúng nữa
+                Task { await LiveBuildActivities().endAll() }
+            }
+        }
+        .task {
+            if showsLiveActivity {
+                liveActivitiesDisabled = !LiveBuildActivities.areEnabled
+            }
+        }
+    }
+
+    // MARK: - Dữ liệu offline
+
+    private var offlineSection: some View {
+        Section {
+            // `.combine`: VoiceOver đọc "Job đã lưu, 30" một lần; UI test đọc con số từ phần tử này
+            LabeledContent("Job đã lưu") {
+                Text(offlineUsage.jobCount, format: .number)
+                    .foregroundStyle(Color.secondaryText)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.offlineJobCount)
+
+            LabeledContent("Log đã lưu") {
+                Text(offlineUsage.logCount, format: .number)
+                    .foregroundStyle(Color.secondaryText)
+            }
+
+            LabeledContent("Dung lượng") {
+                // .byteCount: "12 KB", theo ngôn ngữ của máy
+                Text(Int64(offlineUsage.bytes), format: .byteCount(style: .file))
+                    .foregroundStyle(Color.secondaryText)
+            }
+
+            Button("Xoá dữ liệu đã lưu", role: .destructive) {
+                store.offlineCache?.removeAll()
+                refreshOfflineUsage()
+            }
+            .foregroundStyle(Color.dangerText)
+            .accessibilityIdentifier(AccessibilityID.clearOfflineDataButton)
+        } header: {
+            SectionHeader("Dữ liệu offline")
+        } footer: {
+            SectionHeader("Lưu danh sách job và log của \(OfflineCachePolicy.maxLogs) job xem gần nhất để xem khi mất mạng. Đổi máy chủ hay ngắt kết nối thì dữ liệu cũ bị xoá.", isFooter: true)
+        }
+    }
+
+    private func refreshOfflineUsage() {
+        offlineUsage = store.offlineCache?.usage() ?? OfflineUsage()
+    }
+
+    // MARK: - Báo cáo lỗi (Bài 20)
+
+    private var reportSection: some View {
+        Section {
+            Toggle("Gửi báo cáo lỗi ẩn danh", isOn: $sendsReports)
+                .accessibilityIdentifier(AccessibilityID.crashReportsToggle)
+        } header: {
+            SectionHeader("Báo cáo lỗi")
+        } footer: {
+            Group {
+                if telemetry.isFirebaseEnabled {
+                    SectionHeader("Gửi báo cáo khi app bị lỗi và số lần dùng các chức năng (mở tab, bắt đầu build) lên Firebase. Không gửi địa chỉ máy chủ, API key, tên job hay log.", isFooter: true)
+                } else {
+                    SectionHeader("Bản app này không bật Firebase nên không gửi gì.", isFooter: true)
+                }
+            }
+            .accessibilityIdentifier(AccessibilityID.crashReportsFooter)
+        }
+        // Có hiệu lực ngay với Analytics. Crashlytics ngừng gửi ngay, và từ lần mở app sau thì
+        // không ghi crash nữa (xem FirebaseCrashReporter).
+        .onChange(of: sendsReports) { _, isOn in
+            telemetry.setCollectionEnabled(isOn)
+        }
+    }
+}
+
 #Preview {
     SettingsView()
         .environment(ServerStore.forLaunch(arguments: [LaunchArgument.uiTesting, LaunchArgument.demo]))
+        .environment(AppLock(authenticator: FakeAuthenticator(.match)) { false })
+        .environment(TipStore())
 }

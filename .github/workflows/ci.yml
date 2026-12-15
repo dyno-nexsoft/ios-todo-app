@@ -8,7 +8,8 @@ name: iOS CI
 # Luồng của file này:
 #   nhánh bài học → Pull Request vào main
 #     1. xcodeproj : sinh lại CIApp.xcodeproj từ project.yml; nếu khác thì commit vào nhánh PR
-#     2. test      : chạy unit test + UI test trên Simulator, chụp màn hình, quay video
+#     2. test      : unit test + UI test trên Simulator, chia cho 3 máy macOS chạy cùng lúc
+#                    (kiểm tra trợ năng / unit test + luồng chính / ảnh chụp), chụp màn hình, quay video
 #     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật (chạy SONG SONG với test,
 #                    nên chỉ cài .ipa của run có job test xanh)
 #     4. screenshots: đăng ảnh giao diện vào comment của PR (và cập nhật ảnh cho README khi vào main)
@@ -21,10 +22,17 @@ name: iOS CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", "ci/test-check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   pull_request:
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE", "ci/check-translations.py", "ci/test-check-translations.py", ".gitignore", ".gitattributes", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+  # Chạy tay ở tab Actions. Tick "record_snapshots" khi giao diện thay đổi có chủ đích: snapshot test
+  # ghi lại toàn bộ ảnh mẫu vào artifact screenshots-flows/snapshots-new/ thay vì so (Bài 22).
   workflow_dispatch:
+    inputs:
+      record_snapshots:
+        description: "Ghi lại ảnh mẫu của snapshot test (docs/snapshot-va-hieu-nang.md)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -80,15 +88,52 @@ jobs:
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+  # UI test chạy lần lượt từng test, nên chia cho 3 máy chạy CÙNG LÚC. Mỗi máy tự build: build mất
+  # khoảng 2 phút, còn build một lần rồi chuyển sang máy khác thì các máy test phải chờ build xong
+  # mới được cấp máy và bật simulator, tổng thời gian lâu hơn.
+  # GitHub cho tối đa 5 máy macOS chạy cùng lúc: 3 máy test + 1 máy build-ipa.
   test:
-    name: Test + ảnh chụp màn hình (Simulator)
+    name: Test (${{ matrix.name }})
     needs: xcodeproj
     runs-on: macos-latest
-    timeout-minutes: 40
+    # Máy flows (unit test + mọi UI test còn lại) mất khoảng 42 phút sau Bài 31 (run 49373621450 bị huỷ
+    # vì quá 40 phút, ngay sau khi chạy xong test)
+    timeout-minutes: 60
+    strategy:
+      # Một máy đỏ thì vẫn chạy hết các máy còn lại: một lần chạy CI thấy được toàn bộ lỗi
+      fail-fast: false
+      matrix:
+        include:
+          - key: audit
+            name: kiểm tra trợ năng
+            tests: "-only-testing:CIAppUITests/AccessibilityAuditTests"
+          - key: screenshots
+            name: ảnh chụp màn hình
+            tests: "-only-testing:CIAppUITests/ScreenshotTests"
+          # Mọi test còn lại, kể cả test thêm sau này: không test nào bị quên
+          - key: flows
+            name: unit test, luồng chính, thông báo
+            tests: "-skip-testing:CIAppUITests/AccessibilityAuditTests -skip-testing:CIAppUITests/ScreenshotTests"
+            push: true
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ needs.xcodeproj.outputs.sha }}
+
+      # Cấu hình Firebase (Bài 20) nằm trong GitHub Secret FIREBASE_PLIST_BASE64, KHÔNG commit vì repo
+      # public. Ghi ra Config/GoogleService-Info.plist (đã có trong .gitignore) trước khi build. Không có
+      # secret (PR từ fork, hoặc repo khác) thì bỏ qua: app tự tắt Firebase khi thiếu file.
+      - name: Cấu hình Firebase từ secret
+        env:
+          FIREBASE_PLIST_BASE64: ${{ secrets.FIREBASE_PLIST_BASE64 }}
+        run: |
+          if [ -z "$FIREBASE_PLIST_BASE64" ]; then
+            echo "Không có secret FIREBASE_PLIST_BASE64: build không kèm Firebase."
+            exit 0
+          fi
+          echo "$FIREBASE_PLIST_BASE64" | base64 --decode > Config/GoogleService-Info.plist
+          # Chỉ kiểm tra file hợp lệ, không in nội dung (có khoá API của dự án Firebase)
+          plutil -lint Config/GoogleService-Info.plist
 
       - name: Thông tin Xcode
         run: xcodebuild -version
@@ -119,11 +164,14 @@ jobs:
           set -o pipefail
           FORMATTER=cat
           if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
+          # -skipMacroValidation: macro #URL (Bài 31) chạy lúc biên dịch. Xcode bắt người dùng bấm "Trust & Enable"
+          # trước khi chạy macro của package; trên CI không có ai bấm, nên bỏ bước kiểm tra này.
           xcodebuild build-for-testing \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath DerivedData \
+            -skipMacroValidation \
             2>&1 | $FORMATTER
 
       - name: Bắt đầu quay video màn hình
@@ -132,22 +180,58 @@ jobs:
           echo $! > record.pid
           sleep 2
 
-      - name: Chạy unit test + UI test
+      - name: Chạy test (${{ matrix.name }})
         env:
           # Biến có tiền tố TEST_RUNNER_ được xcodebuild chuyển vào tiến trình test (bỏ tiền tố)
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+          # Thành SNAPSHOT_RECORD=1 trong tiến trình test khi chạy tay với record_snapshots (Bài 22)
+          TEST_RUNNER_SNAPSHOT_RECORD: ${{ inputs.record_snapshots && '1' || '' }}
+          TESTS: ${{ matrix.tests }}
         run: |
           set -o pipefail
           FORMATTER=cat
           if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
           # test-without-building: dùng lại bản build ở bước trước (cùng -derivedDataPath)
+          # $TESTS không đặt trong ngoặc kép: mỗi "-only-testing:…" là một tham số riêng
+          # shellcheck disable=SC2086
           xcodebuild test-without-building \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath DerivedData \
             -resultBundlePath TestResults.xcresult \
+            $TESTS \
             2>&1 | $FORMATTER
+
+      # Push giả lập: Simulator nhận push mà không cần APNs hay tài khoản Apple trả phí.
+      # File ci/push-demo.apns có cùng dạng với push thật mà máy chủ gửi qua APNs, kèm khoá "link"
+      # (deep link mở khi bấm vào). NotificationTests đã cho phép app gửi thông báo và XCTest đã đóng
+      # app, nên banner hiện trên màn hình chính. Chụp lại thành ảnh 17. Lỗi ở đây không làm đỏ CI.
+      # Chỉ máy chạy NotificationTests (matrix.push), vì app trên máy đó mới được phép gửi thông báo.
+      - name: Thử push giả lập (simctl push)
+        if: matrix.push && (success() || failure())
+        continue-on-error: true
+        run: |
+          UDID="${{ steps.sim.outputs.udid }}"
+          xcrun simctl push "$UDID" io.github.dynonexsoft.ciapp ci/push-demo.apns
+          # iOS 26 giữ push hơn 5 giây ở bước xử lý trên máy (log: "IntelligenceActor … Waiting for
+          # inference") rồi mới hiện banner: chụp sau 3 giây thì ảnh chưa có banner.
+          sleep 10
+          mkdir -p screenshots
+          xcrun simctl io "$UDID" screenshot screenshots/17-push-simctl.png
+
+      # Log của iOS trong Simulator về thông báo: log của app (Logger "notifications" trong
+      # JobNotifier.swift), tiến trình usernotificationsd và phần thông báo của SpringBoard.
+      # Đọc file này khi không thấy banner, để biết thông báo dừng ở bước nào.
+      - name: Xuất log thông báo của Simulator
+        if: success() || failure()
+        continue-on-error: true
+        run: |
+          xcrun simctl spawn "${{ steps.sim.outputs.udid }}" log show --last 30m --style compact --info \
+            --predicate 'subsystem == "io.github.dynonexsoft.ciapp" OR process == "usernotificationsd" OR subsystem CONTAINS[c] "usernotifications" OR (process == "SpringBoard" AND (category CONTAINS[c] "notif" OR category CONTAINS[c] "bulletin" OR category CONTAINS[c] "banner"))' \
+            > simulator-notifications.log || true
+          wc -l simulator-notifications.log
+          grep "io.github.dynonexsoft.ciapp" simulator-notifications.log | tail -n 100 || true
 
       - name: Dừng quay video
         if: always()
@@ -162,7 +246,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "## 📱 ${{ steps.sim.outputs.name }}"
+            echo "## 📱 ${{ steps.sim.outputs.name }}: ${{ matrix.name }}"
             echo
             if [ -d TestResults.xcresult ]; then
               xcrun xcresulttool get test-results summary --path TestResults.xcresult 2>/dev/null \
@@ -170,32 +254,52 @@ jobs:
                 || echo "- (Không đọc được tóm tắt xcresult)"
             fi
             echo
-            echo "Tải artifact **screenshots** và **ui-flow-video** ở cuối trang này để xem giao diện."
+            echo "Tải artifact **screenshots-${{ matrix.key }}** và **ui-flow-video-${{ matrix.key }}** ở cuối trang này để xem giao diện."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Độ phủ code theo thư mục (scheme bật gatherCoverageData trong project.yml). Chỉ máy chạy unit
+      # test mới có số liệu đáng xem. Chỉ để biết phần nào ít test: không bao giờ làm đỏ CI.
+      - name: Độ phủ code
+        if: matrix.key == 'flows' && (success() || failure())
+        continue-on-error: true
+        run: |
+          xcrun xccov view --report --json TestResults.xcresult > coverage.json
+          python3 ci/coverage-summary.py coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Mỗi máy upload một artifact riêng (tên trùng nhau thì lỗi). Job sau gom lại bằng
+      # pattern "screenshots-*". Máy kiểm tra trợ năng không chụp ảnh nào.
       - name: Upload ảnh chụp màn hình
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.key }}
           path: screenshots/
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 14
 
       - name: Upload video UI test
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ui-flow-video
+          name: ui-flow-video-${{ matrix.key }}
           path: ui-flow.mp4
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Upload log thông báo
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: simulator-notifications-log
+          path: simulator-notifications.log
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Upload kết quả test (khi lỗi)
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: TestResults-xcresult
+          name: TestResults-xcresult-${{ matrix.key }}
           path: TestResults.xcresult
           retention-days: 7
 
@@ -211,6 +315,21 @@ jobs:
         with:
           ref: ${{ needs.xcodeproj.outputs.sha }}
 
+      # Cấu hình Firebase (Bài 20) nằm trong GitHub Secret FIREBASE_PLIST_BASE64, KHÔNG commit vì repo
+      # public. Ghi ra Config/GoogleService-Info.plist (đã có trong .gitignore) trước khi build. Không có
+      # secret (PR từ fork, hoặc repo khác) thì bỏ qua: app tự tắt Firebase khi thiếu file.
+      - name: Cấu hình Firebase từ secret
+        env:
+          FIREBASE_PLIST_BASE64: ${{ secrets.FIREBASE_PLIST_BASE64 }}
+        run: |
+          if [ -z "$FIREBASE_PLIST_BASE64" ]; then
+            echo "Không có secret FIREBASE_PLIST_BASE64: build không kèm Firebase."
+            exit 0
+          fi
+          echo "$FIREBASE_PLIST_BASE64" | base64 --decode > Config/GoogleService-Info.plist
+          # Chỉ kiểm tra file hợp lệ, không in nội dung (có khoá API của dự án Firebase)
+          plutil -lint Config/GoogleService-Info.plist
+
       - name: Build cho iPhone (không ký)
         run: |
           set -o pipefail
@@ -222,15 +341,17 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -derivedDataPath build \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            -skipMacroValidation \
+            CURRENT_PROJECT_VERSION="$(( ${{ github.run_number }} + 40 ))" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             2>&1 | $FORMATTER
 
-      # Số build = số thứ tự run của workflow (CURRENT_PROJECT_VERSION ở bước trên):
+      # Số build = số thứ tự run của workflow + 40 (CURRENT_PROJECT_VERSION ở bước trên):
       # tăng dần, nên màn Cài đặt hiện "2.0.0 (57)" khớp với tên bản Release (release.yml đọc
-      # số này từ Info.plist bên trong file .ipa).
+      # số này từ Info.plist bên trong file .ipa). Cộng 40 vì GitHub đếm run riêng cho từng file
+      # workflow: đổi tên ios.yml thành ci.yml làm số đếm về lại 1, trong khi bản cũ đã tới build 37.
       - name: Đóng gói .ipa
         run: |
           mkdir -p Payload
@@ -256,18 +377,26 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
     steps:
-      # Test hỏng từ lúc build thì không có ảnh nào: bỏ qua các bước sau thay vì báo lỗi lần nữa
-      - name: Tải ảnh từ job test
-        id: download
+      # Gom ảnh của cả 3 máy test vào một thư mục (merge-multiple)
+      - name: Tải ảnh từ các máy test
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          name: screenshots
+          pattern: screenshots-*
+          merge-multiple: true
           path: shots-new
+
+      # Test hỏng từ lúc build thì không có ảnh nào: bỏ qua các bước sau thay vì báo lỗi lần nữa
+      - name: Kiểm tra có ảnh không
+        id: download
+        run: |
+          COUNT=$(find shots-new -name '*.png' 2>/dev/null | wc -l | tr -d ' ')
+          echo "Có $COUNT ảnh"
+          if [ "$COUNT" -gt 0 ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Đẩy ảnh lên nhánh ci-screenshots
         id: push
-        if: ${{ steps.download.outcome == 'success' }}
+        if: ${{ steps.download.outputs.found == 'true' }}
         run: |
           # Nhánh ci-screenshots chỉ chứa ảnh, tách khỏi lịch sử của main để main luôn gọn
           git init -q store && cd store
@@ -298,7 +427,7 @@ jobs:
           echo "dest=$DEST" >> "$GITHUB_OUTPUT"
 
       - name: Comment ảnh vào PR
-        if: ${{ github.event_name == 'pull_request' && steps.download.outcome == 'success' }}
+        if: ${{ github.event_name == 'pull_request' && steps.download.outputs.found == 'true' }}
         run: |
           BASE="https://raw.githubusercontent.com/${REPO}/ci-screenshots/${{ steps.push.outputs.dest }}"
           MARKER="<!-- ci-screenshots -->"
@@ -328,7 +457,7 @@ jobs:
   commit-screenshots:
     name: Commit ảnh vào docs/screenshots
     needs: [xcodeproj, test]
-    # Chỉ khi là PR và test xanh: ảnh của lần test đỏ có thể thiếu hoặc sai
+    # Chỉ khi là PR và test xanh trên CẢ 3 máy: ảnh của lần test đỏ có thể thiếu hoặc sai
     if: ${{ github.event_name == 'pull_request' && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -337,10 +466,11 @@ jobs:
         with:
           ref: ${{ github.head_ref }}   # nhánh của PR (đã có commit đồng bộ xcodeproj nếu có)
 
-      - name: Tải ảnh từ job test
+      - name: Tải ảnh từ các máy test
         uses: actions/download-artifact@v8
         with:
-          name: screenshots
+          pattern: screenshots-*
+          merge-multiple: true
           path: shots-new
 
       - name: Thay toàn bộ docs/screenshots bằng ảnh mới

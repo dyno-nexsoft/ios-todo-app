@@ -1,3 +1,7 @@
+import CIFeatures
+import CIModels
+import CINetworking
+import CIShared
 import SwiftUI
 
 // MARK: - Trạng thái job
@@ -37,14 +41,19 @@ struct JobStateIcon: View {
         Image(systemName: state.systemImage)
             .font(.title2)
             .foregroundStyle(state.color)
+            // Đổi trạng thái (đang chờ → đang chạy → xong): icon mới thay icon cũ bằng hiệu ứng symbol,
+            // màu chuyển dần (Bài 19). Giảm chuyển động thì chỉ mờ chéo.
+            .contentTransition(motion.symbolTransition)
             // Icon "đang chạy" nhấp nháy nhẹ. Người dùng bật "Giảm chuyển động" thì đứng yên.
             // (Tắt khi chạy UI test: ảnh chụp không bị bắt đúng lúc icon đang mờ.)
             .symbolEffect(.pulse, options: .repeating,
                           isActive: state == .running && !reduceMotion && !AppEnvironment.isUITesting)
+            .animation(motion.change, value: state)
             .accessibilityLabel(Text(state.title))
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
 }
 
 // MARK: - Tên job dễ đọc
@@ -87,6 +96,8 @@ extension Job {
 /// Một dòng trong danh sách job: icon trạng thái, tên action, dòng log cuối, ai tạo, bao lâu.
 struct JobRow: View {
     let job: Job
+    /// Ngôn ngữ và vùng của View (Bài 28): thường là của máy, Preview/test có thể đặt khác.
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
@@ -130,17 +141,53 @@ struct JobRow: View {
             parts.append(createdBy)
         }
         if let createdAt = job.createdAt {
-            // .relative: "25 phút trước" / "25 minutes ago", theo ngôn ngữ và vùng của máy
-            parts.append(createdAt.formatted(.relative(presentation: .named)))
+            // "25 phút trước" / "25 minutes ago", theo ngôn ngữ và vùng của View
+            parts.append(LocaleFormat.relative(createdAt, locale: locale))
         }
         if let duration = job.duration() {
-            parts.append(JobFormat.duration(duration))
+            parts.append(JobFormat.duration(duration, locale: locale))
         }
         return parts.joined(separator: " · ")
     }
 }
 
 // MARK: - Thông báo lỗi
+
+/// Dòng báo đang xem dữ liệu đã lưu vì không tải được bản mới (mất mạng…), thay cho `ErrorRow` (Bài 15).
+struct OfflineBanner: View {
+    let savedAt: Date
+    /// Lỗi khi tải bản mới, để người dùng biết vì sao.
+    let message: String
+    var retry: (() -> Void)?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Label {
+                    // "14:05" nếu lưu trong hôm nay, có cả ngày tháng nếu từ hôm trước (LocaleFormat.savedTime)
+                    Text("Đang xem dữ liệu lưu lúc \(LocaleFormat.savedTime(savedAt, now: .now, locale: locale))")
+                } icon: {
+                    Image(systemName: "icloud.slash")
+                        .foregroundStyle(Color.warningText)
+                }
+                .foregroundStyle(Color.primary)
+
+                Text(verbatim: message)
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondaryText)
+            }
+            // VoiceOver đọc một lần cả hai dòng; UI test tìm dòng báo theo identifier này
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier(AccessibilityID.offlineBanner)
+
+            if let retry {
+                Button("Thử lại", action: retry)
+                    .buttonStyle(.bordered)
+            }
+        }
+    }
+}
 
 /// Dòng báo lỗi dùng chung (mất mạng, sai API key…), có nút thử lại.
 struct ErrorRow: View {
@@ -172,5 +219,6 @@ struct ErrorRow: View {
             JobRow(job: job)
         }
         ErrorRow(message: "Không kết nối được máy chủ.") {}
+        OfflineBanner(savedAt: .now.addingTimeInterval(-600), message: "Không kết nối được máy chủ.") {}
     }
 }

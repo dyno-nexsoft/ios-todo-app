@@ -1,3 +1,7 @@
+import CIFeatures
+import CIModels
+import CINetworking
+import CIShared
 import Observation
 import SwiftUI
 
@@ -7,6 +11,8 @@ import SwiftUI
 struct StatusView: View {
     @State private var model: StatusViewModel
     private let api: any CIAPI
+    /// Cờ Remote Config (Bài 20): `stats_enabled` bật/tắt mục Thống kê từ Firebase Console.
+    @Environment(\.featureFlags) private var featureFlags
 
     init(api: any CIAPI) {
         self.api = api
@@ -43,7 +49,15 @@ struct StatusView: View {
                         }
                     }
                 }
+
+                // Biểu đồ thống kê (Bài 16), ở cuối để phần trạng thái quan trọng nằm trên cùng.
+                // Tắt được từ xa bằng cờ `stats_enabled` (Bài 20), mặc định bật.
+                if featureFlags.statsEnabled, let stats = model.stats {
+                    BuildStatsSection(stats: stats)
+                }
             }
+            // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
+            .readableContentWidth()
             .overlay {
                 if model.health == nil, model.status == nil, model.errorMessage == nil {
                     ProgressView("Đang tải…")
@@ -54,10 +68,12 @@ struct StatusView: View {
             .navigationDestination(for: Job.self) { job in
                 JobDetailView(api: api, job: job)
             }
-            .refreshable { await model.load() }
+            // Kéo để làm mới thì tải lại cả thống kê (bình thường 1 phút mới tải lại một lần)
+            .refreshable { await model.load(forceStats: true) }
             .task {
                 while !Task.isCancelled {
                     await model.load()
+                    if AppEnvironment.pausesAutoRefresh { break }   // kiểm tra trợ năng: màn hình đứng yên
                     try? await Task.sleep(for: AppConfig.Refresh.status)
                 }
             }
@@ -91,8 +107,16 @@ struct StatusView: View {
             }
         } header: {
             SectionHeader(title)
+                // Số job trong ngoặc đổi: chữ số cuộn lên/xuống thay vì nhảy (Bài 19).
+                // Giảm chuyển động thì chỉ mờ chéo.
+                .contentTransition(motion.numberTransition(jobs.count))
+                .animation(motion.change, value: jobs.count)
         }
     }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
+    @Environment(\.locale) private var locale
 
     private func serverSection(_ health: ServerHealth) -> some View {
         Section {
@@ -108,7 +132,7 @@ struct StatusView: View {
             }
             if let uptime = health.uptimeSeconds {
                 LabeledContent("Đã chạy liên tục") {
-                    Text(verbatim: JobFormat.duration(TimeInterval(uptime)))
+                    Text(verbatim: JobFormat.duration(TimeInterval(uptime), locale: locale))
                         .foregroundStyle(Color.secondaryText)
                 }
             }

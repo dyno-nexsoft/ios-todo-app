@@ -6,11 +6,96 @@
 	App Transport Security (ATS): mặc định iOS chỉ cho gọi HTTPS có chứng chỉ hợp lệ.
 	NSAllowsLocalNetworking: cho phép gọi máy trong mạng nội bộ (tên *.local, địa chỉ IP LAN)
 	bằng HTTP thường. Máy chủ CI chỉ chạy trong LAN nên cần khoá này.
-	Chứng chỉ HTTPS tự ký thì app tự xử lý (xem CIApp/Networking/TrustDelegate.swift).
+	Chứng chỉ HTTPS tự ký thì app tự xử lý (xem Packages/CIKit/Sources/CINetworking/TrustDelegate.swift).
 	-->
 	<!-- iOS hỏi quyền "Mạng cục bộ" lần đầu app gọi tới máy trong LAN; đây là lý do hiển thị -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kết nối tới máy chủ CI trong mạng nội bộ của bạn.</string>
+	<!--
+	Face ID: lần đầu app dùng Face ID (bật "Khoá bằng Face ID" trong Cài đặt), iOS hỏi quyền và
+	hiện câu này. THIẾU khoá này mà gọi Face ID thì iOS dừng app ngay (crash), dù trên Simulator
+	hay iPhone thật. Xem CIApp/Lock/BiometricAuthenticator.swift.
+	-->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Dùng Face ID để mở khoá app CI, để người khác cầm iPhone của bạn không xem được job và log.</string>
+	<!--
+	Camera: quét mã QR chứa địa chỉ máy chủ ở màn Kết nối (VisionKit, xem docs/quet-qr.md).
+	iOS hỏi quyền camera lần đầu và hiện câu này. Thiếu khoá này mà app mở camera thì iOS tắt app ngay.
+	Chọn ảnh bằng PhotosPicker thì KHÔNG cần quyền Thư viện ảnh: người dùng chỉ đưa cho app ảnh họ chọn.
+	-->
+	<key>NSCameraUsageDescription</key>
+	<string>Quét mã QR chứa địa chỉ máy chủ CI.</string>
+	<!--
+	Live Activity (Bài 14): theo dõi build đang chạy trên màn hình khoá và Dynamic Island.
+	THIẾU khoá này thì ActivityKit coi như app không hỗ trợ: `areActivitiesEnabled` luôn là false và
+	app không tạo được Live Activity nào. Có khoá này, Cài đặt của iPhone → CI mới có mục "Live Activity"
+	để người dùng tắt/bật. Giao diện Live Activity nằm trong widget extension (CIAppWidget/).
+	-->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<!--
+	Deep link: iOS mở app này khi gặp URL bắt đầu bằng "ciapp://" (xem Packages/CIKit/Sources/CIShared/DeepLink.swift).
+	CFBundleURLName: tên định danh, thường là Bundle ID đảo ngược.
+	-->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>io.github.dynonexsoft.ciapp.deeplink</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ciapp</string>
+			</array>
+		</dict>
+	</array>
+	<!--
+	Handoff (Bài 30): loại NSUserActivity app quảng bá ở màn chi tiết job và nhận từ máy khác cùng Apple ID.
+	Trùng `JobHandoff.activityType` (Packages/CIKit/Sources/CIFeatures/Restoration/JobHandoff.swift). Thiếu
+	khoá này thì máy kia không biết app nào mở được activity, biểu tượng Handoff không hiện.
+	Kết quả Spotlight (CSSearchableItemActionType, Bài 23) không ghi ở đây, giữ như Bài 23: đó là loại
+	activity của hệ thống, không phải loại app tự đặt. Xem docs/khoi-phuc-trang-thai.md.
+	-->
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>io.github.dynonexsoft.ciapp.view-job</string>
+	</array>
+	<!--
+	Làm mới nền (Bài 23): iOS thỉnh thoảng đánh thức app để hỏi máy chủ, báo job vừa xong và cập nhật
+	widget. Xem docs/chay-nen-va-spotlight.md.
+	BGTaskSchedulerPermittedIdentifiers: danh sách tên tác vụ nền app được phép lên lịch. Tên phải trùng
+	`BackgroundRefresh.taskIdentifier` (Packages/CIKit/Sources/CIFeatures/Background/BackgroundRefresh.swift); thiếu thì
+	`BGTaskScheduler.submit` báo lỗi và iOS không bao giờ chạy tác vụ đó.
+	-->
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>io.github.dynonexsoft.ciapp.refresh</string>
+	</array>
+	<!--
+	UIBackgroundModes "fetch" (Background fetch): bắt buộc cho tác vụ BGAppRefreshTask.
+	Người dùng tắt được trong Cài đặt của iPhone → Cài đặt chung → Làm mới ứng dụng trong nền.
+	-->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<!--
+	Tuân thủ xuất khẩu mã hoá (Bài 25, xem docs/phat-hanh.md): NO nghĩa là app, kể cả thư viện đi kèm, chỉ
+	dùng mã hoá được miễn khai báo. App chỉ dùng mã hoá có sẵn trong iOS: HTTPS qua URLSession, Keychain,
+	và tính SHA-256 của chứng chỉ (CryptoKit, TrustDelegate.swift) để so dấu vân tay, không tự mã hoá
+	dữ liệu. Thiếu khoá này thì mỗi lần tải bản build lên, App Store Connect hỏi lại bộ câu hỏi về mã hoá
+	(bản build hiện "Missing Compliance" trong TestFlight cho tới khi trả lời).
+	-->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!--
+	Firebase (Bài 20) KHÔNG tự thu thập lúc khởi động: chỉ thu thập khi người dùng đã bật công tắc
+	"Gửi báo cáo lỗi ẩn danh" (mặc định tắt, Guideline 5.1.1). Code gọi setAnalyticsCollectionEnabled /
+	setCrashlyticsCollectionEnabled theo công tắc; hai khoá này giữ cho khoảng thời gian trước đó không gửi gì.
+	-->
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
+	<key>FirebaseCrashlyticsCollectionEnabled</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsLocalNetworking</key>

@@ -1,0 +1,91 @@
+# Khoá app bằng Face ID (Bài 10)
+
+[← README](../README.md)
+
+Người khác cầm iPhone của bạn thì không xem được job và log. Rời app thì nội dung được che lại, mở lại app phải dùng Face ID (hoặc mật mã của iPhone) mới thấy tiếp.
+
+Bật trong **Cài đặt → Bảo mật → Khoá bằng Face ID**. Lúc bật, app xác thực một lần để chắc người bật là chủ máy. Xác thực không thành công thì công tắc tự tắt lại. Mặc định công tắc **tắt**.
+
+## Các mảnh ghép
+
+| Mảnh ghép | File | Làm gì |
+| --- | --- | --- |
+| Logic khoá/mở | `Packages/CIKit/Sources/CIFeatures/Lock/AppLock.swift` | Nhận các lần đổi `scenePhase`, quyết định khi nào che, khi nào khoá, khi nào mở |
+| Face ID thật | `Lock/BiometricAuthenticator.swift` | Gọi `LAContext` của framework LocalAuthentication |
+| Face ID giả | `FakeAuthenticator` (trong `AppLock.swift`) | Trả kết quả định sẵn, cho UI test và unit test |
+| Màn khoá | `Lock/LockScreen.swift` | Nền đặc che toàn màn hình, nút **Mở khoá** |
+| Nối vào app | `App/RootView.swift` | Đọc `scenePhase`, đặt màn khoá đè lên nội dung |
+| Công tắc | `Features/Settings/SettingsView.swift` | `@AppStorage(AppLock.enabledKey)` (UserDefaults chuẩn, dùng chung một object với `AppLock`) |
+| Câu hỏi quyền | `Config/CIApp-Info.plist` | `NSFaceIDUsageDescription` |
+
+## `scenePhase`: app đang ở trạng thái nào
+
+SwiftUI báo trạng thái của cửa sổ app qua `@Environment(\.scenePhase)`:
+
+| Giá trị | Khi nào | App làm gì (khi đã bật khoá) |
+| --- | --- | --- |
+| `.active` | Đang dùng app | Bỏ lớp che. Đang khoá thì vẫn khoá |
+| `.inactive` | Kéo Trung tâm điều khiển, mở trình chuyển app, hộp thoại Face ID đang hiện | Chỉ **che** nội dung |
+| `.background` | Đã rời hẳn app (về màn hình chính, mở app khác) | **Khoá** |
+
+Hai điều dễ sai:
+
+1. **Phải che trước khi app vào nền.** Lúc bạn rời app, iOS chụp ảnh màn hình app để hiện trong trình chuyển app. Che muộn thì ảnh đó vẫn lộ nội dung. App che ngay ở `.inactive`, tức là trước `.background`.
+2. **Không khoá ở `.inactive`.** Chính hộp thoại Face ID cũng làm app thành `.inactive`. Khoá ở đó thì mở khoá xong app lại tự khoá, lặp mãi. Vì vậy app chỉ khoá sau `.background`. Lúc đang chờ xác thực (`isAuthenticating`), app cũng không che chồng lên.
+
+Màn khoá nằm **đè lên** nội dung (`.overlay`) chứ không thay thế nó. Mở khoá xong bạn vẫn ở đúng màn hình cũ, các ViewModel bên dưới không bị tạo lại. Trong lúc khoá, `.accessibilityHidden(true)` giấu nội dung bên dưới để VoiceOver không đọc.
+
+## LocalAuthentication
+
+```swift
+let context = LAContext()
+guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return .unavailable }
+let success = try await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)
+```
+
+- `.deviceOwnerAuthentication`: Face ID (hoặc Touch ID), **tự lùi về mật mã** của iPhone khi không nhận ra khuôn mặt. Bản `.deviceOwnerAuthenticationWithBiometrics` thì không lùi về mật mã: đeo khẩu trang hay sai quá nhiều lần là người dùng bị khoá ngoài app.
+- `canEvaluatePolicy` hỏi trước iPhone có xác thực được không. iPhone chưa đặt mật mã thì Face ID cũng không dùng được. Khi bật công tắc, app báo điều này và tắt công tắc lại. Nếu người dùng xoá mật mã **sau khi** đã bật khoá, nút **Mở khoá** mở luôn: không còn cách xác thực nào, giữ khoá thì người dùng không bao giờ vào lại được app.
+- `NSFaceIDUsageDescription` trong Info.plist là câu iOS hiện khi hỏi quyền dùng Face ID ở lần đầu. **Thiếu khoá này mà gọi Face ID thì app bị dừng ngay (crash).**
+
+### Swift 6: `LAContext` không `Sendable`
+
+- **Tạo `LAContext` mới mỗi lần**, làm biến cục bộ trong hàm. Nó không bao giờ đi qua ranh giới giữa các actor, nên trình biên dịch không phải lo về data race. Giữ nó làm thuộc tính của một class `@MainActor` rồi gọi hàm `async` của nó là lỗi biên dịch kiểu "sending ... risks causing data races".
+- **Dùng bản `async` của `evaluatePolicy`**, không dùng bản có closure `reply:`. iOS gọi closure đó trên một luồng riêng. Nếu viết closure trong View (`@MainActor`), Swift 6 suy ra closure cũng là `@MainActor`. Lúc chạy, Swift kiểm tra luồng, thấy sai và **crash**. Lỗi này hay gặp trên diễn đàn Apple, cả với `UNUserNotificationCenter` của Bài 9.
+- `BiometricAuthenticator` là `struct` không gắn actor, giống `JobNotifier`. Hàm `async` của nó chạy ngoài main thread, còn `AppLock` (`@MainActor`) chỉ nhận về `AuthenticationResult`, một enum `Sendable`.
+
+## Dependency Injection: Face ID thật và giả
+
+`AppLock` chỉ biết protocol `AppAuthenticating`, không biết bản nào đang chạy:
+
+```swift
+protocol AppAuthenticating: Sendable {
+    func authenticate(reason: String) async -> AuthenticationResult   // .success, .failure, .unavailable
+}
+```
+
+`AppEnvironment.authenticator` chọn bản dùng lúc khởi động. Bình thường là `BiometricAuthenticator`. UI test mở app với `-fake-biometrics <giá trị>` (`LaunchArgument.fakeBiometrics`) thì dùng `FakeAuthenticator`:
+
+| Giá trị | Kết quả |
+| --- | --- |
+| `match` | Lần nào cũng đúng |
+| `nomatch` | Lần nào cũng sai |
+| `matchOnce` | Lần đầu đúng (để bật được công tắc), các lần sau đều sai |
+
+Cần bản giả vì Simulator trên CI chưa đăng ký khuôn mặt nào, gọi `LAContext` thật thì không bao giờ qua được. Trên Mac có thể bật **Features → Face ID → Enrolled** trong Simulator, nhưng CI không bấm menu được.
+
+`FakeAuthenticator` là `actor`: nó nhớ đã trả tới kết quả nào (trạng thái thay đổi được) mà vẫn `Sendable`.
+
+## Thử trên CI (Simulator)
+
+- **Unit test** (`Packages/CIKit/Tests/CIFeaturesTests/AppLockTests.swift`, chạy cả trên Windows): công tắc tắt thì không làm gì, `.inactive` chỉ che, `.background` thì khoá, Face ID sai vẫn khoá, iPhone không còn mật mã thì mở, tắt công tắc lúc đang khoá thì mở, và giá trị của `-fake-biometrics`.
+- **UI test** (`CIAppUITests/FaceIDLockTests.swift`):
+  - `match`: bật công tắc → `XCUIDevice.shared.press(.home)` (app vào nền) → `app.activate()` (mở lại) → thấy màn khoá, chụp ảnh **18** → bấm **Mở khoá** → về lại đúng tab Cài đặt.
+  - `matchOnce`: bật được công tắc, nhưng bấm **Mở khoá** hai lần đều sai: vẫn khoá, có lời nhắc thử lại.
+  - `nomatch`: bật công tắc thì xác thực sai, công tắc tự tắt lại, rời app rồi quay lại không bị khoá.
+
+Chức năng mặc định tắt, và `ServerStore.forLaunch` xoá công tắc mỗi lần UI test mở app, nên các test cũ không thấy màn khoá.
+
+## Giới hạn
+
+- Hộp thoại xác nhận (`confirmationDialog`) và bàn phím là cửa sổ riêng của hệ thống, nằm trên màn khoá. Đang mở chúng mà rời app thì ảnh trong trình chuyển app vẫn thấy chúng.
+- Câu `NSFaceIDUsageDescription` mới có tiếng Việt. Dịch câu trong Info.plist cần thêm file `InfoPlist.xcstrings`.

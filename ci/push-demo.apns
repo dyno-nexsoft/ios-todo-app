@@ -1,0 +1,13 @@
+{
+  "Simulator Target Bundle": "io.github.dynonexsoft.ciapp",
+  "aps": {
+    "alert": {
+      "title": "#107 · Lỗi",
+      "subtitle": "Chạy test",
+      "body": "🧪 2 tests failed on the iPhone simulator"
+    },
+    "sound": "default",
+    "thread-id": "jobs"
+  },
+  "link": "ciapp://job/j-demo-107"
+}

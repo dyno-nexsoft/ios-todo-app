@@ -2,15 +2,15 @@
 # Chạy trên máy: xem docs/lint-va-dinh-dang.md
 --swiftversion 6.0
 --indent 4
---exclude .build,DerivedData,.claude,CIApp.xcodeproj
+--exclude .build,Packages/CIKit/.build,DerivedData,.claude,CIApp.xcodeproj
 
 # Giữ phong cách Swift của Apple và code hiện có:
 --ranges no-space          # 0..<40, không phải 0 ..< 40
 --patternlet inline        # case .server(let url), không đổi thành case let .server(url)
 --decimalgrouping ignore   # giữ 20_000 như người viết
 --ifdef no-indent          # không thụt lề code bên trong #if
---closing-paren balanced   # khai báo hàm nhiều dòng: ") -> T {" ở dòng riêng, như Apple
---call-site-paren same-line  # lời gọi hàm nhiều dòng: dấu ")" ở cuối dòng tham số cuối
+--closing-paren balanced   # ngoặc đóng của lời gọi và khai báo hàm nhiều dòng nằm ở dòng riêng, thẳng hàng
+                           # với dòng mở (như Package.swift mẫu của Xcode và code mẫu của Apple)
 
 # Các quy tắc tắt, kèm lý do:
 #   linebreaks                   kiểu xuống dòng (CRLF trên Windows, LF trên CI) do git lo

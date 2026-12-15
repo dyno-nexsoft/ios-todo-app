@@ -63,6 +63,83 @@
                ReferencedContainer = "container:CIApp.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CISharedTests"
+               BuildableName = "CISharedTests"
+               BlueprintName = "CISharedTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CIModelsTests"
+               BuildableName = "CIModelsTests"
+               BlueprintName = "CIModelsTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CINetworkingTests"
+               BuildableName = "CINetworkingTests"
+               BlueprintName = "CINetworkingTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CIFeaturesTests"
+               BuildableName = "CIFeaturesTests"
+               BlueprintName = "CIFeaturesTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "PrivacyManifestTests"
+               BuildableName = "PrivacyManifestTests"
+               BlueprintName = "PrivacyManifestTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CISnapshotTests"
+               BuildableName = "CISnapshotTests"
+               BlueprintName = "CISnapshotTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CIPerformanceTests"
+               BuildableName = "CIPerformanceTests"
+               BlueprintName = "CIPerformanceTests"
+               ReferencedContainer = "container:Packages/CIKit">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>
@@ -96,6 +173,11 @@
             ReferencedContainer = "container:CIApp.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <CommandLineArguments>
+      </CommandLineArguments>
+      <StoreKitConfigurationFileReference
+         identifier = "../../Config/Products.storekit">
+      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"

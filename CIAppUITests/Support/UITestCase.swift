@@ -1,3 +1,4 @@
+import CIShared
 import XCTest
 
 /// Lớp cha cho mọi UI test: mở app, tìm phần tử, gõ chữ, chụp màn hình.
@@ -119,5 +120,39 @@ class UITestCase: XCTestCase {
         let folder = URL(fileURLWithPath: dir, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try? shot.pngRepresentation.write(to: folder.appendingPathComponent("\(name).png"))
+    }
+
+    // MARK: - Thông báo (NotificationTests, BackgroundRefreshTests)
+
+    /// SpringBoard: màn hình chính của iOS, nơi hiện banner thông báo và hộp thoại xin quyền.
+    /// Computed và `@MainActor`: các lớp của XCTest như XCUIApplication chỉ được tạo trên main thread.
+    @MainActor var springboard: XCUIApplication {
+        XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    }
+
+    /// Bật công tắc trong Cài đặt và đồng ý cho phép thông báo.
+    @MainActor
+    func enableNotifications(in app: XCUIApplication) {
+        let toggle = app.switches[AccessibilityID.notificationsToggle]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        for _ in 0..<3 where !toggle.isHittable {
+            app.swipeUp()
+        }
+        // Từ iOS 17, phần tử switch phủ cả dòng (chữ + công tắc), chạm vào giữa dòng có thể không
+        // đổi gì. Chạm vào mép phải, chỗ có công tắc.
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+
+        // Hộp thoại xin quyền chỉ hiện ở lần đầu trên Simulator này (iOS nhớ lựa chọn).
+        // Hộp thoại theo ngôn ngữ của Simulator (tiếng Anh trên CI), không theo ngôn ngữ của app.
+        let allow = springboard.alerts.buttons
+            .matching(NSPredicate(format: "label IN %@", ["Allow", "Cho phép"]))
+            .firstMatch
+        if allow.waitForExistence(timeout: 5) {
+            allow.tap()
+        }
+
+        let isOn = NSPredicate(format: "value == '1'")
+        expectation(for: isOn, evaluatedWith: toggle)
+        waitForExpectations(timeout: 5)
     }
 }

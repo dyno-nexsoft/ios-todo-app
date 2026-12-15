@@ -3,14 +3,15 @@ name: Lint
 # Kiểm tra nhanh trên Linux (khoảng 1 phút), chạy song song với ci.yml (macOS, 10–15 phút):
 #   format     : SwiftFormat --lint, code chưa định dạng thì đỏ (sửa bằng cách chạy swiftformat .)
 #   swiftlint  : SwiftLint --strict, cảnh báo cũng làm đỏ
-#   swift-test : swift test cho phần logic (Package.swift), giống lệnh chạy trên Windows
+#   swift-test : swift test cho phần logic (package Packages/CIKit, Bài 21), giống lệnh chạy trên Windows
+#   translations: mọi chuỗi trong String Catalog có bản tiếng Anh (ci/check-translations.py)
 # Phiên bản công cụ ghim ở đây và khớp với hướng dẫn chạy trên máy: docs/lint-va-dinh-dang.md
 on:
   push:
     branches: [main]
-    paths: ["**/*.swift", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths: ["**/*.swift", "**/*.xcstrings", "ci/check-translations.py", "ci/test-check-translations.py", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   pull_request:
-    paths: ["**/*.swift", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
+    paths: ["**/*.swift", "**/*.xcstrings", "ci/check-translations.py", "ci/test-check-translations.py", ".swiftlint.yml", ".swiftformat", ".github/workflows/lint.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -71,5 +72,38 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Giữ thư mục build giữa các lần chạy: swift-syntax (macro, Bài 31) build từ mã nguồn mất vài phút.
+      # Khoá theo Package.resolved: đổi phiên bản swift-syntax thì build lại từ đầu.
+      - uses: actions/cache@v6
+        with:
+          path: Packages/CIKit/.build
+          key: swiftpm-${{ runner.os }}-swift-6.4.3-${{ hashFiles('Packages/CIKit/Package.resolved') }}
+          restore-keys: swiftpm-${{ runner.os }}-swift-6.4.3-
+
+      # Code logic nằm trong package Packages/CIKit (chia module, Bài 21), không còn Package.swift ở gốc
+      # Performance test (Bài 22) ghi bảng số đo vào PERF_REPORT_FILE. Dùng $RUNNER_TEMP trong lệnh (không
+      # dùng ${{ runner.temp }}): job chạy trong container nên đường dẫn trong container khác với máy chủ.
       - name: swift test
-        run: swift test
+        run: PERF_REPORT_FILE="$RUNNER_TEMP/perf.md" swift test --package-path Packages/CIKit
+
+      # Số đo hiệu năng vào trang tóm tắt của run (chỉ để xem: máy CI dùng chung nên số dao động)
+      - name: Số đo hiệu năng
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/perf.md" ]; then cat "$RUNNER_TEMP/perf.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+  translations:
+    name: Bản dịch tiếng Anh
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Đọc thẳng file JSON của String Catalog, không cần Xcode: thiếu bản dịch là biết sau vài giây,
+      # không phải đợi ảnh tiếng Anh trên máy macOS. Chạy trên máy: python ci/check-translations.py
+      - name: Kiểm tra Localizable.xcstrings
+        run: python3 ci/check-translations.py
+
+      # Test của chính script kiểm tra bản dịch (số nhiều, substitutions: Bài 28)
+      - name: Test script kiểm tra bản dịch
+        run: python3 ci/test-check-translations.py

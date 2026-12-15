@@ -1,3 +1,7 @@
+import CIFeatures
+import CIModels
+import CINetworking
+import CIShared
 import SwiftUI
 
 /// Tab "Build": form bắt đầu build, các ô nhập dựng tự động từ tài liệu API của máy chủ.
@@ -5,12 +9,14 @@ struct BuildView: View {
     @Environment(ServerStore.self) private var store
     @State private var model: BuildViewModel
     @Binding var selectedTab: AppTab
+    /// Công tắc "Live Activity khi build" trong Cài đặt (cùng khoá, cùng `UserDefaults.standard`).
+    @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
     private let api: any CIAPI
 
-    init(api: any CIAPI, selectedTab: Binding<AppTab>) {
+    init(api: any CIAPI, selectedTab: Binding<AppTab>, telemetry: Telemetry = .disabled) {
         self.api = api
         _selectedTab = selectedTab
-        _model = State(initialValue: BuildViewModel(api: api))
+        _model = State(initialValue: BuildViewModel(api: api, telemetry: telemetry))
     }
 
     var body: some View {
@@ -55,6 +61,8 @@ struct BuildView: View {
                     }
                 }
             }
+            // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
+            .readableContentWidth()
             .overlay {
                 if model.isLoadingForm {
                     ProgressView("Đang tải form…")
@@ -68,23 +76,48 @@ struct BuildView: View {
                         .disabled(model.fields.isEmpty || model.isSubmitting)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    if model.isSubmitting {
-                        ProgressView()
-                    } else {
-                        Button("Build") {
-                            Task { await model.submit() }
-                        }
-                        .disabled(!model.canSubmit)
-                        .accessibilityIdentifier(AccessibilityID.startBuildButton)
-                    }
+                    buildButton
                 }
             }
             .navigationDestination(item: $model.createdJob) { job in
-                JobDetailView(api: api, job: job)
+                // `startedHere`: job của mình, rung khi nó chạy xong (Bài 19)
+                JobDetailView(api: api, job: job, startedHere: true)
+            }
+            // Vừa tạo job: bắt đầu Live Activity cho nó (app đang trên màn hình, iOS cho phép).
+            // RootView cập nhật nó sau đó. `createdJob` về nil khi quay lại form thì bỏ qua.
+            .onChange(of: model.createdJob) { _, job in
+                guard let job, showsLiveActivity else { return }
+                LiveBuildActivities.start(for: job)
             }
             .task { await model.loadForm() }
         }
     }
+
+    /// Nút "Build". Đang gửi yêu cầu thì thay bằng icon máy bay giấy nhấp nháy (Bài 19).
+    ///
+    /// Giữ cấu trúc cũ (`if` ở ngoài, `Button("Build")` chữ đơn giản ở trong), KHÔNG đặt `if` bên trong
+    /// nhãn của Button: nhãn không còn là chữ đơn giản thì SwiftUI phải nhúng view tuỳ biến vào thanh
+    /// điều hướng, và audit dễ báo "Text clipped" (xem chú thích nút Thao tác ở JobDetailView).
+    /// `.pulse` chỉ đổi độ mờ, không di chuyển, nên giữ cả khi bật Giảm chuyển động;
+    /// chỉ tắt trong UI test không xin hiệu ứng.
+    @ViewBuilder
+    private var buildButton: some View {
+        if model.isSubmitting {
+            Image(systemName: "paperplane.fill")
+                .foregroundStyle(.tint)
+                .symbolEffect(.pulse, options: .repeating, isActive: motion != .off)
+                .accessibilityLabel(Text("Đang gửi"))
+        } else {
+            Button("Build") {
+                Task { await model.submit() }
+            }
+            .disabled(!model.canSubmit)
+            .accessibilityIdentifier(AccessibilityID.startBuildButton)
+        }
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
 
     /// Nhắc nhập API key: xem job thì không cần, nhưng bắt đầu build thì cần.
     private var apiKeyNotice: some View {
@@ -203,13 +236,15 @@ struct FormFieldRow: View {
     private var textBinding: Binding<String> {
         Binding(
             get: { values.text[field.id, default: ""] },
-            set: { values.text[field.id] = $0 })
+            set: { values.text[field.id] = $0 }
+        )
     }
 
     private var flagBinding: Binding<Bool> {
         Binding(
             get: { values.flags[field.id, default: false] },
-            set: { values.flags[field.id] = $0 })
+            set: { values.flags[field.id] = $0 }
+        )
     }
 }
 

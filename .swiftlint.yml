@@ -4,10 +4,11 @@ included:
   - CIApp
   - CIAppTests
   - CIAppUITests
-  - SwiftPMShims
-  - Package.swift
+  - CIAppWidget
+  - Packages               # package nội bộ CIKit (Bài 21): Package.swift, Sources/, Tests/
 excluded:
   - .build
+  - Packages/CIKit/.build  # SwiftPM build ở thư mục của package (swift test --package-path Packages/CIKit)
   - DerivedData
   - CIApp.xcodeproj
 

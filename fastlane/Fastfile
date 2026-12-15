@@ -1,0 +1,267 @@
+# Fastfile (Bài 25): các "lane" (chuỗi bước) để build, test và phát hành app CI. Xem docs/phat-hanh.md.
+#
+# Chạy trên macOS có Xcode, ở thư mục gốc repo:
+#   bundle install                        # một lần, cài fastlane theo Gemfile
+#   bundle exec fastlane lanes            # liệt kê các lane
+#   bundle exec fastlane test             # unit test + UI test trên Simulator
+#   bundle exec fastlane build_unsigned   # file CIApp-unsigned.ipa, giống job build-ipa của CI
+#   bundle exec fastlane screenshots      # chỉ chạy ScreenshotTests, ảnh vào thư mục screenshots/
+#
+# Lane CHẠY ĐƯỢC NGAY (không cần tài khoản Apple trả phí): test, build_unsigned, screenshots.
+# Lane VIẾT SẴN cho sau này (cần Apple Developer Program, 99 USD/năm): beta, release.
+#
+# Thư mục làm việc: fastlane đọc file này và chạy code Ruby trong lane ở thư mục fastlane/, còn action
+# của fastlane (run_tests, build_app…) chạy ở thư mục gốc repo. Vì vậy đường dẫn truyền cho action viết
+# từ thư mục gốc ("CIApp.xcodeproj"), còn lệnh `sh` thì truyền `chdir: repo_root`.
+#
+# Bí mật (API key, mật khẩu match…) CHỈ đọc từ biến môi trường, KHÔNG BAO GIỜ ghi vào file này: repo public.
+
+# Không tự sinh fastlane/README.md mỗi lần chạy (tài liệu viết tay ở docs/phat-hanh.md)
+skip_docs
+# Không gửi thống kê các action đã chạy về máy chủ của fastlane
+opt_out_usage
+
+default_platform(:ios)
+
+# ----- Hàm dùng chung (định nghĩa bằng def, gọi được trong mọi lane) -----
+
+# Thư mục gốc repo. Code Ruby của Fastfile chạy khi thư mục hiện tại là fastlane/, nên gốc là thư mục cha.
+def repo_root
+  File.expand_path("..", Dir.pwd)
+end
+
+def ci_project
+  "CIApp.xcodeproj"
+end
+
+def ci_scheme
+  "CIApp"
+end
+
+# Bài 31: package CIKit có macro (`#URL`, target CIMacrosPlugin). Xcode chỉ chạy macro của package khi
+# người dùng đã bấm "Trust & Enable"; trên máy không có ai bấm (CI, dòng lệnh) thì build báo lỗi
+# "Macro … must be enabled before it can be used". Cờ này bỏ qua bước hỏi đó. Chỉ an toàn vì macro nằm
+# ngay trong repo (không tải từ nơi khác về): xem docs/swift-macro.md.
+def skip_macro_validation
+  "-skipMacroValidation"
+end
+
+# Bundle ID của app và widget extension (khớp PRODUCT_BUNDLE_IDENTIFIER trong project.yml)
+def app_bundle_id
+  "io.github.dynonexsoft.ciapp"
+end
+
+def widget_bundle_id
+  "io.github.dynonexsoft.ciapp.widget"
+end
+
+# Cùng cách đánh số build với ci.yml và release.yml: số thứ tự run của GitHub Actions + 40.
+# Ngoài GitHub Actions: đặt BUILD_NUMBER, hoặc để trống (giữ CURRENT_PROJECT_VERSION trong project.yml).
+def build_number_from_env
+  return ENV["BUILD_NUMBER"] unless ENV["BUILD_NUMBER"].to_s.empty?
+  return (ENV["GITHUB_RUN_NUMBER"].to_i + 40).to_s unless ENV["GITHUB_RUN_NUMBER"].to_s.empty?
+
+  nil
+end
+
+# Dừng ngay, kèm tên các biến môi trường còn thiếu (không in giá trị của biến nào).
+def require_env!(names)
+  missing = names.select { |name| ENV[name].to_s.empty? }
+  return if missing.empty?
+
+  UI.user_error!("Thiếu biến môi trường: #{missing.join(', ')}. Xem docs/phat-hanh.md, mục Fastlane.")
+end
+
+# Đồng bộ CIApp.xcodeproj với project.yml nếu máy có XcodeGen (brew install xcodegen). Không có thì
+# dùng bản đã commit: CI (job xcodeproj của ci.yml) luôn giữ hai file khớp nhau.
+def sync_xcodeproj
+  if system("command -v xcodegen > /dev/null 2>&1")
+    sh("xcodegen", "generate", chdir: repo_root)
+  else
+    UI.important("Không có xcodegen: dùng CIApp.xcodeproj đã commit")
+  end
+end
+
+# Unit test + UI test trên Simulator bằng scan (action run_tests). Hàm riêng chứ không gọi lane `test`
+# từ lane khác: trong Ruby, `test(...)` là hàm có sẵn (Kernel#test), không phải lane.
+def run_simulator_tests(only_testing: nil, skip_testing: nil)
+  sync_xcodeproj
+  run_tests(
+    project: ci_project,
+    scheme: ci_scheme,
+    # Không chỉ máy thì scan tự chọn một iPhone Simulator có sẵn. Chọn máy: biến SCAN_DEVICE="iPhone 17"
+    derived_data_path: "DerivedData",
+    # Gói kết quả .xcresult (mở bằng Xcode), cùng báo cáo HTML và JUnit, trong fastlane/test_output/
+    result_bundle: true,
+    output_directory: "fastlane/test_output",
+    # Tham số thêm cho xcodebuild (scan không có tuỳ chọn riêng cho macro)
+    xcargs: skip_macro_validation,
+    # nil nghĩa là không đặt: chạy mọi test trong scheme (CIAppTests và CIAppUITests)
+    only_testing: only_testing,
+    skip_testing: skip_testing
+  )
+end
+
+# API key của App Store Connect (Users and Access > Integrations > App Store Connect API), dùng cho
+# match, upload_to_testflight, upload_to_app_store thay cho Apple ID + mật khẩu + mã hai lớp.
+def app_store_connect_key
+  require_env!(%w[APP_STORE_CONNECT_API_KEY_ID APP_STORE_CONNECT_API_ISSUER_ID APP_STORE_CONNECT_API_KEY_BASE64])
+  app_store_connect_api_key(
+    key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"],
+    issuer_id: ENV["APP_STORE_CONNECT_API_ISSUER_ID"],
+    # Nội dung file AuthKey_<KeyID>.p8 đã mã hoá base64 (một dòng, dễ lưu thành GitHub Secret)
+    key_content: ENV["APP_STORE_CONNECT_API_KEY_BASE64"],
+    is_key_content_base64: true
+  )
+end
+
+platform :ios do
+  desc "Unit test và UI test trên Simulator (scan). Chọn máy: SCAN_DEVICE=\"iPhone 17\""
+  desc "Chỉ một phần: only_testing:CIAppUITests/ScreenshotTests hoặc skip_testing:CIAppUITests/AccessibilityAuditTests"
+  lane :test do |options|
+    run_simulator_tests(only_testing: options[:only_testing], skip_testing: options[:skip_testing])
+  end
+
+  desc "Chỉ chạy ScreenshotTests, ảnh PNG vào thư mục screenshots/ (giống máy \"ảnh chụp\" của ci.yml)"
+  lane :screenshots do
+    # ScreenshotTests lưu ảnh vào thư mục trong biến SCREENSHOT_DIR. xcodebuild chuyển biến có tiền tố
+    # TEST_RUNNER_ vào tiến trình test (bỏ tiền tố), giống bước "Chạy test" của ci.yml.
+    # Không dùng action `snapshot` của fastlane: nó cần SnapshotHelper.swift riêng, còn ScreenshotTests
+    # đã có cách chụp và đặt tên ảnh của mình.
+    ENV["TEST_RUNNER_SCREENSHOT_DIR"] = File.join(repo_root, "screenshots")
+    run_simulator_tests(only_testing: "CIAppUITests/ScreenshotTests")
+  end
+
+  desc "Build Release cho iPhone thật KHÔNG KÝ, đóng gói CIApp-unsigned.ipa (giống job build-ipa của ci.yml)"
+  lane :build_unsigned do
+    sync_xcodeproj
+    args = [
+      "xcodebuild", "build",
+      "-project", ci_project,
+      "-scheme", ci_scheme,
+      "-configuration", "Release",
+      "-destination", "generic/platform=iOS",
+      "-derivedDataPath", "build",
+      skip_macro_validation,
+      # Không ký: không cần certificate hay provisioning profile. File .ipa này chỉ cài được bằng
+      # Sideloadly (ký lại bằng Apple ID miễn phí), không nộp lên App Store được.
+      "CODE_SIGNING_ALLOWED=NO",
+      "CODE_SIGNING_REQUIRED=NO",
+      "CODE_SIGN_IDENTITY="
+    ]
+    build_number = build_number_from_env
+    args << "CURRENT_PROJECT_VERSION=#{build_number}" if build_number
+    sh(*args, chdir: repo_root)
+
+    # .ipa là file zip chứa thư mục Payload/CIApp.app
+    sh("rm", "-rf", "Payload", "CIApp-unsigned.ipa", chdir: repo_root)
+    sh("mkdir", "Payload", chdir: repo_root)
+    sh("cp", "-R", "build/Build/Products/Release-iphoneos/CIApp.app", "Payload/", chdir: repo_root)
+    sh("zip", "-qry", "CIApp-unsigned.ipa", "Payload", chdir: repo_root)
+    UI.success("Đã tạo #{File.join(repo_root, 'CIApp-unsigned.ipa')}")
+  end
+
+  # ---------------------------------------------------------------------------------------------------
+  # CÁC LANE DƯỚI ĐÂY CHƯA CHẠY ĐƯỢC: cần tài khoản Apple Developer Program (trả phí) và các bí mật sau,
+  # đặt thành biến môi trường (trên CI là GitHub Secret, KHÔNG commit):
+  #   APP_STORE_CONNECT_API_KEY_ID       Key ID của API key App Store Connect (vai trò App Manager hoặc Admin)
+  #   APP_STORE_CONNECT_API_ISSUER_ID    Issuer ID (cùng trang tạo API key)
+  #   APP_STORE_CONNECT_API_KEY_BASE64   nội dung file AuthKey_<KeyID>.p8, mã hoá base64
+  #   FASTLANE_TEAM_ID                   Team ID của tài khoản Developer (Appfile cũng đọc)
+  #   MATCH_GIT_URL                      repo git RIÊNG TƯ chứa certificate và profile đã mã hoá
+  #   MATCH_PASSWORD                     mật khẩu giải mã repo đó (match tự đọc biến này)
+  #   MATCH_GIT_BASIC_AUTHORIZATION      base64 của "tên:token" để CI clone repo riêng tư (match tự đọc)
+  # Trước lần đầu: tạo App ID cho cả app và widget (bật App Group "group.io.github.dynonexsoft.ciapp"),
+  # tạo app trên App Store Connect, rồi chạy `bundle exec fastlane match appstore` MỘT LẦN trên máy Mac
+  # để sinh certificate và profile vào repo match. Từ đó CI chỉ đọc (readonly).
+  # ---------------------------------------------------------------------------------------------------
+
+  desc "[Cần tài khoản trả phí] Ký bằng match, build bằng gym, tải lên TestFlight bằng pilot"
+  desc "Ví dụ: bundle exec fastlane beta changelog:\"Sửa lỗi tải log\""
+  lane :beta do |options|
+    require_env!(%w[FASTLANE_TEAM_ID MATCH_GIT_URL MATCH_PASSWORD])
+    api_key = app_store_connect_key
+
+    # Trên CI: tạo keychain tạm cho certificate (máy CI không có keychain đăng nhập)
+    setup_ci if ENV["CI"]
+
+    # match: lấy certificate "Apple Distribution" và provisioning profile App Store của app VÀ widget từ
+    # repo riêng tư, cài vào keychain. readonly: không bao giờ tạo mới hay thu hồi certificate từ CI.
+    match(
+      type: "appstore",
+      app_identifier: [app_bundle_id, widget_bundle_id],
+      git_url: ENV["MATCH_GIT_URL"],
+      api_key: api_key,
+      readonly: true
+    )
+
+    # project.yml để ký tự động (CODE_SIGN_STYLE: Automatic). Bản Release ký thủ công bằng đúng profile
+    # match vừa cài: match đặt tên profile vào biến sigh_<Bundle ID>_appstore_profile-name.
+    # Lệnh này sửa CIApp.xcodeproj trong thư mục đang làm việc: KHÔNG commit thay đổi đó (project.yml mới là nguồn).
+    { "CIApp" => app_bundle_id, "CIAppWidget" => widget_bundle_id }.each do |target, bundle_id|
+      update_code_signing_settings(
+        path: ci_project,
+        use_automatic_signing: false,
+        targets: [target],
+        build_configurations: ["Release"],
+        team_id: ENV["FASTLANE_TEAM_ID"],
+        code_sign_identity: "Apple Distribution",
+        profile_name: ENV["sigh_#{bundle_id}_appstore_profile-name"]
+      )
+    end
+
+    # Số build phải lớn hơn mọi bản đã tải lên cho cùng phiên bản. Trên CI: run_number + 40 như release.yml;
+    # trên máy: lấy số lớn nhất trên TestFlight rồi cộng 1.
+    build_number = build_number_from_env ||
+                   (latest_testflight_build_number(api_key: api_key, app_identifier: app_bundle_id, initial_build_number: 0) + 1).to_s
+
+    # gym: archive rồi export file .ipa đã ký, cùng file dSYM (cho Crashlytics)
+    build_app(
+      project: ci_project,
+      scheme: ci_scheme,
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build/fastlane",
+      output_name: "CIApp.ipa",
+      xcargs: "CURRENT_PROJECT_VERSION=#{build_number} #{skip_macro_validation}"
+    )
+
+    # pilot: tải lên TestFlight. Không chờ Apple xử lý xong (tốn phút máy macOS của CI). Nhóm thử nội bộ
+    # (thành viên App Store Connect) nhận bản mới khi xử lý xong; nhóm bên ngoài cần qua Beta App Review,
+    # thêm nhóm trên App Store Connect hoặc bằng `fastlane pilot distribute`.
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true,
+      # Nội dung "What to Test" hiện cho người thử (nil: bỏ trống)
+      changelog: options[:changelog]
+    )
+  end
+
+  desc "[Cần tài khoản trả phí] Đưa một bản build đã có trên TestFlight lên App Store (deliver)"
+  desc "Ví dụ: bundle exec fastlane release build_number:57 version:2.0.0 submit:true"
+  lane :release do |options|
+    api_key = app_store_connect_key
+    build = options[:build_number] || UI.user_error!("Cần build_number: số build đã qua TestFlight")
+
+    # deliver: không build lại, dùng đúng bản đã được thử trên TestFlight. Mô tả, từ khoá, ảnh chụp lấy từ
+    # fastlane/metadata và fastlane/screenshots nếu có (tạo lần đầu bằng `bundle exec fastlane deliver init`).
+    upload_to_app_store(
+      api_key: api_key,
+      app_identifier: app_bundle_id,
+      # Phiên bản trên App Store (nil: phiên bản đang soạn mới nhất trên App Store Connect)
+      app_version: options[:version],
+      build_number: build.to_s,
+      skip_binary_upload: true,
+      skip_metadata: !File.directory?(File.join(repo_root, "fastlane", "metadata")),
+      skip_screenshots: !File.directory?(File.join(repo_root, "fastlane", "screenshots")),
+      # Không mở trang HTML xem trước để bấm xác nhận (CI không có ai bấm)
+      force: true,
+      # Gửi duyệt (App Review) chỉ khi truyền submit:true; mặc định chỉ cập nhật bản nháp trên App Store Connect
+      submit_for_review: options[:submit].to_s == "true",
+      # Duyệt xong KHÔNG tự phát hành: người bấm "Release" trên App Store Connect
+      automatic_release: false,
+      # precheck không kiểm tra được mua trong app khi đăng nhập bằng API key
+      precheck_include_in_app_purchases: false
+    )
+  end
+end

@@ -11,6 +11,19 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 
+# Swift Package dùng trong project. Thư viện bên ngoài ghim đúng một phiên bản (exactVersion): build hôm
+# nay và tháng sau ra cùng một kết quả, nâng cấp thì sửa số ở đây qua Pull Request.
+packages:
+  # Package nội bộ (Bài 21): phần logic của app chia thành 5 module, nằm ngay trong repo (`path:`, không
+  # tải về). Xem docs/chia-module.md. Tên "CIKit" phải trùng `name:` trong Packages/CIKit/Package.swift.
+  CIKit:
+    path: Packages/CIKit
+  # Firebase iOS SDK (Bài 20): Crashlytics, Analytics, Remote Config. Bản 13.x cần Xcode 26.2 trở lên.
+  # Tên "Firebase" chỉ là tên gọi trong file này; `product:` ở dưới là tên thư viện trong Package.swift của Firebase.
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    exactVersion: 13.3.0
+
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -22,6 +35,8 @@ targets:
   CIApp:
     type: application
     platform: iOS
+    # Cả thư mục CIApp/, gồm CIApp/Resources/PrivacyInfo.xcprivacy (Privacy Manifest, Bài 25): XcodeGen
+    # xếp file đuôi lạ như .xcprivacy vào Copy Bundle Resources, nên nó nằm ở gốc CIApp.app như Apple yêu cầu.
     sources: [CIApp]
     settings:
       base:
@@ -32,18 +47,142 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: CI
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # iPhone: chỉ dựng dọc (khoá UISupportedInterfaceOrientations).
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        # iPad (Bài 18): cả bốn hướng, ghi vào khoá riêng UISupportedInterfaceOrientations~ipad mà iPad
+        # đọc thay cho khoá trên. Đủ bốn hướng thì iPad mới cho chia đôi màn hình (Split View, Slide Over).
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1"
+        # 1 = iPhone, 2 = iPad (Bài 18). Trước đó chỉ "1": trên iPad app chạy ở khung iPhone phóng to.
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # App Group dùng chung với widget (Bài 11). File viết tay, không dùng khoá `entitlements:`
+        # của XcodeGen: khoá đó sinh file lúc chạy xcodegen, mà job test trên CI không chạy xcodegen.
+        CODE_SIGN_ENTITLEMENTS: Config/CIApp.entitlements
+        # Firebase Analytics cần cờ -ObjC khi thêm bằng Swift Package (tài liệu SwiftPackageManager.md của Firebase).
+        # Bài 24: FoundationModels chỉ có từ iOS 26, app chạy từ iOS 17. Liên kết dạng "weak": máy iOS
+        # cũ không có framework này vẫn mở được app (code dùng nó nằm sau `if #available(iOS 26, *)`).
+        OTHER_LDFLAGS: ["$(inherited)", "-ObjC", "-weak_framework", "FoundationModels"]
+        # Script "Chép GoogleService-Info.plist" ở dưới ghi file vào trong app mà không khai báo inputFiles
+        # (file có thể không tồn tại). Sandbox của Xcode cho script chỉ cho đọc/ghi file đã khai báo, nên tắt.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    dependencies:
+      # App phụ thuộc vào widget extension: Xcode build extension trước, rồi nhúng nó vào
+      # CIApp.app/PlugIns/ (XcodeGen mặc định `embed: true` khi target là application).
+      - target: CIAppWidget
+      # Các module của package CIKit (Bài 21). Module là thư viện tĩnh: code được liên kết thẳng vào
+      # file chạy của app, không thêm framework nào vào CIApp.app. CIWidgetUI (giao diện widget) cũng
+      # liên kết vào app để unit test chạy trong app (WidgetSnapshotTests…) vẽ được view của widget.
+      - package: CIKit
+        product: CIShared
+      - package: CIKit
+        product: CIModels
+      - package: CIKit
+        product: CINetworking
+      - package: CIKit
+        product: CIFeatures
+      - package: CIKit
+        product: CIWidgetUI
+      # Firebase (Bài 20). Chỉ app dùng; widget extension không có Firebase.
+      - package: Firebase
+        product: FirebaseCore
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Firebase
+        product: FirebaseCrashlytics
+      - package: Firebase
+        product: FirebaseRemoteConfig
+    # Cấu hình Firebase (Bài 20): Config/GoogleService-Info.plist KHÔNG có trong repo (repo public), CI ghi nó
+    # từ GitHub Secret. Không khai báo file này trong `sources` (kể cả `optional: true`): XcodeGen vẫn đưa nó vào
+    # Copy Bundle Resources, và thiếu file thì Xcode báo "Build input file cannot be found". Script này chép
+    # file vào app NẾU CÓ; không có thì app chạy không Firebase (FirebaseTelemetry.swift tự kiểm tra).
+    postBuildScripts:
+      - name: Chép GoogleService-Info.plist (nếu có)
+        # Chạy mọi lần build: file có thể vừa được thêm hay xoá mà Xcode không biết
+        basedOnDependencyAnalysis: false
+        showEnvVars: false
+        script: |
+          SRC="$SRCROOT/Config/GoogleService-Info.plist"
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          if [ -f "$SRC" ]; then
+            cp "$SRC" "$DEST"
+            echo "Đã chép GoogleService-Info.plist: app có Firebase"
+          else
+            # Xoá bản cũ từ lần build trước (nếu có), để app thật sự không có Firebase
+            rm -f "$DEST"
+            echo "Không có Config/GoogleService-Info.plist: app chạy không có Firebase"
+          fi
+
+  # Widget extension (Bài 11): chương trình riêng nằm trong app, iOS chạy khi vẽ widget.
+  CIAppWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      # Gồm CIAppWidget/PrivacyInfo.xcprivacy (Bài 25): extension là chương trình riêng nên cần Privacy
+      # Manifest riêng, nằm ở gốc CIAppWidget.appex.
+      - CIAppWidget
+      # Cùng một String Catalog với app: chữ trên widget được dịch giống hệt trong app.
+      - CIApp/Resources/Localizable.xcstrings
+      # Bài 27: intent của nút trong widget và trong Trung tâm điều khiển. Apple yêu cầu chúng có mặt ở CẢ app
+      # lẫn widget (intent mở app thì chạy trong tiến trình của app). Xem docs/widget-tuong-tac.md.
+      - CIApp/Intents/MarkFailureSeenIntent.swift
+      - CIApp/Intents/OpenJobsIntent.swift
+    settings:
+      base:
+        # Phải bắt đầu bằng Bundle ID của app, nếu không iOS từ chối cài.
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.widget
+        INFOPLIST_FILE: Config/CIAppWidget-Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: CI
+        CODE_SIGN_ENTITLEMENTS: Config/CIAppWidget.entitlements
+        # Cùng họ thiết bị với app: widget cũng thêm được lên màn hình chính của iPad.
+        # (Live Activity thì iPad không có: ActivityKit chỉ chạy trên iPhone.)
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Extension không cài riêng mà đi theo app khi archive (như mẫu Widget Extension của Xcode).
+        SKIP_INSTALL: YES
+        # Bài 27: OpenJobsIntent.swift biên dịch vào cả app lẫn widget; `#if !WIDGET_EXTENSION` bỏ phần chỉ app
+        # có (IntentNavigator của CIFeatures, mà widget không phụ thuộc). `$(inherited)` giữ cờ DEBUG.
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+    # Dùng chung với app qua module của CIKit (Bài 21): deep link, AppTab (CIShared); bản tóm tắt job,
+    # kho App Group, dữ liệu Live Activity (CIModels); view của widget và Live Activity (CIWidgetUI).
+    # Extension không `import CIApp` được; trước Bài 21 phải biên dịch chung file (CIApp/WidgetShared).
+    # Không phụ thuộc CINetworking hay CIFeatures: widget chỉ đọc bản tóm tắt app đã ghi, không gọi mạng.
+    dependencies:
+      - package: CIKit
+        product: CIShared
+      - package: CIKit
+        product: CIModels
+      - package: CIKit
+        product: CIWidgetUI
 
   CIAppTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [CIAppTests]
+    sources:
+      # Ảnh mẫu của snapshot test (Bài 22) không đưa vào bundle test: test đọc thẳng file trong repo
+      # (đường dẫn #filePath, xem CIAppTests/ViewSnapshot.swift), và ghi ảnh mẫu mới vào đó.
+      - path: CIAppTests
+        excludes:
+          - "__Snapshots__"
+          - "__Snapshots__/**"
+      # Hai file dùng chung với test của package CIKit (Bài 21): bộ test chung cho mọi OfflineStore
+      # (OfflineSwiftDataTests chạy nó với SwiftData) và cách đọc Privacy Manifest (PrivacyManifestBundleTests).
+      - Packages/CIKit/Tests/CIFeaturesTests/OfflineStoreContract.swift
+      - Packages/CIKit/Tests/PrivacyManifestTests/PrivacyManifest.swift
+      # Cửa hàng giả của StoreKit, chép vào bundle test để TipStoreKitTests mở bằng SKTestSession
+      - path: Config/Products.storekit
+        buildPhase: resources
+    # Chỉ phụ thuộc app, KHÔNG thêm module CIKit mà app đã có ở đây: bundle test chạy bên trong app và lấy
+    # code của module từ chính file chạy của app (bundle loader). Liên kết thêm một bản module vào bundle
+    # test thì mỗi kiểu có hai bản trong cùng tiến trình. `import CIFeatures`… vẫn được, vì Xcode build
+    # module trước app và đặt chúng chung thư mục build.
     dependencies:
       - target: CIApp
+      # Ngoại lệ: CISnapshot (bộ so ảnh của snapshot test, Bài 22). App không liên kết module này, nên
+      # chỉ có đúng một bản, nằm trong bundle test.
+      - package: CIKit
+        product: CISnapshot
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
@@ -54,12 +193,16 @@ targets:
     platform: iOS
     sources:
       - CIAppUITests
-      # Dùng chung với app: tên tham số khởi động, accessibility identifier, AppTab.
-      # Target UI test chạy app ở tiến trình khác nên không `import CIApp` được; biên dịch
-      # chung file thì app và test luôn dùng đúng một tên.
-      - CIApp/Shared
+      # Cửa hàng giả của StoreKit cho TipSectionTests (SKTestSession tạo trước khi mở app)
+      - path: Config/Products.storekit
+        buildPhase: resources
     dependencies:
       - target: CIApp
+      # Dùng chung với app: tên tham số khởi động, accessibility identifier, AppTab, deep link (Bài 21:
+      # module CIShared; trước đó biên dịch chung thư mục CIApp/Shared). Target UI test chạy app ở tiến
+      # trình khác nên không `import CIApp` được; `import CIShared` thì app và test luôn dùng đúng một tên.
+      - package: CIKit
+        product: CIShared
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
@@ -70,6 +213,10 @@ schemes:
     build:
       targets:
         CIApp: all
+    run:
+      # Bấm Run trên Simulator: mục "Ủng hộ tác giả" mua bằng cửa hàng giả này, không cần
+      # App Store Connect hay tài khoản Apple Developer trả phí (xem docs/storekit.md)
+      storeKitConfiguration: Config/Products.storekit
     test:
       gatherCoverageData: true
       coverageTargets:
@@ -77,3 +224,13 @@ schemes:
       targets:
         - CIAppTests
         - CIAppUITests
+        # Test của từng module trong package CIKit (Bài 21): cùng bộ test `swift test` chạy trên
+        # Windows/Linux, ở đây chạy thêm trên iPhone Simulator.
+        - package: CIKit/CISharedTests
+        - package: CIKit/CIModelsTests
+        - package: CIKit/CINetworkingTests
+        - package: CIKit/CIFeaturesTests
+        - package: CIKit/PrivacyManifestTests
+        # Bài 22: bộ so ảnh của snapshot test, và performance test (Xcode hiện kết quả `measure`)
+        - package: CIKit/CISnapshotTests
+        - package: CIKit/CIPerformanceTests

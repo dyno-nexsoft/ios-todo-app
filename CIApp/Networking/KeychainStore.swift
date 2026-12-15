@@ -28,7 +28,8 @@ struct KeychainStore: Sendable {
         // Có rồi thì cập nhật, chưa có thì thêm mới.
         let updateStatus = SecItemUpdate(
             baseQuery(account) as CFDictionary,
-            [kSecValueData as String: data] as CFDictionary)
+            [kSecValueData as String: data] as CFDictionary
+        )
         if updateStatus == errSecSuccess { return }
         guard updateStatus == errSecItemNotFound else { throw KeychainError(status: updateStatus) }
 

@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "vi",
   "strings": {
+    "%@ · Lỗi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Failed"
+          }
+        }
+      }
+    },
+    "%@ · Đã xem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Seen"
+          }
+        }
+      }
+    },
     "API key": {
       "localizations": {
         "en": {
@@ -12,6 +34,7 @@
       }
     },
     "API key không hợp lệ hoặc không đủ quyền: %@": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -31,12 +54,43 @@
         }
       }
     },
+    "App Store không xác minh được giao dịch này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn't verify this purchase."
+          }
+        }
+      }
+    },
+    "App miễn phí và mã nguồn mở. Nếu thấy app có ích, bạn có thể mời tác giả một ly cà phê. Ủng hộ không mở thêm chức năng nào.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app is free and open source. If you find it useful, you can buy the author a coffee. Tips don't unlock any features."
+          }
+        }
+      }
+    },
     "Build": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Build"
+          }
+        }
+      }
+    },
+    "Build CI": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI build"
           }
         }
       }
@@ -57,6 +111,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "App build"
+          }
+        }
+      }
+    },
+    "Báo cáo lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error reports"
+          }
+        }
+      }
+    },
+    "Báo khi job xong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notify when a job finishes"
+          }
+        }
+      }
+    },
+    "Bước lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed step"
+          }
+        }
+      }
+    },
+    "Bản app này không bật Firebase nên không gửi gì.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firebase is not enabled in this build of the app, so nothing is sent."
+          }
+        }
+      }
+    },
+    "Bảo mật": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security"
+          }
+        }
+      }
+    },
+    "Bật Apple Intelligence trong Cài đặt để tóm tắt lỗi bằng AI ngay trên máy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Apple Intelligence in Settings to summarize failures with on-device AI."
           }
         }
       }
@@ -91,6 +205,46 @@
         }
       }
     },
+    "Bắt đầu build thì màn hình khoá và Dynamic Island hiện trạng thái và thời gian chạy của job. App chỉ cập nhật được khi đang mở.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you start a build, the Lock Screen and Dynamic Island show the job's status and running time. The app can only update them while it's open."
+          }
+        }
+      }
+    },
+    "Bộ lọc an toàn của Apple đã chặn câu trả lời cho log này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple's safety guardrails blocked the answer for this log."
+          }
+        }
+      }
+    },
+    "CI đang khoá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI is locked"
+          }
+        }
+      }
+    },
+    "Chia sẻ link job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share job link"
+          }
+        }
+      }
+    },
     "Chia sẻ log": {
       "localizations": {
         "en": {
@@ -101,12 +255,106 @@
         }
       }
     },
+    "Cho biết có bao nhiêu job đang chạy và đang chờ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tells how many jobs are running and queued."
+          }
+        }
+      }
+    },
     "Chưa chọn máy chủ CI.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No CI server selected."
+          }
+        }
+      }
+    },
+    "Chưa có dữ liệu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data yet"
+          }
+        }
+      }
+    },
+    "Chưa có dữ liệu. Hãy mở app CI để tải danh sách job.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data yet. Open the CI app to load the job list."
+          }
+        }
+      }
+    },
+    "Chưa có job nào chạy xong.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No finished jobs yet."
+          }
+        }
+      }
+    },
+    "Chưa cập nhật. Mở app CI để xem trạng thái mới.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not updated. Open the CI app to see the latest status."
+          }
+        }
+      }
+    },
+    "Chưa mua được. Bạn thử lại sau nhé.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase didn't go through. Please try again later."
+          }
+        }
+      }
+    },
+    "Chưa mở khoá được. Hãy thử lại.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't unlock. Please try again."
+          }
+        }
+      }
+    },
+    "Chưa tải được sản phẩm.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load the products."
+          }
+        }
+      }
+    },
+    "Chưa xác thực được nên chưa bật khoá.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentication didn't succeed, so the lock is still off."
           }
         }
       }
@@ -161,7 +409,38 @@
         }
       }
     },
+    "Chọn một job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a job"
+          }
+        }
+      }
+    },
+    "Chọn một job trong danh sách để xem chi tiết.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select a job from the list to see its details."
+          }
+        }
+      }
+    },
+    "Chọn ảnh có mã QR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose photo with QR code"
+          }
+        }
+      }
+    },
     "Chứng chỉ bảo mật của máy chủ chưa được tin cậy.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -202,6 +481,7 @@
       }
     },
     "Câu trả lời không phải HTTP.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -221,6 +501,69 @@
         }
       }
     },
+    "Có %lld job đang chạy và %lld job đang chờ.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@running@ and %#@queued@."
+          },
+          "substitutions": {
+            "queued": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg job is queued"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg jobs are queued"
+                    }
+                  }
+                }
+              }
+            },
+            "running": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg job is running"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg jobs are running"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Cảm ơn bạn đã ủng hộ!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you for your support!"
+          }
+        }
+      }
+    },
     "Cần API key": {
       "localizations": {
         "en": {
@@ -232,6 +575,7 @@
       }
     },
     "Cần nhập “%@”.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -251,12 +595,43 @@
         }
       }
     },
+    "Cập nhật %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated %@"
+          }
+        }
+      }
+    },
+    "Dung lượng": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage used"
+          }
+        }
+      }
+    },
     "Dán API key": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Paste the API key"
+          }
+        }
+      }
+    },
+    "Dùng Face ID hoặc mật mã của iPhone để xem tiếp.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Face ID or the iPhone's passcode to continue."
           }
         }
       }
@@ -291,6 +666,38 @@
         }
       }
     },
+    "Dữ liệu offline": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline data"
+          }
+        }
+      }
+    },
+    "Dựa trên %lld dòng cuối của log.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the last %lld line of the log."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the last %lld lines of the log."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Giao diện": {
       "localizations": {
         "en": {
@@ -301,12 +708,52 @@
         }
       }
     },
+    "Giao dịch đang chờ duyệt. App sẽ cảm ơn bạn khi giao dịch hoàn tất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase is waiting for approval. The app will thank you once it completes."
+          }
+        }
+      }
+    },
     "Gián đoạn": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Down"
+          }
+        }
+      }
+    },
+    "Gợi ý sửa": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggested fixes"
+          }
+        }
+      }
+    },
+    "Gửi báo cáo khi app bị lỗi và số lần dùng các chức năng (mở tab, bắt đầu build) lên Firebase. Không gửi địa chỉ máy chủ, API key, tên job hay log.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends error reports and how often features are used (opening tabs, starting builds) to Firebase. Server addresses, API keys, job names and logs are never sent."
+          }
+        }
+      }
+    },
+    "Gửi báo cáo lỗi ẩn danh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send anonymous error reports"
           }
         }
       }
@@ -401,12 +848,42 @@
         }
       }
     },
+    "Job CI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CI jobs"
+          }
+        }
+      }
+    },
     "Job chưa in ra dòng nào.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The job has not printed anything yet."
+          }
+        }
+      }
+    },
+    "Job lỗi gần nhất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest Failed Job"
+          }
+        }
+      }
+    },
+    "Job đang chạy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running Jobs"
           }
         }
       }
@@ -431,6 +908,36 @@
         }
       }
     },
+    "Job đã lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved jobs"
+          }
+        }
+      }
+    },
+    "Khi app đang mở, app hỏi máy chủ mỗi 5 giây. Muốn được báo cả khi app đã đóng, máy chủ cần gửi push.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While the app is open, it checks the server every 5 seconds. To be notified when the app is closed, the server needs to send push notifications."
+          }
+        }
+      }
+    },
+    "Khoá bằng Face ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock with Face ID"
+          }
+        }
+      }
+    },
     "Không": {
       "localizations": {
         "en": {
@@ -447,6 +954,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Optional"
+          }
+        }
+      }
+    },
+    "Không có job lỗi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No failed jobs"
           }
         }
       }
@@ -472,6 +990,7 @@
       }
     },
     "Không kết nối được máy chủ: %@": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -491,12 +1010,83 @@
         }
       }
     },
+    "Không mở được camera.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open the camera."
+          }
+        }
+      }
+    },
+    "Không mở được job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't open job"
+          }
+        }
+      }
+    },
     "Không rõ": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Unknown"
+          }
+        }
+      }
+    },
+    "Không tìm thấy mã QR trong ảnh.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No QR code found in the photo."
+          }
+        }
+      }
+    },
+    "Không tìm được mã QR trong ảnh: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't search the photo for QR codes: %@"
+          }
+        }
+      }
+    },
+    "Không tóm tắt được: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't summarize: %@"
+          }
+        }
+      }
+    },
+    "Không đọc được log: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read the log: %@"
+          }
+        }
+      }
+    },
+    "Không đọc được ảnh này.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't read this image."
           }
         }
       }
@@ -521,12 +1111,63 @@
         }
       }
     },
+    "Kết quả theo ngày": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Results by day"
+          }
+        }
+      }
+    },
     "Kết thúc": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Finished"
+          }
+        }
+      }
+    },
+    "Link ciapp:// trong mã QR không chứa địa chỉ máy chủ.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ciapp:// link in the QR code doesn't contain a server address."
+          }
+        }
+      }
+    },
+    "Live Activity": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities"
+          }
+        }
+      }
+    },
+    "Live Activity của app đang bị tắt trong Cài đặt của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activities for this app are turned off in iPhone Settings."
+          }
+        }
+      }
+    },
+    "Live Activity khi build": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activity during builds"
           }
         }
       }
@@ -541,12 +1182,52 @@
         }
       }
     },
+    "Log quá dài so với mô hình AI trên máy, kể cả khi chỉ đọc phần cuối.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The log is too long for the on-device AI model, even when reading only the end."
+          }
+        }
+      }
+    },
     "Log trống": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Empty log"
+          }
+        }
+      }
+    },
+    "Log trống, không có gì để tóm tắt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The log is empty, there's nothing to summarize."
+          }
+        }
+      }
+    },
+    "Log trực tiếp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live log"
+          }
+        }
+      }
+    },
+    "Log đã lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved logs"
           }
         }
       }
@@ -561,12 +1242,44 @@
         }
       }
     },
+    "Lưu danh sách job và log của %lld job xem gần nhất để xem khi mất mạng. Đổi máy chủ hay ngắt kết nối thì dữ liệu cũ bị xoá.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The job list and the log of the %lld most recently viewed job are saved for offline viewing. Switching servers or disconnecting deletes the old data."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "The job list and the logs of the %lld most recently viewed jobs are saved for offline viewing. Switching servers or disconnecting deletes the old data."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Lưu vào Keychain": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Save to Keychain"
+          }
+        }
+      }
+    },
+    "Lần chạy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run"
           }
         }
       }
@@ -617,6 +1330,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Failed"
+          }
+        }
+      }
+    },
+    "Lỗi gần nhất": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latest failure"
           }
         }
       }
@@ -682,6 +1406,7 @@
       }
     },
     "Máy chủ không mô tả form build.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -692,11 +1417,34 @@
       }
     },
     "Máy chủ trả dữ liệu không đọc được: %@": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The server sent data the app cannot read: %@"
+          }
+        }
+      }
+    },
+    "Mã QR không chứa địa chỉ máy chủ CI.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The QR code doesn't contain a CI server address."
+          }
+        }
+      }
+    },
+    "Mã QR không có nội dung.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The QR code is empty."
           }
         }
       }
@@ -731,12 +1479,92 @@
         }
       }
     },
+    "Mô hình AI chạy ngay trên máy này, log không được gửi đi đâu. AI có thể sai, hãy đối chiếu với log.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model runs right on this device, and the log is never sent anywhere. AI can make mistakes, so check against the log."
+          }
+        }
+      }
+    },
+    "Mô hình AI không trả lời.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model didn't answer."
+          }
+        }
+      }
+    },
+    "Mô hình AI trên máy chưa hỗ trợ ngôn ngữ của log hoặc của app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device AI model doesn't support the language of the log or the app yet."
+          }
+        }
+      }
+    },
+    "Mô hình AI trên máy hiện không dùng được.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device AI model isn't available right now."
+          }
+        }
+      }
+    },
+    "Mô hình AI trên máy này chưa hỗ trợ tiếng Việt nên trả lời bằng tiếng Anh.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device AI model doesn't support Vietnamese yet, so it answered in English."
+          }
+        }
+      }
+    },
+    "Mô hình AI đang bận. Thử lại sau giây lát.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model is busy. Try again in a moment."
+          }
+        }
+      }
+    },
+    "Mô hình AI đang được tải về máy. Mở lại màn hình này sau ít phút.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The AI model is downloading to this device. Open this screen again in a few minutes."
+          }
+        }
+      }
+    },
     "Mặc định": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Default"
+          }
+        }
+      }
+    },
+    "Mỗi cột là một job đã xong, vạch đứt là thời gian trung bình.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each bar is a finished job; the dashed line is the average duration."
           }
         }
       }
@@ -761,12 +1589,114 @@
         }
       }
     },
+    "Mở app CI tới chi tiết job lỗi gần nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the CI app at the latest failed job."
+          }
+        }
+      }
+    },
+    "Mở app CI để tải danh sách job.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the CI app to load the job list."
+          }
+        }
+      }
+    },
+    "Mở app CI ở tab Job.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the CI app at the Jobs tab."
+          }
+        }
+      }
+    },
+    "Mở danh sách job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Job List"
+          }
+        }
+      }
+    },
+    "Mở job CI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open CI Jobs"
+          }
+        }
+      }
+    },
+    "Mở job lỗi gần nhất": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Latest Failed Job"
+          }
+        }
+      }
+    },
+    "Mở khoá": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        }
+      }
+    },
+    "Mở khoá để xem dữ liệu CI": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock to see your CI data"
+          }
+        }
+      }
+    },
+    "Nguyên nhân có thể": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Likely cause"
+          }
+        }
+      }
+    },
     "Nguyên nhân lỗi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Failure reason"
+          }
+        }
+      }
+    },
+    "Ngày": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
           }
         }
       }
@@ -841,12 +1771,42 @@
         }
       }
     },
+    "Phút": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutes"
+          }
+        }
+      }
+    },
     "Quá thời gian": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Timed out"
+          }
+        }
+      }
+    },
+    "Quét mã QR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan QR code"
+          }
+        }
+      }
+    },
+    "Rời app thì nội dung được che lại. Mở lại app cần Face ID hoặc mật mã của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The content is hidden when you leave the app. Opening it again requires Face ID or the iPhone's passcode."
           }
         }
       }
@@ -861,12 +1821,64 @@
         }
       }
     },
+    "Sao chép log": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy log"
+          }
+        }
+      }
+    },
     "Sáng": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Light"
+          }
+        }
+      }
+    },
+    "Số job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jobs"
+          }
+        }
+      }
+    },
+    "Số job đang chạy, đang chờ và job lỗi gần nhất.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running and queued jobs, and the latest failed job."
+          }
+        }
+      }
+    },
+    "Số job: %lld": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld job"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld jobs"
+                }
+              }
+            }
           }
         }
       }
@@ -892,6 +1904,7 @@
       }
     },
     "Thao tác này cần API key. Hãy nhập API key trong Cài đặt.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -931,6 +1944,26 @@
         }
       }
     },
+    "Thông báo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        }
+      }
+    },
+    "Thông báo của app đang bị tắt trong Cài đặt của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications for this app are turned off in iPhone Settings."
+          }
+        }
+      }
+    },
     "Thông tin": {
       "localizations": {
         "en": {
@@ -941,12 +1974,42 @@
         }
       }
     },
+    "Thống kê": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics"
+          }
+        }
+      }
+    },
     "Thời gian chạy": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Duration"
+          }
+        }
+      }
+    },
+    "Thời gian chạy (phút)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration (minutes)"
+          }
+        }
+      }
+    },
+    "Thời gian chạy trung bình": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average duration"
           }
         }
       }
@@ -991,6 +2054,26 @@
         }
       }
     },
+    "Tiếp tục cuộn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume scrolling"
+          }
+        }
+      }
+    },
+    "Trung bình": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average"
+          }
+        }
+      }
+    },
     "Tuỳ chọn": {
       "localizations": {
         "en": {
@@ -1001,12 +2084,104 @@
         }
       }
     },
+    "Tên job, số job, nhánh": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job name, number, branch"
+          }
+        }
+      }
+    },
     "Tên máy": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Host name"
+          }
+        }
+      }
+    },
+    "Tìm trong log": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search log"
+          }
+        }
+      }
+    },
+    "Tính trên %lld job gần nhất.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the latest %lld job."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Based on the latest %lld jobs."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Tóm tắt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summary"
+          }
+        }
+      }
+    },
+    "Tóm tắt bằng AI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI summary"
+          }
+        }
+      }
+    },
+    "Tóm tắt lại": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summarize again"
+          }
+        }
+      }
+    },
+    "Tóm tắt lỗi bằng AI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summarize failure with AI"
+          }
+        }
+      }
+    },
+    "Tạm dừng cuộn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause scrolling"
           }
         }
       }
@@ -1037,6 +2212,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "All"
+          }
+        }
+      }
+    },
+    "Tỉ lệ thành công": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Success rate"
           }
         }
       }
@@ -1081,12 +2266,53 @@
         }
       }
     },
+    "Xem số job đang chạy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Running Jobs"
+          }
+        }
+      }
+    },
     "Xoá API key": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Delete API key"
+          }
+        }
+      }
+    },
+    "Xoá dữ liệu đã lưu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear saved data"
+          }
+        }
+      }
+    },
+    "Xác nhận khoá app bằng Face ID": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm locking the app with Face ID"
+          }
+        }
+      }
+    },
+    "iPhone chưa đặt mật mã nên chưa khoá được app. Hãy đặt mật mã trong Cài đặt của iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone has no passcode, so the app can't be locked. Set a passcode in the iPhone's Settings."
           }
         }
       }
@@ -1131,6 +2357,36 @@
         }
       }
     },
+    "Đang gửi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending"
+          }
+        }
+      }
+    },
+    "Đang tóm tắt…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summarizing…"
+          }
+        }
+      }
+    },
+    "Đang tải các gói…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading tips…"
+          }
+        }
+      }
+    },
     "Đang tải form…": {
       "localizations": {
         "en": {
@@ -1161,6 +2417,46 @@
         }
       }
     },
+    "Đang xem dữ liệu lưu lúc %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing data saved at %@"
+          }
+        }
+      }
+    },
+    "Đang đọc log…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading log…"
+          }
+        }
+      }
+    },
+    "Đánh dấu job lỗi trên widget là đã xem. Job lỗi mới sẽ lại hiện màu đỏ.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marks the failed job on the widget as seen. A new failed job shows in red again."
+          }
+        }
+      }
+    },
+    "Đánh dấu đã xem job lỗi": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark Failed Job as Seen"
+          }
+        }
+      }
+    },
     "Đã chạy liên tục": {
       "localizations": {
         "en": {
@@ -1187,6 +2483,27 @@
           "stringUnit": {
             "state": "translated",
             "value": "Saved"
+          }
+        }
+      }
+    },
+    "Đã sao chép": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "Đã xem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seen"
           }
         }
       }
@@ -1232,6 +2549,7 @@
       }
     },
     "Địa chỉ máy chủ không hợp lệ.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -1241,7 +2559,18 @@
         }
       }
     },
+    "Ủng hộ tác giả": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support the author"
+          }
+        }
+      }
+    },
     "“%@” phải là số nguyên.": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {

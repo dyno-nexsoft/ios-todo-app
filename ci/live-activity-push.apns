@@ -1,0 +1,17 @@
+{
+  "aps": {
+    "timestamp": 1800006060,
+    "event": "end",
+    "content-state": {
+      "phase": "succeeded",
+      "lastLine": "Succeeded",
+      "startedAt": 821698765,
+      "finishedAt": 821698860
+    },
+    "dismissal-date": 1800006960,
+    "alert": {
+      "title": "#111 · Thành công",
+      "body": "Build ứng dụng"
+    }
+  }
+}

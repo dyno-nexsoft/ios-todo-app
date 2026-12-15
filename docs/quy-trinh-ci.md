@@ -6,8 +6,8 @@
 
 | File | Khi nào chạy | Làm gì | Máy |
 | --- | --- | --- | --- |
-| `.github/workflows/lint.yml` | Mỗi PR (và khi merge vào `main`) có sửa file `.swift` hoặc cấu hình lint | SwiftFormat, SwiftLint, `swift test` phần logic | Linux, khoảng 1 phút |
-| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test, ảnh, `.ipa` | macOS, 10–20 phút |
+| `.github/workflows/lint.yml` | Mỗi PR (và khi merge vào `main`) có sửa file `.swift`, file bản dịch `.xcstrings` hoặc cấu hình lint | SwiftFormat, SwiftLint, `swift test` phần logic, đủ bản dịch tiếng Anh | Linux, khoảng 1 phút |
+| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test chia cho 3 máy chạy cùng lúc, ảnh, `.ipa` | macOS, 10–20 phút |
 | `.github/workflows/release.yml` | Sau khi `ci.yml` trên `main` chạy xanh | Tạo Release kèm `.ipa` | Linux, vài giây |
 
 Lint chạy trên Linux nên báo lỗi định dạng sau khoảng 1 phút, không phải chờ máy macOS. Chạy được cả ba công cụ trên máy Windows trước khi push: xem [Lint và định dạng code](lint-va-dinh-dang.md) và [Chạy unit test trên Windows](test-tren-windows.md).
@@ -33,14 +33,27 @@ nhánh bai-8-...  ──push──►  Pull Request vào main
 
 PR chỉ sửa tài liệu (file `.md`, thư mục `docs/`) thì không workflow nào chạy, vì không có gì cần build hay kiểm tra lại.
 
+**Độ phủ code (coverage):** trang tóm tắt của job `Test (unit test, luồng chính, thông báo)` có bảng phần trăm dòng code được test chạy qua, theo từng thư mục, thư mục ít test nhất ở đầu (`ci/coverage-summary.py`). Bảng chỉ để biết nên viết thêm test ở đâu, không làm đỏ CI. Code giao diện chỉ được tính khi màn hình đó thật sự hiện ra trong UI test, nên con số của các thư mục `Features/` thường thấp hơn phần logic.
+
 Sau khi merge, nhớ cập nhật code ở máy bằng `git pull`. Nếu CI vừa commit vào nhánh PR thì cũng cần `git pull` trước khi push tiếp.
 
 ## Artifact của mỗi lần chạy CI
 
 Vào tab **Actions**, chọn một run, kéo xuống phần **Artifacts**:
 
-- `screenshots`: ảnh PNG của từng màn hình
-- `ui-flow-video`: video toàn bộ quá trình UI test
+UI test chạy lần lượt từng test, nên được chia cho **3 máy macOS chạy cùng lúc**, mỗi máy tự build rồi chạy một phần:
+
+| Máy (`key`) | Chạy |
+| --- | --- |
+| `audit` | Kiểm tra trợ năng (`AccessibilityAuditTests`) |
+| `screenshots` | Chụp ảnh giao diện (`ScreenshotTests`) |
+| `flows` | Mọi test còn lại: unit test, luồng chính, deep link, thông báo, push giả lập. Test mới thêm sau này tự rơi vào máy này |
+
+Mỗi máy có artifact riêng, đuôi là `key` của máy:
+
+- `screenshots-…`: ảnh PNG của từng màn hình (job đăng ảnh gom ảnh của cả 3 máy)
+- `ui-flow-video-…`: video quá trình UI test trên máy đó
+- `TestResults-xcresult-…`: kết quả test chi tiết, chỉ có khi máy đó đỏ
 - `CIApp-unsigned-ipa`: file để cài lên iPhone thật. **Chỉ lấy từ run xanh**: file .ipa được build song song với test, nên run có test đỏ vẫn có file này.
 
 ## Release
