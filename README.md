@@ -19,6 +19,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |
+| [Chính sách quyền riêng tư](docs/chinh-sach-quyen-rieng-tu.md) | Dữ liệu app lưu, gửi đi đâu; báo cáo lỗi ẩn danh chỉ khi người dùng bật (tiếng Việt, English) |
 
 ### Các bài học
 

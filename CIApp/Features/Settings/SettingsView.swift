@@ -97,6 +97,9 @@ struct SettingsView: View {
                     Link(destination: AppConfig.sourceCodeURL) {
                         Label("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                     }
+                    Link(destination: AppConfig.privacyPolicyURL) {
+                        Label("Chính sách quyền riêng tư", systemImage: "hand.raised")
+                    }
                 } header: {
                     SectionHeader("Thông tin")
                 }

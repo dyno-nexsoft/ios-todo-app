@@ -151,42 +151,29 @@ không được: tài liệu của `ImageRenderer` nói nó không vẽ "most ty
 mà `List`, `NavigationStack`, `NavigationSplitView` của SwiftUI trên iOS đều dựng bằng UIKit. Ảnh ra
 chỉ có ô giữ chỗ. Ảnh iPad thật cần iPad Simulator.
 
-### Đề xuất: thêm máy iPad vào CI
+### Ảnh iPad trên CI
 
-Thêm một dòng vào ma trận của job `test` trong `.github/workflows/ci.yml` và cho bước bật Simulator chọn
-máy theo dòng đó (GitHub cho tối đa 5 máy macOS cùng lúc: 4 máy test + 1 máy build-ipa là vừa đủ):
+Không thêm máy macOS riêng cho iPad: mỗi lượt CI đã dùng 4 máy (3 máy test + 1 máy build-ipa), mà GitHub chỉ cho tối đa
+5 máy macOS chạy cùng lúc, nên hai PR chạy cùng lúc đã phải xếp hàng. Thay vào đó, máy `screenshots` sau khi chụp ảnh iPhone thì bật thêm **iPad Pro 13 inch Simulator**
+và chạy lại test trên đó, không build lại: bản build cho Simulator chạy được cả trên iPad vì app khai
+`TARGETED_DEVICE_FAMILY: "1,2"`. Bước "Ảnh iPad" trong `.github/workflows/ci.yml`:
 
-```yaml
-      matrix:
-        include:
-          # ... audit, screenshots, flows như cũ ...
-          - key: ipad
-            name: giao diện iPad
-            device: iPad
-            tests: "-only-testing:CIAppUITests/IPadLayoutTests"
-
-    steps:
-      - name: Bật Simulator
-        id: sim
-        env:
-          # Dòng nào không ghi `device` thì dùng iPhone như cũ
-          DEVICE_PREFIX: ${{ matrix.device || 'iPhone' }}
-        run: |
-          DEVICE=$(xcrun simctl list devices available -j \
-            | jq -c --arg prefix "$DEVICE_PREFIX" \
-              '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith($prefix))] | last')
-          # ... phần còn lại giữ nguyên ...
+```bash
+xcodebuild test-without-building \
+  -destination "id=$UDID_CUA_IPAD" \
+  -derivedDataPath DerivedData \
+  -only-testing:CIAppUITests/IPadLayoutTests
 ```
 
-Máy `flows` không cần sửa: `IPadLayoutTests` tự skip trên iPhone. Ảnh `30-ipad-job.png` (iPad nằm
-ngang) sẽ nằm trong artifact `screenshots-ipad` và được commit vào `docs/screenshots/` như các ảnh khác.
+`IPadLayoutTests` chụp `30-ipad-job.png` (iPad nằm ngang, 2752 × 2064, đúng cỡ ảnh iPad 13" mà App Store Connect yêu
+cầu với app hỗ trợ iPad). Ảnh vào artifact `screenshots-screenshots` và được commit vào `docs/screenshots/` như các ảnh khác.
+Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi bỏ qua.
 
 ## Giới hạn
 
-- CI hiện chỉ có iPhone Simulator (máy `audit`, `screenshots`, `flows`). Split view được thử trên iPhone nhờ
-  `LaunchArgument.splitView` (`testSplitViewOpensJobFromListAndDeepLink`, `testDeepLinkToMissingJobShowsErrorInSplitView`,
-  `testSearchWorksInSplitView`), còn `IPadLayoutTests` tự skip. Vì vậy **chưa có ảnh `30-ipad-job.png`** trong
-  `docs/screenshots/`: ảnh chỉ có sau khi thêm máy iPad theo đề xuất ở trên.
+- iPad chỉ chạy `IPadLayoutTests` (bước "Ảnh iPad" của máy `screenshots`). Các luồng khác của split view được thử trên
+  iPhone nhờ `LaunchArgument.splitView` (`testSplitViewOpensJobFromListAndDeepLink`, `testDeepLinkToMissingJobShowsErrorInSplitView`,
+  `testSearchWorksInSplitView`); trên các máy iPhone `IPadLayoutTests` tự skip.
 - **Trên Windows** chạy được `AppRouter` và `ReadableWidth` (`swift test`). `NavigationSplitView`, size class và
   `IPadInfoPlistTests` cần CI macOS. Xem app trên iPad thật thì cần iPad cài app ([Cài lên iPhone](cai-len-iphone.md),
   cùng cách); không cần tài khoản Apple trả phí. Thử chia đôi màn hình, Stage Manager chỉ làm được trên iPad thật

@@ -74,7 +74,9 @@ Vì Analytics và FirebaseSessions không tự khai, **app khai thay** những g
 
 ### Firebase và IDFA
 
-Đọc `Package.swift` của Firebase 13.3.0 và GoogleAppMeasurement 13.2.0: product `FirebaseAnalytics` (app đang dùng) kéo theo `GoogleAppMeasurementIdentitySupport` (link AdSupport, framework chứa IDFA) và `GoogleAdsOnDeviceConversion`. App **không** hỏi quyền App Tracking Transparency nên iOS chỉ trả về IDFA toàn số 0, và app không gọi API nào của GoogleAdsOnDeviceConversion: khai báo ở trên vẫn đúng. Muốn chắc chắn hơn (và app nhỏ hơn), đổi product trong `project.yml` sang `FirebaseAnalyticsCore` (không có hai thư viện trên). Bài này chưa đổi vì không kiểm chứng được trên Windows, để một PR riêng có CI build.
+Đọc `Package.swift` của Firebase 13.3.0 và GoogleAppMeasurement 13.2.0: product `FirebaseAnalytics` kéo theo `GoogleAppMeasurementIdentitySupport` (link AdSupport, framework chứa IDFA) và `GoogleAdsOnDeviceConversion`. App **không** hỏi quyền App Tracking Transparency nên iOS chỉ trả về IDFA toàn số 0, và app không gọi API nào của GoogleAdsOnDeviceConversion, nên khai báo ở trên vẫn đúng với product đó.
+
+Sau Bài 32, app đổi sang product **`FirebaseAnalyticsCore`** trong `project.yml`: vẫn là module `FirebaseAnalytics` (code `import FirebaseAnalytics` không đổi) nhưng dựa trên `GoogleAppMeasurementCore`, không có hai thư viện trên. App không còn link AdSupport, nhỏ hơn, và câu trả lời "không theo dõi" trên App Store Connect không phải giải thích thêm. CI build và chạy app như cũ là bằng chứng việc đổi không làm hỏng gì.
 
 ### Test
 
@@ -204,7 +206,7 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 | Quyền mạng cục bộ, camera, Face ID | 5.1.1(ii) (câu xin quyền phải nói rõ, đầy đủ dùng dữ liệu để làm gì) | Ba câu xin quyền trong `Config/CIApp-Info.plist` đã giải thích đúng mục đích; cần bản dịch tiếng Anh nếu phát hành ngoài Việt Nam (tạo file `InfoPlist.xcstrings`, repo chưa có) |
 | Mục "Ủng hộ tác giả" (StoreKit) | 3.1.1 (cho phép "tip" nhà phát triển bằng mua trong app) | Tạo đúng các gói trong `Config/Products.storekit` trên App Store Connect (cùng Product ID), nộp **cùng** phiên bản app kèm ảnh màn hình mua; ký **Paid Apps Agreement** và điền thông tin ngân hàng, thuế. Gói ủng hộ không được mở khoá tính năng nào |
 | Thu thập dữ liệu khi chưa hỏi người dùng | 5.1.1(ii) | Đã xử lý: công tắc "Gửi báo cáo lỗi ẩn danh" trong Cài đặt **mặc định tắt**, và Info.plist tắt thu thập tự động của Firebase (`FIREBASE_ANALYTICS_COLLECTION_ENABLED`, `FirebaseCrashlyticsCollectionEnabled` = `NO`). Người dùng bật thì mới gửi |
-| Không có chính sách quyền riêng tư | 5.1.1(i) (link trong App Store Connect **và** trong app) | Viết trang chính sách (ví dụ trên GitHub Pages), thêm link trong màn Cài đặt |
+| Không có chính sách quyền riêng tư | 5.1.1(i) (link trong App Store Connect **và** trong app) | Đã có: [chinh-sach-quyen-rieng-tu.md](chinh-sach-quyen-rieng-tu.md), nút "Chính sách quyền riêng tư" trong Cài đặt. Sửa trang này mỗi khi app thu thập thêm dữ liệu |
 | Chế độ nền `fetch` | 2.5.4 (chế độ nền chỉ dùng đúng mục đích) | Đúng mục đích: báo job xong, cập nhật widget. Ghi một câu trong Notes |
 | Ảnh chụp chỉ có màn hình kết nối | 2.3.3 (ảnh phải cho thấy app đang dùng) | Dùng ảnh chế độ demo: danh sách job, log, thống kê, Live Activity |
 
@@ -217,9 +219,10 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 | Việc | Trạng thái trong repo |
 | --- | --- |
 | Icon 1024×1024, không trong suốt | ✅ `CIApp/Resources/Assets.xcassets/AppIcon.appiconset` có một ảnh 1024×1024 (Xcode tự sinh các cỡ khác). Kiểm tra lại không có kênh alpha |
-| Ảnh chụp iPhone (bắt buộc): "iPhone with Dynamic Island (medium display)", 1206×2622 (iPhone 17) hoặc 1179×2556 | ⚠️ Ảnh CI hiện là 1170×2532, **chưa đúng cỡ**: chạy lane `screenshots` với `SCAN_DEVICE="iPhone 17"` |
-| Ảnh chụp iPad 13" (bắt buộc vì app hỗ trợ iPad): 2064×2752 hoặc 2048×2732 | ⚠️ Chưa có: chạy `screenshots` trên iPad Pro 13" Simulator |
-| Mô tả, từ khoá (tối đa 100 ký tự), URL hỗ trợ, URL chính sách quyền riêng tư, danh mục, xếp hạng tuổi | Chưa có. Có thể quản lý bằng `fastlane deliver init` (thư mục `fastlane/metadata/`) |
+| Ảnh chụp iPhone (bắt buộc): "iPhone with Dynamic Island (medium display)", 1206×2622 (iPhone 17) hoặc 1179×2556 | ✅ Máy `screenshots` của CI chạy trên iPhone 17 Simulator: ảnh trong `docs/screenshots/` đúng 1206×2622 |
+| Ảnh chụp iPad 13" (bắt buộc vì app hỗ trợ iPad): 2064×2752 hoặc 2048×2732 (dọc hoặc ngang) | ✅ `30-ipad-job.png`, iPad Pro 13 inch nằm ngang (bước "Ảnh iPad" của CI, xem [Giao diện iPad](bai-18-ipad.md#ảnh-ipad-trên-ci)). Nên chụp thêm vài màn iPad khác trước khi nộp |
+| URL chính sách quyền riêng tư | ✅ [Chính sách quyền riêng tư](chinh-sach-quyen-rieng-tu.md) (tiếng Việt và tiếng Anh), link trong Cài đặt (`AppConfig.privacyPolicyURL`); dán cùng địa chỉ vào App Store Connect |
+| Mô tả, từ khoá (tối đa 100 ký tự), URL hỗ trợ, danh mục, xếp hạng tuổi | Chưa có. Có thể quản lý bằng `fastlane deliver init` (thư mục `fastlane/metadata/`) |
 | Phiên bản (`MARKETING_VERSION`, `project.yml`: 2.0.0) | Tăng mỗi lần phát hành, phải lớn hơn bản đã duyệt trước |
 | Số build (`CURRENT_PROJECT_VERSION`) | ✅ CI dùng `run_number + 40` (ci.yml, release.yml, lane `build_unsigned`/`beta`): luôn tăng, không trùng |
 | Mã hoá | ✅ `ITSAppUsesNonExemptEncryption = NO` |
