@@ -1,4 +1,5 @@
 import CIFeatures
+import CIShared
 import CoreSpotlight
 import Foundation
 import Testing
@@ -17,7 +18,7 @@ struct SpotlightActivityTests {
 
     /// Loại activity khác (Handoff, Siri…) thì không mở gì.
     @Test func ignoresOtherActivities() {
-        let activity = NSUserActivity(activityType: "io.github.dynonexsoft.ciapp.other")
+        let activity = NSUserActivity(activityType: AppIdentifiers.app + ".other")
         activity.userInfo = [CSSearchableItemActivityIdentifier: "ciapp://job/j-demo-105"]
         #expect(JobSpotlight.deepLink(from: activity) == nil)
     }

@@ -1,5 +1,6 @@
 import CIFeatures
 import CIModels
+import CIShared
 import Foundation
 import Testing
 @testable import CIApp
@@ -43,7 +44,7 @@ struct HandoffActivityTests {
     }
 
     @Test func unknownActivityIsIgnored() {
-        let activity = NSUserActivity(activityType: "io.github.dynonexsoft.ciapp.other")
+        let activity = NSUserActivity(activityType: AppIdentifiers.app + ".other")
         activity.userInfo = JobHandoff.userInfo(forJobID: "j-demo-105")
         #expect(JobActivity.deepLink(from: activity) == nil)
         #expect(JobActivity.deepLink(from: NSUserActivity(activityType: JobHandoff.activityType)) == nil)

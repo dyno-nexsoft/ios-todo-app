@@ -81,7 +81,7 @@ public enum AccessibilityID {
     public static let unlockButton = "unlockButton"
     public static let unlockFailed = "unlockFailed"
     // Ủng hộ tác giả (Cài đặt)
-    /// Dòng mua một gói, ví dụ "tip-io.github.dynonexsoft.ciapp.tip.small" (mã gói: TipProduct).
+    /// Dòng mua một gói, ví dụ "tip-" + `TipProduct.small` (mã gói: TipProduct).
     public static func tip(_ productID: String) -> String { "tip-\(productID)" }
     public static let tipsUnavailable = "tipsUnavailable"
     public static let tipNotice = "tipNotice"

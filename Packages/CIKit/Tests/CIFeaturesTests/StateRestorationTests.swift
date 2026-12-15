@@ -250,7 +250,7 @@ struct JobHandoffTests {
     @Test func otherActivityTypesAreIgnored() {
         let info = JobHandoff.userInfo(forJobID: "j-1")
         #expect(JobHandoff.deepLink(activityType: "com.apple.corespotlightitem", userInfo: info) == nil)
-        #expect(JobHandoff.deepLink(activityType: "io.github.dynonexsoft.ciapp.other", userInfo: info) == nil)
+        #expect(JobHandoff.deepLink(activityType: AppIdentifiers.app + ".other", userInfo: info) == nil)
     }
 
     /// Máy kia chạy bản app khác, hoặc dữ liệu thiếu, sai kiểu: bỏ qua, không mở màn hình sai.

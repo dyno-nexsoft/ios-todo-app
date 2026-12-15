@@ -22,7 +22,7 @@ struct TipProductTests {
     @Test func productIDsAreUnderAppBundleID() {
         #expect(TipProduct.allIDs.count == 3)
         #expect(Set(TipProduct.allIDs).count == 3)
-        #expect(TipProduct.allIDs.allSatisfy { $0.hasPrefix("io.github.dynonexsoft.ciapp.tip.") })
+        #expect(TipProduct.allIDs.allSatisfy { $0.hasPrefix(AppIdentifiers.app + ".tip.") })
     }
 }
 

@@ -3,7 +3,6 @@
 name: CIApp
 
 options:
-  bundleIdPrefix: io.github.dynonexsoft
   # Ngôn ngữ gốc của app: chuỗi trong code viết bằng tiếng Việt,
   # bản dịch (en…) nằm trong CIApp/Resources/Localizable.xcstrings
   developmentLanguage: vi
@@ -26,6 +25,12 @@ packages:
 
 settings:
   base:
+    # Bundle ID của app: CHỈ ghi ở đây (và `AppIdentifiers.app` trong Packages/CIKit/Sources/CIShared/AppIdentifiers.swift).
+    # Bundle ID của các target, Info.plist và entitlements đều đọc biến này qua `$(APP_BUNDLE_ID)`.
+    # Đổi Bundle ID: xem danh sách đầy đủ trong AppIdentifiers.swift (test AppIdentifierUsageTests kiểm tra).
+    APP_BUNDLE_ID: io.github.dynonexsoft.ciapp
+    # App Group dùng chung giữa app và widget (Bài 11), trong Config/CIApp.entitlements và CIAppWidget.entitlements.
+    APP_GROUP_ID: group.$(APP_BUNDLE_ID)
     SWIFT_VERSION: "6.0"
     MARKETING_VERSION: "2.0.0"
     CURRENT_PROJECT_VERSION: "1"
@@ -40,7 +45,7 @@ targets:
     sources: [CIApp]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
         # Info.plist viết tay chứa những khoá dạng dictionary (App Transport Security…);
         # các khoá đơn giản vẫn do Xcode tự sinh (GENERATE_INFOPLIST_FILE) và được gộp vào.
         INFOPLIST_FILE: Config/CIApp-Info.plist
@@ -131,7 +136,7 @@ targets:
     settings:
       base:
         # Phải bắt đầu bằng Bundle ID của app, nếu không iOS từ chối cài.
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.widget
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget
         INFOPLIST_FILE: Config/CIAppWidget-Info.plist
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: CI
@@ -186,7 +191,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.tests
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
 
   CIAppUITests:
     type: bundle.ui-testing
@@ -206,7 +211,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests
 
 schemes:
   CIApp:

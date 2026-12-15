@@ -4,7 +4,7 @@ import os
 import SwiftUI
 
 /// Ghi lại việc khôi phục trạng thái cửa sổ vào unified log (xem bằng app Console trên Mac).
-let sceneLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "scene")
+let sceneLog = Logger(subsystem: AppIdentifiers.logSubsystem, category: "scene")
 
 /// Một cửa sổ (scene) của app (Bài 30). Trên iPhone chỉ có một; trên iPad người dùng mở được nhiều
 /// cửa sổ của app cạnh nhau, mỗi cửa sổ một `SceneRoot`.

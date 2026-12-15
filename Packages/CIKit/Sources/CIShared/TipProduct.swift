@@ -8,9 +8,9 @@ import Foundation
 ///
 /// Nằm trong CIShared để UI test tìm đúng dòng của từng gói (xem LaunchArgument.swift).
 public enum TipProduct {
-    public static let small = "io.github.dynonexsoft.ciapp.tip.small"
-    public static let medium = "io.github.dynonexsoft.ciapp.tip.medium"
-    public static let large = "io.github.dynonexsoft.ciapp.tip.large"
+    public static let small = AppIdentifiers.tipProduct("small")
+    public static let medium = AppIdentifiers.tipProduct("medium")
+    public static let large = AppIdentifiers.tipProduct("large")
 
     /// Thứ tự hiển thị: gói nhỏ ở trên cùng.
     public static let allIDs = [small, medium, large]

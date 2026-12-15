@@ -46,6 +46,8 @@ env:
   SCHEME: CIApp
   PROJECT: CIApp.xcodeproj
   XCODEGEN_VERSION: "2.49.1"   # ghim phiên bản để file project sinh ra luôn ổn định
+  # Bundle ID của app, trùng APP_BUNDLE_ID trong project.yml (test AppIdentifierUsageTests kiểm tra)
+  APP_BUNDLE_ID: io.github.dynonexsoft.ciapp
 
 jobs:
   xcodeproj:
@@ -213,7 +215,7 @@ jobs:
         continue-on-error: true
         run: |
           UDID="${{ steps.sim.outputs.udid }}"
-          xcrun simctl push "$UDID" io.github.dynonexsoft.ciapp ci/push-demo.apns
+          xcrun simctl push "$UDID" "$APP_BUNDLE_ID" ci/push-demo.apns
           # iOS 26 giữ push hơn 5 giây ở bước xử lý trên máy (log: "IntelligenceActor … Waiting for
           # inference") rồi mới hiện banner: chụp sau 3 giây thì ảnh chưa có banner.
           sleep 10
@@ -228,10 +230,10 @@ jobs:
         continue-on-error: true
         run: |
           xcrun simctl spawn "${{ steps.sim.outputs.udid }}" log show --last 30m --style compact --info \
-            --predicate 'subsystem == "io.github.dynonexsoft.ciapp" OR process == "usernotificationsd" OR subsystem CONTAINS[c] "usernotifications" OR (process == "SpringBoard" AND (category CONTAINS[c] "notif" OR category CONTAINS[c] "bulletin" OR category CONTAINS[c] "banner"))' \
+            --predicate 'subsystem == "'"$APP_BUNDLE_ID"'" OR process == "usernotificationsd" OR subsystem CONTAINS[c] "usernotifications" OR (process == "SpringBoard" AND (category CONTAINS[c] "notif" OR category CONTAINS[c] "bulletin" OR category CONTAINS[c] "banner"))' \
             > simulator-notifications.log || true
           wc -l simulator-notifications.log
-          grep "io.github.dynonexsoft.ciapp" simulator-notifications.log | tail -n 100 || true
+          grep "$APP_BUNDLE_ID" simulator-notifications.log | tail -n 100 || true
 
       - name: Dừng quay video
         if: always()

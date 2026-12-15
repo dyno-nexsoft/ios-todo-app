@@ -1,3 +1,4 @@
+import CIShared
 import Foundation
 
 /// Đọc và ghi `JobSummary` trong UserDefaults. App ghi, widget và App Intents đọc.
@@ -10,7 +11,7 @@ import Foundation
 /// Logic thuần: unit test truyền UserDefaults riêng vào, chạy được cả trên Windows.
 public struct JobSummaryStore {
     /// Tên App Group, phải trùng trong Config/CIApp.entitlements và Config/CIAppWidget.entitlements.
-    static let appGroupID = "group.io.github.dynonexsoft.ciapp"
+    static let appGroupID = AppIdentifiers.appGroup
     /// Khoá trong UserDefaults. Đổi cấu trúc `JobSummary` thì đổi số phiên bản ở đây.
     public static let key = "widget.jobSummary.v1"
 

@@ -117,6 +117,37 @@ Gemfile, fastlane/           ← fastlane (Bài 25): lane test, build_unsigned, 
 .github/workflows/           ← lint.yml (Linux), ci.yml (macOS), release.yml
 ```
 
+## Bundle ID và các tên định danh
+
+iOS nhận ra app qua **Bundle ID** (`io.github.dynonexsoft.ciapp`, tên miền đảo ngược). Nhiều tên khác ghép từ nó, và mỗi tên
+phải khớp từng ký tự với một nơi khai báo khác: sai một ký tự thì không lỗi biên dịch mà lỗi lúc chạy (widget không đọc được
+dữ liệu, iOS từ chối lên lịch làm mới nền, không mua được gói ủng hộ).
+
+| Tên | Giá trị | Phải khớp với |
+| --- | --- | --- |
+| Bundle ID app / widget | `…ciapp`, `…ciapp.widget` | `PRODUCT_BUNDLE_IDENTIFIER` của từng target |
+| App Group (Bài 11) | `group.…ciapp` | `Config/CIApp.entitlements`, `Config/CIAppWidget.entitlements` |
+| Tác vụ làm mới nền (Bài 23) | `…ciapp.refresh` | `BGTaskSchedulerPermittedIdentifiers` trong Info.plist |
+| Loại activity Handoff (Bài 30) | `…ciapp.view-job` | `NSUserActivityTypes` trong Info.plist |
+| Gói ủng hộ (Bài 13) | `…ciapp.tip.small/medium/large` | `Config/Products.storekit`, App Store Connect |
+| Control (Bài 27) | `…ciapp.OpenJobsControl` | iOS lưu lại khi người dùng thêm control |
+
+Cả repo chỉ ghi Bundle ID ở hai chỗ chính:
+
+- **Swift:** `AppIdentifiers.app` trong `Packages/CIKit/Sources/CIShared/AppIdentifiers.swift`; mọi tên ở bảng trên ghép từ đây.
+- **Xcode:** biến build `APP_BUNDLE_ID` (và `APP_GROUP_ID`) trong `project.yml`. Info.plist và entitlements ghi
+  `$(APP_BUNDLE_ID)…`, Xcode thay bằng giá trị thật khi build.
+
+Vì sao Swift không đọc `Bundle.main.bundleIdentifier` lúc chạy: giá trị đó chỉ đúng trong app. Trong widget nó là
+`…ciapp.widget`, trong UI test là bộ chạy test `…ciapp.uitests`, khi `swift test` trên Windows là chương trình chạy test.
+Các tên như App Group hay mã gói StoreKit cũng không do iOS suy ra từ Bundle ID, chỉ là quy ước đặt tên, nên code cần
+một giá trị cố định, giống nhau ở mọi tiến trình.
+
+Vài file không hiểu biến build nên vẫn ghi chuỗi: `Config/Products.storekit`, `fastlane/`, `ci/push-demo.apns`, `env` của
+`.github/workflows/ci.yml`. Test `AppIdentifierUsageTests` (CISharedTests, chạy được trên Windows) kiểm tra các file đó khớp
+`AppIdentifiers.app`, và không file Swift nào khác ghi tay Bundle ID; `AppIdentifiersBuildTests` (CIAppTests, trên CI) kiểm
+tra app đã build có đúng Bundle ID và Info.plist đã được thay `$(…)`.
+
 ## Đa ngôn ngữ
 
 Ngôn ngữ gốc là **tiếng Việt** (chuỗi viết thẳng trong code). Bản dịch nằm trong `CIApp/Resources/Localizable.xcstrings`. Thêm một chuỗi mới vào giao diện thì phải thêm bản dịch tiếng Anh vào file này. Dữ liệu từ máy chủ (tên action, log, mô tả tham số) và chữ do mô hình AI sinh ra hiển thị nguyên văn bằng `Text(verbatim:)`. Trên iPhone, đổi ngôn ngữ riêng cho app ở **Cài đặt → CI → Ngôn ngữ**. Widget extension biên dịch chung file `Localizable.xcstrings` này (xem `project.yml`), nên không có catalog riêng. Chuỗi trong các module của `Packages/CIKit` cũng tra trong catalog này (bundle chính của app hay widget); Xcode không tự lấy chúng từ code package, nên chúng được thêm tay với `"extractionState": "manual"` (xem [Chia module](chia-module.md#đa-ngôn-ngữ-trong-module)).

@@ -1,4 +1,5 @@
 import AppIntents
+import CIShared
 import SwiftUI
 import WidgetKit
 
@@ -13,7 +14,7 @@ import WidgetKit
 @available(iOS 18, *)
 struct OpenJobsControl: ControlWidget {
     /// Tên loại control. Đổi tên thì nút người dùng đã thêm vào Trung tâm điều khiển sẽ mất.
-    static let kind = "io.github.dynonexsoft.ciapp.OpenJobsControl"
+    static let kind = AppIdentifiers.openJobsControl
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {

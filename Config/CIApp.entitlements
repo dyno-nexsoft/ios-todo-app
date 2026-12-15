@@ -3,12 +3,13 @@
 <plist version="1.0">
 <dict>
 	<!--
-	App Group: vùng dữ liệu chung giữa app và widget extension (cùng tên trong
-	Config/CIAppWidget.entitlements và JobSummaryStore.appGroupID). App ghi bản tóm tắt job vào đây.
+	App Group: vùng dữ liệu chung giữa app và widget extension. Tên lấy từ biến APP_GROUP_ID của project.yml
+	(Xcode thay $(…) khi build), dùng chung với Config/CIAppWidget.entitlements và trùng
+	AppIdentifiers.appGroup trong Swift. App ghi bản tóm tắt job vào đây.
 	-->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>group.io.github.dynonexsoft.ciapp</string>
+		<string>$(APP_GROUP_ID)</string>
 	</array>
 </dict>
 </plist>

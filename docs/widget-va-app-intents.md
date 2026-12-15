@@ -20,7 +20,7 @@ Trong `project.yml`:
 | --- | --- |
 | `type: app-extension` | target loại extension |
 | `dependencies: - target: CIAppWidget` (trong target app) | build extension trước, rồi nhúng vào app (XcodeGen mặc định nhúng khi target là application) |
-| `PRODUCT_BUNDLE_IDENTIFIER: io.github.dynonexsoft.ciapp.widget` | phải bắt đầu bằng Bundle ID của app, nếu không iOS từ chối cài |
+| `PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget` | phải bắt đầu bằng Bundle ID của app, nếu không iOS từ chối cài (`APP_BUNDLE_ID`: xem [Kiến trúc](kien-truc.md#bundle-id-và-các-tên-định-danh)) |
 | `INFOPLIST_FILE: Config/CIAppWidget-Info.plist` | chứa `NSExtension → NSExtensionPointIdentifier: com.apple.widgetkit-extension`: báo iOS đây là widget |
 | `CODE_SIGN_ENTITLEMENTS` | App Group, xem phần sau |
 

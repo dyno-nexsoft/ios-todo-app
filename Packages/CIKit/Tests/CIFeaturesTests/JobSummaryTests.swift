@@ -3,6 +3,7 @@ import Testing
 @testable import CIFeatures
 @testable import CIModels
 @testable import CINetworking
+@testable import CIShared
 
 // Bản tóm tắt job cho widget (Bài 11): mã hoá, khi nào ghi lại, kho App Group. Logic thuần.
 
@@ -121,6 +122,6 @@ struct JobSummaryStoreTests {
 
     /// Tên App Group phải khớp entitlements (Config/*.entitlements) và có tiền tố "group.".
     @Test func appGroupNameIsStable() {
-        #expect(JobSummaryStore.appGroupID == "group.io.github.dynonexsoft.ciapp")
+        #expect(JobSummaryStore.appGroupID == "group." + AppIdentifiers.app)
     }
 }

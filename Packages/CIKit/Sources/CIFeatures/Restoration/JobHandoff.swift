@@ -16,7 +16,7 @@ import Foundation
 public enum JobHandoff {
     /// Loại activity. Phải có trong `NSUserActivityTypes` của Config/CIApp-Info.plist, nếu không iOS
     /// không biết app nào nhận nó trên máy kia.
-    public static let activityType = "io.github.dynonexsoft.ciapp.view-job"
+    public static let activityType = AppIdentifiers.viewJobActivity
 
     /// Phiên bản của `userInfo`. Hai máy có thể chạy hai bản app khác nhau: máy nhận chỉ mở activity
     /// có phiên bản nó hiểu, gặp bản lạ thì bỏ qua.

@@ -6,7 +6,7 @@ import os
 import UniformTypeIdentifiers
 
 /// Ghi lại hoạt động của chỉ mục Spotlight vào unified log của iOS (xem bằng app Console trên Mac).
-let spotlightLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "spotlight")
+let spotlightLog = Logger(subsystem: AppIdentifiers.logSubsystem, category: "spotlight")
 
 /// Ghi job vào chỉ mục Spotlight của iPhone bằng Core Spotlight (Bài 23).
 ///

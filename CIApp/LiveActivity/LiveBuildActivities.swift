@@ -1,11 +1,12 @@
 import ActivityKit
 import CIFeatures
 import CIModels
+import CIShared
 import Foundation
 import os
 
 /// Ghi đường đi của Live Activity vào unified log (xem bằng app Console trên Mac), giống `notificationLog`.
-let liveActivityLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "live-activity")
+let liveActivityLog = Logger(subsystem: AppIdentifiers.logSubsystem, category: "live-activity")
 
 /// Bắt đầu, cập nhật, kết thúc Live Activity bằng ActivityKit.
 ///
