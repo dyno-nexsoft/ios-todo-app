@@ -165,7 +165,8 @@ xcodebuild test-without-building \
   -only-testing:CIAppUITests/IPadLayoutTests
 ```
 
-`IPadLayoutTests` chụp `30-ipad-job.png` (iPad nằm ngang, 2752 × 2064, đúng cỡ ảnh iPad 13" mà App Store Connect yêu
+`IPadLayoutTests` chụp `30-ipad-job.png` (iPad nằm ngang, 2752 × 2064; XCUIScreen trả ảnh theo chiều dọc gốc của
+iPad nên CI xoay lại bằng `sips`, đúng cỡ ảnh iPad 13" mà App Store Connect yêu
 cầu với app hỗ trợ iPad). Ảnh vào artifact `screenshots-screenshots` và được commit vào `docs/screenshots/` như các ảnh khác.
 Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi bỏ qua.
 

@@ -43,4 +43,8 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/10-en-danh-sach.png" width="180"> | <img src="docs/screenshots/11-en-chi-tiet.png" width="180"> | <img src="docs/screenshots/12-en-build.png" width="180"> | <img src="docs/screenshots/14-chi-tiet-chu-lon.png" width="180"> |
 
+| iPad (danh sách và chi tiết cạnh nhau) |
+| :---: |
+| <img src="docs/screenshots/30-ipad-job.png" width="560"> |
+
 *Ảnh do CI tự chụp trong mỗi Pull Request và commit vào `docs/screenshots/`, nên clone về là có, xem offline được.*
