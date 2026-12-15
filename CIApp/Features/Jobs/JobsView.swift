@@ -87,15 +87,18 @@ struct JobsView: View {
     private var splitView: some View {
         NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: compactColumn) {
             jobList(inSplitView: true)
-                // Nằm ngang thì đủ rộng cho tên job, số job và dòng log cuối. `min` phải nhỏ hơn độ rộng
-                // iOS 27 dành cho cột trái khi iPad dựng dọc (khoảng 305 điểm trên iPad mini): `min: 320`
-                // làm iOS bỏ kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, chọn job xong
-                // vẫn che chi tiết (cột luôn hiện vì `columnVisibility = .all`).
-                // `ideal: 360`: màn hình rộng như iPad nằm ngang hay iPhone Duo mở ra thì tên job dài
-                // ("Đóng gói bản phát hành") vẫn nằm trên một dòng cạnh số job.
-                .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 460)
+                // `ideal: 360`: màn hình rộng (iPad nằm ngang, iPhone Duo mở ra) thì tên job dài ("Đóng gói bản
+                // phát hành") vẫn nằm trên một dòng cạnh số job. Chật thì iOS thu cột lại, không nhỏ hơn `min`.
+                // `min` phải nhỏ hơn độ rộng iOS dành cho cột trái ở màn hẹp nhất: `min: 320` từng làm iPad mini dựng
+                // dọc bỏ kiểu `.balanced` (danh sách đè lên chi tiết kèm lớp mờ, chọn job xong vẫn che chi tiết vì
+                // `columnVisibility = .all`). Xem docs/bai-18-ipad.md.
+                .navigationSplitViewColumnWidth(min: 240, ideal: 360, max: 460)
         } detail: {
             detailColumn
+                // Khai báo độ rộng cho cả cột chi tiết. Không có dòng này thì trên màn hẹp (iPhone Duo mở ra mà cầm
+                // dọc, khoảng 670 điểm) iOS 27 bỏ kiểu `.balanced` dù cột trái nhỏ đến đâu: danh sách đè lên chi tiết.
+                // Có `min: 320` thì iOS biết hai cột vừa màn hình và đặt cạnh nhau.
+                .navigationSplitViewColumnWidth(min: 320, ideal: 600)
         }
         // `.balanced`: iPad dựng dọc vẫn đặt hai cột cạnh nhau, không cho danh sách đè lên chi tiết
         .navigationSplitViewStyle(.balanced)

@@ -41,7 +41,7 @@ struct JobStateIcon: View {
     var body: some View {
         Image(systemName: state.systemImage)
             .font(.title2)
-            .foregroundStyle(state.color)
+            .foregroundStyle(JobRowStyle.style(state.color, prominence: backgroundProminence))
             // Đổi trạng thái (đang chờ → đang chạy → xong): icon mới thay icon cũ bằng hiệu ứng symbol,
             // màu chuyển dần (Bài 19). Giảm chuyển động thì chỉ mờ chéo.
             .contentTransition(motion.symbolTransition)
@@ -54,7 +54,21 @@ struct JobStateIcon: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.backgroundProminence) private var backgroundProminence
     private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
+}
+
+/// Màu chữ và icon trong dòng job, kể cả khi dòng đang được chọn.
+///
+/// Cột danh sách của split view (iPad, iPhone Duo mở ra) tô dòng đang chọn bằng nền màu nhấn đặc. SwiftUI báo điều
+/// đó qua `backgroundProminence == .increased`: chữ màu mặc định tự thành trắng, nhưng màu tự đặt (`.dangerText`,
+/// `.secondaryText`) thì không, chữ đỏ và xám trên nền xanh gần như không đọc được. Khi đó dùng màu phân cấp của hệ
+/// thống (`.primary`, `.secondary`), như dòng được chọn trong Mail.
+enum JobRowStyle {
+    static func style(_ color: Color, prominence: BackgroundProminence, secondary: Bool = false) -> AnyShapeStyle {
+        guard prominence == .increased else { return AnyShapeStyle(color) }
+        return secondary ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary)
+    }
 }
 
 // MARK: - Tên job dễ đọc
@@ -100,6 +114,8 @@ struct JobRow: View {
     /// Ngôn ngữ và vùng của View (Bài 28): thường là của máy, Preview/test có thể đặt khác.
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// `.increased` khi dòng đang được chọn trong cột danh sách (nền màu nhấn), xem `JobRowStyle`.
+    @Environment(\.backgroundProminence) private var backgroundProminence
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
@@ -124,7 +140,8 @@ struct JobRow: View {
                 if let detail = job.failure ?? job.lastLine {
                     Text(verbatim: JobFormat.withoutLeadingSymbol(detail))
                         .font(.subheadline)
-                        .foregroundStyle(job.state == .failed ? Color.dangerText : Color.primary)
+                        .foregroundStyle(JobRowStyle.style(job.state == .failed ? Color.dangerText : Color.primary,
+                                                           prominence: backgroundProminence))
                 }
 
                 // MỘT Text duy nhất thay vì nhiều Text rời trong HStack:
@@ -143,7 +160,7 @@ struct JobRow: View {
                     }
                 }
                 .font(.footnote)
-                .foregroundStyle(Color.secondaryText)
+                .foregroundStyle(JobRowStyle.style(Color.secondaryText, prominence: backgroundProminence, secondary: true))
             }
         }
         .padding(.vertical, Spacing.xxs)
@@ -155,7 +172,7 @@ struct JobRow: View {
         if let runNumber = job.runNumber {
             Text(verbatim: "#\(runNumber)")
                 .font(.subheadline.monospacedDigit())
-                .foregroundStyle(Color.secondaryText)
+                .foregroundStyle(JobRowStyle.style(Color.secondaryText, prominence: backgroundProminence, secondary: true))
         }
     }
 

@@ -53,7 +53,12 @@ Theo tài liệu của Apple:
 - **`navigationSplitViewColumnWidth(min:ideal:max:)`** đặt độ rộng cột trái. `min` phải nhỏ hơn độ rộng iOS dành
   cho cột trái khi iPad **dựng dọc** (khoảng 305 điểm trên iPad mini với iOS 27): từng đặt `min: 320` thì iOS 27 bỏ
   kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, và vì `columnVisibility = .all` nên chọn job xong
-  danh sách vẫn che chi tiết. App dùng `min: 300, ideal: 360`: nằm ngang (và iPhone Duo mở ra) thì cột rộng 360, dọc thì iOS thu lại.
+  danh sách vẫn che chi tiết. App dùng `min: 240, ideal: 360`: nằm ngang (và iPhone Duo mở ra) thì cột rộng 360, dọc thì iOS thu lại.
+- **Cột phải cũng cần `navigationSplitViewColumnWidth`** (app dùng `min: 320, ideal: 600`). iPhone Duo mở ra mà cầm dọc
+  thì màn trong chỉ rộng khoảng 670 điểm, hẹp hơn iPad mini dựng dọc (744). Ở độ rộng đó, cột phải không khai báo độ rộng
+  thì iOS 27 bỏ kiểu `.balanced` dù cột trái nhỏ đến đâu (đã thử `ideal` 280): danh sách thành lớp phủ đè lên chi tiết.
+  Khai báo `min` cho cột phải thì iOS biết hai cột vừa màn hình và đặt cạnh nhau. Lỗi này chỉ thấy trên Duo cầm dọc
+  (`set_posture open` rồi xoay), UI test không bắt được.
   UI test của CI chỉ chụp iPad nằm ngang, nên lỗi này phải thử bằng tay trên iPad dựng dọc.
 - **`preferredCompactColumn`** (iOS 17) chọn cột nằm trên cùng khi split view **thu lại** thành một
   ngăn xếp (màn hình hẹp). Bấm "Quay lại" thì SwiftUI ghi `.sidebar` vào binding này.
