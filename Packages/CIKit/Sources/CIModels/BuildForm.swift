@@ -102,7 +102,8 @@ package enum BuildForm {
                 kind: kind(of: property),
                 summary: property["description"]?.stringValue,
                 isRequired: required.contains(name),
-                initialValue: property["default"] ?? example?[name])
+                initialValue: property["default"] ?? example?[name]
+            )
         }
         // Dictionary trong Swift KHÔNG giữ thứ tự khoá như trong file JSON, nên tự sắp xếp:
         // bắt buộc trước, rồi theo loại ô, rồi theo tên.

@@ -59,7 +59,8 @@ struct CoreSpotlightIndex: JobSpotlightIndexing {
         return CSSearchableItem(
             uniqueIdentifier: entry.uniqueIdentifier,
             domainIdentifier: JobSpotlight.domainIdentifier,
-            attributeSet: attributes)
+            attributeSet: attributes
+        )
     }
 }
 

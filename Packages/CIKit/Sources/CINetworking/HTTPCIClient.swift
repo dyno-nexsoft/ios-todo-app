@@ -56,7 +56,8 @@ public final class HTTPCIClient: CIAPI {
 
     public func log(id: String, offset: Int) async throws -> LogChunk {
         let (data, response) = try await send(
-            request("jobs/\(id)/log", query: [URLQueryItem(name: "offset", value: String(offset))]))
+            request("jobs/\(id)/log", query: [URLQueryItem(name: "offset", value: String(offset))])
+        )
         // Header cho biết lần sau đọc từ byte nào. Thiếu header thì tự cộng số byte vừa nhận.
         let next = response.value(forHTTPHeaderField: Header.logNextOffset).flatMap(Int.init)
             ?? offset + data.count
@@ -84,7 +85,8 @@ public final class HTTPCIClient: CIAPI {
     public func startBuild(_ parameters: [String: JSONValue]) async throws -> Job {
         let body = try JSONEncoder().encode(parameters)
         return try await decode(Job.self, from: send(
-            request("jobs/build", method: "POST", body: body, needsKey: true)).data)
+            request("jobs/build", method: "POST", body: body, needsKey: true)
+        ).data)
     }
 
     // MARK: - Hạ tầng

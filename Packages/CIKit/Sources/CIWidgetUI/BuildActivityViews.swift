@@ -232,7 +232,8 @@ public struct BuildActivityIslandRegion: View {
     BuildActivityLockScreenView(
         attributes: BuildActivityAttributes(jobID: "j-demo-111", runNumber: 111, jobName: "Build ứng dụng"),
         state: .init(phase: .running, lastLine: "Compiling NotesKit (iPhone)", startedAt: .now.addingTimeInterval(-95),
-                     finishedAt: nil))
-        .padding()
+                     finishedAt: nil)
+    )
+    .padding()
 }
 #endif

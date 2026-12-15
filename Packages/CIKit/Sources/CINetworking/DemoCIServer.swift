@@ -18,7 +18,8 @@ public actor DemoCIServer: CIAPI {
     public static let shared = DemoCIServer(
         jobDuration: ProcessInfo.processInfo.arguments.contains(LaunchArgument.fastDemoJobs) ? 3 : 40,
         isOffline: ProcessInfo.processInfo.arguments.contains(LaunchArgument.uiTesting)
-            && ProcessInfo.processInfo.arguments.contains(LaunchArgument.offline))
+            && ProcessInfo.processInfo.arguments.contains(LaunchArgument.offline)
+    )
 
     private var jobs: [Job]
     private var logs: [String: String]
@@ -55,7 +56,8 @@ public actor DemoCIServer: CIAPI {
                 .init(id: "signing", name: "Code signing", state: "up"),
                 .init(id: "app-store-connect", name: "App Store Connect", state: "up"),
                 .init(id: "notifications", name: "Notifications", state: "down"),
-            ])
+            ]
+        )
     }
 
     public func status() async throws -> ServerStatus {
@@ -63,7 +65,8 @@ public actor DemoCIServer: CIAPI {
         let all = currentJobs()
         return ServerStatus(
             running: all.filter { $0.state == .running },
-            queued: all.filter { $0.state == .queued })
+            queued: all.filter { $0.state == .queued }
+        )
     }
 
     public func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage {
@@ -180,7 +183,8 @@ public actor DemoCIServer: CIAPI {
             createdBy: "demo",
             promoted: false,
             createdAt: .now,
-            runNumber: nextRun)
+            runNumber: nextRun
+        )
         jobs.insert(job, at: 0)
         simulated.insert(job.id)
         logs[job.id] = ""
@@ -292,7 +296,8 @@ extension DemoCIServer {
                 createdAt: start, startedAt: start, finishedAt: start.addingTimeInterval(duration),
                 exitCode: failed ? 65 : 0, lastLine: failed ? "❌ Failed (exit 65)" : "✅ Succeeded",
                 runNumber: number, machine: "runner-1",
-                failure: failed ? "🧪 1 test failed on the iPhone simulator. Fix it on the branch, push, then run the job again." : nil))
+                failure: failed ? "🧪 1 test failed on the iPhone simulator. Fix it on the branch, push, then run the job again." : nil
+            ))
         }
         return list
     }

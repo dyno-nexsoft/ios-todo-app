@@ -59,7 +59,8 @@ struct ServerStoreTests {
         let name = "test-\(UUID().uuidString)"
         return ServerStore(
             defaults: UserDefaults(suiteName: name)!,
-            keychain: KeychainStore(service: name))
+            keychain: KeychainStore(service: name)
+        )
     }
 
     @Test func startsDisconnected() {

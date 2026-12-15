@@ -220,7 +220,8 @@ extension ServerStore {
             return ServerStore(
                 defaults: .standard,
                 keychain: KeychainStore(service: AppConfig.keychainService),
-                offlineStore: offlineStore)
+                offlineStore: offlineStore
+            )
         }
         let suite = AppConfig.uiTestDefaultsSuite
         let defaults = UserDefaults(suiteName: suite)!

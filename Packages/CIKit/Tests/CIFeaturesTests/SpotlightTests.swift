@@ -12,7 +12,8 @@ struct JobSpotlightEntryTests {
         id: "j-demo-107", state: .failed, command: "ci_scripts/test.sh", actionName: "xcode.test",
         actionParams: ["branch": .string("feature/sync"), "platform": .string("iPhone")],
         createdBy: "taylor", lastLine: "❌ Failed", runNumber: 107, machine: "runner-2",
-        failure: "2 tests failed")
+        failure: "2 tests failed"
+    )
 
     @Test func titleDescriptionAndKeywords() {
         let entry = JobSpotlight.entry(for: failedTest, displayName: "Chạy test", stateTitle: "Lỗi")
@@ -103,7 +104,8 @@ struct JobSpotlightIndexerTests {
             api: DemoCIServer(),
             displayName: { $0.actionName == "xcode.test" ? "Chạy test" : nil },
             spotlight: JobSpotlightIndexer(index: index, displayName: { $0.actionName == "xcode.test" ? "Chạy test" : nil },
-                                           stateTitle: { $0.rawValue }))
+                                           stateTitle: { $0.rawValue })
+        )
 
         await model.load()
         let entries = try #require(index.batches.first)

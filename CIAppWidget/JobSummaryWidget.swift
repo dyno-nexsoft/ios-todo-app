@@ -46,7 +46,8 @@ struct JobSummaryProvider: TimelineProvider {
         let entry = JobSummaryEntry(
             date: .now,
             summary: JobSummaryStore.appGroup()?.load(),
-            seenFailureID: SeenFailureStore.appGroup()?.load())
+            seenFailureID: SeenFailureStore.appGroup()?.load()
+        )
         completion(Timeline(entries: [entry], policy: .never))
     }
 
@@ -54,7 +55,8 @@ struct JobSummaryProvider: TimelineProvider {
         running: 1,
         queued: 1,
         latestFailure: .init(id: "j-demo-107", runNumber: 107, title: "xcode.test", message: nil),
-        updatedAt: .now)
+        updatedAt: .now
+    )
 }
 
 /// Gắn phần riêng của widget vào view dùng chung: nền, link khi chạm, cỡ widget, nút "Đã xem".

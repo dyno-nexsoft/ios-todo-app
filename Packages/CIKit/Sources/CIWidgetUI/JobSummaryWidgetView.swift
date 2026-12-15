@@ -304,10 +304,12 @@ public struct SeenButtonLabel: View {
         summary: JobSummary(
             running: 1, queued: 1,
             latestFailure: .init(id: "j-demo-107", runNumber: 107, title: "xcode.test", message: "2 tests failed"),
-            updatedAt: .now),
-        layout: .small)
-        .padding()
-        .frame(width: 170, height: 170)
+            updatedAt: .now
+        ),
+        layout: .small
+    )
+    .padding()
+    .frame(width: 170, height: 170)
 }
 
 #Preview("Vừa, có nút Đã xem") {
@@ -315,14 +317,16 @@ public struct SeenButtonLabel: View {
         summary: JobSummary(
             running: 1, queued: 1,
             latestFailure: .init(id: "j-demo-107", runNumber: 107, title: "xcode.test", message: "2 tests failed"),
-            updatedAt: .now),
+            updatedAt: .now
+        ),
         layout: .medium,
-        seenFailureID: nil) { _ in
-            Button {} label: { SeenButtonLabel(layout: .medium) }
-                .buttonStyle(.plain)
-        }
-        .padding()
-        .frame(width: 364, height: 170)
+        seenFailureID: nil
+    ) { _ in
+        Button {} label: { SeenButtonLabel(layout: .medium) }
+            .buttonStyle(.plain)
+    }
+    .padding()
+    .frame(width: 364, height: 170)
 }
 
 #Preview("Chưa có dữ liệu") {

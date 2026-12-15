@@ -74,7 +74,8 @@ public enum JobSpotlight {
             jobID: job.id,
             title: [number, name].compactMap(\.self).joined(separator: " · "),
             contentDescription: [stateTitle, branch].compactMap(\.self).joined(separator: " · "),
-            keywords: keywords)
+            keywords: keywords
+        )
     }
 
     /// Các mục cần ghi (mới, hoặc đã đổi như "Đang chạy" → "Thành công") so với những gì đã ghi.

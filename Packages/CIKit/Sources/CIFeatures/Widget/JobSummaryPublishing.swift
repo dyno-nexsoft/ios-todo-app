@@ -28,8 +28,10 @@ public extension JobSummary {
                     id: job.id,
                     runNumber: job.runNumber,
                     title: job.title,
-                    message: (job.failure ?? job.lastLine).map(JobFormat.withoutLeadingSymbol))
+                    message: (job.failure ?? job.lastLine).map(JobFormat.withoutLeadingSymbol)
+                )
             },
-            updatedAt: now)
+            updatedAt: now
+        )
     }
 }

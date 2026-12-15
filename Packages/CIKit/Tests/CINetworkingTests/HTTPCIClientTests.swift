@@ -98,7 +98,8 @@ struct HTTPCIClientTests {
         configuration.protocolClasses = [StubURLProtocol.self]
         let client = HTTPCIClient(
             baseURL: URL(string: "https://\(host)/api/v1")!,
-            apiKey: apiKey, pinnedFingerprint: nil, configuration: configuration)
+            apiKey: apiKey, pinnedFingerprint: nil, configuration: configuration
+        )
         return (client, log)
     }
 

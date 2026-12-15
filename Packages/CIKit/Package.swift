@@ -71,7 +71,8 @@ let package = Package(
                 .product(name: "SwiftDiagnostics", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
-            ]),
+            ]
+        ),
         .target(name: "CIMacros", dependencies: ["CIMacrosPlugin"]),
 
         // Mỗi module một target test: `swift test --filter CIModelsTests` chỉ build CIShared và CIModels.
@@ -99,5 +100,7 @@ let package = Package(
                 "CIMacros",
                 .product(name: "SwiftSyntaxMacroExpansion", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax"),
-            ]),
-    ])
+            ]
+        ),
+    ]
+)

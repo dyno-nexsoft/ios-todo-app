@@ -129,7 +129,8 @@ struct ComponentSnapshotTests {
         let attributes = BuildActivityAttributes(jobID: "j-demo-107", runNumber: 107, jobName: "Chạy test")
         let start = Date(timeIntervalSince1970: 1_800_005_965)
         let state = BuildActivityAttributes.ContentState(
-            phase: .failed, lastLine: "testSyncConflict() failed", startedAt: start, finishedAt: start.addingTimeInterval(95))
+            phase: .failed, lastLine: "testSyncConflict() failed", startedAt: start, finishedAt: start.addingTimeInterval(95)
+        )
         let view = BuildActivityLockScreenView(attributes: attributes, state: state)
             .padding(16)
             .frame(width: 364)

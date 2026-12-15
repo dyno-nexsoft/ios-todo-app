@@ -133,7 +133,8 @@ enum Inflate {
     /// Bộ mã cố định của khối loại 1 (RFC 1951 mục 3.2.6), không cần đọc từ dữ liệu.
     private static let fixedLiteralLength = Huffman(
         lengths: [Int](repeating: 8, count: 144) + [Int](repeating: 9, count: 112)
-            + [Int](repeating: 7, count: 24) + [Int](repeating: 8, count: 8))
+            + [Int](repeating: 7, count: 24) + [Int](repeating: 8, count: 8)
+    )
     private static let fixedDistance = Huffman(lengths: [Int](repeating: 5, count: 30))
 
     /// Giải nén luồng zlib: 2 byte đầu, dữ liệu DEFLATE, rồi 4 byte Adler-32 của dữ liệu gốc.

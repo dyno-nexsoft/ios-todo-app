@@ -198,7 +198,8 @@ public final class JobsViewModel {
         let requested = filter
         let api = api
         guard let results = try? await Concurrently.results(
-            for: ids, maxConcurrent: AppConfig.maxConcurrentRequests, operation: { try await api.job(id: $0) })
+            for: ids, maxConcurrent: AppConfig.maxConcurrentRequests, operation: { try await api.job(id: $0) }
+        )
         else { return }   // bị huỷ (rời màn hình)
 
         // Trong lúc chờ, danh sách có thể đã đổi (đổi bộ lọc, kéo để làm mới): chỉ thay job còn trong

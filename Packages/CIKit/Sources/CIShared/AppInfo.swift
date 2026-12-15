@@ -8,7 +8,8 @@ public enum AppInfo {
         let info = bundle.infoDictionary ?? [:]
         return format(
             short: info["CFBundleShortVersionString"] as? String,
-            build: info["CFBundleVersion"] as? String)
+            build: info["CFBundleVersion"] as? String
+        )
     }
 
     public static func format(short: String?, build: String?) -> String {

@@ -24,8 +24,10 @@ struct JobsView: View {
             spotlight: JobSpotlightIndexer(
                 index: CoreSpotlightIndex(),
                 displayName: displayName,
-                stateTitle: { String(localized: $0.title) }),
-            telemetry: telemetry))
+                stateTitle: { String(localized: $0.title) }
+            ),
+            telemetry: telemetry
+        ))
     }
 
     /// Các màn đã đẩy vào tab này nằm trong router, để deep link mở được chi tiết job từ ngoài.
@@ -99,7 +101,8 @@ struct JobsView: View {
     private var selection: Binding<String?> {
         Binding(
             get: { router.selectedJobID },
-            set: { router.selectJob(id: $0, in: model.jobs) })
+            set: { router.selectJob(id: $0, in: model.jobs) }
+        )
     }
 
     /// Cột nằm trên cùng khi split view thu lại: có job đang mở thì chi tiết, không thì danh sách.
@@ -109,7 +112,8 @@ struct JobsView: View {
             get: { router.jobsPath.isEmpty ? NavigationSplitViewColumn.sidebar : NavigationSplitViewColumn.detail },
             set: { column in
                 if column == .sidebar { router.resetJobs() }
-            })
+            }
+        )
     }
 
     /// Cột phải: chi tiết job đang chọn, hoặc lời nhắc chọn job.
@@ -124,8 +128,9 @@ struct JobsView: View {
                 ContentUnavailableView(
                     "Chọn một job",
                     systemImage: "list.bullet.rectangle",
-                    description: Text("Chọn một job trong danh sách để xem chi tiết."))
-                    .accessibilityIdentifier(AccessibilityID.noJobSelected)
+                    description: Text("Chọn một job trong danh sách để xem chi tiết.")
+                )
+                .accessibilityIdentifier(AccessibilityID.noJobSelected)
             }
         }
         // Chọn job khác → ngăn xếp MỚI: màn log của job cũ đóng lại, và JobDetailView được tạo lại
@@ -306,7 +311,8 @@ struct JobsView: View {
         ContentUnavailableView(
             "Không có job nào",
             systemImage: "tray",
-            description: Text("Thử chọn bộ lọc khác hoặc kéo xuống để làm mới."))
+            description: Text("Thử chọn bộ lọc khác hoặc kéo xuống để làm mới.")
+        )
     }
 }
 

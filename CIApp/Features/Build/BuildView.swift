@@ -236,13 +236,15 @@ struct FormFieldRow: View {
     private var textBinding: Binding<String> {
         Binding(
             get: { values.text[field.id, default: ""] },
-            set: { values.text[field.id] = $0 })
+            set: { values.text[field.id] = $0 }
+        )
     }
 
     private var flagBinding: Binding<Bool> {
         Binding(
             get: { values.flags[field.id, default: false] },
-            set: { values.flags[field.id] = $0 })
+            set: { values.flags[field.id] = $0 }
+        )
     }
 }
 

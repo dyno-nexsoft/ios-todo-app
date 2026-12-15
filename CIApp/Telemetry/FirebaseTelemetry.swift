@@ -42,7 +42,8 @@ enum FirebaseTelemetry {
         let decision = TelemetrySetup.decide(
             hasConfigFile: hasConfigFile,
             isUITesting: isUITesting,
-            isUnitTestHost: TelemetrySetup.isUnitTestHost(environment: environment))
+            isUnitTestHost: TelemetrySetup.isUnitTestHost(environment: environment)
+        )
         switch decision {
         case .off(let reason):
             log.notice("Firebase tắt: \(String(describing: reason), privacy: .public)")
@@ -59,7 +60,8 @@ enum FirebaseTelemetry {
         let telemetry = Telemetry(
             analytics: FirebaseAnalyticsTracker(),
             crashes: FirebaseCrashReporter(),
-            isFirebaseEnabled: true)
+            isFirebaseEnabled: true
+        )
         // Áp dụng công tắc trong Cài đặt. Crashlytics nhớ giá trị này và dùng từ lần mở app sau.
         telemetry.setCollectionEnabled(TelemetryConsent.isGranted())
         log.notice("Firebase đã bật")

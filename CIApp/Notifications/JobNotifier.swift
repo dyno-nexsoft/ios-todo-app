@@ -62,7 +62,8 @@ struct JobNotifier: JobFinishNotifying {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         notificationLog.notice(
-            "Job \(job.id, privacy: .public) xong. Quyền: \(settings.authorizationStatus.rawValue, privacy: .public), alert: \(settings.alertSetting.rawValue, privacy: .public)")
+            "Job \(job.id, privacy: .public) xong. Quyền: \(settings.authorizationStatus.rawValue, privacy: .public), alert: \(settings.alertSetting.rawValue, privacy: .public)"
+        )
         do {
             try await center.add(request)
             notificationLog.notice("Đã thêm thông báo \(request.identifier, privacy: .public)")

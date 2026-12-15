@@ -109,7 +109,8 @@ enum ViewSnapshot {
             guard let context = CGContext(
                 data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
                 bytesPerRow: width * 4, space: colorSpace,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
             else { return false }
             // Hàng đầu tiên trong bộ nhớ là hàng trên cùng của ảnh, đúng thứ tự SnapshotImage cần
             context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))

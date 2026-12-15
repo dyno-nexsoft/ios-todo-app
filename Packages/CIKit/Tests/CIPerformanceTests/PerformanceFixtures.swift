@@ -32,7 +32,8 @@ enum PerformanceFixtures {
                 exitCode: state == .failed ? 65 : nil,
                 lastLine: state == .failed ? "❌ Failed (exit 65)" : "▶ Building target \(index % 17)",
                 runNumber: count - index, machine: "runner-\(index % 3 + 1)",
-                failure: state == .failed ? "🧪 2 tests failed on the iPhone simulator." : nil)
+                failure: state == .failed ? "🧪 2 tests failed on the iPhone simulator." : nil
+            )
         }
     }
 

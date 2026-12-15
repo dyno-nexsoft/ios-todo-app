@@ -24,7 +24,8 @@ private struct TemporaryFolders {
     func verifier(recording: Bool = false, withOutput: Bool = true) -> SnapshotVerifier {
         SnapshotVerifier(configuration: SnapshotConfiguration(
             referenceDirectory: references, outputDirectory: withOutput ? output : nil, isRecording: recording,
-            tolerance: SnapshotTolerance(maxColorDelta: 8, maxDifferentPixelRatio: 0.05)))
+            tolerance: SnapshotTolerance(maxColorDelta: 8, maxDifferentPixelRatio: 0.05)
+        ))
     }
 
     func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path) }
@@ -168,7 +169,8 @@ struct SnapshotConfigurationTests {
     @Test func readsEnvironment() {
         let configuration = SnapshotConfiguration.fromEnvironment(
             referenceDirectory: references,
-            environment: ["SNAPSHOT_RECORD": "1", "SCREENSHOT_DIR": "shots"])
+            environment: ["SNAPSHOT_RECORD": "1", "SCREENSHOT_DIR": "shots"]
+        )
         #expect(configuration.isRecording)
         #expect(configuration.outputDirectory?.lastPathComponent == "shots")
         #expect(configuration.tolerance == .standard)

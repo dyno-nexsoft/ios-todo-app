@@ -85,7 +85,8 @@ enum AppRefresh {
             summaryPublisher: WidgetSummaryPublisher(),
             seenJobs: .standard,
             // Cùng công tắc "Báo khi job xong" với Cài đặt (`@AppStorage`, `UserDefaults.standard`)
-            notificationsEnabled: UserDefaults.standard.bool(forKey: JobNotifier.enabledKey))
+            notificationsEnabled: UserDefaults.standard.bool(forKey: JobNotifier.enabledKey)
+        )
     }
 }
 

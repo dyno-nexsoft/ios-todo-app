@@ -213,7 +213,8 @@ private struct DiagnosisRows: View {
             AISummarySection(
                 model: LogSummaryViewModel(api: DemoCIServer.shared, jobID: job.id,
                                            summarizer: FakeLogSummarizer(stepDelay: .milliseconds(400))),
-                job: job)
+                job: job
+            )
         }
     }
 }

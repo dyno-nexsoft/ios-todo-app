@@ -38,7 +38,8 @@ public extension BuildActivityAttributes.ContentState {
             phase: BuildActivityPhase(job.state),
             lastLine: line.flatMap { $0.isEmpty ? nil : Self.shortened($0) },
             startedAt: job.startedAt,
-            finishedAt: job.finishedAt)
+            finishedAt: job.finishedAt
+        )
     }
 
     /// Cắt dòng dài còn `maxLineLength` ký tự, ký tự cuối là "…".

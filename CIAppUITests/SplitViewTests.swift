@@ -72,7 +72,8 @@ final class IPadLayoutTests: UITestCase {
         let app = launchDemo()
         // Chưa chọn job: cột phải nhắc chọn job
         let placeholder = app.descendants(matching: .any).matching(NSPredicate(
-            format: "identifier == %@ OR label == %@", AccessibilityID.noJobSelected, "Chọn một job")).firstMatch
+            format: "identifier == %@ OR label == %@", AccessibilityID.noJobSelected, "Chọn một job"
+        )).firstMatch
         XCTAssertTrue(placeholder.waitForExistence(timeout: 5), "Không thấy màn \"Chọn một job\"")
 
         openJob("j-demo-107", in: app)

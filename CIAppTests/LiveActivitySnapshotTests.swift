@@ -72,7 +72,8 @@ struct LiveActivitySnapshotTests {
         let state = BuildActivityAttributes.ContentState(
             phase: phase, lastLine: nil,
             startedAt: phase == .queued ? nil : start,
-            finishedAt: phase.isFinished ? start.addingTimeInterval(95) : nil)
+            finishedAt: phase.isFinished ? start.addingTimeInterval(95) : nil
+        )
         let picture = try renderImage(BuildActivityLockScreenView(attributes: attributes, state: state, isStale: true)
             .padding(16)
             .frame(width: 364), colorScheme: .light)

@@ -29,7 +29,8 @@ private func assertExpansion(
         fixedSource: fixedSource,
         failureHandler: { failure in
             Issue.record(Comment(rawValue: failure.message), sourceLocation: sourceLocation)
-        })
+        }
+    )
 }
 
 /// Lỗi mong đợi ở cột 6 dòng 1, tức tham số của `#URL(` trong code mẫu `#URL(...)`.
@@ -41,21 +42,24 @@ struct URLMacroExpansionTests {
     @Test func expandsToForceUnwrappedURL() {
         assertExpansion(
             #"#URL("https://github.com/dyno-nexsoft/ios-todo-app")"#,
-            expandedSource: #"Foundation.URL(string: "https://github.com/dyno-nexsoft/ios-todo-app")!"#)
+            expandedSource: #"Foundation.URL(string: "https://github.com/dyno-nexsoft/ios-todo-app")!"#
+        )
     }
 
     /// Link `ciapp://` của app (scheme riêng, không phải http) cũng hợp lệ.
     @Test func acceptsCustomScheme() {
         assertExpansion(
             #"let link = #URL("ciapp://job/j-demo-107")"#,
-            expandedSource: #"let link = Foundation.URL(string: "ciapp://job/j-demo-107")!"#)
+            expandedSource: #"let link = Foundation.URL(string: "ciapp://job/j-demo-107")!"#
+        )
     }
 
     /// Chuỗi thô `#"…"#` giữ nguyên cách viết trong code sinh ra.
     @Test func keepsRawStringLiteral() {
         assertExpansion(
             ##"#URL(#"https://ci.local:8443/api/v1?q=a"#)"##,
-            expandedSource: ##"Foundation.URL(string: #"https://ci.local:8443/api/v1?q=a"#)!"##)
+            expandedSource: ##"Foundation.URL(string: #"https://ci.local:8443/api/v1?q=a"#)!"##
+        )
     }
 
     @Test func rejectsVariable() {
@@ -85,7 +89,8 @@ struct URLMacroExpansionTests {
             source,
             expandedSource: source,
             diagnostics: [error(.missingScheme("github.com/dyno-nexsoft"), fixIts: [FixItSpec(message: "Thêm \"https://\" vào đầu")])],
-            fixedSource: #"#URL("https://github.com/dyno-nexsoft")"#)
+            fixedSource: #"#URL("https://github.com/dyno-nexsoft")"#
+        )
     }
 
     @Test func rejectsHTTPWithoutHost() {

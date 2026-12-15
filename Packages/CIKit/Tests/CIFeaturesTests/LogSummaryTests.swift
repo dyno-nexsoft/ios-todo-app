@@ -156,7 +156,8 @@ struct LogSummaryAvailabilityTests {
 
 struct FakeLogSummarizerTests {
     private let request = LogSummaryRequest(
-        instructions: LogSummaryPrompt.instructions(language: .vietnamese), prompt: "log")
+        instructions: LogSummaryPrompt.instructions(language: .vietnamese), prompt: "log"
+    )
 
     /// Mỗi bước thêm một trường, đúng thứ tự khai báo của `LogDiagnosis`; bước cuối là kết quả đủ.
     @Test func streamsFieldsInOrder() async throws {

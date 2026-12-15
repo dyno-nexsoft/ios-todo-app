@@ -43,7 +43,8 @@ struct LiveBuildActivities: BuildActivityManaging {
         let attributes = BuildActivityAttributes(job: job, jobName: name)
         let content = ActivityContent(
             state: BuildActivityAttributes.ContentState(job: job),
-            staleDate: now.addingTimeInterval(BuildActivityAttributes.staleInterval))
+            staleDate: now.addingTimeInterval(BuildActivityAttributes.staleInterval)
+        )
         do {
             // pushType nil: không xin push token. Cập nhật bằng push cần máy chủ gửi qua APNs và
             // tài khoản Apple Developer trả phí (xem docs/live-activities.md).

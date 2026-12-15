@@ -101,11 +101,12 @@ private struct DurationChart: View {
                 ForEach(runs) { run in
                     BarMark(
                         x: .value("Lần chạy", run.label),
-                        y: .value("Phút", run.duration / 60))
-                        .foregroundStyle(run.outcome.color)
-                        // VoiceOver đọc từng cột: "Lần chạy #107, 5 phút, 30 giây, Lỗi"
-                        .accessibilityLabel(label(for: run))
-                        .accessibilityValue(Text(verbatim: "\(JobFormat.duration(run.duration, locale: locale)), \(String(localized: run.outcome.state.title))"))
+                        y: .value("Phút", run.duration / 60)
+                    )
+                    .foregroundStyle(run.outcome.color)
+                    // VoiceOver đọc từng cột: "Lần chạy #107, 5 phút, 30 giây, Lỗi"
+                    .accessibilityLabel(label(for: run))
+                    .accessibilityValue(Text(verbatim: "\(JobFormat.duration(run.duration, locale: locale)), \(String(localized: run.outcome.state.title))"))
                 }
                 if let average {
                     RuleMark(y: .value("Trung bình", average / 60))
@@ -166,12 +167,13 @@ private struct DailyResultsChart: View {
                     ForEach(BuildOutcome.allCases, id: \.self) { outcome in
                         BarMark(
                             x: .value("Ngày", shortName(day)),
-                            y: .value("Số job", day.count(outcome)))
-                            .foregroundStyle(outcome.color)
-                            .accessibilityLabel(Text(verbatim: "\(longName(day)), \(String(localized: outcome.state.title))"))
-                            .accessibilityValue(Text("Số job: \(day.count(outcome))"))
-                            // Phần có 0 job không hiện trên biểu đồ thì VoiceOver cũng bỏ qua.
-                            .accessibilityHidden(day.count(outcome) == 0)
+                            y: .value("Số job", day.count(outcome))
+                        )
+                        .foregroundStyle(outcome.color)
+                        .accessibilityLabel(Text(verbatim: "\(longName(day)), \(String(localized: outcome.state.title))"))
+                        .accessibilityValue(Text("Số job: \(day.count(outcome))"))
+                        // Phần có 0 job không hiện trên biểu đồ thì VoiceOver cũng bỏ qua.
+                        .accessibilityHidden(day.count(outcome) == 0)
                     }
                 }
             }

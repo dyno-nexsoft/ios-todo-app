@@ -107,7 +107,8 @@ public struct FakeLogSummarizer: LogSummarizing {
             "Xem lại logic gộp dữ liệu trong SyncService: bản mới nhất phải được giữ lại.",
             "Kiểm tra NoteStore có xoá tệp đính kèm khi xoá ghi chú không.",
             "Chạy lại hai test này trên máy, sửa xong thì push và chạy lại job.",
-        ])
+        ]
+    )
 
     static let sampleEnglish = LogDiagnosisDraft(
         summary: "Code analysis passed; the job stopped at the test step with exit code 65 because 2 of 214 tests failed.",
@@ -117,7 +118,8 @@ public struct FakeLogSummarizer: LogSummarizing {
             "Review the merge logic in SyncService: the newest record must be kept.",
             "Check that NoteStore deletes attachments when a note is deleted.",
             "Run these two tests locally, then push the fix and run the job again.",
-        ])
+        ]
+    )
 }
 
 /// Máy chạy iOS cũ hơn 26: chưa có Foundation Models, mục AI bị ẩn.

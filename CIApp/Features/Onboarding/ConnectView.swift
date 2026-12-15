@@ -111,10 +111,12 @@ struct ConnectView: View {
                 "Tin cậy chứng chỉ này?",
                 isPresented: Binding(
                     get: { untrustedFingerprint != nil },
-                    set: { if !$0 { untrustedFingerprint = nil } }),
-                presenting: untrustedFingerprint) { fingerprint in
-                    Button("Tin cậy và kết nối") { connect(trusting: fingerprint) }
-                    Button("Huỷ", role: .cancel) {}
+                    set: { if !$0 { untrustedFingerprint = nil } }
+                ),
+                presenting: untrustedFingerprint
+            ) { fingerprint in
+                Button("Tin cậy và kết nối") { connect(trusting: fingerprint) }
+                Button("Huỷ", role: .cancel) {}
             } message: { fingerprint in
                 Text("Máy chủ dùng chứng chỉ tự ký. Chỉ tin cậy khi dấu vân tay SHA-256 dưới đây khớp với chứng chỉ của máy chủ:\n\n\(fingerprint)")
             }
@@ -157,15 +159,16 @@ struct ConnectView: View {
                 onFailure: {
                     isScanning = false
                     errorMessage = String(localized: "Không mở được camera.")
-                })
-                .ignoresSafeArea(edges: .bottom)
-                .navigationTitle("Quét mã QR")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Huỷ") { isScanning = false }
-                    }
                 }
+            )
+            .ignoresSafeArea(edges: .bottom)
+            .navigationTitle("Quét mã QR")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Huỷ") { isScanning = false }
+                }
+            }
         }
     }
 

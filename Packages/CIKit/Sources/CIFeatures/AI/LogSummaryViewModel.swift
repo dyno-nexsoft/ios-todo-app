@@ -124,7 +124,8 @@ public final class LogSummaryViewModel {
             self.excerpt = excerpt
             let request = LogSummaryRequest(
                 instructions: instructions,
-                prompt: LogSummaryPrompt.prompt(excerpt: excerpt, action: job.actionName, failure: job.failure))
+                prompt: LogSummaryPrompt.prompt(excerpt: excerpt, action: job.actionName, failure: job.failure)
+            )
             do {
                 try await generate(request)
                 return

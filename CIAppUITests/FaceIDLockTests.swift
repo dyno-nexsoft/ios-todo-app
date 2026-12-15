@@ -133,7 +133,8 @@ final class FaceIDLockTests: UITestCase {
             MainActor.assumeIsolated { app.state != .runningForeground }
         }
         let result = XCTWaiter().wait(
-            for: [XCTNSPredicateExpectation(predicate: inBackground, object: nil)], timeout: 10)
+            for: [XCTNSPredicateExpectation(predicate: inBackground, object: nil)], timeout: 10
+        )
         XCTAssertEqual(result, .completed, "App không vào nền sau khi bấm Home (state: \(app.state.rawValue))")
         // Cho SwiftUI chạy xong `.onChange(of: scenePhase)` trước khi mở lại app
         waitForAnimations()

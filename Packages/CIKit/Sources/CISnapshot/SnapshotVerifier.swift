@@ -119,7 +119,8 @@ public struct SnapshotVerifier: Sendable {
             return SnapshotResult(
                 kind: .recordedOnRequest,
                 message: "Đã ghi lại ảnh mẫu \(name) (\(SnapshotConfiguration.recordVariable) đang bật): \(written)",
-                attachments: [actualFile])
+                attachments: [actualFile]
+            )
         }
         guard FileManager.default.fileExists(atPath: referencePath.path) else {
             let written = try record(actualPNG, named: name)
@@ -127,7 +128,8 @@ public struct SnapshotVerifier: Sendable {
                 kind: .recordedMissingReference,
                 message: "Chưa có ảnh mẫu \(name). Đã ghi ảnh mới: \(written). Kiểm tra ảnh rồi commit vào "
                     + "\(configuration.referenceDirectory.lastPathComponent)/\(name).png để làm ảnh mẫu.",
-                attachments: [actualFile])
+                attachments: [actualFile]
+            )
         }
 
         return try compare(image, actualPNG: actualPNG, referencePNG: Data(contentsOf: referencePath), named: name)
@@ -153,7 +155,8 @@ public struct SnapshotVerifier: Sendable {
                 kind: .differentSize,
                 message: "Ảnh \(name) có kích thước \(image.width)×\(image.height), ảnh mẫu \(reference.width)×\(reference.height) "
                     + "pixel. View đổi kích thước, hoặc ảnh mẫu được vẽ với scale khác.",
-                attachments: [actualFile, referenceFile])
+                attachments: [actualFile, referenceFile]
+            )
         }
         if difference.isWithinTolerance {
             return SnapshotResult(kind: .matched,
@@ -162,13 +165,15 @@ public struct SnapshotVerifier: Sendable {
         }
 
         let diffPNG = try PNGCodec.encode(ImageDiff.differenceImage(
-            reference: reference, actual: image, maxColorDelta: configuration.tolerance.maxColorDelta))
+            reference: reference, actual: image, maxColorDelta: configuration.tolerance.maxColorDelta
+        ))
         try saveFailure(actualPNG, reference: referencePNG, difference: diffPNG, named: name)
         return SnapshotResult(
             kind: .mismatched,
             message: "Ảnh \(name) khác ảnh mẫu: \(Self.summary(of: difference)). Nếu thay đổi là cố ý, "
                 + "thay ảnh mẫu bằng \(SnapshotConfiguration.failedFolderName)/\(name).png trong artifact.",
-            attachments: [actualFile, referenceFile, SnapshotFile(name: "\(name)-khac-biet.png", png: diffPNG)])
+            attachments: [actualFile, referenceFile, SnapshotFile(name: "\(name)-khac-biet.png", png: diffPNG)]
+        )
     }
 
     // MARK: - Ghi file

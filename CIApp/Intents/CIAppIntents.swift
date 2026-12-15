@@ -73,7 +73,8 @@ struct CIAppShortcuts: AppShortcutsProvider {
                 "Open the latest failed job in \(.applicationName)",
             ],
             shortTitle: "Job lỗi gần nhất",
-            systemImageName: "xmark.octagon")
+            systemImageName: "xmark.octagon"
+        )
         AppShortcut(
             intent: RunningJobsIntent(),
             phrases: [
@@ -81,6 +82,7 @@ struct CIAppShortcuts: AppShortcutsProvider {
                 "How many jobs are running in \(.applicationName)",
             ],
             shortTitle: "Job đang chạy",
-            systemImageName: "arrow.triangle.2.circlepath")
+            systemImageName: "arrow.triangle.2.circlepath"
+        )
     }
 }

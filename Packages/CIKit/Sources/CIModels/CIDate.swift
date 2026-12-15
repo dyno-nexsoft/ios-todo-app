@@ -66,7 +66,8 @@ package enum CIDate {
             let text = try container.decode(String.self)
             guard let date = parse(text) else {
                 throw DecodingError.dataCorruptedError(
-                    in: container, debugDescription: "Thời gian không hợp lệ: \(text)")
+                    in: container, debugDescription: "Thời gian không hợp lệ: \(text)"
+                )
             }
             return date
         }

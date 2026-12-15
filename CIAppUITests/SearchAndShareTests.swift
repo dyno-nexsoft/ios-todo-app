@@ -22,7 +22,8 @@ final class SearchAndShareTests: UITestCase {
         // Màn của hệ thống: tìm theo identifier app gắn vào, hoặc theo tiêu đề có chữ đã gõ
         // ("Không có kết quả cho “qqq-999”"). Ô tìm kiếm không tính: chữ gõ nằm ở `value`, không ở `label`.
         let noResults = app.descendants(matching: .any).matching(NSPredicate(
-            format: "identifier == %@ OR label CONTAINS %@", AccessibilityID.noSearchResults, "qqq-999")).firstMatch
+            format: "identifier == %@ OR label CONTAINS %@", AccessibilityID.noSearchResults, "qqq-999"
+        )).firstMatch
         XCTAssertTrue(noResults.waitForExistence(timeout: 5), "Không thấy màn không có kết quả")
         XCTAssertFalse(element(AccessibilityID.job("j-demo-107"), in: app).exists)
     }
@@ -71,7 +72,8 @@ final class SearchAndShareTests: UITestCase {
         let sheet = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier IN %@ OR label IN %@",
             ["ActivityListView", "UIActivityContentView"],
-            ["Lưu vào Tệp", "Save to Files"])).firstMatch
+            ["Lưu vào Tệp", "Save to Files"]
+        )).firstMatch
         let sheetShown = sheet.waitForExistence(timeout: 10)
         snapshot("29-chia-se-log")
 
@@ -90,7 +92,8 @@ final class SearchAndShareTests: UITestCase {
         // vuốt xuống không tắt được: chạm vào vùng ngoài popover. iOS cũ hiện dạng sheet có nút Đóng.
         let dismissRegion = app.descendants(matching: .any)["PopoverDismissRegion"]
         let close = app.buttons.matching(NSPredicate(
-            format: "identifier == %@ OR label IN %@", "Close", ["Close", "Đóng"])).firstMatch
+            format: "identifier == %@ OR label IN %@", "Close", ["Close", "Đóng"]
+        )).firstMatch
         if dismissRegion.exists {
             // Vùng này phủ cả màn hình, popover ở nửa trên: chạm ở 3/4 chiều cao, chắc chắn ngoài popover
             dismissRegion.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).tap()

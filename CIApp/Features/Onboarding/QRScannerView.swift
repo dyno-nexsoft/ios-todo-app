@@ -39,7 +39,8 @@ struct QRScannerView: UIViewControllerRepresentable {
             isHighFrameRateTrackingEnabled: false,
             isPinchToZoomEnabled: true,
             isGuidanceEnabled: true,   // hiện gợi ý "Đưa lại gần hơn"…
-            isHighlightingEnabled: true)   // khung quanh mã QR đang thấy
+            isHighlightingEnabled: true
+        )   // khung quanh mã QR đang thấy
         scanner.delegate = context.coordinator
         return scanner
     }
