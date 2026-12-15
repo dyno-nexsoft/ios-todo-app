@@ -1,6 +1,6 @@
 # Bài 32: Server-Sent Events (SSE)
 
-[← Bài 31](bai-31-swift-macro.md) · [Lộ trình](lo-trinh-bai-hoc.md)
+[← Bài 31](bai-31-swift-macro.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 33 →](bai-33-trai-nghiem-kieu-apple.md)
 
 Từ Bài 8, app biết có gì mới bằng cách **hỏi định kỳ** (polling): log hỏi `GET /jobs/{id}/log?offset=` mỗi
 2 giây, danh sách job hỏi `GET /jobs` mỗi 5 giây, tab Máy chủ hỏi `GET /status` mỗi 5 giây. Đơn giản, nhưng
@@ -186,7 +186,7 @@ trong URL** (`HTTPEventStreamTests.statusStreamStartsWithConnectedAndSendsKeyInH
 | Máy chủ cũ chưa có `/events` | 404, 405, 501 | hỏi định kỳ ngay, không thử lại |
 | Máy chủ không trả được luồng | 406, hoặc 200 mà `Content-Type` không phải `text/event-stream` (proxy, trang web) | như trên (`.streamingUnsupported`) |
 | Máy chủ gửi JSON app không đọc được | `CIError.decoding` | như trên: hỏi định kỳ vẫn chạy được |
-| Nền tảng không có `bytes(for:)`, hay `CIAPI` không có luồng | `.streamingUnsupported` | như trên |
+| `CIAPI` không có luồng (bản mặc định trong `extension CIAPI`) | `.streamingUnsupported` | như trên |
 | Rớt mạng, máy chủ khởi động lại | lỗi `transport`, luồng đóng mà chưa `finished` | nối lại có giãn cách |
 | Nối hỏng 3 lần liền (`AppConfig.Streaming.maxFailedAttempts`) | không nhận được gì cả 3 lần | thôi luồng, hỏi định kỳ |
 

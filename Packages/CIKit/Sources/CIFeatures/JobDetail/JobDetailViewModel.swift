@@ -26,9 +26,14 @@ public final class JobDetailViewModel {
         self.job = job
     }
 
-    public var canCancel: Bool { !job.state.isFinished }
-    public var canRetry: Bool { job.state.isFinished }
-    public var canPromote: Bool { job.state == .queued && job.promoted != true }
+    public var canCancel: Bool { Self.canCancel(job) }
+    public var canRetry: Bool { Self.canRetry(job) }
+    public var canPromote: Bool { Self.canPromote(job) }
+
+    // Quy tắc dùng chung cho menu "…" của màn chi tiết và thao tác vuốt trên danh sách (Bài 33).
+    public static func canCancel(_ job: Job) -> Bool { !job.state.isFinished }
+    public static func canRetry(_ job: Job) -> Bool { job.state.isFinished }
+    public static func canPromote(_ job: Job) -> Bool { job.state == .queued && job.promoted != true }
 
     /// Một tham số của job. `Identifiable` để dùng trực tiếp trong `ForEach`.
     public struct Parameter: Identifiable, Sendable {

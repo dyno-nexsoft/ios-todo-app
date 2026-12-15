@@ -49,6 +49,9 @@ struct JobsView: View {
     /// `@SceneStorage` chứ không `@AppStorage`: hai cửa sổ iPad tìm hai thứ khác nhau.
     @SceneStorage(SceneRestoration.searchStorageKey) private var savedSearchText = ""
 
+    /// Job người dùng vừa vuốt "Huỷ", đang chờ xác nhận (Bài 33). `nil` = không có hộp hỏi lại nào.
+    @State private var jobToCancel: Job?
+
     /// Màn hình rộng: danh sách bên trái, chi tiết bên phải (Bài 18).
     private var usesSplitView: Bool {
         horizontalSizeClass == .regular || AppEnvironment.forcesSplitView
@@ -203,6 +206,22 @@ struct JobsView: View {
                 }
             }
             .overlay { emptyState }
+            // Vuốt "Huỷ" trên một dòng: hỏi lại như trong màn chi tiết, vì huỷ không hoàn tác được (Bài 33)
+            .confirmationDialog("Huỷ job này?", isPresented: isConfirmingCancel, titleVisibility: .visible,
+                                presenting: jobToCancel) { job in
+                Button("Huỷ job", role: .destructive) {
+                    Task { await model.perform(.cancel, on: job) }
+                }
+                Button("Không", role: .cancel) {}
+            } message: { _ in
+                Text("Job đang chạy sẽ dừng ngay. Các bước đã chạy không được hoàn tác.")
+            }
+            // Lỗi của thao tác vuốt (chưa có API key, job vừa xong trước khi kịp huỷ…)
+            .alert("Không thực hiện được", isPresented: hasActionError, presenting: model.actionError) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { message in
+                Text(verbatim: message)
+            }
             // Kéo xuống để làm mới. `refreshable` tự hiện vòng xoay tới khi hàm async chạy xong.
             .refreshable { await model.refresh() }
             // Rung (Bài 19): nhẹ khi kéo làm mới xong, chọn khi đổi bộ lọc. Quy tắc ở FeedbackRules.swift.
@@ -242,11 +261,19 @@ struct JobsView: View {
             }
         }
 
+        // Đang lọc thì nói rõ ngay đầu danh sách, kèm nút bỏ lọc (Bài 33). Chỉ đổi icon nút lọc thì
+        // dễ quên mình đang lọc, tưởng máy chủ mất job.
+        if let filter = model.filter {
+            ActiveFilterRow(state: filter) { model.filter = nil }
+        }
+
         // `visibleJobs`: danh sách đã tải, lọc theo ô tìm kiếm và bộ lọc trạng thái (Bài 17)
         ForEach(model.visibleJobs) { job in
             jobLink(job, inSplitView: inSplitView)
                 // Nhấn giữ một dòng: menu chia sẻ, sao chép link job (như nhấn giữ một thư trong Mail)
                 .contextMenu { JobContextMenu(job: job) }
+                // Vuốt sang trái: thao tác hay dùng nhất, không phải mở màn chi tiết (như vuốt thư trong Mail)
+                .swipeActions(edge: .trailing) { swipeActions(for: job) }
                 .accessibilityIdentifier(AccessibilityID.job(job.id))
                 // .task chạy khi dòng xuất hiện trên màn hình → gần cuối danh sách thì tải thêm
                 .task { await model.loadMoreIfNeeded(after: job) }
@@ -272,6 +299,31 @@ struct JobsView: View {
                 JobRow(job: job)
             }
         }
+    }
+
+    /// Nút hiện ra khi vuốt một dòng. Cùng quy tắc với menu "…" của màn chi tiết (`JobDetailViewModel`).
+    /// "Huỷ" không dùng `role: .destructive`: trong List, vai trò đó khiến SwiftUI trượt dòng ra khỏi danh
+    /// sách như khi xoá thư, trong khi job huỷ xong vẫn còn đó. Màu đỏ đặt bằng `tint`.
+    @ViewBuilder
+    private func swipeActions(for job: Job) -> some View {
+        if JobDetailViewModel.canCancel(job) {
+            Button("Huỷ", systemImage: "stop.circle") { jobToCancel = job }
+                .tint(.red)
+        }
+        if JobDetailViewModel.canRetry(job) {
+            Button("Chạy lại", systemImage: "arrow.clockwise") {
+                Task { await model.perform(.retry, on: job) }
+            }
+            .tint(.blue)
+        }
+    }
+
+    private var isConfirmingCancel: Binding<Bool> {
+        Binding(get: { jobToCancel != nil }, set: { if !$0 { jobToCancel = nil } })
+    }
+
+    private var hasActionError: Binding<Bool> {
+        Binding(get: { model.actionError != nil }, set: { if !$0 { model.actionError = nil } })
     }
 
     /// Màn chi tiết của một route: có sẵn dữ liệu job, hoặc mới có id (deep link, thông báo).
@@ -338,6 +390,39 @@ struct JobsView: View {
             systemImage: "tray",
             description: Text("Thử chọn bộ lọc khác hoặc kéo xuống để làm mới.")
         )
+    }
+}
+
+/// Dòng "Đang lọc: Lỗi" ở đầu danh sách, có nút bỏ lọc (Bài 33).
+private struct ActiveFilterRow: View {
+    let state: JobState
+    let clear: () -> Void
+
+    var body: some View {
+        // Chữ lớn (cỡ trợ năng) thì nút xuống dòng dưới, không bóp chữ còn một cột hẹp
+        ViewThatFits(in: .horizontal) {
+            HStack { label; Spacer(); clearButton }
+            VStack(alignment: .leading, spacing: Spacing.xs) { label; clearButton }
+        }
+        .font(.subheadline)
+    }
+
+    private var label: some View {
+        Label {
+            Text("Đang lọc: \(Text(state.title))")
+        } icon: {
+            Image(systemName: state.systemImage)
+        }
+        .foregroundStyle(Color.secondaryText)
+        // Gắn vào chữ, không gắn vào cả dòng: identifier đặt ở khung ngoài đè lên identifier của nút bên trong
+        .accessibilityIdentifier(AccessibilityID.activeFilterRow)
+    }
+
+    private var clearButton: some View {
+        // `.borderless`: chỉ chữ là nút, chạm vào phần còn lại của dòng không bỏ lọc
+        Button("Bỏ lọc", action: clear)
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier(AccessibilityID.clearFilterButton)
     }
 }
 

@@ -62,6 +62,12 @@ public final class BuildViewModel {
         }
     }
 
+    /// Người dùng đã sửa ít nhất một ô so với giá trị ban đầu. Chưa sửa gì thì nút "Đặt lại" mờ đi,
+    /// có sửa thì bấm vào phải hỏi lại trước khi xoá (Bài 33).
+    public var hasChanges: Bool {
+        !fields.isEmpty && values != BuildFormValues(fields: fields)
+    }
+
     /// Về giá trị ban đầu (sau khi build xong, muốn build tiếp).
     public func reset() {
         values = BuildFormValues(fields: fields)

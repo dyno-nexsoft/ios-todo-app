@@ -262,16 +262,21 @@ struct JobDetailView: View {
                     }
                     .accessibilityIdentifier(AccessibilityID.retryButton)
                 }
-                if model.canCancel {
-                    Button("Huỷ job", systemImage: "stop.circle", role: .destructive) {
-                        confirmingCancel = true
-                    }
-                    .accessibilityIdentifier(AccessibilityID.cancelJobButton)
-                }
                 // Chia sẻ link `ciapp://job/<mã>` (Bài 9, 17). Link chỉ có mã job: không có địa chỉ
                 // máy chủ hay API key. Người nhận mở được khi app của họ kết nối cùng máy chủ.
+                // Cùng chữ và icon với menu nhấn giữ trên danh sách (JobContextMenu).
                 ShareLink(item: DeepLink.job(id: job.id).url) {
-                    Label("Chia sẻ link job", systemImage: "link")
+                    Label("Chia sẻ link job", systemImage: "square.and.arrow.up")
+                }
+                // Thao tác phá huỷ nằm CUỐI menu, tách riêng một nhóm, như "Xoá" trong menu của Tệp và
+                // Ảnh (Bài 33): ngón tay mở menu ra không chạm nhầm vào nó đầu tiên.
+                if model.canCancel {
+                    Section {
+                        Button("Huỷ job", systemImage: "stop.circle", role: .destructive) {
+                            confirmingCancel = true
+                        }
+                        .accessibilityIdentifier(AccessibilityID.cancelJobButton)
+                    }
                 }
             } label: {
                 // Nhãn luôn là MỘT Label cố định. Nếu đổi qua lại giữa ProgressView và Label, SwiftUI

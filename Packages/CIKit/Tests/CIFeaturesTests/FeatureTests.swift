@@ -193,6 +193,43 @@ struct ViewModelTests {
         #expect(newJob.actionParams == model.job.actionParams)
     }
 
+    @Test func swipeRetryAddsNewJobToList() async throws {
+        let model = JobsViewModel(api: DemoCIServer())
+        await model.load()
+        let failed = try #require(model.jobs.first { JobDetailViewModel.canRetry($0) })
+        let before = Set(model.jobs.map(\.id))
+
+        await model.perform(.retry, on: failed)
+
+        #expect(model.actionError == nil)
+        #expect(model.actingJobID == nil)
+        let newJob = try #require(model.jobs.first { !before.contains($0.id) })
+        #expect(newJob.state == .queued)
+    }
+
+    @Test func swipeCancelUpdatesRowState() async throws {
+        let model = JobsViewModel(api: DemoCIServer())
+        await model.load()
+        let running = try #require(model.jobs.first { JobDetailViewModel.canCancel($0) })
+
+        await model.perform(.cancel, on: running)
+
+        #expect(model.actionError == nil)
+        #expect(model.jobs.first { $0.id == running.id }?.state == .cancelled)
+    }
+
+    @Test func swipeActionErrorDoesNotLookLikeLoadError() async throws {
+        let server = DemoCIServer()
+        let model = JobsViewModel(api: server)
+        await model.load()
+        let finished = try await server.job(id: "j-demo-106")   // đã xong: máy chủ từ chối huỷ
+
+        await model.perform(.cancel, on: finished)
+
+        #expect(model.actionError != nil)
+        #expect(model.errorMessage == nil)
+    }
+
     @Test func showsServerErrorMessage() async throws {
         let server = DemoCIServer()
         let finished = try await server.job(id: "j-demo-106")
@@ -214,6 +251,19 @@ struct ViewModelTests {
         let job = try #require(model.createdJob)
         #expect(job.actionName == "xcode.build")
         #expect(job.actionParams?["branch"] == .string("main"))
+    }
+
+    @Test func resetIsOnlyNeededAfterEditing() async throws {
+        let model = BuildViewModel(api: DemoCIServer())
+        await model.loadForm()
+        #expect(!model.hasChanges)
+
+        let field = try #require(model.fields.first { $0.kind == .text })
+        model.values.text[field.id] = "nhánh-khác"
+        #expect(model.hasChanges)
+
+        model.reset()
+        #expect(!model.hasChanges)
     }
 
     @Test func cannotSubmitWithoutRequiredField() async {

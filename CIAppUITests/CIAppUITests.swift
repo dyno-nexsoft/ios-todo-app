@@ -40,6 +40,30 @@ final class CIAppUITests: UITestCase {
         XCTAssertTrue(element(AccessibilityID.job("j-demo-102"), in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(element(AccessibilityID.job("j-demo-107"), in: app).exists)
         XCTAssertFalse(element(AccessibilityID.job("j-demo-108"), in: app).exists)
+
+        // Đang lọc thì đầu danh sách nói rõ, và bấm "Bỏ lọc" là về tất cả (Bài 33)
+        XCTAssertTrue(element(AccessibilityID.activeFilterRow, in: app).exists)
+        element(AccessibilityID.clearFilterButton, in: app).tap()
+        XCTAssertTrue(element(AccessibilityID.job("j-demo-108"), in: app).waitForExistence(timeout: 5))
+        XCTAssertFalse(element(AccessibilityID.activeFilterRow, in: app).exists)
+    }
+
+    /// Vuốt dòng job lỗi → "Chạy lại": job mới hiện ở đầu danh sách, không phải mở màn chi tiết (Bài 33).
+    @MainActor
+    func testSwipeToRetryFromList() throws {
+        let app = launchDemo()
+        let row = element(AccessibilityID.job("j-demo-107"), in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        // Dòng trên cùng của danh sách: job mới nhất
+        let firstRow = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'job-'")).firstMatch
+        let topBefore = firstRow.identifier
+
+        row.swipeLeft()
+        app.buttons["Chạy lại"].firstMatch.tap()
+
+        let newJobOnTop = NSPredicate { _, _ in firstRow.exists && firstRow.identifier != topBefore }
+        expectation(for: newJobOnTop, evaluatedWith: nil)
+        waitForExpectations(timeout: 10)
     }
 
     /// Huỷ job đang chạy: có hộp thoại xác nhận, xong thì trạng thái thành "Đã huỷ".

@@ -13,6 +13,8 @@ struct BuildView: View {
     @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
     /// Ô nhập đang có bàn phím (id tham số); `nil` = bàn phím đóng. Nút "Xong" trên bàn phím gán `nil`.
     @FocusState private var focusedField: String?
+    /// Hộp hỏi lại trước khi "Đặt lại" xoá các ô đã sửa (Bài 33).
+    @State private var confirmingReset = false
     private let api: any CIAPI
 
     init(api: any CIAPI, selectedTab: Binding<AppTab>, telemetry: Telemetry = .disabled) {
@@ -78,8 +80,16 @@ struct BuildView: View {
             .hidesTabBarDuringAudit()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Đặt lại") { model.reset() }
-                        .disabled(model.fields.isEmpty || model.isSubmitting)
+                    // Chưa sửa gì thì không có gì để đặt lại: nút mờ. Có sửa thì hỏi lại, vì xoá rồi
+                    // không hoàn tác được (Bài 33). Hộp hỏi gắn vào chính nút: trên iPad nó mọc ra từ nút.
+                    Button("Đặt lại") { confirmingReset = true }
+                        .disabled(!model.hasChanges || model.isSubmitting)
+                        .confirmationDialog("Đặt lại form?", isPresented: $confirmingReset, titleVisibility: .visible) {
+                            Button("Đặt lại", role: .destructive) { model.reset() }
+                            Button("Không", role: .cancel) {}
+                        } message: {
+                            Text("Các ô bạn đã sửa sẽ về giá trị mặc định.")
+                        }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     buildButton

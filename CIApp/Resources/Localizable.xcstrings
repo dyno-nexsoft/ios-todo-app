@@ -215,6 +215,16 @@
         }
       }
     },
+    "Bỏ lọc": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Filter"
+          }
+        }
+      }
+    },
     "Bộ lọc an toàn của Apple đã chặn câu trả lời cho log này.": {
       "localizations": {
         "en": {
@@ -476,6 +486,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Settings"
+          }
+        }
+      }
+    },
+    "Các ô bạn đã sửa sẽ về giá trị mặc định.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fields you changed will go back to their defaults."
           }
         }
       }
@@ -878,6 +898,16 @@
         }
       }
     },
+    "Job chưa in ra dòng nào. Log sẽ hiện ở đây ngay khi có.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The job hasn't printed anything yet. The log appears here as soon as it does."
+          }
+        }
+      }
+    },
     "Job lỗi gần nhất": {
       "localizations": {
         "en": {
@@ -1046,6 +1076,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unknown"
+          }
+        }
+      }
+    },
+    "Không thực hiện được": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't Complete Action"
           }
         }
       }
@@ -1762,6 +1802,16 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Phiên bản": {
       "localizations": {
         "en": {
@@ -2408,12 +2458,32 @@
         }
       }
     },
+    "Đang chờ log": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for Log"
+          }
+        }
+      }
+    },
     "Đang gửi": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Sending"
+          }
+        }
+      }
+    },
+    "Đang lọc: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtered: %@"
           }
         }
       }
@@ -2575,6 +2645,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset"
+          }
+        }
+      }
+    },
+    "Đặt lại form?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the form?"
           }
         }
       }

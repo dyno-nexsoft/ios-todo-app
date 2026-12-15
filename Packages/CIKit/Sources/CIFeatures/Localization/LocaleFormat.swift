@@ -51,9 +51,12 @@ public enum LocaleFormat {
     /// `Date.AnchoredRelativeFormatStyle`, cần iOS 18; `RelativeDateTimeFormatter` thì Foundation trên
     /// Windows/Linux không có). Nên dời `date` đi đúng độ lệch so với `now`: kết quả như nhau, và test
     /// truyền `now` cố định vẫn ra chuỗi cố định.
+    ///
+    /// Thời điểm muộn hơn `now` (đồng hồ máy chủ chạy nhanh hơn máy vài giây) tính như `now`: job vừa tạo
+    /// không bao giờ ghi "sau 17 giây nữa".
     public static func relative(_ date: Date, now: Date = .now, locale: Locale,
                                 calendar: Calendar = .autoupdatingCurrent) -> String {
-        let shifted = Date.now.addingTimeInterval(date.timeIntervalSince(now))
+        let shifted = Date.now.addingTimeInterval(min(date.timeIntervalSince(now), 0))
         return shifted.formatted(Date.RelativeFormatStyle(presentation: .named, unitsStyle: .wide,
                                                           locale: locale, calendar: calendar))
     }

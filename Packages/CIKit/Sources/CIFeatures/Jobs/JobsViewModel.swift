@@ -63,6 +63,12 @@ public final class JobsViewModel {
     public private(set) var refreshHaptic: HapticEvent?
     /// Đang nhận cập nhật trực tiếp qua luồng trạng thái của máy chủ (Bài 32).
     public private(set) var isLive = false
+    /// Job đang có thao tác vuốt chạy dở (Bài 33): dòng đó tạm không vuốt được nữa, tránh bấm hai lần.
+    public private(set) var actingJobID: String?
+    /// Lỗi của thao tác vuốt (chưa có API key, máy chủ từ chối…). Tách khỏi `errorMessage`: `errorMessage`
+    /// là lỗi TẢI danh sách, hiện thành dòng "Không tải được" kèm nút thử lại, không hợp với lỗi thao tác.
+    /// View hiện bằng alert rồi gán `nil` khi người dùng đóng.
+    public var actionError: String?
 
     let pageSize: Int
     private let api: any CIAPI
@@ -159,6 +165,28 @@ public final class JobsViewModel {
         await load()
         refreshHaptic = HapticEvent(number: (refreshHaptic?.number ?? 0) + 1,
                                     haptic: HapticRules.refreshFinished(failed: errorMessage != nil))
+    }
+
+    /// Thao tác nhanh ngay trên danh sách, khi vuốt một dòng (Bài 33): huỷ, chạy lại hoặc ưu tiên job
+    /// mà không phải mở màn chi tiết. Xong thì tải lại trang đầu: job mới của "Chạy lại" hiện lên đầu danh
+    /// sách, job vừa huỷ đổi trạng thái. Quy tắc thao tác nào hợp lệ dùng chung với màn chi tiết
+    /// (`JobDetailViewModel.canCancel(_:)`…), để vuốt và menu "…" không bao giờ lệch nhau.
+    public func perform(_ action: JobDetailViewModel.Action, on job: Job) async {
+        guard actingJobID == nil else { return }
+        actingJobID = job.id
+        defer { actingJobID = nil }
+        do {
+            switch action {
+            case .cancel: _ = try await api.cancel(id: job.id)
+            case .retry: _ = try await api.retry(id: job.id)
+            case .promote: _ = try await api.promote(id: job.id)
+            }
+            actionError = nil
+        } catch {
+            actionError = describe(error)
+            return
+        }
+        await refreshHead()
     }
 
     /// Tự làm mới định kỳ: tải trang đầu rồi GỘP vào danh sách, không mất các trang đã cuộn tới.

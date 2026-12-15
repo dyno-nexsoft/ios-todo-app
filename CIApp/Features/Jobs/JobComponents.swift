@@ -156,7 +156,14 @@ struct JobRow: View {
                             Text(verbatim: metadata(now: context.date))
                         }
                     } else {
-                        Text(verbatim: metadata(now: .now))
+                        // "3 phút trước" phải tự thành "4 phút trước" khi để app mở (Bài 33). Job dưới một
+                        // phút tuổi ghi theo giây nên vẽ lại mỗi giây; còn lại mỗi phút là đủ.
+                        // Dùng `Date.now` chứ không `context.date`: `context.date` là MỐC của lịch (với lịch
+                        // mỗi phút là đầu phút), có thể sớm hơn giờ thật tới 59 giây, và job vừa tạo
+                        // thành "sau 17 giây nữa".
+                        TimelineView(.periodic(from: .now, by: isRecent ? 1 : 60)) { _ in
+                            Text(verbatim: metadata(now: .now))
+                        }
                     }
                 }
                 .font(.footnote)
@@ -174,6 +181,12 @@ struct JobRow: View {
                 .font(.subheadline.monospacedDigit())
                 .foregroundStyle(JobRowStyle.style(Color.secondaryText, prominence: backgroundProminence, secondary: true))
         }
+    }
+
+    /// Job tạo chưa tới một phút: thời gian tương đối còn ghi theo giây.
+    private var isRecent: Bool {
+        guard let createdAt = job.createdAt else { return false }
+        return Date.now.timeIntervalSince(createdAt) < 60
     }
 
     /// "taylor · 25 phút trước · 5 phút, 34 giây"
