@@ -103,6 +103,10 @@ struct JobDetailView: View {
                 }
             }
         }
+        // Ghi rõ kiểu thẻ bo góc: ở cột phải của split view (iPad, iPhone Duo mở ra) kiểu mặc định là `.grouped`,
+        // các dòng trải sát mép cột và đầu trang có đường kẻ trên dưới. Trang chi tiết của app Cài đặt trên iPad
+        // dùng thẻ bo góc như trên iPhone. iPhone không đổi gì (mặc định đã là `.insetGrouped`).
+        .listStyle(.insetGrouped)
         // Tiêu đề ngắn: thanh điều hướng có nút ở hai bên, tên dài như "Build ứng dụng" bị cắt
         // khi chữ lớn (audit báo "Text clipped"). Tên đầy đủ nằm trong thẻ đầu trang.
         .navigationTitle(shortTitle)
@@ -151,40 +155,47 @@ struct JobDetailView: View {
 
     // MARK: - Các phần của màn hình
 
-    /// Thẻ đầu trang: icon lớn, trạng thái, số lần chạy.
+    /// Đầu trang: icon lớn, trạng thái, tên job, số lần chạy, canh giữa và nằm thẳng trên nền (không có
+    /// khung thẻ), như đầu trang của Danh bạ hay Sức khoẻ. Màu chữ trạng thái vẫn đạt tương phản trên nền
+    /// xám của List (thấp nhất khoảng 4,8:1, xem Tokens.swift).
     private var header: some View {
         Section {
-            HStack(spacing: Spacing.md) {
+            VStack(spacing: Spacing.xs) {
                 Image(systemName: job.state.systemImage)
-                    .font(.system(size: 44))
+                    .font(.system(size: min(iconSize, 96)))
                     .foregroundStyle(job.state.color)
                     .contentTransition(motion.symbolTransition)   // icon mới thay icon cũ (Bài 19)
-                    .accessibilityHidden(true)   // trạng thái đã có ở dòng chữ bên cạnh
+                    .accessibilityHidden(true)   // trạng thái đã có ở dòng chữ bên dưới
+                    .padding(.bottom, Spacing.xxs)
 
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(job.state.title)
-                        .font(.title2.bold())
-                        .foregroundStyle(job.state.color)
-                        .contentTransition(motion.textTransition)
-                        .accessibilityIdentifier(AccessibilityID.jobState)
-                    job.titleText
-                        .font(.headline)
-                    if let runNumber = job.runNumber {
-                        Text("Lần chạy #\(runNumber)")
-                            .foregroundStyle(Color.secondaryText)
-                    }
-                    if job.promoted == true {
-                        Label("Chạy ngay, không chờ hàng đợi", systemImage: "bolt.fill")
-                            .font(.footnote)
-                            .foregroundStyle(Color.secondaryText)
-                    }
+                Text(job.state.title)
+                    .font(.title2.bold())
+                    .foregroundStyle(job.state.color)
+                    .contentTransition(motion.textTransition)
+                    .accessibilityIdentifier(AccessibilityID.jobState)
+                job.titleText
+                    .font(.headline)
+                if let runNumber = job.runNumber {
+                    Text("Lần chạy #\(runNumber)")
+                        .foregroundStyle(Color.secondaryText)
+                }
+                if job.promoted == true {
+                    Label("Chạy ngay, không chờ hàng đợi", systemImage: "bolt.fill")
+                        .font(.footnote)
+                        .foregroundStyle(Color.secondaryText)
                 }
             }
-            .padding(.vertical, Spacing.xs)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
             // Trạng thái đổi khi tải lại: icon, chữ và màu chuyển mượt thay vì nhảy (Bài 19)
             .animation(motion.change, value: job.state)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: Spacing.xs, leading: Spacing.md, bottom: Spacing.xs, trailing: Spacing.md))
         }
     }
+
+    /// Cỡ icon trạng thái ở đầu trang: 56 điểm ở cỡ chữ mặc định, lớn theo Dynamic Type (tối đa 96).
+    @ScaledMetric(relativeTo: .title) private var iconSize: CGFloat = 56
 
     private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
 
@@ -266,7 +277,8 @@ struct JobDetailView: View {
                 // Nhãn luôn là MỘT Label cố định. Nếu đổi qua lại giữa ProgressView và Label, SwiftUI
                 // phải nhúng view tuỳ biến vào thanh điều hướng: chữ "Thao tác" vẫn nằm trong cây
                 // trợ năng nhưng bị ẩn, và audit báo "Text clipped".
-                Label("Thao tác", systemImage: "ellipsis.circle")
+                // iOS 26: "…" không viền, vì nút đã nằm trong khung kính tròn (xem ToolbarSymbol)
+                Label("Thao tác", systemImage: ToolbarSymbol.more)
             }
             .disabled(model.runningAction != nil)   // đang chạy thao tác: làm mờ nút, tránh bấm hai lần
             .accessibilityIdentifier(AccessibilityID.jobActionsMenu)

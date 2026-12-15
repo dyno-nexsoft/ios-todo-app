@@ -1842,6 +1842,16 @@
         }
       }
     },
+    "Sao chép link job": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy job link"
+          }
+        }
+      }
+    },
     "Sao chép log": {
       "localizations": {
         "en": {

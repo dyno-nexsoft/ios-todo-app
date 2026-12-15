@@ -91,7 +91,9 @@ struct JobsView: View {
                 // iOS 27 dành cho cột trái khi iPad dựng dọc (khoảng 305 điểm trên iPad mini): `min: 320`
                 // làm iOS bỏ kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, chọn job xong
                 // vẫn che chi tiết (cột luôn hiện vì `columnVisibility = .all`).
-                .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 460)
+                // `ideal: 360`: màn hình rộng như iPad nằm ngang hay iPhone Duo mở ra thì tên job dài
+                // ("Đóng gói bản phát hành") vẫn nằm trên một dòng cạnh số job.
+                .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 460)
         } detail: {
             detailColumn
         }
@@ -125,8 +127,10 @@ struct JobsView: View {
         // danh sách bên trái vẫn đứng yên.
         NavigationStack {
             if let route = router.jobsPath.last {
+                // Không dùng `.readableContentWidth()` ở cột này: cột chi tiết đã hẹp (khoảng 450–770 điểm), và
+                // từ iOS 26 cột danh sách nổi đè lên mép trái cột chi tiết. Lề tự đặt bằng `contentMargins` tính từ
+                // mép thật của cột nên mép trái các thẻ bị cột danh sách che mất; lề mặc định của List thì đã tính.
                 destination(for: route)
-                    .readableContentWidth()
             } else {
                 ContentUnavailableView(
                     "Chọn một job",
@@ -151,8 +155,21 @@ struct JobsView: View {
             // List(selection:): dòng là NavigationLink(value: id) cùng kiểu với `selection`, nên chạm vào
             // dòng thì List ghi id vào `selection` (cách Apple dùng trong tài liệu NavigationSplitView).
             styled(List(selection: selection) { listContent(inSplitView: true) })
+                // Cột trái cũng có tiêu đề lớn như danh sách thư của Mail. Mặc định cột trái của split view
+                // chỉ có tiêu đề nhỏ ở giữa thanh điều hướng, kẹp giữa nút lọc và nút ẩn/hiện cột.
+                .navigationBarTitleDisplayMode(.large)
         } else {
-            styled(List { listContent(inSplitView: false) })
+            styled(List {
+                Section {
+                    listContent(inSplitView: false)
+                }
+                // Kiểu phẳng kẻ thêm một đường phía trên dòng đầu tiên, ngay dưới ô tìm kiếm; Mail không có
+                .listSectionSeparator(.hidden, edges: .top)
+            })
+                // Danh sách phẳng, dòng trải hết bề ngang, đường kẻ thụt vào thẳng mép chữ: như hộp thư của
+                // Mail. Kiểu mặc định (.insetGrouped) gói cả danh sách vào một thẻ trắng lớn, hợp với trang
+                // cài đặt hơn là một luồng job dài.
+                .listStyle(.plain)
         }
     }
 
@@ -225,6 +242,8 @@ struct JobsView: View {
         // `visibleJobs`: danh sách đã tải, lọc theo ô tìm kiếm và bộ lọc trạng thái (Bài 17)
         ForEach(model.visibleJobs) { job in
             jobLink(job, inSplitView: inSplitView)
+                // Nhấn giữ một dòng: menu chia sẻ, sao chép link job (như nhấn giữ một thư trong Mail)
+                .contextMenu { JobContextMenu(job: job) }
                 .accessibilityIdentifier(AccessibilityID.job(job.id))
                 // .task chạy khi dòng xuất hiện trên màn hình → gần cuối danh sách thì tải thêm
                 .task { await model.loadMoreIfNeeded(after: job) }
@@ -283,9 +302,8 @@ struct JobsView: View {
                 }
             }
         } label: {
-            Label("Lọc", systemImage: model.filter == nil
-                ? "line.3.horizontal.decrease.circle"
-                : "line.3.horizontal.decrease.circle.fill")
+            // iOS 26: icon không viền vì nút đã nằm trong khung kính tròn (xem ToolbarSymbol)
+            Label("Lọc", systemImage: ToolbarSymbol.filter(isActive: model.filter != nil))
         }
         .accessibilityIdentifier(AccessibilityID.filterMenu)
     }

@@ -3,6 +3,7 @@ import CIModels
 import CINetworking
 import CIShared
 import SwiftUI
+import UIKit
 
 // MARK: - Trạng thái job
 
@@ -172,6 +173,25 @@ struct JobRow: View {
             parts.append(JobFormat.duration(duration, locale: locale))
         }
         return parts.joined(separator: " · ")
+    }
+}
+
+// MARK: - Menu nhấn giữ
+
+/// Menu khi nhấn giữ một dòng job (tab Job, tab Máy chủ), như nhấn giữ một thư trong Mail: chia sẻ hoặc sao
+/// chép link `ciapp://job/<mã>`. Link chỉ có mã job, không có địa chỉ máy chủ hay API key (như nút chia sẻ ở
+/// màn chi tiết).
+struct JobContextMenu: View {
+    let job: Job
+
+    var body: some View {
+        let url = DeepLink.job(id: job.id).url
+        ShareLink(item: url) {
+            Label("Chia sẻ link job", systemImage: "square.and.arrow.up")
+        }
+        Button("Sao chép link job", systemImage: "link") {
+            UIPasteboard.general.url = url
+        }
     }
 }
 

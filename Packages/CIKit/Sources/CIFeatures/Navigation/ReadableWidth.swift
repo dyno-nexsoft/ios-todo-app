@@ -18,4 +18,15 @@ public enum ReadableWidth {
         guard containerWidth > maxWidth else { return 0 }
         return ((containerWidth - maxWidth) / 2).rounded(.down)
     }
+
+    /// Lề mỗi bên cho `contentMargins` trên màn hình rộng (iPad, iPhone Duo mở ra); `nil` = lề mặc định của hệ thống.
+    ///
+    /// `contentMargins` THAY lề mặc định của List chứ không cộng thêm. Cột chi tiết job của split view hẹp hơn
+    /// `maxWidth` (khoảng 450–500 điểm): đặt lề 0 thì thẻ bo góc mất lề, dòng trải sát mép cột như kiểu `.grouped`,
+    /// và trên iOS 26 trở lên mép trái thẻ còn nằm dưới cột danh sách (cột này nổi đè lên mép cột chi tiết, lề
+    /// mặc định đã tính phần đó). Không cần thu nội dung lại thì trả `nil` để giữ nguyên lề của hệ thống.
+    public static func contentMargin(containerWidth: CGFloat, maxWidth: CGFloat = maxWidth) -> CGFloat? {
+        let margin = horizontalMargin(containerWidth: containerWidth, maxWidth: maxWidth)
+        return margin > 0 ? margin : nil
+    }
 }

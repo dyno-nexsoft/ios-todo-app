@@ -16,6 +16,9 @@ struct ConnectView: View {
     /// Có giá trị thì hiện hộp thoại "Tin cậy chứng chỉ này?".
     @State private var untrustedFingerprint: String?
 
+    /// Cạnh ô icon ở đầu trang: 64 điểm ở cỡ chữ mặc định, lớn theo Dynamic Type.
+    @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize: CGFloat = 64
+
     /// Ô địa chỉ có đang được chọn (bàn phím đang mở) không.
     @FocusState private var addressFocused: Bool
 
@@ -28,16 +31,17 @@ struct ConnectView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Đầu trang canh giữa, nằm thẳng trên nền (không khung thẻ), như trang giới thiệu một chức năng
+                // trong app Cài đặt: ô icon lớn rồi một câu mô tả.
                 Section {
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Image(systemName: "hammer.circle.fill")
-                            .font(.system(size: 56))
-                            .foregroundStyle(Color.brand)
-                            .accessibilityHidden(true)
+                    VStack(spacing: Spacing.sm) {
+                        SettingsIcon(systemImage: "hammer.fill", tile: IconTile.blue, size: min(heroIconSize, 112))
                         Text("Theo dõi build, xem log và bắt đầu build mới ngay trên iPhone.")
                             .foregroundStyle(Color.secondaryText)
+                            .multilineTextAlignment(.center)
                     }
-                    .padding(.vertical, Spacing.xs)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
                 }
 
                 Section {

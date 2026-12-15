@@ -111,6 +111,7 @@ struct BuildView: View {
             Button("Build") {
                 Task { await model.submit() }
             }
+            .prominentToolbarButton()
             .disabled(!model.canSubmit)
             .accessibilityIdentifier(AccessibilityID.startBuildButton)
         }
@@ -130,8 +131,8 @@ struct BuildView: View {
                         .foregroundStyle(Color.secondaryText)
                 }
             } icon: {
-                Image(systemName: "key.fill")
-                    .foregroundStyle(Color.warningText)
+                // Ô icon kiểu app Cài đặt, cùng icon với dòng API key trong tab Cài đặt
+                SettingsIcon(systemImage: "key.fill", tile: IconTile.orange)
             }
             Button("Mở Cài đặt") { selectedTab = .settings }
         }

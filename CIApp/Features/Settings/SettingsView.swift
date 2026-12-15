@@ -60,21 +60,29 @@ struct SettingsView: View {
                 lockSection
 
                 Section {
-                    // Picker dạng .inline: mỗi lựa chọn là một dòng, có dấu ✓ ở dòng đang chọn.
-                    Picker("Chế độ màu", selection: $appearance) {
-                        ForEach(AppAppearance.allCases) { option in
-                            Text(option.title).tag(option)
+                    // Như app Cài đặt (Màn hình & Độ sáng): một dòng ghi lựa chọn hiện tại, chạm vào thì mở
+                    // trang chọn riêng. Trước đây Picker dạng .inline nằm ngay đây, tên "Chế độ màu" thành một
+                    // dòng chữ trơ trọi không chạm được phía trên ba lựa chọn.
+                    NavigationLink {
+                        appearancePage
+                    } label: {
+                        LabeledContent {
+                            Text(appearance.title)
+                                .foregroundStyle(Color.secondaryText)
+                        } label: {
+                            SettingsLabel("Chế độ màu", systemImage: "circle.lefthalf.filled", tile: IconTile.blue)
                         }
                     }
-                    .pickerStyle(.inline)
 
                     // iOS có sẵn trang chọn ngôn ngữ RIÊNG cho từng app (Cài đặt → CI → Ngôn ngữ).
                     Button {
                         openURL(URL(string: UIApplication.openSettingsURLString)!)
                     } label: {
-                        LabeledContent("Ngôn ngữ") {
+                        LabeledContent {
                             Text(currentLanguageName)
                                 .foregroundStyle(Color.secondaryText)
+                        } label: {
+                            SettingsLabel("Ngôn ngữ", systemImage: "globe", tile: IconTile.blue)
                         }
                     }
                     .foregroundStyle(.primary)
@@ -90,16 +98,16 @@ struct SettingsView: View {
                 reportSection
 
                 Section {
-                    LabeledContent("Phiên bản") {
+                    LabeledContent {
                         Text(AppInfo.versionString())
                             .foregroundStyle(Color.secondaryText)
+                    } label: {
+                        SettingsLabel("Phiên bản", systemImage: "info", tile: IconTile.gray)
                     }
-                    Link(destination: AppConfig.sourceCodeURL) {
-                        Label("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
-                    }
-                    Link(destination: AppConfig.privacyPolicyURL) {
-                        Label("Chính sách quyền riêng tư", systemImage: "hand.raised")
-                    }
+                    externalLink("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right",
+                                 tile: IconTile.gray, destination: AppConfig.sourceCodeURL)
+                    externalLink("Chính sách quyền riêng tư", systemImage: "hand.raised.fill",
+                                 tile: IconTile.blue, destination: AppConfig.privacyPolicyURL)
                 } header: {
                     SectionHeader("Thông tin")
                 }
@@ -127,7 +135,7 @@ struct SettingsView: View {
 
     private var serverSection: some View {
         Section {
-            LabeledContent("Địa chỉ") {
+            LabeledContent {
                 Group {
                     if let url = store.serverURL {
                         Text(verbatim: url.absoluteString)
@@ -137,14 +145,18 @@ struct SettingsView: View {
                 }
                 .foregroundStyle(Color.secondaryText)
                 .multilineTextAlignment(.trailing)
+            } label: {
+                SettingsLabel("Địa chỉ", systemImage: "server.rack", tile: IconTile.gray)
             }
 
             if let fingerprint = store.pinnedFingerprint {
                 // Hiện 4 cặp đầu và cuối, đủ để so với máy chủ mà không chiếm chỗ
-                LabeledContent("Chứng chỉ tin cậy") {
+                LabeledContent {
                     Text(verbatim: Self.shortFingerprint(fingerprint))
                         .font(.footnote.monospaced())
                         .foregroundStyle(Color.secondaryText)
+                } label: {
+                    SettingsLabel("Chứng chỉ tin cậy", systemImage: "checkmark.shield.fill", tile: IconTile.green)
                 }
             }
 
@@ -166,7 +178,9 @@ struct SettingsView: View {
 
     private var notificationSection: some View {
         Section {
-            Toggle("Báo khi job xong", isOn: $notifiesWhenFinished)
+            Toggle(isOn: $notifiesWhenFinished) {
+                SettingsLabel("Báo khi job xong", systemImage: "bell.badge.fill", tile: IconTile.red)
+            }
                 .accessibilityIdentifier(AccessibilityID.notificationsToggle)
             if notificationsDenied {
                 // Mở thẳng trang Thông báo của app trong Cài đặt của iPhone
@@ -204,7 +218,9 @@ struct SettingsView: View {
 
     private var lockSection: some View {
         Section {
-            Toggle("Khoá bằng Face ID", isOn: $locksWithFaceID)
+            Toggle(isOn: $locksWithFaceID) {
+                SettingsLabel("Khoá bằng Face ID", systemImage: "faceid", tile: IconTile.green)
+            }
                 .accessibilityIdentifier(AccessibilityID.appLockToggle)
         } header: {
             SectionHeader("Bảo mật")
@@ -236,7 +252,7 @@ struct SettingsView: View {
     private var apiKeySection: some View {
         Section {
             if store.hasAPIKey {
-                LabeledContent("API key") {
+                LabeledContent {
                     // HStack chứ không `Label`: xem ServiceRow (StatusView.swift), dòng cao bất thường trên iPad
                     HStack(spacing: Spacing.xs) {
                         Image(systemName: "lock.fill")
@@ -244,6 +260,8 @@ struct SettingsView: View {
                         Text("Đã lưu")
                     }
                     .foregroundStyle(Color.successText)
+                } label: {
+                    SettingsLabel("API key", systemImage: "key.fill", tile: IconTile.gray)
                 }
                 .accessibilityIdentifier(AccessibilityID.apiKeySaved)
                 Button("Xoá API key", role: .destructive) { store.deleteAPIKey() }
@@ -296,7 +314,9 @@ extension SettingsView {
 
     private var liveActivitySection: some View {
         Section {
-            Toggle("Live Activity khi build", isOn: $showsLiveActivity)
+            Toggle(isOn: $showsLiveActivity) {
+                SettingsLabel("Live Activity khi build", systemImage: "timer", tile: IconTile.orange)
+            }
                 .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
             if liveActivitiesDisabled {
                 Button("Mở Cài đặt") {
@@ -366,6 +386,43 @@ extension SettingsView {
         }
     }
 
+    // MARK: - Chế độ màu, link ra ngoài
+
+    /// Trang chọn chế độ màu: mỗi lựa chọn một dòng, dấu ✓ ở dòng đang chọn (như app Cài đặt).
+    private var appearancePage: some View {
+        Form {
+            // `.labelsHidden()`: tên "Chế độ màu" đã là tiêu đề trang, không lặp lại thành một dòng
+            Picker("Chế độ màu", selection: $appearance) {
+                ForEach(AppAppearance.allCases) { option in
+                    Text(option.title).tag(option)
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        }
+        .readableContentWidth()
+        .navigationTitle("Chế độ màu")
+        .navigationBarTitleDisplayMode(.inline)
+        .hidesTabBarDuringAudit()
+    }
+
+    /// Dòng mở một trang web: ô icon, chữ màu thường và mũi tên ↗ ở cuối dòng như các dòng mở ra ngoài
+    /// của app Cài đặt (thay cho chữ xanh của `Link` mặc định).
+    private func externalLink(_ title: LocalizedStringKey, systemImage: String, tile: Color,
+                              destination: URL) -> some View {
+        Link(destination: destination) {
+            HStack {
+                SettingsLabel(title, systemImage: systemImage, tile: tile)
+                Spacer()
+                Image(systemName: "arrow.up.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.secondaryText)
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(.primary)
+    }
+
     private func refreshOfflineUsage() {
         offlineUsage = store.offlineCache?.usage() ?? OfflineUsage()
     }
@@ -374,7 +431,9 @@ extension SettingsView {
 
     private var reportSection: some View {
         Section {
-            Toggle("Gửi báo cáo lỗi ẩn danh", isOn: $sendsReports)
+            Toggle(isOn: $sendsReports) {
+                SettingsLabel("Gửi báo cáo lỗi ẩn danh", systemImage: "chart.bar.fill", tile: IconTile.purple)
+            }
                 .accessibilityIdentifier(AccessibilityID.crashReportsToggle)
         } header: {
             SectionHeader("Báo cáo lỗi")

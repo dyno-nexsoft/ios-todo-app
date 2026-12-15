@@ -53,7 +53,7 @@ Theo tài liệu của Apple:
 - **`navigationSplitViewColumnWidth(min:ideal:max:)`** đặt độ rộng cột trái. `min` phải nhỏ hơn độ rộng iOS dành
   cho cột trái khi iPad **dựng dọc** (khoảng 305 điểm trên iPad mini với iOS 27): từng đặt `min: 320` thì iOS 27 bỏ
   kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, và vì `columnVisibility = .all` nên chọn job xong
-  danh sách vẫn che chi tiết. App dùng `min: 300, ideal: 340`: nằm ngang thì cột rộng 340, dọc thì iOS thu lại.
+  danh sách vẫn che chi tiết. App dùng `min: 300, ideal: 360`: nằm ngang (và iPhone Duo mở ra) thì cột rộng 360, dọc thì iOS thu lại.
   UI test của CI chỉ chụp iPad nằm ngang, nên lỗi này phải thử bằng tay trên iPad dựng dọc.
 - **`preferredCompactColumn`** (iOS 17) chọn cột nằm trên cùng khi split view **thu lại** thành một
   ngăn xếp (màn hình hẹp). Bấm "Quay lại" thì SwiftUI ghi `.sidebar` vào binding này.
@@ -122,7 +122,13 @@ Form { ... }
 - Lề tính bằng hàm thuần `ReadableWidth.horizontalMargin(containerWidth:)`: nội dung rộng tối đa 700 điểm.
 - iPhone giữ nguyên View cũ, không thêm lề hay GeometryReader nào.
 
-Dùng ở màn Kết nối, tab Build, Máy chủ, Cài đặt và cột chi tiết job.
+Dùng ở màn Kết nối, tab Build, Máy chủ, Cài đặt. **Không** dùng ở cột chi tiết job của split view:
+
+- Cột đó đã hẹp (khoảng 450–770 điểm), không cần thu lại.
+- Từ iOS 26, cột danh sách nổi đè lên mép trái cột chi tiết. Lề mặc định của List đã tính phần bị đè, còn lề tự đặt bằng
+  `contentMargins` thì tính từ mép thật của cột, nên mép trái các thẻ bo góc nằm dưới cột danh sách.
+- `contentMargins` **thay** lề mặc định chứ không cộng thêm. Vì thế khi không cần thu nội dung (cửa sổ hẹp hơn 700 điểm)
+  modifier truyền `nil` (`ReadableWidth.contentMargin`), không truyền 0: lề 0 làm thẻ bo góc trải sát mép như kiểu `.grouped`.
 
 ## project.yml và Info.plist
 

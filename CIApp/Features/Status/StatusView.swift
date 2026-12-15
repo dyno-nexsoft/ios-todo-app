@@ -96,6 +96,7 @@ struct StatusView: View {
                 NavigationLink(value: job) {
                     JobRow(job: job)
                 }
+                .contextMenu { JobContextMenu(job: job) }
                 // Vuốt sang trái trên job đang chờ → nút "Chạy ngay"
                 .swipeActions {
                     if canPromote {
