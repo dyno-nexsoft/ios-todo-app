@@ -3,7 +3,11 @@ import CIModels
 import CIShared
 import Foundation
 import os
-import UserNotifications
+@preconcurrency import UserNotifications
+
+// `@preconcurrency import`: hai hàm delegate `@MainActor` của JobNotificationDelegate nhận UNNotification /
+// UNNotificationResponse từ iOS. Nếu SDK chưa đánh dấu các kiểu này là Sendable, Swift 6 chỉ cảnh báo thay vì
+// báo lỗi.
 
 /// Ghi lại đường đi của thông báo vào unified log của iOS (xem bằng app Console trên Mac, hoặc
 /// `xcrun simctl spawn <máy> log show` như CI làm). Mức `.notice` để iOS lưu xuống đĩa.
@@ -82,9 +86,14 @@ struct JobNotifier: JobFinishNotifying {
 /// khởi động (CIApp.swift), trước khi iOS kịp báo người dùng vừa bấm vào thông báo (kể cả khi
 /// app đang tắt hẳn và được mở lên chính vì cú bấm đó).
 ///
-/// Swift 6: lớp này KHÔNG gắn `@MainActor`. iOS gọi các hàm bên dưới ngoài main thread, và
-/// gắn `@MainActor` vào delegate là lỗi biên dịch hoặc crash hay gặp. Ở đây chỉ đọc chuỗi link
-/// (kiểu `Sendable`) rồi chuyển sang main thread qua closure `open` đánh dấu `@MainActor`.
+/// Swift 6: cả lớp KHÔNG gắn `@MainActor` (gắn cả lớp thì hàm đồng bộ của protocol không khớp được), nhưng
+/// HAI HÀM `async` bên dưới thì gắn `@MainActor`. Lý do (CI run 49422583731, app crash `SIGABRT`):
+/// iOS gọi bản completion handler của Objective-C; Swift tự sinh một đoạn nối, chạy hàm `async` rồi gọi
+/// completion handler của UIKit. Đoạn nối chạy theo cách ly của hàm (`@isolated(any)`): hàm không gắn actor
+/// thì completion handler bị gọi trên luồng nền, mà UIKit chỉ cho gọi trên main thread
+/// (`-[UIApplication _performBlockAfterCATransactionCommitSynchronizes:]` dừng app bằng NSAssertion).
+/// Gắn `@MainActor` thì cả hàm lẫn completion handler chạy trên main thread. Protocol cho phép hàm `async`
+/// gắn actor thay cho yêu cầu không gắn actor (bên gọi vốn đã `await`).
 final class JobNotificationDelegate: NSObject, UNUserNotificationCenterDelegate, Sendable {
     private let open: @MainActor @Sendable (DeepLink) -> Void
 
@@ -94,6 +103,7 @@ final class JobNotificationDelegate: NSObject, UNUserNotificationCenterDelegate,
 
     /// Thông báo đến khi app ĐANG MỞ. Mặc định iOS không hiện gì; trả về `.banner` để vẫn hiện
     /// banner trên đầu màn hình (job xong lúc bạn đang xem tab khác).
+    @MainActor
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         notificationLog.notice("Thông báo đến khi app đang mở: \(notification.request.identifier, privacy: .public)")
@@ -101,6 +111,7 @@ final class JobNotificationDelegate: NSObject, UNUserNotificationCenterDelegate,
     }
 
     /// Người dùng bấm vào thông báo: mở deep link đi kèm.
+    @MainActor
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 didReceive response: UNNotificationResponse) async {
         notificationLog.notice("Người dùng bấm thông báo: \(response.notification.request.identifier, privacy: .public)")
@@ -108,6 +119,6 @@ final class JobNotificationDelegate: NSObject, UNUserNotificationCenterDelegate,
               let url = URL(string: text),
               let link = DeepLink(url: url)
         else { return }
-        await open(link)
+        open(link)   // đã ở main actor
     }
 }
