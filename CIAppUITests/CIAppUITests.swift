@@ -75,6 +75,25 @@ final class CIAppUITests: UITestCase {
         XCTAssertTrue(["Đang chờ", "Đang chạy"].contains(state.label), "Trạng thái: \(state.label)")
     }
 
+    /// Tab Build: bàn phím số của ô build_number không có phím Return, nút "Xong" phía trên bàn phím phải đóng được nó.
+    @MainActor
+    func testKeyboardDoneButtonClosesNumberPad() throws {
+        let app = launchDemo()
+        openTab("Build", in: app)
+        let field = element(AccessibilityID.field("build_number"), in: app)
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        dismissKeyboardTipIfNeeded(in: app)
+
+        let done = element(AccessibilityID.keyboardDoneButton, in: app)
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "Không có nút Xong phía trên bàn phím")
+        done.tap()
+
+        let closed = NSPredicate(format: "exists == false")
+        expectation(for: closed, evaluatedWith: done)
+        waitForExpectations(timeout: 5)
+    }
+
     /// Cài đặt: lưu API key vào Keychain, rồi xoá.
     @MainActor
     func testSaveAndDeleteAPIKey() throws {

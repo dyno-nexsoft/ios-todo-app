@@ -2317,6 +2317,16 @@
         }
       }
     },
+    "Xong": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
     "Xoá API key": {
       "localizations": {
         "en": {

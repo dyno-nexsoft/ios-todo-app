@@ -268,13 +268,20 @@ struct SettingsView: View {
                     .foregroundStyle(Color.dangerText)
                     .accessibilityIdentifier(AccessibilityID.deleteAPIKeyButton)
             } else {
-                // SecureField: ô nhập ẩn ký tự (••••), không gợi ý, không lưu vào bàn phím
+                // SecureField: ô nhập ẩn ký tự (••••), không gợi ý, không lưu vào bàn phím.
+                // Không đặt `.textContentType(.password)`: key không phải mật khẩu đăng nhập,
+                // gắn vào thì bàn phím hiện thanh gợi ý mật khẩu không liên quan.
+                // Phím Return thành "Xong" và lưu luôn, không cần chạm nút bên dưới.
                 SecureField("API key", text: $newAPIKey, prompt: Text("Dán API key"))
-                    .textContentType(.password)
+                    .submitLabel(.done)
+                    .onSubmit { if canSaveKey { saveKey() } }
                     .accessibilityIdentifier(AccessibilityID.apiKeyField)
-                Button("Lưu vào Keychain", action: saveKey)
-                    .disabled(newAPIKey.trimmingCharacters(in: .whitespaces).isEmpty)
-                    .accessibilityIdentifier(AccessibilityID.saveAPIKeyButton)
+                // Nút chỉ hiện khi đã có chữ: nút bị mờ trong Form có màu y như chữ gợi ý "Dán API key",
+                // trông như hai dòng gợi ý chồng nhau.
+                if canSaveKey {
+                    Button("Lưu vào Keychain", action: saveKey)
+                        .accessibilityIdentifier(AccessibilityID.saveAPIKeyButton)
+                }
             }
             if let keyError {
                 Text(verbatim: keyError)
@@ -285,6 +292,10 @@ struct SettingsView: View {
         } footer: {
             SectionHeader("Cần để bắt đầu build, huỷ hoặc chạy lại job. Xem job và log thì không cần. Key được mã hoá trong Keychain và chỉ nằm trên iPhone này.", isFooter: true)
         }
+    }
+
+    private var canSaveKey: Bool {
+        !newAPIKey.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     private func saveKey() {

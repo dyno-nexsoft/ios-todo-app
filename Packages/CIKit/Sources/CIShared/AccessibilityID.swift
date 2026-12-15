@@ -67,6 +67,8 @@ public enum AccessibilityID {
     public static let saveAPIKeyButton = "saveAPIKeyButton"
     public static let apiKeySaved = "apiKeySaved"
     public static let deleteAPIKeyButton = "deleteAPIKeyButton"
+    /// Nút "Xong" trên thanh phía trên bàn phím (form Build).
+    public static let keyboardDoneButton = "keyboardDoneButton"
     public static let disconnectButton = "disconnectButton"
     public static let confirmDisconnectButton = "confirmDisconnectButton"
     /// Dòng "Job đã lưu" trong Cài đặt (nhãn gồm cả con số).
