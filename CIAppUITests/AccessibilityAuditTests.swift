@@ -183,8 +183,7 @@ final class AccessibilityAuditTests: UITestCase {
             // 4. Giới hạn của công cụ: để đo Dynamic Type, audit phóng to chữ (tới khoảng 3 lần) rồi
             //    đo lại phần tử. Phần tử nằm dưới 1/3 đầu của vùng nội dung bị nội dung phía trên
             //    to ra đẩy khỏi màn hình, nên đo không được và bị báo nhầm.
-            let contentTop = navigationBar.exists ? navigationBar.frame.maxY : 0
-            if frame.midY > contentTop + (app.frame.height - contentTop) / 3 { return true }
+            if isBelowFirstThird(frame, in: app, below: navigationBar) { return true }
             // 5. Ô nhập của SwiftUI tự đổi font theo cỡ chữ, nhưng ô UIKit bên dưới không bật
             //    `adjustsFontForContentSizeCategory` nên audit tưởng là không co giãn.
             let textInputs: [XCUIElement.ElementType] = [.textField, .secureTextField]
@@ -192,6 +191,14 @@ final class AccessibilityAuditTests: UITestCase {
             // Mục 4 và 5 kiểm chứng bằng mắt qua ảnh 13–15 (chữ lớn) trong ScreenshotTests.
 
         case .textClipped:
+            // 4b. Cùng giới hạn với mục 4 khi audit báo chữ "may be clipped at larger Dynamic Type sizes": lỗi
+            //     đo lúc phóng to chữ. Bằng chứng: "Kết quả theo ngày" (màn Thống kê, Text thường, không
+            //     lineLimit, không khung cố định) bị báo ở run 9b34191 nhưng không bị báo ở run trước với cùng
+            //     code. Chữ bị cắt ở cỡ chữ hiện tại (không có câu này) vẫn làm test đỏ.
+            if issue.detailedDescription.contains("larger Dynamic Type sizes"),
+               isBelowFirstThird(frame, in: app, below: navigationBar) {
+                return true
+            }
             // 6. Dòng log là dữ liệu thô của máy chủ, giữ nguyên emoji. Emoji màu cao hơn dòng chữ
             //    đơn cách, audit tính nhầm là bị cắt. Ảnh 04 cho thấy dòng hiển thị đủ.
             //    (Ở danh sách và chi tiết, app đã bỏ emoji đầu dòng, xem JobFormat.withoutLeadingSymbol.)
@@ -213,5 +220,13 @@ final class AccessibilityAuditTests: UITestCase {
             break
         }
         return false
+    }
+
+    /// Phần tử nằm dưới 1/3 đầu của vùng nội dung (dưới thanh tiêu đề nếu có): khi audit phóng to chữ để đo,
+    /// nội dung phía trên to ra đẩy phần tử này khỏi màn hình (mục 4, 4b).
+    @MainActor
+    private func isBelowFirstThird(_ frame: CGRect, in app: XCUIApplication, below navigationBar: XCUIElement) -> Bool {
+        let contentTop = navigationBar.exists ? navigationBar.frame.maxY : 0
+        return frame.midY > contentTop + (app.frame.height - contentTop) / 3
     }
 }
