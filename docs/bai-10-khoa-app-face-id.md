@@ -1,6 +1,6 @@
-# Khoá app bằng Face ID (Bài 10)
+# Bài 10: Khoá app bằng Face ID
 
-[← README](../README.md)
+[← Bài 9](bai-09-thong-bao-va-deep-link.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 11 →](bai-11-widget-va-app-intents.md)
 
 Người khác cầm iPhone của bạn thì không xem được job và log. Rời app thì nội dung được che lại, mở lại app phải dùng Face ID (hoặc mật mã của iPhone) mới thấy tiếp.
 
@@ -79,9 +79,9 @@ Cần bản giả vì Simulator trên CI chưa đăng ký khuôn mặt nào, g�
 
 - **Unit test** (`Packages/CIKit/Tests/CIFeaturesTests/AppLockTests.swift`, chạy cả trên Windows): công tắc tắt thì không làm gì, `.inactive` chỉ che, `.background` thì khoá, Face ID sai vẫn khoá, iPhone không còn mật mã thì mở, tắt công tắc lúc đang khoá thì mở, và giá trị của `-fake-biometrics`.
 - **UI test** (`CIAppUITests/FaceIDLockTests.swift`):
-  - `match`: bật công tắc → `XCUIDevice.shared.press(.home)` (app vào nền) → `app.activate()` (mở lại) → thấy màn khoá, chụp ảnh **18** → bấm **Mở khoá** → về lại đúng tab Cài đặt.
-  - `matchOnce`: bật được công tắc, nhưng bấm **Mở khoá** hai lần đều sai: vẫn khoá, có lời nhắc thử lại.
-  - `nomatch`: bật công tắc thì xác thực sai, công tắc tự tắt lại, rời app rồi quay lại không bị khoá.
+  - `testUnlockWithMatchingFace` (`match`): bật công tắc → `XCUIDevice.shared.press(.home)` (app vào nền) → `app.activate()` (mở lại) → thấy màn khoá, chụp ảnh **18** (`docs/screenshots/18-khoa-app.png`) → bấm **Mở khoá** → về lại đúng tab Cài đặt.
+  - `testWrongFaceKeepsAppLocked` (`matchOnce`): bật được công tắc, nhưng bấm **Mở khoá** hai lần đều sai: vẫn khoá, có lời nhắc thử lại.
+  - `testEnablingFailsWithWrongFace` (`nomatch`): bật công tắc thì xác thực sai, công tắc tự tắt lại, rời app rồi quay lại không bị khoá.
 
 Chức năng mặc định tắt, và `ServerStore.forLaunch` xoá công tắc mỗi lần UI test mở app, nên các test cũ không thấy màn khoá.
 
@@ -89,3 +89,34 @@ Chức năng mặc định tắt, và `ServerStore.forLaunch` xoá công tắc m
 
 - Hộp thoại xác nhận (`confirmationDialog`) và bàn phím là cửa sổ riêng của hệ thống, nằm trên màn khoá. Đang mở chúng mà rời app thì ảnh trong trình chuyển app vẫn thấy chúng.
 - Câu `NSFaceIDUsageDescription` mới có tiếng Việt. Dịch câu trong Info.plist cần thêm file `InfoPlist.xcstrings`.
+- Face ID **thật** (`BiometricAuthenticator`, `LAContext`) chưa từng chạy trên CI: CI chỉ dùng `FakeAuthenticator`. Muốn thử thật thì cần iPhone thật (cài bằng Sideloadly, Apple ID miễn phí là đủ) hoặc Simulator trên Mac (**Features → Face ID → Enrolled**). Trên Windows chỉ chạy được logic `AppLock` bằng `swift test`.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [AppLock.swift](../Packages/CIKit/Sources/CIFeatures/Lock/AppLock.swift): ba hàm `scene…` (khi nào che, khi nào khoá), `unlock()`, và `FakeAuthenticator` ở cuối file.
+2. [AppLockTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/AppLockTests.swift): mỗi test là một kịch bản `scenePhase`; đọc tên test như đọc đặc tả.
+3. [BiometricAuthenticator.swift](../CIApp/Lock/BiometricAuthenticator.swift): `LAContext` là biến cục bộ, bản `async` của `evaluatePolicy`.
+4. [AppEnvironment.swift](../CIApp/App/AppEnvironment.swift): `authenticator` chọn bản thật hay bản giả theo `-fake-biometrics`.
+5. [RootView.swift](../CIApp/App/RootView.swift): `onChange(of: scenePhase)` gọi vào `AppLock`, `.overlay` màn khoá, `.accessibilityHidden`.
+6. [FaceIDLockTests.swift](../CIAppUITests/FaceIDLockTests.swift): ba kịch bản `match`, `matchOnce`, `nomatch`.
+
+**Bài tập:**
+
+1. Phá để thấy vòng lặp khoá: trong `AppLock.sceneBecameInactive()`, thêm `isLocked = true`. Chạy `swift test --package-path Packages/CIKit --filter AppLockTests`.
+   Gợi ý: `inactiveOnlyCovers` đỏ. Nghĩ xem trên iPhone thật chuyện gì xảy ra khi hộp thoại Face ID làm app thành `.inactive`.
+2. Phá trường hợp không còn mật mã: trong `unlock()`, chuyển `.unavailable` sang cùng nhánh với `.failure`. Chạy lại `AppLockTests`.
+   Gợi ý: `unavailableAuthenticationUnlocks` đỏ. Người dùng đã xoá mật mã iPhone thì còn cách nào vào lại app?
+3. Mở rộng bản giả: thêm chế độ `failOnce` (lần đầu sai, sau đó đúng) vào `enum FakeBiometrics` trong `Packages/CIKit/Sources/CIShared/LaunchArgument.swift`, và nhánh tương ứng trong `FakeAuthenticator.init(_ mode:)`. Chạy `swift test --package-path Packages/CIKit --filter FakeAuthenticatorTests`.
+   Gợi ý: trình biên dịch bắt `switch` thiếu nhánh trước; sau đó `modeNamesAreStable` đỏ cho tới khi bạn cập nhật danh sách tên. Viết thêm một test kiểu `repeatsLastResult` cho chế độ mới.
+4. Bỏ khoá `NSFaceIDUsageDescription` khỏi `Config/CIApp-Info.plist` rồi push nhánh. Xem CI có bắt được không.
+   Gợi ý: UI test dùng Face ID giả, không gọi `LAContext`, nên CI vẫn xanh. Lỗi chỉ lộ ra trên iPhone thật: đây là lý do có mục **Giới hạn**. Nhớ trả khoá lại.
+
+**Tự kiểm tra:**
+
+1. Vì sao app che nội dung ở `.inactive` nhưng chỉ khoá ở `.background`?
+2. `.deviceOwnerAuthentication` khác `.deviceOwnerAuthenticationWithBiometrics` thế nào? App chọn cái nào, vì sao?
+3. Vì sao `LAContext` được tạo mới mỗi lần, làm biến cục bộ, thay vì giữ làm thuộc tính?
+4. Dependency Injection giúp gì cho test ở bài này? Nếu `AppLock` tự tạo `BiometricAuthenticator()` bên trong thì sao?
+5. Vì sao màn khoá đặt bằng `.overlay` chứ không thay thế nội dung?

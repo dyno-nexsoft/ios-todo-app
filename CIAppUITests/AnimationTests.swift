@@ -6,7 +6,7 @@ import XCTest
 /// đổi từ đang chờ → đang chạy → thành công, job mới trượt vào đầu danh sách, đổi bộ lọc.
 ///
 /// Các UI test khác KHÔNG có tham số này nên chạy không có hiệu ứng mới: ảnh chụp và kiểm tra trợ năng
-/// không bắt được khung hình đang chuyển dở (xem `MotionLevel`, docs/animation-va-haptics.md).
+/// không bắt được khung hình đang chuyển dở (xem `MotionLevel`, docs/bai-19-animation-va-haptics.md).
 ///
 /// Haptics (rung) KHÔNG kiểm tra được ở đây: Simulator không có Taptic Engine, và XCUITest không có
 /// API đọc rung. Quy tắc "khi nào rung" được unit test (Packages/CIKit/Tests/CIFeaturesTests/FeedbackRulesTests.swift); test này

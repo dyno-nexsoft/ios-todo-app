@@ -5,7 +5,7 @@ import Foundation
 
 // Bài 23: làm mới nền. File này là logic thuần (chỉ Foundation), KHÔNG import BackgroundTasks hay
 // SwiftUI, nên unit test chạy được cả bằng `swift test` trên Windows. Phần gọi iOS (BGTaskScheduler,
-// `.backgroundTask` của SwiftUI) nằm ở AppRefresh.swift. Xem docs/chay-nen-va-spotlight.md.
+// `.backgroundTask` của SwiftUI) nằm ở AppRefresh.swift. Xem docs/bai-23-chay-nen-va-spotlight.md.
 
 /// Hằng số và quy tắc của việc làm mới nền.
 public enum BackgroundRefresh {

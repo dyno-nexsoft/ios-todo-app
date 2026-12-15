@@ -32,7 +32,7 @@ enum SnapshotAppearance: String, CaseIterable, Sendable, CustomTestStringConvert
 /// - ngôn ngữ vi_VN, múi giờ và lịch UTC (cho các view đọc từ `environment`);
 /// - dữ liệu: ngày giờ cố định, không mạng, không animation.
 /// Chữ hiện bằng `formatted()` (không qua `environment`) và tên dịch trong String Catalog thì theo
-/// ngôn ngữ của Simulator CI: ảnh mẫu phải được tạo trên chính CI (xem docs/snapshot-va-hieu-nang.md).
+/// ngôn ngữ của Simulator CI: ảnh mẫu phải được tạo trên chính CI (xem docs/bai-22-snapshot-va-hieu-nang.md).
 @MainActor
 enum ViewSnapshot {
     /// Thư mục ảnh mẫu, cạnh file này trong repo. Simulator chạy trên chính máy Mac nên đọc/ghi được

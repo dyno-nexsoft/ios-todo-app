@@ -6,7 +6,7 @@ import Testing
 
 // Bài 20: lớp trừu tượng của Firebase (Analytics, Crashlytics, Remote Config) và các chỗ app dùng nó.
 // Chạy được cả trên Windows (`swift test`): không file nào ở đây import Firebase. Bản Firebase thật
-// (FirebaseTelemetry.swift) chỉ chạy được trên iPhone/Simulator có file cấu hình, xem docs/firebase.md.
+// (FirebaseTelemetry.swift) chỉ chạy được trên iPhone/Simulator có file cấu hình, xem docs/bai-20-firebase.md.
 
 // MARK: - Bản giả ghi lại những gì app gửi
 

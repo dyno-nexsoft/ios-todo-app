@@ -14,7 +14,7 @@ options:
 # nay và tháng sau ra cùng một kết quả, nâng cấp thì sửa số ở đây qua Pull Request.
 packages:
   # Package nội bộ (Bài 21): phần logic của app chia thành 5 module, nằm ngay trong repo (`path:`, không
-  # tải về). Xem docs/chia-module.md. Tên "CIKit" phải trùng `name:` trong Packages/CIKit/Package.swift.
+  # tải về). Xem docs/bai-21-chia-module.md. Tên "CIKit" phải trùng `name:` trong Packages/CIKit/Package.swift.
   CIKit:
     path: Packages/CIKit
   # Firebase iOS SDK (Bài 20): Crashlytics, Analytics, Remote Config. Bản 13.x cần Xcode 26.2 trở lên.
@@ -130,7 +130,7 @@ targets:
       # Cùng một String Catalog với app: chữ trên widget được dịch giống hệt trong app.
       - CIApp/Resources/Localizable.xcstrings
       # Bài 27: intent của nút trong widget và trong Trung tâm điều khiển. Apple yêu cầu chúng có mặt ở CẢ app
-      # lẫn widget (intent mở app thì chạy trong tiến trình của app). Xem docs/widget-tuong-tac.md.
+      # lẫn widget (intent mở app thì chạy trong tiến trình của app). Xem docs/bai-27-widget-tuong-tac.md.
       - CIApp/Intents/MarkFailureSeenIntent.swift
       - CIApp/Intents/OpenJobsIntent.swift
     settings:
@@ -220,7 +220,7 @@ schemes:
         CIApp: all
     run:
       # Bấm Run trên Simulator: mục "Ủng hộ tác giả" mua bằng cửa hàng giả này, không cần
-      # App Store Connect hay tài khoản Apple Developer trả phí (xem docs/storekit.md)
+      # App Store Connect hay tài khoản Apple Developer trả phí (xem docs/bai-13-storekit.md)
       storeKitConfiguration: Config/Products.storekit
     test:
       gatherCoverageData: true

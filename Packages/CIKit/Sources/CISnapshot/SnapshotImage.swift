@@ -3,7 +3,7 @@ import Foundation
 // Bài 22: snapshot test (so ảnh với ảnh mẫu). Module CISnapshot là phần THUẦN của bộ so sánh ảnh:
 // chỉ dùng Foundation, không SwiftUI, UIKit hay CoreGraphics, nên unit test chạy được cả trên
 // Windows/Linux (`swift test`) với ảnh nhỏ tự tạo. Phần vẽ view thành ảnh (`ImageRenderer`) chỉ có
-// trên Apple, nằm ở CIAppTests/ViewSnapshot.swift. Giải thích chung: docs/snapshot-va-hieu-nang.md
+// trên Apple, nằm ở CIAppTests/ViewSnapshot.swift. Giải thích chung: docs/bai-22-snapshot-va-hieu-nang.md
 
 /// Ảnh dạng điểm ảnh thô: mỗi pixel 4 byte đỏ, xanh lá, xanh dương, alpha (RGBA, 8 bit mỗi kênh).
 ///

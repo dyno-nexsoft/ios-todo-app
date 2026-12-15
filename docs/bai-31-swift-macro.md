@@ -1,6 +1,6 @@
-# Tự viết Swift macro (Bài 31)
+# Bài 31: Tự viết Swift macro
 
-[← README](../README.md)
+[← Bài 30](bai-30-khoi-phuc-trang-thai.md) · [Lộ trình](lo-trinh-bai-hoc.md)
 
 Trước bài này, địa chỉ mã nguồn trong `AppConfig` được viết như sau:
 
@@ -73,7 +73,7 @@ swift-syntax (thư viện ngoài)
      ▲
 CIMacrosPlugin (macro, chạy trên máy build)
      ▲  #externalMacro(module: "CIMacrosPlugin", type: "URLMacro")
-CIMacros (khai báo) ◄── CIShared ◄── CIModels ◄── … (xem docs/chia-module.md)
+CIMacros (khai báo) ◄── CIShared ◄── CIModels ◄── … (xem docs/bai-21-chia-module.md)
 ```
 
 Khai báo macro (`Sources/CIMacros/URL.swift`) chỉ có tên, tham số và kiểu trả về:
@@ -241,7 +241,7 @@ Giữ `URL(string:)`:
 - Chuỗi có `\(…)` như `"https://\(host)/api/v1"` trong `HTTPCIClientTests`, và các test kiểm tra chuỗi lạ
   (`rejectsInvalidLinks`) vì chúng cố ý thử cả chuỗi mà `URL(string:)` có thể trả `nil`.
 - `CIAppTests/OfflineSwiftDataTests.swift`: target này không khai báo module nào của CIKit (lấy code từ app qua
-  bundle loader, xem [Chia module](chia-module.md#package-nội-bộ-trong-xcodegen)), không đáng thêm phụ thuộc
+  bundle loader, xem [Chia module](bai-21-chia-module.md#package-nội-bộ-trong-xcodegen)), không đáng thêm phụ thuộc
   cho một dòng.
 
 Muốn gọi `#URL` trực tiếp trong code của app (`CIApp/`) thì thêm product vào target app trong `project.yml`:
@@ -302,7 +302,7 @@ xcodebuild build-for-testing … -skipMacroValidation
 (hoặc đặt cho cả máy: `defaults write com.apple.dt.Xcode IDESkipMacroFingerprintValidation -bool YES`). Tài liệu và
 diễn đàn chỉ nói rõ yêu cầu này cho macro của package **tải từ xa**; chưa có nguồn nói rõ macro của package
 **local** (`path:` trong repo, như `CIKit`) có bị hỏi hay không, nên repo thêm cờ cho chắc: không cần thì cờ
-không làm gì. Lane `test`, `build_unsigned` và `beta` của [fastlane](phat-hanh.md) cũng truyền cờ này.
+không làm gì. Lane `test`, `build_unsigned` và `beta` của [fastlane](bai-25-phat-hanh.md) cũng truyền cờ này.
 
 Bỏ qua bước tin là an toàn ở đây vì macro nằm ngay trong repo, được review cùng Pull Request. Với macro của
 package bên ngoài, cờ này nghĩa là chạy code của người khác trên máy build mà không hỏi: chỉ dùng khi đã ghim
@@ -325,6 +325,43 @@ swift test --package-path Packages/CIKit --filter CIMacrosTests
 swift test --package-path Packages/CIKit
 ```
 
-Xem thêm: [Chia module](chia-module.md), [Chạy unit test trên Windows](test-tren-windows.md),
+Xem thêm: [Chia module](bai-21-chia-module.md), [Chạy unit test trên Windows](test-tren-windows.md),
 [WWDC23: Write Swift macros](https://developer.apple.com/videos/play/wwdc2023/10166/),
 [WWDC23: Expand on Swift macros](https://developer.apple.com/videos/play/wwdc2023/10167/).
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [URL.swift](../Packages/CIKit/Sources/CIMacros/URL.swift): khai báo `@freestanding(expression)` và `#externalMacro`.
+2. [CIMacrosPlugin.swift](../Packages/CIKit/Sources/CIMacrosPlugin/CIMacrosPlugin.swift): điểm vào `CompilerPlugin`, danh sách `providingMacros`.
+3. [URLMacro.swift](../Packages/CIKit/Sources/CIMacrosPlugin/URLMacro.swift): `expansion` đi qua cây cú pháp, `check`, `URLMacroDiagnostic` (câu chữ, mã), `FixIt` thêm "https://".
+4. [URLMacroTests.swift](../Packages/CIKit/Tests/CIMacrosTests/URLMacroTests.swift): `assertExpansion`, `error(...)`, `suggestsHTTPSWhenSchemeIsMissing`, `URLMacroCheckTests`.
+5. [Package.swift](../Packages/CIKit/Package.swift): target `.macro`, phụ thuộc `CIShared` → `CIMacros` → `CIMacrosPlugin`, ghim `exact: "603.0.2"`.
+6. [AppConfig.swift](../Packages/CIKit/Sources/CIShared/AppConfig.swift): chỗ dùng thật `#URL` trong app.
+
+**Bài tập:**
+
+1. *Gõ sai để thấy lỗi biên dịch.* Trong `AppConfig.swift`, bỏ `https://` khỏi `sourceCodeURL`. Chạy
+   `swift build --package-path Packages/CIKit`: lỗi hiện ở dòng, cột nào, có đề xuất sửa gì? Thử thêm `#URL("https://ci local")`. Hoàn tác.
+   Gợi ý: so câu chữ với bảng ở mục "Báo lỗi biên dịch"; lỗi kết thúc bằng `(from macro 'URL')`.
+2. *Làm hỏng phần kiểm tra.* Trong `URLMacro.check`, xoá đoạn `if ["http", "https"].contains(...)` (kiểm tra tên máy).
+   Chạy `swift test --package-path Packages/CIKit --filter CIMacrosTests`: test nào đỏ? Hoàn tác.
+   Gợi ý: `rejectsHTTPWithoutHost` và tham số `"http://"` của `rejectsInvalidURLs`.
+3. *Đổi câu chữ.* Sửa câu của `.empty` trong `URLMacroDiagnostic.message`, chạy lại lệnh ở bài 2. Rồi sửa câu của
+   `URLMacroFixIt.addHTTPS` ("Thêm \"https://\" vào đầu"), chạy lại. Lần nào có test đỏ, vì sao hai lần khác nhau? Hoàn tác.
+   Gợi ý: hàm `error(...)` trong test lấy câu từ chính `diagnostic.message`, còn câu của đề xuất sửa được viết thẳng
+   trong `suggestsHTTPSWhenSchemeIsMissing`.
+4. *Mở rộng: cảnh báo `http://`.* Cho `#URL("http://…")` vẫn mở rộng được nhưng kèm **cảnh báo** "nên dùng https". Thêm
+   một `DiagnosticMessage` mới có `severity` là `.warning`, báo bằng `context.diagnose(...)` thay vì `throw`, rồi viết test
+   với `assertExpansion` (có cả `expandedSource` lẫn `diagnostics`).
+   Gợi ý: `throw` dừng việc mở rộng, `context.diagnose` thì không; `DiagnosticSpec` có tham số `severity:`. Đừng đưa
+   cảnh báo vào `check` (nó đang trả `nil` cho `http://192.168.1.10:8080/api/v1` trong `acceptsValidURLs`).
+
+**Tự kiểm tra:**
+
+1. Macro chạy ở đâu và lúc nào? Nó có nằm trong app trên iPhone không?
+2. Vì sao phải tách `CIMacros` và `CIMacrosPlugin` thành hai target?
+3. Vì sao `#URL(address)` không được, và vì sao macro không thể kiểm tra địa chỉ có mở được không?
+4. Vì sao kiểm tra bằng `encodingInvalidCharacters: false` làm dấu `!` trong code sinh ra không bao giờ crash?
+5. Vì sao test của macro không chạy trên iPhone Simulator, và CI cần cờ `-skipMacroValidation` để làm gì?

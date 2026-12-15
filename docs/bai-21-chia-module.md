@@ -1,6 +1,6 @@
-# Chia code thành module (Bài 21)
+# Bài 21: Chia code thành module
 
-[← README](../README.md)
+[← Bài 20](bai-20-firebase.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 22 →](bai-22-snapshot-va-hieu-nang.md)
 
 Trước Bài 21, mọi file Swift của app nằm chung một module `CIApp`: file nào cũng thấy mọi kiểu của file khác,
 widget extension và UI test phải **biên dịch lại** vài thư mục của app (`CIApp/WidgetShared`, `CIApp/Shared`),
@@ -43,11 +43,11 @@ qua nhau.
 Bài 31 thêm `CIMacros`: khai báo macro `#URL("…")` (URL viết sẵn, kiểm tra lúc biên dịch). Phần cài đặt là
 target macro `CIMacrosPlugin`, dùng thư viện ngoài swift-syntax, build cho **máy build** và chạy lúc biên dịch,
 không nằm trong app. `CIShared` import `CIMacros` (cho `AppConfig.sourceCodeURL`), nên app, widget và UI test
-build macro mà không phải khai báo thêm gì trong `project.yml`. Xem [Tự viết Swift macro](swift-macro.md).
+build macro mà không phải khai báo thêm gì trong `project.yml`. Xem [Tự viết Swift macro](bai-31-swift-macro.md).
 
 Bài 22 thêm module thứ sáu, `CISnapshot` (đọc/ghi PNG, so ảnh với ảnh mẫu), đứng riêng, không phụ thuộc
 module nào. App không dùng nó, chỉ `CIAppTests` (snapshot test) dùng. Xem
-[Snapshot test và performance test](snapshot-va-hieu-nang.md).
+[Snapshot test và performance test](bai-22-snapshot-va-hieu-nang.md).
 
 Phần **ở lại** target app (`CIApp/`): mọi View SwiftUI của app, và code gọi framework chỉ có trên nền tảng
 Apple mà unit test trên Windows không cần: `KeychainStore` (Security), `SwiftDataOfflineStore` (SwiftData),
@@ -218,3 +218,70 @@ mọi file trong `CIApp/`. Kiểu mà app hay widget dùng thì nhớ `public` (
 - Chuỗi dịch trong module phải thêm tay vào String Catalog (Xcode không tự lấy).
 - Với app nhỏ như bài học này, thời gian build có thể chưa nhanh hơn rõ rệt; lợi ích lớn dần khi app và
   nhóm phát triển lớn lên.
+
+## CI kiểm tra bài này thế nào
+
+| Ở đâu | Bắt được gì |
+| --- | --- |
+| `lint.yml`, job "swift test (logic)" (Linux) | Mọi test trong `Packages/CIKit/Tests/` (như trên Windows). Module lỡ `import SwiftUI` hay import vòng thì không biên dịch được |
+| `ci.yml` (macOS), bước build | App, widget, UI test build với đúng các product khai báo trong `project.yml`: thiếu `public`, thiếu `public init`, widget lỡ dùng kiểu của `CINetworking` đều báo lỗi ở đây |
+| `ci.yml`, scheme `CIApp` trên Simulator | Chạy lại test của từng module (`- package: CIKit/CIFeaturesTests`…) cùng `CIAppTests`, `CIAppUITests` |
+| Ảnh `19-widget-nho`, `20-widget-vua`, `23-live-activity`, `24-dynamic-island` | Vẽ trong `CIAppTests/WidgetSnapshotTests.swift`, `LiveActivitySnapshotTests.swift` bằng view của `CIWidgetUI`: ảnh không đổi so với trước Bài 21 nghĩa là chia module không làm đổi giao diện |
+
+## Giới hạn
+
+- **Windows:** `swift test --package-path Packages/CIKit` chạy được test của mọi module, nhưng `CIWidgetUI` biên
+  dịch thành rỗng (không SwiftUI). Lỗi chỉ lộ ra khi build app (thiếu `public`, sai product trong `project.yml`)
+  thì **chỉ CI macOS** (hoặc Mac có Xcode) mới thấy.
+- Không cần iPhone thật hay tài khoản Apple trả phí cho bài này.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [Package.swift](../Packages/CIKit/Package.swift): sơ đồ module ở đầu file, `dependencies` của từng target, mỗi module một target test.
+2. [project.yml](../project.yml): `packages: CIKit`, rồi target nào chọn product nào (app 5 module, widget 3, UI test chỉ `CIShared`).
+3. [JobList.swift](../Packages/CIKit/Sources/CIModels/JobList.swift): ví dụ `package`: `CIFeatures` gọi được `JobList.merge`, app thì không.
+4. [Job.swift](../Packages/CIKit/Sources/CIModels/Job.swift): `public init` viết tay, `package var actionParams`, `: Sendable`.
+5. [JobSpotlight.swift](../Packages/CIKit/Sources/CIFeatures/Spotlight/JobSpotlight.swift): logic thuần trong `CIFeatures`, chỉ import Foundation và module ở dưới.
+6. [CoreSpotlightIndex.swift](../CIApp/Spotlight/CoreSpotlightIndex.swift): phần ở lại app vì cần framework của Apple, dùng phần `public` của module.
+7. [JobSummaryWidgetView.swift](../Packages/CIKit/Sources/CIWidgetUI/JobSummaryWidgetView.swift): `#if canImport(SwiftUI)` bọc cả file.
+
+**Bài tập:**
+
+1. **Làm hỏng `package`.** Trong `Packages/CIKit/Sources/CIModels/JobList.swift`, xoá chữ `package` trước
+   `enum JobList` và `static func merge` (thành `internal`). Chạy `swift test --package-path Packages/CIKit`:
+   build đỏ ở `CIFeatures/Jobs/JobsViewModel.swift`. Trả lại rồi chạy lại cho xanh.
+   Gợi ý: `internal` chỉ thấy trong cùng module; `CIFeatures` là module khác dù cùng package.
+2. **Lỗi mà `swift test` không bắt.** Xoá `public` trước `static let domainIdentifier` trong `JobSpotlight.swift`.
+   `swift test --filter CIFeaturesTests` vẫn xanh. Đẩy nhánh lên: bước build của `ci.yml` đỏ ở
+   `CIApp/Spotlight/CoreSpotlightIndex.swift`.
+   Gợi ý: test dùng `@testable import CIFeatures` nên thấy cả phần `internal`; app thì không.
+3. **Phá ranh giới.** Thêm `import SwiftUI` vào đầu `Packages/CIKit/Sources/CIFeatures/Jobs/JobSearch.swift`
+   rồi chạy `swift test`. Thử thêm `"CIFeatures"` vào `dependencies` của target `CIModels` trong `Package.swift`
+   (nhớ trả lại cả hai).
+   Gợi ý: lần đầu báo không có module `SwiftUI`; lần hai SwiftPM báo vòng phụ thuộc (cyclic dependency).
+4. **Mở rộng.** Thêm vào `Job` (`CIModels/Job.swift`) thuộc tính `public var displayNumber: String?` trả `"#107"`
+   khi có `runNumber`, viết test trong `Packages/CIKit/Tests/CIModelsTests/ModelTests.swift` rồi chạy
+   `swift test --package-path Packages/CIKit --filter CIModelsTests`. Sau đó dùng nó cho biến `number` trong
+   `JobSpotlight.entry`: `JobSpotlightEntryTests` phải vẫn xanh.
+   Gợi ý: để ý lệnh `--filter CIModelsTests` không build `CINetworking`, `CIFeatures`.
+
+**Tự kiểm tra:**
+
+1. Vì sao UI test chỉ phụ thuộc `CIShared`, và `CIShared` nên chứa những gì?
+2. `public`, `package`, `internal` khác nhau ở đâu? Cho một ví dụ mỗi loại trong repo.
+3. Vì sao kiểu `public` phải ghi `: Sendable` và `public init` tường minh?
+4. Vì sao `CIAppTests` không khai báo module nào của CIKit trong `project.yml` (trừ `CISnapshot`)?
+5. Widget không phụ thuộc `CINetworking`: điều đó bảo đảm gì?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. UI test chạy app ở tiến trình khác, chỉ cần tên tham số khởi động và accessibility identifier; module nhỏ thì kéo theo ít code.
+2. `public`: mọi module (`Job`); `package`: chỉ module trong CIKit (`JobList`); `internal`: chỉ trong module (`TrustDelegate`).
+3. Swift không suy ra `Sendable` và không tạo init `public` cho kiểu dùng ngoài module.
+4. Bundle test chạy trong tiến trình app, lấy code module từ app; liên kết thêm thì mỗi kiểu có hai bản.
+5. Trình biên dịch không cho widget gọi mạng: `HTTPCIClient` không nằm trong widget.
+
+</details>

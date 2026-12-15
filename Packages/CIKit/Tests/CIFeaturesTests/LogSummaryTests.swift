@@ -7,7 +7,7 @@ import Testing
 
 // Bài 24: tóm tắt log lỗi bằng AI trên máy. Đây là phần thuần (cắt log, dựng prompt, chọn ngôn ngữ,
 // ViewModel với bản giả), chạy được trên Windows. Mô hình thật chỉ có trên iPhone/iPad hỗ trợ
-// Apple Intelligence, không chạy được trong test (xem docs/ai-tren-may.md).
+// Apple Intelligence, không chạy được trong test (xem docs/bai-24-ai-tren-may.md).
 
 struct LogExcerptTests {
     @Test func keepsLastLinesAndDropsBlankLines() {

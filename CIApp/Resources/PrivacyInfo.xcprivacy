@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<!--
-	Privacy Manifest của app CI (Bài 25, xem docs/phat-hanh.md).
+	Privacy Manifest của app CI (Bài 25, xem docs/bai-25-phat-hanh.md).
 
 	App Store Connect từ chối bản build dùng "required reason API" mà không khai báo lý do ở file này
 	(bắt buộc từ 1/5/2024). Xcode cũng gộp file này với Privacy Manifest của các thư viện (Firebase…)
@@ -46,7 +46,7 @@
 		</dict>
 	</array>
 	<!--
-	Dữ liệu app thu thập (gửi ra khỏi máy), qua Firebase (Bài 20, docs/firebase.md). Chỉ khi có
+	Dữ liệu app thu thập (gửi ra khỏi máy), qua Firebase (Bài 20, docs/bai-20-firebase.md). Chỉ khi có
 	GoogleService-Info.plist và công tắc "Gửi báo cáo lỗi ẩn danh" đang bật.
 
 	Crashlytics, Installations, Remote Config có Privacy Manifest riêng. Google Analytics và

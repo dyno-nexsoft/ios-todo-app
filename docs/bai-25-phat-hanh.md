@@ -1,6 +1,11 @@
-# Chuẩn bị phát hành: Privacy Manifest, fastlane, TestFlight và App Store (Bài 25)
+# Bài 25: Chuẩn bị phát hành: Privacy Manifest, fastlane, TestFlight và App Store
 
-[← README](../README.md)
+[← Bài 24](bai-24-ai-tren-may.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 26 →](bai-26-swift-concurrency.md)
+
+Viết xong app mới là nửa đường: muốn lên TestFlight hay App Store, bản build phải qua các kiểm tra tự động của
+App Store Connect (Privacy Manifest, khai báo mã hoá) và qua người duyệt (App Review). Thiếu một khai báo là bản
+build bị từ chối ngay lúc tải lên, và việc này thường chỉ lộ ra ở phút cuối. Bài này làm sớm mọi phần không cần
+tiền, có test giữ cho khai báo luôn khớp với code, và chuẩn bị sẵn lệnh để khi có tài khoản thì phát hành được ngay.
 
 Bài này làm những gì **làm được ngay**, chưa cần tài khoản Apple Developer trả phí, và giải thích phần còn lại:
 
@@ -65,7 +70,7 @@ Vì Analytics và FirebaseSessions không tự khai, **app khai thay** những g
 | `CoarseLocation` | Analytics: quốc gia/thành phố suy ra từ IP đã che bớt (app không dùng Location Services) | Analytics | Không | Không |
 | `PurchaseHistory` | Analytics tự đo giao dịch StoreKit: mục "Ủng hộ tác giả" (mã gói, giá) | Analytics | Không | Không |
 
-"Gắn danh tính = Không" vì app không có tài khoản người dùng, không gọi `Analytics.setUserID`, không gửi địa chỉ máy chủ hay API key (xem [Firebase](firebase.md#quyền-riêng-tư)). Nếu sau này thêm đăng nhập rồi gửi mã người dùng lên Firebase thì phải đổi thành **Có**.
+"Gắn danh tính = Không" vì app không có tài khoản người dùng, không gọi `Analytics.setUserID`, không gửi địa chỉ máy chủ hay API key (xem [Firebase](bai-20-firebase.md#quyền-riêng-tư)). Nếu sau này thêm đăng nhập rồi gửi mã người dùng lên Firebase thì phải đổi thành **Có**.
 
 ### Firebase và IDFA
 
@@ -79,6 +84,9 @@ Vì Analytics và FirebaseSessions không tự khai, **app khai thay** những g
 | `CIAppTests/PrivacyManifestBundleTests.swift` | CI macOS | File nằm đúng ở gốc `CIApp.app` và `CIAppWidget.appex` đã build, nội dung giống file trong repo; Info.plist đã build có khoá mã hoá |
 
 Ví dụ: thêm `FileManager.default.attributesOfItem(atPath:)[.modificationDate]` vào code mà quên sửa manifest thì `swift test` đỏ, báo tên file và nhóm API còn thiếu.
+
+Trên CI: `PrivacyManifestTests` chạy trong job "swift test (logic)" của `lint.yml` (Linux), `PrivacyManifestBundleTests`
+chạy trên máy `flows` của `ci.yml`. Bài này không thêm ảnh chụp màn hình nào vào `docs/screenshots/`.
 
 ### Privacy Report
 
@@ -193,7 +201,7 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 | Rủi ro | Guideline | Cách xử lý |
 | --- | --- | --- |
 | Người duyệt không có máy chủ CI riêng, không vào được nội dung | 2.1 (cần tài khoản demo hoặc chế độ demo đủ chức năng) | App **đã có** chế độ demo: nút "Dùng thử với dữ liệu mẫu" ở màn Kết nối. Ghi rõ trong **App Review Notes**: bấm nút này, mọi tab (job, log, build, thống kê, live activity) đều chạy với máy chủ giả lập. Guideline 2.1(a) nói chế độ demo thay tài khoản demo cần Apple đồng ý trước, nên tốt nhất là có thêm một máy chủ demo công khai (địa chỉ + API key chỉ đọc, ghi trong Notes, không ghi trong repo) |
-| Quyền mạng cục bộ, camera, Face ID | 5.1.1(ii) (câu xin quyền phải nói rõ, đầy đủ dùng dữ liệu để làm gì) | Ba câu xin quyền trong `Config/CIApp-Info.plist` đã giải thích đúng mục đích; cần bản dịch tiếng Anh nếu phát hành ngoài Việt Nam (đưa vào `InfoPlist.xcstrings`) |
+| Quyền mạng cục bộ, camera, Face ID | 5.1.1(ii) (câu xin quyền phải nói rõ, đầy đủ dùng dữ liệu để làm gì) | Ba câu xin quyền trong `Config/CIApp-Info.plist` đã giải thích đúng mục đích; cần bản dịch tiếng Anh nếu phát hành ngoài Việt Nam (tạo file `InfoPlist.xcstrings`, repo chưa có) |
 | Mục "Ủng hộ tác giả" (StoreKit) | 3.1.1 (cho phép "tip" nhà phát triển bằng mua trong app) | Tạo đúng các gói trong `Config/Products.storekit` trên App Store Connect (cùng Product ID), nộp **cùng** phiên bản app kèm ảnh màn hình mua; ký **Paid Apps Agreement** và điền thông tin ngân hàng, thuế. Gói ủng hộ không được mở khoá tính năng nào |
 | Thu thập dữ liệu khi chưa hỏi người dùng | 5.1.1(ii) | Đã xử lý: công tắc "Gửi báo cáo lỗi ẩn danh" trong Cài đặt **mặc định tắt**, và Info.plist tắt thu thập tự động của Firebase (`FIREBASE_ANALYTICS_COLLECTION_ENABLED`, `FirebaseCrashlyticsCollectionEnabled` = `NO`). Người dùng bật thì mới gửi |
 | Không có chính sách quyền riêng tư | 5.1.1(i) (link trong App Store Connect **và** trong app) | Viết trang chính sách (ví dụ trên GitHub Pages), thêm link trong màn Cài đặt |
@@ -208,7 +216,7 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 
 | Việc | Trạng thái trong repo |
 | --- | --- |
-| Icon 1024×1024, không trong suốt | ✅ `Assets.xcassets/AppIcon.appiconset` có một ảnh 1024×1024 (Xcode tự sinh các cỡ khác). Kiểm tra lại không có kênh alpha |
+| Icon 1024×1024, không trong suốt | ✅ `CIApp/Resources/Assets.xcassets/AppIcon.appiconset` có một ảnh 1024×1024 (Xcode tự sinh các cỡ khác). Kiểm tra lại không có kênh alpha |
 | Ảnh chụp iPhone (bắt buộc): "iPhone with Dynamic Island (medium display)", 1206×2622 (iPhone 17) hoặc 1179×2556 | ⚠️ Ảnh CI hiện là 1170×2532, **chưa đúng cỡ**: chạy lane `screenshots` với `SCAN_DEVICE="iPhone 17"` |
 | Ảnh chụp iPad 13" (bắt buộc vì app hỗ trợ iPad): 2064×2752 hoặc 2048×2732 | ⚠️ Chưa có: chạy `screenshots` trên iPad Pro 13" Simulator |
 | Mô tả, từ khoá (tối đa 100 ký tự), URL hỗ trợ, URL chính sách quyền riêng tư, danh mục, xếp hạng tuổi | Chưa có. Có thể quản lý bằng `fastlane deliver init` (thư mục `fastlane/metadata/`) |
@@ -218,7 +226,56 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 | Privacy Manifest app + widget | ✅ Có test |
 | Nhãn App Privacy khớp manifest | Điền theo bảng ở trên |
 | `GoogleService-Info.plist` có trong bản build | Lane `beta` chạy trên CI phải có bước ghi file từ secret `FIREBASE_PLIST_BASE64` như ci.yml |
-| Tải dSYM lên Crashlytics | Chưa làm (xem [Firebase](firebase.md#ký-hiệu-gỡ-lỗi-dsym)) |
+| Tải dSYM lên Crashlytics | Chưa làm (xem [Firebase](bai-20-firebase.md#ký-hiệu-gỡ-lỗi-dsym)) |
 | Mua trong app | Tạo gói trên App Store Connect, Paid Apps Agreement |
 | Thử trên iPhone thật | Bản TestFlight, gồm widget, Live Activity, Face ID, camera |
 | App Review Notes | Cách vào chế độ demo, (nếu có) máy chủ demo |
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [CIApp/Resources/PrivacyInfo.xcprivacy](../CIApp/Resources/PrivacyInfo.xcprivacy): ba nhóm khoá, mã lý do `CA92.1`, `1C8F.1`, các loại dữ liệu Firebase.
+2. [CIAppWidget/PrivacyInfo.xcprivacy](../CIAppWidget/PrivacyInfo.xcprivacy): manifest riêng của widget, chỉ `1C8F.1`, không thu thập gì.
+3. [PrivacyManifest.swift](../Packages/CIKit/Tests/PrivacyManifestTests/PrivacyManifest.swift): `sourceDirectories`, `expectedReasons`, `allowedReasons`, `apiPatterns`.
+4. [PrivacyManifestTests.swift](../Packages/CIKit/Tests/PrivacyManifestTests/PrivacyManifestTests.swift): quét code hai chiều (thiếu khai báo, khai báo thừa).
+5. [CIApp-Info.plist](../Config/CIApp-Info.plist): `ITSAppUsesNonExemptEncryption`, câu xin quyền, khoá tắt thu thập của Firebase.
+6. [Fastfile](../fastlane/Fastfile) và [Gemfile](../Gemfile): lane `test`, `screenshots`, `build_unsigned`, `beta`, `release`.
+
+**Bài tập:**
+
+1. **Dùng API mà quên khai.** Thêm vào `Packages/CIKit/Sources/CIFeatures/JobDetail/LogExport.swift` một hàm đọc
+   `FileManager.default.attributesOfItem(atPath:)[.modificationDate]`. Chạy
+   `swift test --package-path Packages/CIKit --filter PrivacyManifestTests`: `sourceCodeUsesOnlyDeclaredAPICategories`
+   đỏ cho `.app`, báo tên file và nhóm `NSPrivacyAccessedAPICategoryFileTimestamp`. Xoá hàm đi.
+   Gợi ý: test quét chữ trong file `.swift` bằng regex, nên `CIFeatures` cũng tính là code của app.
+2. **Khai báo thừa.** Thêm vào `CIAppWidget/PrivacyInfo.xcprivacy` một mục `NSPrivacyAccessedAPICategorySystemBootTime`
+   với lý do `35F9.1`. Chạy lại `--filter PrivacyManifestTests`: test nào đỏ, thông báo nói gì? Trả lại.
+   Gợi ý: có hai test khác nhau cùng bắt lỗi này; một cái so với `expectedReasons`, một cái so với code.
+3. **Mã hoá.** Đổi `ITSAppUsesNonExemptEncryption` trong `Config/CIApp-Info.plist` thành `<true/>`: test nào đỏ
+   trên Windows? Đẩy nhánh lên thì `PrivacyManifestBundleTests` trên CI có đỏ thêm không? Trả lại.
+   Gợi ý: đọc `infoPlistDeclaresExemptEncryptionOnly` và test tương ứng trong `CIAppTests/PrivacyManifestBundleTests.swift`.
+4. **Mở rộng: giả sử app thêm đăng nhập bằng email.** Thêm mục `NSPrivacyCollectedDataTypeEmailAddress` (Linked =
+   true, Tracking = false, mục đích App Functionality) vào manifest của app. Chạy test: `appDeclaresFirebaseData`
+   đỏ. Sửa test cho đúng ý mới (danh sách loại dữ liệu, điều kiện "không gắn danh tính"), rồi ghi ra nhãn App
+   Privacy sẽ đổi thế nào. Trả lại khi xong.
+   Gợi ý: `collectedDataUsesApprovedValues` vẫn phải xanh; bảng "Nhãn App Privacy" ở trên có mục "Data Linked to You".
+
+**Tự kiểm tra:**
+
+1. Required reason API là gì? App này dùng nhóm nào, với mã lý do nào, vì sao app cần hai mã còn widget một?
+2. Vì sao app phải tự khai dữ liệu mà Google Analytics và FirebaseSessions thu thập?
+3. Nhãn App Privacy trên App Store Connect có tự điền từ manifest không?
+4. Lane nào chạy được không cần tài khoản trả phí? Lane nào cần, và cần những bí mật gì?
+5. Vì sao bài này giữ CI bằng `xcodebuild` thay vì chuyển sang fastlane?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. API có thể dùng để nhận dạng máy; chỉ UserDefaults: `CA92.1` (dữ liệu riêng của app) và `1C8F.1` (App Group); widget chỉ đọc App Group.
+2. Hai thư viện đó không có Privacy Manifest riêng.
+3. Không: người phát hành tự trả lời, và phải khớp manifest.
+4. `test`, `screenshots`, `build_unsigned` chỉ cần Mac; `beta`, `release` cần tài khoản trả phí, API key App Store Connect, Team ID, repo `match`.
+5. CI đã tinh chỉnh từng bước (chia 3 máy, quay video, push giả lập); fastlane có giá trị thật ở phần ký và tải lên.
+
+</details>

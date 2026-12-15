@@ -1,8 +1,10 @@
-# Tìm kiếm, lọc job và chia sẻ log (Bài 17)
+# Bài 17: Tìm kiếm, lọc job và chia sẻ log
 
-[← README](../README.md)
+[← Bài 16](bai-16-swift-charts.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 18 →](bai-18-ipad.md)
 
-Tab **Job** có ô tìm kiếm ngay dưới tiêu đề: gõ `sync`, `107` hay `chay test` là danh sách lọc lại ngay, không phải chờ máy chủ, kể cả khi mất mạng (đang xem bản đã lưu của [Bài 15](swiftdata-offline.md)). Nút lọc ở góc phải chọn trạng thái (đang chạy, lỗi, thành công…) và kết hợp được với ô tìm kiếm.
+Máy chủ có vài chục tới vài trăm job: cuộn bằng mắt để tìm "job test trên nhánh feature/sync" rất chậm, nhất là khi đang mất mạng. Còn khi build lỗi, việc tiếp theo thường là gửi log cho đồng nghiệp: chụp màn hình thì không tìm chữ được, dán đoạn chữ dài thì tin nhắn bị cắt. Bài này giải quyết cả hai: tìm và lọc ngay trên máy, chia sẻ log thành file.
+
+Tab **Job** có ô tìm kiếm ngay dưới tiêu đề: gõ `sync`, `107` hay `chay test` là danh sách lọc lại ngay, không phải chờ máy chủ, kể cả khi mất mạng (đang xem bản đã lưu của [Bài 15](bai-15-swiftdata-offline.md)). Nút lọc ở góc phải chọn trạng thái (đang chạy, lỗi, thành công…) và kết hợp được với ô tìm kiếm.
 
 Màn **Log** có thêm hai nút: **Sao chép log** (dán vào Ghi chú, Slack…) và **Chia sẻ log**, gửi log thành một file `log-job-107.txt` qua AirDrop, tin nhắn, Mail hay **Lưu vào Tệp**. Menu **Thao tác** của chi tiết job có **Chia sẻ link job**: link `ciapp://job/j-demo-107` mở thẳng job đó trên iPhone có app.
 
@@ -16,11 +18,11 @@ Màn **Log** có thêm hai nút: **Sao chép log** (dán vào Ghi chú, Slack…
 | --- | --- | --- |
 | Hàm lọc thuần | `Packages/CIKit/Sources/CIFeatures/Jobs/JobSearch.swift` | Chuẩn hoá chữ (bỏ dấu, chữ thường), tách từ, lọc theo chữ VÀ trạng thái. Không import SwiftUI |
 | ViewModel | `Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift` | `searchText`, `visibleJobs` (danh sách đã tải sau khi lọc), bộ lọc trạng thái lọc ngay trên máy rồi hỏi lại máy chủ |
-| Danh sách | `Features/Jobs/JobsView.swift` | `.searchable`, `ContentUnavailableView.search` khi không có kết quả |
+| Danh sách | `CIApp/Features/Jobs/JobsView.swift` | `.searchable`, `ContentUnavailableView.search` khi không có kết quả |
 | File log (thuần) | `Packages/CIKit/Sources/CIFeatures/JobDetail/LogExport.swift` | Tên file theo số job, nội dung file. Không import SwiftUI |
-| File log (`Transferable`) | `Features/JobDetail/LogExport+Transferable.swift` | Cho `ShareLink` biết gửi gì: byte văn bản UTF-8 kèm tên file |
-| Màn log | `Features/JobDetail/LogView.swift` | Nút **Sao chép log** (`UIPasteboard`) và **Chia sẻ log** (`ShareLink`) |
-| Link job | `Features/JobDetail/JobDetailView.swift` | `ShareLink(item: DeepLink.job(id:).url)` trong menu **Thao tác** |
+| File log (`Transferable`) | `CIApp/Features/JobDetail/LogExport+Transferable.swift` | Cho `ShareLink` biết gửi gì: byte văn bản UTF-8 kèm tên file |
+| Màn log | `CIApp/Features/JobDetail/LogView.swift` | Nút **Sao chép log** (`UIPasteboard`) và **Chia sẻ log** (`ShareLink`) |
+| Link job | `CIApp/Features/JobDetail/JobDetailView.swift` | `ShareLink(item: DeepLink.job(id:).url)` trong menu **Thao tác** |
 
 ## Ô tìm kiếm: `.searchable`
 
@@ -167,7 +169,7 @@ ShareLink(item: DeepLink.job(id: job.id).url) {
 }
 ```
 
-Dùng lại `DeepLink` của [Bài 9](thong-bao-va-deep-link.md): link `ciapp://job/j-demo-107` chỉ chứa **mã job**. Không có địa chỉ máy chủ, không có API key, nên gửi nhầm cũng không lộ gì. Người nhận chạm vào link thì app của họ mở đúng job đó, nếu app đang kết nối **cùng máy chủ**. Chia sẻ URL thì `ShareLink` không cần `preview`.
+Dùng lại `DeepLink` của [Bài 9](bai-09-thong-bao-va-deep-link.md): link `ciapp://job/j-demo-107` chỉ chứa **mã job**. Không có địa chỉ máy chủ, không có API key, nên gửi nhầm cũng không lộ gì. Người nhận chạm vào link thì app của họ mở đúng job đó, nếu app đang kết nối **cùng máy chủ**. Chia sẻ URL thì `ShareLink` không cần `preview`.
 
 `ShareLink` đặt được trong `Menu`: nó thành một mục của menu, chạm vào thì menu đóng và bảng chia sẻ mở.
 
@@ -179,6 +181,8 @@ Dùng lại `DeepLink` của [Bài 9](thong-bao-va-deep-link.md): link `ciapp://
 | `Packages/CIKit/Tests/CIFeaturesTests/OfflineCacheTests.swift` | Windows và CI | Danh sách đã lọc không được lưu; mất mạng thì bộ lọc chạy trên bản đã lưu |
 | `CIAppTests/LocalizationTests.swift` | Chỉ CI macOS | Bản dịch "Tên job, số job, nhánh", "Chia sẻ link job" |
 | `CIAppUITests/SearchAndShareTests.swift` | Chỉ CI macOS | Gõ `sync` thấy job 107 (ảnh `28-tim-kiem`), gõ chuỗi lạ thấy màn không có kết quả; bộ lọc "Lỗi" + tìm "feature"; sao chép và chia sẻ log (ảnh `29-chia-se-log`); menu có "Chia sẻ link job" |
+
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `LocalizationTests` và bốn UI test của `SearchAndShareTests`: `testSearchFindsJobAndShowsNoResults` (chụp `docs/screenshots/28-tim-kiem.png`), `testFilterCombinesWithSearch`, `testCopyAndShareLog` (chụp `29-chia-se-log.png`), `testJobMenuHasShareLink`. Máy `audit` chạy `AccessibilityAuditTests` trên màn danh sách có ô tìm kiếm.
 
 ### Bảng chia sẻ trong UI test
 
@@ -197,3 +201,45 @@ Nếu iOS đổi cách dựng và không dấu hiệu nào khớp, test **không
 - Khi ô tìm kiếm đang nhập, nút lọc có thể bị ẩn (xem trên). Chọn bộ lọc trước khi gõ.
 - Link job chỉ mở được trên iPhone đã cài app và kết nối cùng máy chủ. Link không chứa địa chỉ máy chủ là cố ý, để không lộ địa chỉ mạng nội bộ.
 - File log là phần log đang có trong app: log rất dài chỉ còn 20.000 dòng cuối. Log đầy đủ nằm trên máy chủ.
+- **Trên Windows** chạy được `JobSearch`, `LogExport` và `JobsViewModel` (`swift test`). `.searchable`, `ShareLink`, `Transferable`, `UIPasteboard` chỉ có trên nền tảng Apple, nên chỉ được biên dịch và thử trên CI macOS. Gửi thật qua AirDrop hay mở link `ciapp://` từ tin nhắn thì cần iPhone thật ([Cài lên iPhone](cai-len-iphone.md)); không cần tài khoản Apple trả phí.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [JobSearch.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobSearch.swift): `normalize` (bỏ dấu, tự đổi `đ`), `terms(of:)`, `searchableText(of:displayName:)`, `filter` (chữ VÀ trạng thái).
+2. [JobSearchTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/JobSearchTests.swift): test có tham số `@Test(arguments:)` cho nhiều cách gõ cùng một chữ.
+3. [JobsViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift): `searchText`, `visibleJobs`, `loadedFilter` (lọc trên máy trước, hỏi máy chủ sau).
+4. [JobsView.swift](../CIApp/Features/Jobs/JobsView.swift): `.searchable(placement: .navigationBarDrawer(displayMode: .always))`, `ContentUnavailableView.search`.
+5. [LogExport.swift](../Packages/CIKit/Sources/CIFeatures/JobDetail/LogExport.swift) rồi [LogExport+Transferable.swift](../CIApp/Features/JobDetail/LogExport+Transferable.swift): phần thuần (tên file, nội dung) tách khỏi phần `Transferable`.
+6. [LogView.swift](../CIApp/Features/JobDetail/LogView.swift): `ShareLink` có `SharePreview`, nút Sao chép với `.task(id: copied)`.
+
+**Bài tập:**
+
+1. **Phá để xem test nào bắt.** Trong `JobSearch.normalize`, xoá hai dòng `.replacingOccurrences(of: "đ"…)` và `(of: "Đ"…)`. Chạy `swift test --package-path Packages/CIKit`: `removesCaseAndVietnameseMarks` đỏ ở hai bộ tham số có chữ Đ.
+   Gợi ý: `"đ".folding(options: .diacriticInsensitive, locale: nil)` trả về gì, và vì sao?
+2. **Đổi VÀ thành HOẶC.** Đổi `terms.allSatisfy { text.contains($0) }` thành `terms.contains { text.contains($0) }`. Test `everyTermMustMatch` đỏ.
+   Gợi ý: với HOẶC, gõ `test feature/widgets` sẽ ra những job nào?
+3. **Mở rộng.** Cho tìm được theo tham số `pr` (số pull request): thêm `"pr"` vào `referenceParameterKeys`, viết test mới giống `matchesCommitParameter` với `actionParams: ["pr": .string("42")]`.
+   Gợi ý: kiểm tra thêm là gõ `42` không làm `doesNotSearchOtherFields` hay `combinesQueryWithState` đổi kết quả.
+4. **Xem CI bắt lỗi.** Xoá `"branch"` khỏi `referenceParameterKeys`. Trên Windows `matchesBranch` đỏ. Đẩy nhánh lên: `testSearchFindsJobAndShowsNoResults` trên máy `flows` đỏ (gõ `sync` không còn ra job 107), ảnh `28-tim-kiem` không được chụp.
+   Gợi ý: job 107 của máy chủ demo chỉ có chữ "sync" trong tham số `branch` (xem `DemoCIServer.swift`).
+
+**Tự kiểm tra:**
+
+1. Vì sao `searchText` nằm trong ViewModel mà không phải `@State` của View?
+2. Vì sao `JobSearch` nhận closure `displayName` thay vì tự tính tên dễ đọc của job?
+3. Bộ lọc trạng thái làm hai việc khi đổi; còn ô tìm kiếm thì không bao giờ gửi chữ lên máy chủ. Vì sao?
+4. `DataRepresentation` và `FileRepresentation` khác nhau thế nào, vì sao app chọn cái đầu?
+5. Link `ciapp://job/<id>` không chứa địa chỉ máy chủ: lợi gì, thiệt gì?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Để logic lọc test được bằng `swift test` trên Windows, không cần giao diện.
+2. Tên dễ đọc là `LocalizedStringResource`, chỉ có trên nền tảng Apple; nhận closure thì `JobSearch` vẫn thuần Foundation, và tìm theo đúng chữ người dùng đang thấy (kể cả khi app chạy tiếng Anh).
+3. Lọc ngay trên máy để thấy kết quả tức thì (kể cả khi mất mạng), rồi hỏi máy chủ để có cả job cũ chưa tải. Ô tìm kiếm chỉ lọc trên máy vì API không có tham số tìm kiếm.
+4. `DataRepresentation` đưa cả nội dung dạng `Data`; `FileRepresentation` ghi ra file tạm rồi đưa đường dẫn. Log đã giới hạn 20.000 dòng nên `Data` đủ, không phải dọn file tạm, và tránh lỗi "Lưu vào Tệp" đã được báo với `FileRepresentation`.
+5. Lợi: gửi nhầm cũng không lộ địa chỉ mạng nội bộ hay API key. Thiệt: chỉ mở được trên máy đã cài app và đang kết nối cùng máy chủ.
+
+</details>

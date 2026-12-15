@@ -1,8 +1,10 @@
-# Animation và haptics (Bài 19)
+# Bài 19: Animation và haptics
 
-[← README](../README.md)
+[← Bài 18](bai-18-ipad.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 20 →](bai-20-firebase.md)
 
 App có thêm hiệu ứng chuyển động và rung, nhưng **chỉ ở chỗ có ý nghĩa**: mỗi hiệu ứng báo cho người dùng biết có gì vừa đổi, không có hiệu ứng chỉ để trang trí.
+
+Trước bài này mọi thay đổi xảy ra "cái rụp": icon trạng thái đổi ngay, job mới chen vào đầu danh sách, nên người dùng dễ bỏ lỡ việc build vừa xong. Chuyển động nhỏ giúp mắt thấy *cái gì* vừa đổi; rung báo kết quả build khi người dùng không nhìn màn hình. Bài này cũng cho thấy cách làm cho đúng với người bật **Giảm chuyển động**, và cách giữ UI test ổn định khi app có animation.
 
 | Chỗ | Hiệu ứng | Rung (iPhone thật) |
 | --- | --- | --- |
@@ -20,12 +22,12 @@ App có thêm hiệu ứng chuyển động và rung, nhưng **chỉ ở chỗ c
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
 | Quy tắc (thuần) | `Packages/CIKit/Sources/CIFeatures/Feedback/FeedbackRules.swift` | `HapticRules`: khi nào rung, rung kiểu gì. `MotionLevel`: hiệu ứng đầy đủ, chỉ mờ (Giảm chuyển động) hay tắt (UI test). Không import SwiftUI, test được trên Windows |
-| Đổi sang SwiftUI | `Feedback/Feedback+SwiftUI.swift` | `Haptic` → `SensoryFeedback`; `MotionLevel` → `Animation`, `ContentTransition` |
-| Huy hiệu trong danh sách | `Features/Jobs/JobComponents.swift` (`JobStateIcon`) | `.contentTransition(.symbolEffect(.replace))` + `.animation(_:value:)` |
-| Danh sách | `Features/Jobs/JobsView.swift`, `JobsViewModel.swift` | Animation khi thêm/bớt dòng; rung khi đổi bộ lọc; `refresh()` tạo sự kiện rung khi kéo làm mới xong |
-| Chi tiết job | `Features/JobDetail/JobDetailView.swift` | Đầu trang đổi trạng thái mượt; rung khi job `startedHere` kết thúc |
-| Nút Build | `Features/Build/BuildView.swift` | Icon `.symbolEffect(.pulse, options: .repeating)` thay vòng xoay khi đang gửi; mở chi tiết job với `startedHere: true` |
-| Số liệu | `Features/Status/StatusView.swift` | `.contentTransition(.numericText(value:))` trên tiêu đề mục |
+| Đổi sang SwiftUI | `CIApp/Feedback/Feedback+SwiftUI.swift` | `Haptic` → `SensoryFeedback`; `MotionLevel` → `Animation`, `ContentTransition` |
+| Huy hiệu trong danh sách | `CIApp/Features/Jobs/JobComponents.swift` (`JobStateIcon`) | `.contentTransition(.symbolEffect(.replace))` + `.animation(_:value:)` |
+| Danh sách | `CIApp/Features/Jobs/JobsView.swift`, `Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift` | Animation khi thêm/bớt dòng; rung khi đổi bộ lọc; `refresh()` tạo sự kiện rung khi kéo làm mới xong |
+| Chi tiết job | `CIApp/Features/JobDetail/JobDetailView.swift` | Đầu trang đổi trạng thái mượt; rung khi job `startedHere` kết thúc |
+| Nút Build | `CIApp/Features/Build/BuildView.swift` | Icon `.symbolEffect(.pulse, options: .repeating)` thay vòng xoay khi đang gửi; mở chi tiết job với `startedHere: true` |
+| Số liệu | `CIApp/Features/Status/StatusView.swift` | `.contentTransition(.numericText(value:))` trên tiêu đề mục |
 
 ## Huy hiệu trạng thái: `contentTransition` và `symbolEffect`
 
@@ -171,8 +173,58 @@ Simulator không có Taptic Engine, và XCUITest không có API nào đọc đư
 | `Packages/CIKit/Tests/CIFeaturesTests/FeedbackRulesTests.swift` | Windows (`swift test`) và CI | Job của mình xong → `.success`/`.error`; huỷ, job người khác, job đã xong từ trước → không rung; bộ lọc → `.selection`; kéo làm mới → chạm nhẹ / `.error`, mỗi lần một sự kiện mới, tự làm mới không rung; `MotionLevel` theo Giảm chuyển động và UI test |
 | `CIAppUITests/AnimationTests.swift` | CI macOS (máy `flows`) | Build với hiệu ứng bật tới khi xong, job mới hiện trong danh sách, đổi bộ lọc; ảnh `31-hieu-ung` |
 
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `AnimationTests.testBuildFinishesWithAnimations` (chụp `docs/screenshots/31-hieu-ung.png`, đăng vào comment PR) và quay video toàn bộ UI test của máy đó: tải artifact `ui-flow-video-flows` ở cuối trang run để xem chuyển động. Các UI test khác (ảnh 01–30, audit) chạy với `MotionLevel.off` nên ảnh của chúng không đổi vì bài này.
+
 ## Thử trên iPhone
 
 1. Mở **Build**, bấm **Build** (dùng dữ liệu mẫu cũng được): nút nhấp nháy một chút, mở chi tiết job.
 2. Chờ: huy hiệu đổi từ đồng hồ sang vòng xoay rồi dấu tích, máy rung kiểu "thành công" khi xong.
 3. Bật **Giảm chuyển động** rồi làm lại: icon chỉ mờ chéo, danh sách không trượt.
+
+## Giới hạn
+
+- **Rung chỉ cảm được trên iPhone thật** (Simulator và iPad không có Taptic Engine). Cài bản `.ipa` của CI bằng Sideloadly ([Cài lên iPhone](cai-len-iphone.md)) là đủ, không cần tài khoản Apple trả phí.
+- **Trên Windows** chạy được `HapticRules`, `MotionLevel` và sự kiện rung của `JobsViewModel` (`swift test`). `Feedback+SwiftUI.swift` và mọi View dùng `symbolEffect`, `contentTransition`, `sensoryFeedback` chỉ biên dịch được trên CI macOS. Muốn xem chuyển động mà không có máy Apple thì xem video `ui-flow-video-flows`.
+- Ảnh chụp tĩnh (ảnh 31) không cho thấy hiệu ứng: `snapshot` chờ animation chạy xong mới chụp.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [FeedbackRules.swift](../Packages/CIKit/Sources/CIFeatures/Feedback/FeedbackRules.swift): `Haptic`, `HapticEvent` (vì sao có `number`), `HapticRules.jobStateChanged`, `MotionLevel.resolve`.
+2. [FeedbackRulesTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/FeedbackRulesTests.swift): bảng "khi nào rung" viết thành test, kể cả các trường hợp **không** rung.
+3. [Feedback+SwiftUI.swift](../CIApp/Feedback/Feedback+SwiftUI.swift): `Haptic` → `SensoryFeedback`; `MotionLevel` → `change`, `listChange`, `symbolTransition`.
+4. [JobComponents.swift](../CIApp/Features/Jobs/JobComponents.swift): `JobStateIcon` với `.contentTransition` + `.animation(_:value:)`.
+5. [JobDetailView.swift](../CIApp/Features/JobDetail/JobDetailView.swift): `.sensoryFeedback(trigger: job.state)` và `startedHere`.
+6. [JobsViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift): `refresh()` tạo `HapticEvent`, `refreshHead()` thì không.
+7. [AnimationTests.swift](../CIAppUITests/AnimationTests.swift): UI test duy nhất bật hiệu ứng (`LaunchArgument.animations`).
+
+**Bài tập:**
+
+1. **Phá để xem test nào bắt.** Trong `HapticRules.jobStateChanged`, đổi `case .failed: .error` thành `case .failed, .cancelled: .error` (và bỏ `.cancelled` ở dòng dưới). Chạy `swift test --package-path Packages/CIKit`: `cancelledJobDoesNotVibrate` đỏ.
+   Gợi ý: đọc lại bảng "Khi nào / Rung / Vì sao" ở trên: vì sao huỷ không rung?
+2. **Trigger không đổi thì không rung.** Trong `JobsViewModel.refresh()`, thay `(refreshHaptic?.number ?? 0) + 1` bằng `1`. `eachRefreshMakesNewEvent` đỏ.
+   Gợi ý: `.sensoryFeedback` chỉ rung khi giá trị `trigger` **khác** lần trước; hai lần làm mới cùng kết quả thì sự kiện giống hệt nhau.
+3. **Mở rộng.** Cho job của mình bị huỷ rung nhẹ kiểu cảnh báo: thêm `case warning` vào `Haptic`, trả `.warning` trong `jobStateChanged` khi `new == .cancelled`, sửa test `cancelledJobDoesNotVibrate` cho khớp. `swift test` xanh, nhưng đẩy lên CI thì **build đỏ**.
+   Gợi ý: `switch` trong `Feedback+SwiftUI.swift` phải đủ mọi case; Windows không biên dịch file này. Thêm `case .warning: .warning` (`SensoryFeedback.warning`, iOS 17).
+4. **Xem chuyển động trên CI.** Trong `Feedback+SwiftUI.swift`, đổi `case .full: .smooth` của `change` thành `.bouncy`, đẩy nhánh lên, tải `ui-flow-video-flows` và xem đoạn `testBuildFinishesWithAnimations`. Ảnh `31-hieu-ung` gần như không đổi.
+   Gợi ý: so với video của lần chạy trước; nhớ rằng người bật Giảm chuyển động vẫn chỉ thấy `.easeInOut(duration: 0.2)`.
+
+**Tự kiểm tra:**
+
+1. Vì sao `.contentTransition(...)` không có tác dụng nếu thiếu `.animation(_:value:)` hay `withAnimation`?
+2. `.animation(.smooth, value: model.visibleJobs.map(\.id))` theo dõi mã job chứ không theo dõi cả job: khác nhau ở đâu?
+3. Bật Giảm chuyển động thì cái gì vẫn còn, cái gì tắt? Rung có bị tắt không?
+4. Vì sao không tắt animation trong UI test bằng `UIView.setAnimationsEnabled(false)`?
+5. Vì sao `phaseAnimator` không hợp với nút Build đang gửi?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Content transition chỉ chạy khi thay đổi nằm trong một animation; thiếu animation thì nội dung nhảy thẳng sang giá trị mới.
+2. Danh sách chỉ chạy animation khi có dòng thêm/bớt hay đổi thứ tự; job đổi trạng thái (cùng mã) thì chỉ huy hiệu của dòng đó đổi.
+3. Còn: mờ dần, đổi màu, `.pulse` của nút Build. Tắt: phóng to/thu nhỏ icon, dòng trượt, chữ số cuộn, icon "đang chạy" nhấp nháy. Rung không bị tắt (tắt trong cài đặt Âm thanh & Cảm ứng).
+4. Nó tắt mọi animation UIKit (chuyển màn hình, menu, bảng chia sẻ…), đổi hành vi của mọi UI test cũ; `MotionLevel.off` chỉ tắt hiệu ứng của bài này.
+5. Không có `trigger` thì lặp mãi (tốn pin, XCUITest chờ app đứng yên nên chậm); có `trigger` thì chỉ chạy một vòng, không hợp với trạng thái "đang gửi" kéo dài.
+
+</details>

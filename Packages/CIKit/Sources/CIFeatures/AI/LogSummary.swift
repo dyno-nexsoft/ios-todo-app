@@ -6,7 +6,7 @@ import Foundation
 // File này là phần THUẦN: không import SwiftUI hay FoundationModels, nên nằm được trong module
 // CIFeatures và unit test chạy cả trên Windows (xem docs/test-tren-windows.md). Bản dùng mô hình thật
 // nằm ở FoundationModelsLogSummarizer.swift (chỉ có trên Apple), bản giả ở FakeLogSummarizer.swift.
-// Giải thích chung: docs/ai-tren-may.md
+// Giải thích chung: docs/bai-24-ai-tren-may.md
 
 /// Mô hình AI trên máy có dùng được không, và nếu không thì vì sao.
 ///

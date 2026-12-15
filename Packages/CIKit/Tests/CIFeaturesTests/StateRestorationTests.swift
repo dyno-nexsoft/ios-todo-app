@@ -112,7 +112,7 @@ struct ServerFingerprintTests {
     @Test func matchesPublishedFNV1aValues() {
         #expect(SceneRestoration.serverFingerprint("a") == "af63dc4c8601ec8c")
         #expect(SceneRestoration.serverFingerprint("foobar") == "85944171f73967e8")
-        // Ví dụ bản lưu trong docs/khoi-phuc-trang-thai.md
+        // Ví dụ bản lưu trong docs/bai-30-khoi-phuc-trang-thai.md
         #expect(SceneRestoration.serverFingerprint(demo) == "a5e41b674276d396")
     }
 

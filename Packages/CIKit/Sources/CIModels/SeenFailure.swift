@@ -1,6 +1,6 @@
 import Foundation
 
-// Bài 27: nút "Đã xem" trên widget (widget tương tác, iOS 17). Xem docs/widget-tuong-tac.md.
+// Bài 27: nút "Đã xem" trên widget (widget tương tác, iOS 17). Xem docs/bai-27-widget-tuong-tac.md.
 //
 // Bấm nút thì một App Intent chạy TRONG TIẾN TRÌNH CỦA WIDGET (không phải của app), ghi id job lỗi vào
 // App Group, rồi iOS vẽ lại widget. Lúc vẽ, widget đọc lại id đó và quyết định hiện gì (`SeenFailureStatus`).

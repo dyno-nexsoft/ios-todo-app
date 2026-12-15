@@ -2,7 +2,7 @@ import CIModels
 import Foundation
 
 // Tách khỏi JobsView.swift (target app) để không phụ thuộc SwiftUI: nằm trong module CIFeatures,
-// unit test chạy được trên Windows/Linux (xem docs/tim-kiem-va-chia-se.md).
+// unit test chạy được trên Windows/Linux (xem docs/bai-17-tim-kiem-va-chia-se.md).
 
 /// Tìm kiếm và lọc danh sách job ĐÃ TẢI về máy, kể cả danh sách lưu offline (Bài 17).
 ///

@@ -25,7 +25,7 @@ public struct JobSummaryStore {
     ///
     /// Lưu ý: app cài bằng Sideloadly với Apple ID miễn phí có thể không được cấp App Group thật.
     /// Khi đó mỗi bên đọc ghi kho RIÊNG của mình: app vẫn chạy bình thường, còn widget không thấy
-    /// dữ liệu và hiện "Chưa có dữ liệu" (xem docs/widget-va-app-intents.md).
+    /// dữ liệu và hiện "Chưa có dữ liệu" (xem docs/bai-11-widget-va-app-intents.md).
     public static func appGroup() -> JobSummaryStore? {
         UserDefaults(suiteName: appGroupID).map(JobSummaryStore.init(defaults:))
     }

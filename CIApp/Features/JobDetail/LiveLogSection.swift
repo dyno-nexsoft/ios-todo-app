@@ -6,7 +6,7 @@ import SwiftUI
 /// Mục "Log trực tiếp" của màn chi tiết job đang chạy (Bài 26): vài trăm dòng log cuối, cập nhật
 /// theo thời gian thực, tự cuộn xuống dòng mới nhất, có nút tạm dừng cuộn để đọc lại dòng cũ.
 ///
-/// Log đến từ `LiveLogHub` (một `AsyncStream`, xem docs/swift-concurrency.md). `.task(id:)` gắn việc
+/// Log đến từ `LiveLogHub` (một `AsyncStream`, xem docs/bai-26-swift-concurrency.md). `.task(id:)` gắn việc
 /// nghe log vào vòng đời của View: rời màn hình, job xong (mục này bị ẩn), hay đổi sang job khác thì
 /// SwiftUI huỷ Task, vòng `for await` dừng, stream kết thúc và hub thôi hỏi máy chủ nếu không còn ai nghe.
 struct LiveLogSection: View {

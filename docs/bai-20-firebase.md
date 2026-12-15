@@ -1,6 +1,6 @@
-# Vận hành app với Firebase (Crashlytics, Analytics, Remote Config)
+# Bài 20: Vận hành app với Firebase (Crashlytics, Analytics, Remote Config)
 
-[← README](../README.md)
+[← Bài 19](bai-19-animation-va-haptics.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 21 →](bai-21-chia-module.md)
 
 App đã ra tay người dùng thì lập trình viên không còn thấy màn hình của họ. Bài 20 thêm ba dịch vụ của
 Firebase để biết app chạy ra sao ngoài thực tế:
@@ -100,7 +100,7 @@ mặc định, mục **Cài đặt → Báo cáo lỗi** ghi "Bản app này kh�
 Muốn thử Firebase với dự án của riêng mình:
 
 1. Tạo dự án trên Firebase Console, thêm app iOS với Bundle ID `io.github.dynonexsoft.ciapp` (hoặc Bundle
-   ID của bạn trong `project.yml`).
+   ID của bạn: biến `APP_BUNDLE_ID` trong `project.yml`).
 2. Tải `GoogleService-Info.plist`, đặt vào `Config/` (git đã bỏ qua file này).
 3. Build lại. Fork trên GitHub thì tạo secret `FIREBASE_PLIST_BASE64` với nội dung `base64` của file:
    ```powershell
@@ -120,7 +120,7 @@ Muốn thử Firebase với dự án của riêng mình:
   chỉ trả về IDFA toàn số 0. Lưu ý (Bài 25 đọc lại `Package.swift` của Firebase 13.3.0 và GoogleAppMeasurement
   13.2.0): product `FirebaseAnalytics` có kéo theo `GoogleAppMeasurementIdentitySupport` (link AdSupport) và
   `GoogleAdsOnDeviceConversion`; muốn bỏ hẳn thì đổi sang product `FirebaseAnalyticsCore`. Xem
-  [Chuẩn bị phát hành](phat-hanh.md#firebase-và-idfa).
+  [Chuẩn bị phát hành](bai-25-phat-hanh.md#firebase-và-idfa).
 - **Công tắc "Gửi báo cáo lỗi ẩn danh"** trong Cài đặt, **mặc định tắt**: App Store (Guideline 5.1.1(ii)) yêu cầu người dùng đồng ý trước khi app thu thập dữ liệu, kể cả ẩn danh. Info.plist có `FIREBASE_ANALYTICS_COLLECTION_ENABLED` và `FirebaseCrashlyticsCollectionEnabled` bằng `NO`, nên trước khi bật công tắc Firebase không gửi gì. Muốn xem số liệu trên Console thì bật công tắc. Tắt thì Analytics ngừng ngay; Crashlytics
   ngừng gửi breadcrumb và lỗi non-fatal ngay, còn crash thì ngừng ghi từ lần mở app sau (giới hạn của
   `setCrashlyticsCollectionEnabled`).
@@ -205,3 +205,53 @@ tự làm mới), bật lại mạng rồi mở lại app.
 | `Packages/CIKit/Tests/CIFeaturesTests/TelemetryTests.swift` (Windows và CI) | Tên sự kiện đúng quy định của Analytics; `NonFatalReport` bỏ địa chỉ máy chủ, câu lỗi, dấu vân tay; `FailureStreak` báo đúng một lần; khi nào bật Firebase (UI test, unit test, thiếu file); công tắc mặc định tắt; đọc và giới hạn giá trị cờ; `FeatureFlagStore` với Remote Config giả; `BuildViewModel` gửi `build_started`; `JobsViewModel` báo non-fatal sau 3 lần lỗi |
 | `CIAppUITests/CrashReportSettingsTests.swift` (CI, máy `flows`) | App chạy được khi UI test (Firebase tắt), mục Báo cáo lỗi ghi "không bật Firebase", công tắc bật/tắt được; ảnh `32-bao-cao-loi` |
 | Chưa kiểm được tự động | Gửi thật lên Firebase (UI test cố ý tắt). Kiểm bằng tay theo các bước ở trên, với bản `.ipa` của CI |
+
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `TelemetryTests` (trong `swift test` của CIKit) và UI test `CrashReportSettingsTests.testFirebaseIsOffDuringUITests`, chụp `docs/screenshots/32-bao-cao-loi.png` (đăng vào comment PR). Trước khi build, bước "Cấu hình Firebase từ secret" của `ci.yml` ghi file cấu hình nếu có secret; log của bước chỉ báo có hay không, không in nội dung.
+
+## Giới hạn
+
+- **Trên Windows** chạy được `Telemetry.swift`, `FeatureFlags.swift` và các ViewModel dùng chúng (`swift test`). `FirebaseTelemetry.swift` cần Firebase iOS SDK, chỉ biên dịch trên CI macOS.
+- **Không cần tài khoản Apple trả phí**: dự án Firebase dùng gói Spark miễn phí (cần tài khoản Google). Muốn thấy số liệu thật trên Console thì phải chạy bản có `GoogleService-Info.plist` trên **iPhone thật**: bản `.ipa` của CI cài bằng Sideloadly ([Cài lên iPhone](cai-len-iphone.md)), rồi bật công tắc trong Cài đặt. UI test trên CI luôn tắt Firebase.
+- **DebugView** (`-FIRDebugEnabled`) và Run Script tải dSYM cần Xcode trên Mac.
+- Fork hay clone repo không có secret: app vẫn build và chạy, Firebase tắt, cờ dùng giá trị mặc định.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [Telemetry.swift](../Packages/CIKit/Sources/CIFeatures/Telemetry/Telemetry.swift): `AnalyticsEvent` (tên, tham số, breadcrumb), `NonFatalReport`, `FailureStreak`, `TelemetryConsent`, `TelemetrySetup.decide`.
+2. [FeatureFlags.swift](../Packages/CIKit/Sources/CIFeatures/Telemetry/FeatureFlags.swift): `FeatureFlagValues(lookup:)` (đọc, kiểm tra, giới hạn 2–60), `FeatureFlagStore`.
+3. [TelemetryTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/TelemetryTests.swift): quy định đặt tên của Analytics viết thành test (`followsFirebaseNamingRules`), Remote Config giả.
+4. [CIApp.swift](../CIApp/App/CIApp.swift): `FirebaseTelemetry.start(...)` gọi trước mọi thứ khác; [RootView.swift](../CIApp/App/RootView.swift): `featureFlags.refresh()` và sự kiện `serverConnected`.
+5. [FirebaseTelemetry.swift](../CIApp/Telemetry/FirebaseTelemetry.swift): `@_implementationOnly import`, kiểm tra có file cấu hình trước `FirebaseApp.configure()`, completion handler `@Sendable` của Remote Config.
+6. [Telemetry+Environment.swift](../CIApp/Telemetry/Telemetry+Environment.swift): đưa `Telemetry` và cờ vào Environment bằng `@Entry`.
+
+**Bài tập:**
+
+1. **Phá để xem test nào bắt.** Trong `FailureStreak.recordFailure()`, đổi `count == threshold` thành `count >= threshold`. Chạy `swift test --package-path Packages/CIKit`: `reportsOnceWhenReachingThreshold` và `repeatedJobListFailureIsReportedOnce` đỏ.
+   Gợi ý: mất mạng một giờ là 720 lần tự làm mới lỗi. Với `>=`, Crashlytics nhận bao nhiêu báo cáo?
+2. **Thứ tự kiểm tra quan trọng.** Trong `TelemetrySetup.decide`, chuyển dòng kiểm tra `hasConfigFile` lên đầu (có file thì trả `.firebase` ngay). `firebaseOnlyWithConfigFileAndNotTesting` đỏ.
+   Gợi ý: máy CI **có** file cấu hình (từ secret). Đọc chú thích đầu hàm `decide`.
+3. **Mở rộng.** Thêm sự kiện `case logShared` (tên `"log_shared"`, không tham số) vào `AnalyticsEvent`, thêm nó vào `allEvents` của `AnalyticsEventTests`. Sau đó thử đặt tên `"firebase_log_shared"` để thấy `followsFirebaseNamingRules` đỏ, rồi đổi lại.
+   Gợi ý: hai `switch` trong `name` và `parameters` phải có case mới. Gọi nó trong `LogView` (đọc `@Environment(\.telemetry)`) là bước sau, chỉ CI biên dịch được.
+4. **Xem CI bắt lỗi.** Đổi mặc định `statsEnabled = true` thành `false` trong `FeatureFlagValues`. Trên Windows `defaultsWhenServerHasNothing` đỏ. Đẩy nhánh lên: UI test dùng giá trị mặc định (Firebase tắt), nên `StatsChartTests` trên máy `flows` đỏ và ảnh `26-thong-ke`, `27-thong-ke-toi` không còn biểu đồ.
+   Gợi ý: đây đúng là việc Remote Config làm từ xa (tắt mục Thống kê) mà không phát hành bản mới; xem `StatusView.swift`.
+
+**Tự kiểm tra:**
+
+1. Vì sao ViewModel chỉ biết `Telemetry` / `any AnalyticsTracking`, không gọi thẳng Firebase?
+2. Vì sao `GoogleService-Info.plist` không được commit dù Google nói khoá API Firebase không phải mật khẩu?
+3. Vì sao UI test và unit test luôn tắt Firebase, kể cả trên CI có file cấu hình?
+4. `NonFatalReport` bỏ những gì khỏi lỗi, và vì sao?
+5. Giá trị Remote Config đọc không được (ví dụ `"abc"`) hoặc ngoài khoảng thì app làm gì?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Để test được trên Windows với bản ghi lại (`RecordingTelemetry`), và app chạy bình thường khi không có Firebase (fork, UI test).
+2. Repo public: ai có file cũng gửi được sự kiện và báo cáo crash giả vào dự án, làm bẩn số liệu; GitHub cũng cảnh báo secret bị lộ.
+3. Để không gửi số liệu giả lên dự án thật và không chờ mạng; máy CI có file cấu hình (từ secret) nên phải xét test trước.
+4. Bỏ địa chỉ máy chủ (trong `userInfo` của `URLError`) và câu lỗi tự do; chỉ giữ loại lỗi và mã lỗi.
+5. Dùng giá trị mặc định trong app; số ngoài khoảng 2–60 thì bị kẹp vào khoảng đó.
+
+</details>

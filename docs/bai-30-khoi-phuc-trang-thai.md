@@ -1,6 +1,6 @@
-# Khôi phục trạng thái và Handoff (Bài 30)
+# Bài 30: Khôi phục trạng thái và Handoff
 
-[← README](../README.md)
+[← Bài 29](bai-29-toi-uu-theo-so-do.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 31 →](bai-31-swift-macro.md)
 
 Hai việc giúp người dùng **quay lại đúng chỗ đang làm**:
 
@@ -51,7 +51,7 @@ Apple cũng dặn chỉ để dữ liệu **nhỏ** trong `@SceneStorage`. Vì v
 
 ## Mỗi cửa sổ một router
 
-Trước bài này `AppRouter` (tab và job đang mở, xem [Thông báo và deep link](thong-bao-va-deep-link.md)) được tạo **một lần cho cả app** trong `CIApp.swift`. Trên iPad hai cửa sổ dùng chung một router: chọn tab Build ở cửa sổ này thì cửa sổ kia cũng nhảy sang Build, và hai cửa sổ không thể có hai trạng thái lưu khác nhau.
+Trước bài này `AppRouter` (tab và job đang mở, xem [Thông báo và deep link](bai-09-thong-bao-va-deep-link.md)) được tạo **một lần cho cả app** trong `CIApp.swift`. Trên iPad hai cửa sổ dùng chung một router: chọn tab Build ở cửa sổ này thì cửa sổ kia cũng nhảy sang Build, và hai cửa sổ không thể có hai trạng thái lưu khác nhau.
 
 Từ Bài 30, `CIApp/App/SceneRoot.swift` là gốc của **mỗi** cửa sổ:
 
@@ -184,11 +184,11 @@ App có thể được mở **bằng** một link: bấm thông báo, chạm k�
 ```xml
 <key>NSUserActivityTypes</key>
 <array>
-    <string>io.github.dynonexsoft.ciapp.view-job</string>
+    <string>$(APP_BUNDLE_ID).view-job</string>
 </array>
 ```
 
-Trùng `JobHandoff.activityType`. Thiếu khoá này thì máy kia không biết app nào mở được activity, biểu tượng Handoff không hiện. Unit test `HandoffActivityTests.infoPlistDeclaresActivityType` (CI) đọc Info.plist của app đã build để chắc khoá có mặt. Loại activity của kết quả Spotlight (`CSSearchableItemActionType`) là loại của hệ thống, không ghi vào danh sách này (giữ như Bài 23).
+Khi build, Xcode thay `$(APP_BUNDLE_ID)` bằng Bundle ID đặt trong `project.yml`, ra `io.github.dynonexsoft.ciapp.view-job`: trùng `JobHandoff.activityType` (`AppIdentifiers.viewJobActivity`). Thiếu khoá này thì máy kia không biết app nào mở được activity, biểu tượng Handoff không hiện. Unit test `HandoffActivityTests.infoPlistDeclaresActivityType` (CI) đọc Info.plist của app đã build để chắc khoá có mặt. Loại activity của kết quả Spotlight (`CSSearchableItemActionType`) là loại của hệ thống, không ghi vào danh sách này (giữ như Bài 23).
 
 ### Nhận (máy kia), gộp với Spotlight
 
@@ -269,3 +269,39 @@ Trên iPhone không có Xcode: mở nhiều app nặng (game, camera quay 4K) ch
 | `CIApp/Features/Jobs/JobsView.swift` | `@SceneStorage` của ô tìm kiếm |
 | `CIApp/App/RootView.swift` | `.onContinueUserActivity` cho Spotlight và Handoff |
 | `Config/CIApp-Info.plist` | `NSUserActivityTypes` |
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [SceneRestoration.swift](../Packages/CIKit/Sources/CIFeatures/Restoration/SceneRestoration.swift): `SceneState`, `decode` đọc `version` trước, `restored(from:currentServer:)` lọc dữ liệu lạ, `serverFingerprint`, `fixture`.
+2. [StateRestorationTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/StateRestorationTests.swift): `readsVersionOneWrittenByHand`, `ignoresBrokenData`, `linkOpenedBeforeRestoreWins`, `uiTestFixtures`.
+3. [SceneRoot.swift](../CIApp/App/SceneRoot.swift): mỗi cửa sổ một `AppRouter` và một `@SceneStorage`; khôi phục một lần, lưu mỗi khi trạng thái đổi.
+4. [AppRouter.swift](../Packages/CIKit/Sources/CIFeatures/Navigation/AppRouter.swift): `hasOpenedLink`, `restoredJobIDs`, vì sao link thắng bản lưu.
+5. [JobHandoff.swift](../Packages/CIKit/Sources/CIFeatures/Restoration/JobHandoff.swift) rồi [JobActivity.swift](../CIApp/Handoff/JobActivity.swift): `userInfo` chỉ có id và phiên bản; một đường mở chung cho Handoff và Spotlight.
+6. [StateRestorationTests.swift (UI test)](../CIAppUITests/StateRestorationTests.swift): bản lưu giả lập, `testHandoffOpensJob`, `testSystemRestoreAfterTerminate` (ảnh 42–44).
+
+**Bài tập:**
+
+1. *Phá tương thích với bản cũ.* Thêm vào `SceneState` một trường không optional `public var searchText: String` (tham
+   số `init` có mặc định `searchText: String = ""` để code cũ vẫn biên dịch) mà không đổi `currentVersion`. Chạy `swift test --package-path Packages/CIKit --filter "SceneStateCoding|SceneRestored|RouterRestoration"`: test nào đỏ? Hoàn tác.
+   Gợi ý: bản lưu phiên bản 1 viết tay không có khoá này. Hai cách đúng: trường optional, hoặc tăng phiên bản và thêm
+   `case 1:` trong `decode`.
+2. *Dùng `hashValue` cho dấu máy chủ.* Trong `serverFingerprint`, thay vòng FNV-1a bằng
+   `String(UInt64(bitPattern: Int64(identity.hashValue)), radix: 16)`. Chạy lại lệnh trên. Hoàn tác.
+   Gợi ý: `matchesPublishedFNV1aValues` đỏ; chạy hai lần sẽ thấy giá trị đổi giữa các lần, đúng lý do bài này không dùng `hashValue`.
+3. *Một thay đổi, hai tầng test.* Trong `SceneRestoration.fixture`, đổi `.openJob` từ `"j-demo-105"` sang `"j-demo-106"`.
+   Chạy `swift test` trước: test nào đỏ? Nếu sửa cả unit test cho xanh rồi đẩy nhánh lên, test nào trên CI (máy `flows`)
+   sẽ đỏ, và ảnh 42 đổi gì? Hoàn tác.
+   Gợi ý: `uiTestFixtures` trên Windows; `testRestoresOpenJob` trên CI chờ thanh điều hướng `"#105"`.
+4. *Mở rộng: ngăn xếp quá dài.* Hiện hơn 10 màn thì bỏ cả ngăn xếp. Đổi `restored(from:currentServer:)` để giữ 10 job
+   **cuối** (màn đang thấy nằm cuối mảng), rồi sửa `tooManyJobsAreDropped` theo hành vi mới.
+   Gợi ý: `Array(jobIDs.suffix(maximumPathLength))`; test mới nên kiểm tra job cuối vẫn là `"j-11"`.
+
+**Tự kiểm tra:**
+
+1. Khi nào iOS trả lại `@SceneStorage`, khi nào không? Vì sao không thử bằng cách vuốt tắt app?
+2. Chọn `@SceneStorage`, `@AppStorage` hay SwiftData bằng câu hỏi nào?
+3. Vì sao app tự định nghĩa `SceneState` thay vì lưu `NavigationPath.codable`?
+4. Vì sao bản lưu có `version`, và `decode` làm gì khi gặp phiên bản lớn hơn?
+5. Vì sao `userInfo` của Handoff không chứa địa chỉ máy chủ? Hệ quả cho máy nhận là gì?

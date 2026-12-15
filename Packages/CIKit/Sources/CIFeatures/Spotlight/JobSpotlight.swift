@@ -4,7 +4,7 @@ import Foundation
 
 // Bài 23: tìm job bằng Spotlight (vuốt xuống ở màn hình chính rồi gõ "Chạy test", "#107"…).
 // File này là logic thuần (chỉ Foundation): đổi Job thành nội dung tìm kiếm, chọn mục cần ghi lại.
-// Phần gọi Core Spotlight nằm ở CoreSpotlightIndex.swift. Xem docs/chay-nen-va-spotlight.md.
+// Phần gọi Core Spotlight nằm ở CoreSpotlightIndex.swift. Xem docs/bai-23-chay-nen-va-spotlight.md.
 
 /// Nội dung tìm kiếm của một job, chưa phụ thuộc Core Spotlight (CoreSpotlightIndex đổi thành
 /// `CSSearchableItem`).

@@ -3,7 +3,7 @@ import Foundation
 import FoundationModels
 
 // Bài 24: bản thật của `LogSummarizing`, dùng mô hình ngôn ngữ chạy trên máy của Apple
-// (framework Foundation Models, iOS 26). Giải thích: docs/ai-tren-may.md
+// (framework Foundation Models, iOS 26). Giải thích: docs/bai-24-ai-tren-may.md
 //
 // - Chỉ có trên nền tảng Apple: file nằm trong target app, không thuộc package CIKit, nên `swift test`
 //   trên Windows không biên dịch nó.

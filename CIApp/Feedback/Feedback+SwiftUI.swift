@@ -2,7 +2,7 @@ import CIFeatures
 import SwiftUI
 
 // Đổi quy tắc thuần ở FeedbackRules.swift sang kiểu của SwiftUI (Bài 19).
-// Xem docs/animation-va-haptics.md.
+// Xem docs/bai-19-animation-va-haptics.md.
 
 extension Haptic {
     /// Phản hồi của SwiftUI (iOS 17) cho `.sensoryFeedback`. Trên máy không có Taptic Engine

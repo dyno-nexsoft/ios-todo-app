@@ -4,7 +4,7 @@ import Foundation
 // Logic "khi nào rung" và "hiệu ứng mức nào" (Bài 19). File này KHÔNG import SwiftUI: chạy unit test
 // được cả trên Windows/Linux (`swift test`, xem Packages/CIKit/Package.swift). Phần đổi sang kiểu của SwiftUI
 // (`SensoryFeedback`, `Animation`, `ContentTransition`) nằm ở Feedback+SwiftUI.swift.
-// Giải thích đầy đủ: docs/animation-va-haptics.md.
+// Giải thích đầy đủ: docs/bai-19-animation-va-haptics.md.
 
 /// Loại phản hồi xúc giác (haptics) app dùng. Mỗi loại ứng với một `SensoryFeedback` của SwiftUI.
 public enum Haptic: Equatable, Sendable {

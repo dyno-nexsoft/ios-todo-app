@@ -1,6 +1,12 @@
-# Swift Concurrency nâng cao (Bài 26)
+# Bài 26: Swift Concurrency nâng cao
 
-[← README](../README.md)
+[← Bài 25](bai-25-phat-hanh.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 27 →](bai-27-widget-tuong-tac.md)
+
+Từ Bài 8, màn Log đã tự hỏi lại phần log mới theo byte offset. Bài này đưa log trực tiếp vào cả màn chi tiết
+job. Làm ngây thơ (mỗi màn một vòng hỏi máy chủ) thì hai màn cùng xem một job gửi gấp đôi yêu cầu và thấy log
+lệch nhau, rời màn hình quên dừng thì vòng hỏi chạy mãi, và một lời gọi cũ trả về muộn có thể ghi vào dữ liệu
+mới. Tab Máy chủ thì tải từng phần nối đuôi nhau, một phần lỗi kéo theo cả màn. Bài này giải các vấn đề đó bằng công cụ có sẵn của
+Swift Concurrency, và test được hết mà không phải chờ thời gian thật.
 
 Các bài trước đã dùng `async`/`await`, `Task`, `async let` và `actor` (`DemoCIServer`) ở mức cơ bản. Bài này
 dùng phần còn lại của Swift Concurrency vào ba chức năng thật của app:
@@ -361,3 +367,57 @@ swift test --package-path Packages/CIKit --filter "LiveLogHubTests|ConcurrentlyT
 UI test `CIAppUITests/LiveLogTests.swift` (chỉ chạy trên CI macOS, máy chủ giả lập): mở job 108 đang chạy,
 thấy dòng log mới xuất hiện (ảnh `36-log-truc-tiep`), bấm tạm dừng rồi tiếp tục cuộn; mở log job 107, gõ vào ô
 tìm kiếm thì chỉ còn các dòng khớp.
+
+## Giới hạn
+
+- **Windows:** mọi test logic của bài (bảng trên) chạy bằng `swift test`, nhờ đồng hồ giả nên không phụ thuộc tốc
+  độ máy. `@concurrent` cần Swift 6.2 trở lên (máy Windows của bài học dùng Swift 6.4.3).
+- **CI macOS:** build `LiveLogSection`, `LogView` (SwiftUI) và chạy `CIAppUITests/LiveLogTests.swift` (ảnh `36-log-truc-tiep`).
+- Không cần iPhone thật hay tài khoản Apple trả phí. Log trực tiếp với máy chủ CI thật thì cần máy chủ đang chạy job.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [LiveLogHub.swift](../Packages/CIKit/Sources/CIFeatures/JobDetail/LiveLogHub.swift): `events(jobID:)`, `onTermination`, vòng đọc với `guard isCurrent` sau `await`.
+2. [LogViewModel.swift](../Packages/CIKit/Sources/CIFeatures/JobDetail/LogViewModel.swift): `follow()` (`isFirstChunk`), `searchText` → `scheduleSearch`, `searchDebounce`.
+3. [LogSearch.swift](../Packages/CIKit/Sources/CIFeatures/JobDetail/LogSearch.swift): `@concurrent`, `Task.checkCancellation()` mỗi 500 dòng.
+4. [Concurrently.swift](../Packages/CIKit/Sources/CIFeatures/Concurrency/Concurrently.swift): cửa sổ trượt trong `withThrowingTaskGroup`, `capture`.
+5. [ManualClock.swift](../Packages/CIKit/Tests/CIFeaturesTests/Support/ManualClock.swift): `withTaskCancellationHandler`, `waitForSleepers`, `eventually`.
+6. [LiveLogSection.swift](../CIApp/Features/JobDetail/LiveLogSection.swift): `.task(id:)` nối View với `follow()`.
+
+**Bài tập:**
+
+1. **Bỏ kiểm tra huỷ.** Trong `Concurrently.results`, xoá dòng `try Task.checkCancellation()`. Chạy
+   `swift test --package-path Packages/CIKit --filter ConcurrentlyTests`: `stopsStartingWorkWhenCancelled` đỏ.
+   Trả lại.
+   Gợi ý: `group.next()` không tự ném khi Task bị huỷ; ai sẽ ngăn việc mở 8 việc còn lại?
+2. **Đổi debounce.** Đổi `searchDebounce` trong `LogViewModel.swift` thành `.milliseconds(500)`. Chạy
+   `--filter LiveLogViewModelTests`: `searchWaitsUntilTypingStops` đỏ ở mốc 300 ms. Trả lại.
+   Gợi ý: test dùng đồng hồ giả với hai bước `advance` 299 ms và 1 ms; thử sửa test để dùng `LogViewModel.searchDebounce`.
+3. **Làm lặp log.** Trong `follow()`, đổi `apply(event, replacesLog: isFirstChunk)` thành `replacesLog: false`.
+   Chạy `--filter LiveLogViewModelTests`: `followingAgainDoesNotDuplicateLines` đỏ. Trả lại.
+   Gợi ý: hub luôn phát lại log từ đầu cho người nghe mới; đọc lại đoạn cuối mục "Test không phụ thuộc thời gian thật".
+4. **Mở rộng: test cho `maxConcurrent: 1`.** Thêm vào `ConcurrentlyTests` test `runsOneAtATime`: 3 khoá,
+   `maxConcurrent: 1`, mỗi việc `clock.sleep(for: .seconds(1))`. Sau mỗi `advance` chỉ thêm đúng một việc được mở,
+   cuối cùng `peak == 1` và kết quả đủ 3 khoá.
+   Gợi ý: chép khung của `neverRunsMoreThanLimit` (`ManualClock`, `InFlightCounter`, `waitForSleepers(count:)`).
+
+**Tự kiểm tra:**
+
+1. `onTermination` của `AsyncStream` được gọi trong những trường hợp nào? Vì sao nó phải tạo `Task` để gọi `unsubscribe`?
+2. Structured và unstructured concurrency khác nhau ở đâu? Trong app, chỗ nào dùng `Task { }` và vì sao?
+3. Reentrancy của actor là gì? Vì sao chỉ dựa vào `Task.isCancelled` là chưa đủ để chống ghi nhầm vào feed mới?
+4. Vì sao `LiveLogHub` là `actor` còn `LogViewModel` là `@MainActor`?
+5. Đồng hồ giả giúp test được điều gì mà đồng hồ thật không làm được?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Khi bên phát `finish()` và khi bên nghe thôi nghe (Task bị huỷ, stream bị bỏ); closure chạy ngoài actor nên phải nhờ actor sửa `feeds`.
+2. Structured: không sống quá khối tạo ra nó, huỷ và lỗi tự lan; `Task { }` cho vòng đọc của hub và lần tìm có debounce vì chúng sống lâu hơn lời gọi tạo ra.
+3. Actor nhả ra ở mỗi `await`; request đã gửi vẫn có thể trả về bình thường sau khi bị huỷ, nên phải so `generation`.
+4. Hub giữ trạng thái dùng chung, không vẽ gì, nên chạy nền; ViewModel cập nhật giao diện nên ở main thread.
+5. Chính xác tới từng mili giây (299 ms chưa tìm, 300 ms đã tìm), test chạy tức thì và không flaky.
+
+</details>

@@ -19,7 +19,7 @@ extension LogExport: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
         // DataRepresentation: đưa cả nội dung dạng `Data`. Log trong app đã giới hạn số dòng
         // (`LogBuffer.maxLines`) nên vừa bộ nhớ. File rất lớn thì dùng FileRepresentation (ghi ra
-        // file tạm rồi đưa URL), xem docs/tim-kiem-va-chia-se.md.
+        // file tạm rồi đưa URL), xem docs/bai-17-tim-kiem-va-chia-se.md.
         DataRepresentation(exportedContentType: .utf8PlainText) { export in
             export.data
         }

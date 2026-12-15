@@ -1,8 +1,8 @@
-# Widget tương tác và nút trong Trung tâm điều khiển (Bài 27)
+# Bài 27: Widget tương tác và nút trong Trung tâm điều khiển
 
-[← README](../README.md)
+[← Bài 26](bai-26-swift-concurrency.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 28 →](bai-28-ban-dia-hoa.md)
 
-Widget của [Bài 11](widget-va-app-intents.md) chỉ để xem: chạm vào đâu cũng mở app. Từ iOS 17 widget có thể có
+Widget của [Bài 11](bai-11-widget-va-app-intents.md) chỉ để xem: chạm vào đâu cũng mở app. Từ iOS 17 widget có thể có
 **nút** chạy một App Intent ngay trên màn hình chính, không mở app. Từ iOS 18 app còn có thể đặt **control**
 (nút hoặc công tắc) vào Trung tâm điều khiển, màn hình khoá và nút Tác vụ.
 
@@ -153,7 +153,7 @@ extension JobSummaryWidgetView where SeenButton == EmptyView {
 // CIAppWidget/OpenJobsControl.swift
 @available(iOS 18, *)
 struct OpenJobsControl: ControlWidget {
-    static let kind = "io.github.dynonexsoft.ciapp.OpenJobsControl"
+    static let kind = AppIdentifiers.openJobsControl   // "io.github.dynonexsoft.ciapp.OpenJobsControl"
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind) {
@@ -250,3 +250,50 @@ Group) đã có unit test; phần còn lại cần thử tay trên iPhone:
 - Thêm widget, bấm ✓: dòng lỗi chuyển thành "#107 · Đã xem" mà app không mở lên.
 - Mở app, để có job lỗi mới: widget lại hiện đỏ, có nút.
 - iOS 18: thêm control "Mở job CI", bấm: app mở ở tab Job (kể cả khi app đang tắt hẳn).
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [SeenFailure.swift](../Packages/CIKit/Sources/CIModels/SeenFailure.swift): `SeenFailureStatus` quyết định đỏ/xám/có nút; `SeenFailureStore` chỉ giữ **một** id, khoá riêng `widget.seenFailureID.v1`.
+2. [SeenFailureTests.swift](../Packages/CIKit/Tests/CIModelsTests/SeenFailureTests.swift): `newerFailureIsNewAgain` (job lỗi mới thì đỏ lại), `doesNotTouchJobSummary` (hai khoá không ghi đè nhau).
+3. [MarkFailureSeenIntent.swift](../CIApp/Intents/MarkFailureSeenIntent.swift): `@Parameter`, `init()` rỗng, `perform()` chỉ ghi App Group rồi trả về.
+4. [JobSummaryWidget.swift](../CIAppWidget/JobSummaryWidget.swift): chỗ đưa `Button(intent:)` vào view và đọc `seenFailureID` trong timeline.
+5. [JobSummaryWidgetView.swift](../Packages/CIKit/Sources/CIWidgetUI/JobSummaryWidgetView.swift): tham số generic `SeenButton`, `.invalidatableContent()`, `SeenButtonLabel`.
+6. [OpenJobsControl.swift](../CIAppWidget/OpenJobsControl.swift) và [OpenJobsIntent.swift](../CIApp/Intents/OpenJobsIntent.swift): control iOS 18, `openAppWhenRun`, cờ `WIDGET_EXTENSION`.
+7. [WidgetSnapshotTests.swift](../CIAppTests/WidgetSnapshotTests.swift): test chụp ảnh 37, 38 và `rendersSeenState`.
+
+**Bài tập:**
+
+1. *Làm hỏng logic.* Trong `SeenFailure.swift`, sửa `init(summary:seenFailureID:)` để luôn trả `.seen(failure)` khi có job lỗi.
+   Chạy `swift test --package-path Packages/CIKit --filter SeenFailure`: những test nào đỏ, test nào vẫn xanh? Hoàn tác.
+   Gợi ý: đọc tên các test đỏ (`unseenFailureShowsButton`, `newerFailureIsNewAgain`…) là biết hành vi nào vừa mất.
+2. *Hai chương trình ghi cùng một khoá.* Đổi `SeenFailureStore.key` thành `JobSummaryStore.key`, chạy lại lệnh trên.
+   Test nào bắt được, và trên iPhone thật lỗi này sẽ trông thế nào? Hoàn tác.
+   Gợi ý: xem `doesNotTouchJobSummary`; `clear()` của kho này sẽ xoá luôn dữ liệu của kho kia.
+3. *Mở rộng nhỏ.* Thêm vào `SeenFailureStatus` thuộc tính `failure: JobSummary.Failure?` (trả job lỗi cho cả `.new` lẫn
+   `.seen`, `nil` khi `.noFailure`) và một test mới trong `SeenFailureTests.swift`. Chạy `swift test` như bài 1.
+   Gợi ý: `switch self` với `case .new(let f), .seen(let f): f`.
+4. *Xem trên CI.* Trong `SeenButtonLabel`, đổi biểu tượng `checkmark` thành `eye` (cả hai cỡ). Đẩy nhánh lên, mở PR:
+   ảnh `37-widget-nut-nho.png`, `38-widget-nut-vua.png` trong bình luận ảnh của PR phải đổi, còn ảnh 19, 20 thì không.
+   Gợi ý: ảnh 19, 20 dùng init không nút (`SeenButton == EmptyView`), nên không đi qua `SeenButtonLabel`.
+
+**Tự kiểm tra:**
+
+1. Bấm nút "Đã xem" thì `perform()` chạy trong tiến trình nào, và vì sao intent không cần gọi `reloadTimelines`?
+2. Vì sao widget không làm được nút "Chạy lại job lỗi"?
+3. Vì sao `SeenFailureStore` chỉ giữ một id mà không cần xoá id cũ khi có job lỗi mới?
+4. `OpenJobsIntent` có ở cả hai target; vì sao bản biên dịch cho widget bỏ phần `IntentNavigator`?
+5. Vì sao không có UI test bấm nút trên widget?
+
+<details>
+<summary>Đáp án ngắn</summary>
+
+1. Trong tiến trình của widget extension (không mở app). Bấm nút trong widget luôn làm iOS hỏi lại timeline.
+2. Cần API key (nằm trong Keychain của app) và máy chủ; widget chỉ đọc được App Group.
+3. So id đã xem với id job lỗi gần nhất: id khác thì tự hiện đỏ lại, id cũ hết tác dụng.
+4. Widget không phụ thuộc `CIFeatures`; bản của widget không bao giờ chạy `perform()` (intent có
+   `openAppWhenRun` chạy trong app), chỉ cần để gắn vào nút.
+5. Phải điều khiển SpringBoard theo vị trí trên màn hình, đổi theo bản iOS, không ổn định trên Simulator của CI.
+
+</details>

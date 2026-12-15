@@ -45,7 +45,7 @@ extension XCTestCase {
 }
 
 /// In số đo ra log, và ghi thêm thành bảng Markdown nếu có biến môi trường `PERF_REPORT_FILE`
-/// (CI có thể chép bảng đó vào tóm tắt của lần chạy, xem docs/snapshot-va-hieu-nang.md).
+/// (CI có thể chép bảng đó vào tóm tắt của lần chạy, xem docs/bai-22-snapshot-va-hieu-nang.md).
 enum PerformanceReport {
     static let fileVariable = "PERF_REPORT_FILE"
     static let header = "| Đường nóng | Trung vị | Nhanh nhất | Chậm nhất | Ngưỡng thô |\n|---|---:|---:|---:|---:|\n"

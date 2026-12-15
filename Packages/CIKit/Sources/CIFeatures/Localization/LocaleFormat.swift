@@ -13,7 +13,7 @@ import Foundation
 // - View truyền `@Environment(\.locale)`, nên Preview hay snapshot test đặt `.environment(\.locale, …)`
 //   cũng đổi theo;
 // - unit test truyền `Locale(identifier: "vi_VN")`, `"en_US"` cố định, chạy được trên Windows/Linux.
-// Xem docs/ban-dia-hoa.md.
+// Xem docs/bai-28-ban-dia-hoa.md.
 
 public enum LocaleFormat {
     /// 334 giây → "5 phút, 34 giây" (vi) / "5 min, 34 sec" (en). Tối đa hai đơn vị lớn nhất.

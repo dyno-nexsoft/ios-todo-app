@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import CIFeatures
 
-/// Bài 28: định dạng theo vùng với `Locale` cố định (docs/ban-dia-hoa.md).
+/// Bài 28: định dạng theo vùng với `Locale` cố định (docs/bai-28-ban-dia-hoa.md).
 ///
 /// Chuỗi kết quả lấy từ dữ liệu CLDR của thư viện ICU, nên có thể khác nhau chút ít giữa các bản
 /// Foundation: Windows/Linux (swift-foundation + ICU đi kèm toolchain) và iOS (ICU của Apple, đổi theo

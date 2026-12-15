@@ -4,7 +4,7 @@ import XCTest
 @testable import CIModels
 
 // Performance test (Bài 22): đo thời gian các "đường nóng", những đoạn code chạy trên dữ liệu lớn
-// mà người dùng phải chờ. Giải thích chung: docs/snapshot-va-hieu-nang.md
+// mà người dùng phải chờ. Giải thích chung: docs/bai-22-snapshot-va-hieu-nang.md
 //
 // Dùng XCTest (không phải Swift Testing) vì chỉ XCTest có `measure`. Mỗi test làm ba việc:
 // 1. Đo MỘT lần bằng `ContinuousClock` và so với ngưỡng thô (vài giây). Ngưỡng rất rộng: chỉ để bắt

@@ -61,7 +61,7 @@ final class JobSplitViewTests: UITestCase {
 /// Bài 18 trên iPad thật sự: danh sách và chi tiết nằm cạnh nhau, chụp ảnh 30-ipad-job.
 ///
 /// Trên iPhone (máy `flows` của CI) test tự bỏ qua (skip, không đỏ). Chạy được khi CI có thêm một máy
-/// dùng iPad Simulator (xem đoạn YAML mẫu trong docs/ipad.md).
+/// dùng iPad Simulator (xem đoạn YAML mẫu trong docs/bai-18-ipad.md).
 final class IPadLayoutTests: UITestCase {
     @MainActor
     func testListAndDetailSideBySide() throws {

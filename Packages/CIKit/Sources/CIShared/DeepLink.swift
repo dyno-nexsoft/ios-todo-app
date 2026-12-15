@@ -12,7 +12,7 @@ import Foundation
 /// | `ciapp://connect?server=ci.local` | màn Kết nối, điền sẵn địa chỉ `ci.local` |
 ///
 /// Link `connect` chỉ chứa ĐỊA CHỈ máy chủ, không bao giờ chứa API key: link và mã QR dễ bị
-/// chụp lại, gửi nhầm, lưu trong lịch sử. API key chỉ nằm trong Keychain (xem docs/quet-qr.md).
+/// chụp lại, gửi nhầm, lưu trong lịch sử. API key chỉ nằm trong Keychain (xem docs/bai-12-quet-qr.md).
 ///
 /// Ai mở được: bấm vào thông báo (xem JobNotifier.swift), Safari/Ghi chú (gõ link rồi chạm),
 /// phím tắt Shortcuts, hoặc lệnh `xcrun simctl openurl booted ciapp://job/j-demo-107` trên máy Mac.

@@ -3,7 +3,7 @@ import CIShared
 import SwiftUI
 import WidgetKit
 
-/// Nút "Job CI" trong Trung tâm điều khiển, màn hình khoá và nút Tác vụ (Bài 27). Xem docs/widget-tuong-tac.md.
+/// Nút "Job CI" trong Trung tâm điều khiển, màn hình khoá và nút Tác vụ (Bài 27). Xem docs/bai-27-widget-tuong-tac.md.
 ///
 /// Control (iOS 18) là một loại widget mới: không có timeline hay giao diện tuỳ ý, chỉ một nút
 /// (`ControlWidgetButton`) hoặc một công tắc (`ControlWidgetToggle`) với biểu tượng và chữ. iOS tự vẽ nó.

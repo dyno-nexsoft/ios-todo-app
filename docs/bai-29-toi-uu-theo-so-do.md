@@ -1,6 +1,6 @@
-# Tối ưu theo số đo (Bài 29)
+# Bài 29: Tối ưu theo số đo
 
-[← README](../README.md)
+[← Bài 28](bai-28-ban-dia-hoa.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 30 →](bai-30-khoi-phuc-trang-thai.md)
 
 Bài 22 thêm performance test và tìm ra một chỗ chậm: đọc JSON một trang 5 000 job mất gần 2 giây trên Windows.
 Bài này sửa chỗ đó theo đúng quy trình:
@@ -168,8 +168,58 @@ trong closure chạy lặp lại.
 Chỗ còn lại đáng để ý: cắt log 50 000 dòng mất khoảng 450 ms trên Windows, 160–280 ms trên CI Linux. Chậm
 nhưng chỉ chạy khi bấm "Tóm tắt bằng AI", và không có nguyên nhân rõ như hai chỗ trên: chưa sửa.
 
+## Kiểm tra trên CI
+
+Bài này chỉ sửa package `CIKit`, nên mọi kiểm tra chạy bằng `swift test`, không cần Mac:
+
+| Kiểm tra | Ở đâu | Chạy trên |
+| --- | --- | --- |
+| Đường nhanh cho cùng kết quả với cách cũ, định dạng máy chủ phải đi đường nhanh | `CIModelsTests/CIDateFastPathTests.swift` | Windows; job `swift test (logic)` của `lint.yml` (Linux) |
+| `BuildStats` vẫn đúng sau khi đưa `startOfDay` ra ngoài | `CIFeaturesTests/BuildStatsTests.swift` | như trên |
+| Số đo và ngưỡng thô (5 giây cho đọc JSON và 10 000 chuỗi thời gian) | `CIPerformanceTests/HotPathPerformanceTests.swift` | như trên; bảng số đo nằm ở mục "Số đo hiệu năng" trong trang tóm tắt của lần chạy |
+
+Không có ảnh chụp màn hình nào đổi: giao diện giữ nguyên, chỉ nhanh hơn. Số đo trên CI chỉ để xem (máy dùng chung,
+dao động mạnh), không dùng để so trước/sau.
+
 ## Khi có Mac (Bài M2)
 
 Trên Windows phải tự chia nhỏ phép đo mới tìm ra nguyên nhân. Instruments (Time Profiler) trên Mac chỉ thẳng
 hàm tốn thời gian, và đo được bản release trên iPhone thật: lúc đó nên đo lại cả hai chỗ của bài này, vì số đo
 trên Windows (ICU của Windows, bản debug) không nói được trên iPhone nhanh lên bao nhiêu.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [HotPathPerformanceTests.swift](../Packages/CIKit/Tests/CIPerformanceTests/HotPathPerformanceTests.swift): các đường nóng được đo và ngưỡng thô `limit:` của từng cái.
+2. [MeasureHotPath.swift](../Packages/CIKit/Tests/CIPerformanceTests/MeasureHotPath.swift): so lần đầu với ngưỡng thô, đo thêm vài lần, in trung vị.
+3. [CIDate.swift](../Packages/CIKit/Sources/CIModels/CIDate.swift): `parse` = `parseFixedFormat ?? parseWithFormatter`; `FixedFormatReader.read` đọc từng byte và trả `nil` khi không chắc.
+4. [CIDateFastPathTests.swift](../Packages/CIKit/Tests/CIModelsTests/CIDateFastPathTests.swift): ba cách khoá kết quả (định dạng máy chủ, chuỗi lạ, 3 000 chuỗi sinh ngẫu nhiên có hạt giống).
+5. [BuildStats.swift](../Packages/CIKit/Sources/CIFeatures/Status/BuildStats.swift): bước 3 (nhóm theo ngày), `startOfDay` tính một lần ngoài `firstIndex`.
+6. [BuildStatsTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/BuildStatsTests.swift): `groupsByDayOldestFirst` giữ kết quả không đổi khi tối ưu.
+
+**Bài tập:**
+
+1. *Tự đo.* Chạy `swift test --package-path Packages/CIKit --filter CIPerformanceTests` ba lần, ghi trung vị của
+   "Đọc JSON trang 5 000 job" và "Đọc 10 000 chuỗi thời gian". So với bảng "Số đo trước và sau": dao động giữa các lần
+   lớn cỡ nào trên máy của bạn?
+   Gợi ý: tìm các dòng có tên đường nóng và chữ "trung vị" trong kết quả; lấy trung vị của các lần chạy, đừng lấy lần nhanh nhất.
+2. *Quay lại cách chậm: đồng hồ có bắt được không?* Trong `CIDate.parse`, thay thân hàm bằng `parseWithFormatter(text)`.
+   Chạy lại lệnh ở bài 1 rồi `--filter CIDateFastPathTests`. Số đo đổi thế nào, có test nào đỏ không? Hoàn tác.
+   Gợi ý: chậm đi nhiều lần nhưng vẫn dưới ngưỡng 5 giây, và `serverFormatUsesFastPath` gọi thẳng `parseFixedFormat`:
+   đây là lý do bài này khoá "đường nhanh phải được dùng" bằng test riêng, còn ngưỡng thô chỉ bắt lỗi chậm đi hàng trăm lần.
+3. *Làm hỏng đường nhanh.* Trong `FixedFormatReader.read`, bỏ điều kiện `hour <= 23` ở `guard` cuối. Chạy
+   `--filter CIDateFastPathTests`: test nào đỏ, với chuỗi nào? Hoàn tác.
+   Gợi ý: xem tham số `"2026-12-13T24:00:00Z"` của `unusualStringsFallBack`: đường nhanh không được nhận chuỗi nó không chắc.
+4. *Mở rộng: múi giờ không có dấu `:`.* Cho đường nhanh đọc thêm `+0700`. Chuyển `"2026-12-13T19:09:21+0700"` từ danh sách
+   của `unusualStringsFallBack` sang danh sách của `serverFormatUsesFastPath`, rồi sửa phần đọc múi giờ cho test xanh.
+   Gợi ý: hiện code đòi `:` ở `index + 3` và nhảy `index += 6`; không có `:` thì phút nằm ở `index + 3` và chỉ nhảy 5.
+   Nhớ giữ `"+07"` (chỉ có giờ) vẫn trả `nil`.
+
+**Tự kiểm tra:**
+
+1. Số đo nào chứng minh nguyên nhân là đọc ngày giờ, trước khi sửa dòng code nào?
+2. Vì sao không chọn `Date.ISO8601FormatStyle` dù nó nhanh và `Sendable`?
+3. Đường nhanh trả `nil` nghĩa là gì? Vì sao thiết kế này dễ chứng minh đúng hơn việc thay hẳn cách cũ?
+4. Vì sao ngưỡng thô là 5 giây chứ không phải 0,5 giây?
+5. Lỗi trong `BuildStats` trước khi sửa là gì, và vì sao `BuildStatsTests` không bắt được nó?

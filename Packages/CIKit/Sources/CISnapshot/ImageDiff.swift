@@ -20,7 +20,7 @@ public struct SnapshotTolerance: Equatable, Sendable {
     /// Đây là một sự đánh đổi, không có con số "đúng": ảnh 780×1 040 pixel được phép khác khoảng
     /// 800 pixel. Đủ cho viền chữ vẽ lệch rải rác, đổi màu hay đổi bố cục thì vượt ngay; nhưng đổi
     /// một ký tự nhỏ (khoảng 100–300 pixel ở scale 2) có thể lọt. Ngưỡng càng chặt càng bắt được thay
-    /// đổi nhỏ, nhưng càng hay đỏ khi máy CI đổi bản Xcode. Xem docs/snapshot-va-hieu-nang.md.
+    /// đổi nhỏ, nhưng càng hay đỏ khi máy CI đổi bản Xcode. Xem docs/bai-22-snapshot-va-hieu-nang.md.
     public static let standard = SnapshotTolerance(maxColorDelta: 8, maxDifferentPixelRatio: 0.001)
 
     /// Giống hệt từng byte. Dùng trong unit test của bộ so sánh.

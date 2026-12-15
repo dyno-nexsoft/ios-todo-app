@@ -7,7 +7,7 @@ import Foundation
 /// `ISO8601DateFormatter` với `.withFractionalSeconds` thì chỉ hiểu tối đa 3 chữ số,
 /// nên ta cắt phần lẻ còn 3 chữ số (mili giây) trước khi đọc.
 ///
-/// Hai đường đọc (Bài 29, xem docs/toi-uu-theo-so-do.md):
+/// Hai đường đọc (Bài 29, xem docs/bai-29-toi-uu-theo-so-do.md):
 /// 1. Đường nhanh `parseFixedFormat`: tự đọc đúng định dạng máy chủ luôn trả về
 ///    (`yyyy-MM-ddTHH:mm:ss`, có hoặc không phần lẻ, múi giờ `Z` hoặc `±HH:mm`). Gần như mọi chuỗi đi đường này.
 /// 2. Đường cũ `parseWithFormatter` (`ISO8601DateFormatter`): cho mọi chuỗi khác. Đường nhanh không

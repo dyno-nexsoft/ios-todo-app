@@ -1,9 +1,13 @@
-# Giao diện iPad với NavigationSplitView (Bài 18)
+# Bài 18: Giao diện iPad với NavigationSplitView
 
-[← README](../README.md)
+[← Bài 17](bai-17-tim-kiem-va-chia-se.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 19 →](bai-19-animation-va-haptics.md)
 
 Từ Bài 18 app chạy cả trên iPad. Tab **Job** trên màn hình rộng chia hai cột: danh sách job bên trái,
 chi tiết job bên phải. Trên iPhone mọi thứ giữ nguyên như trước.
+
+Trước bài này app chỉ khai báo iPhone: trên iPad nó chạy trong khung iPhone phóng to, bỏ phí gần hết màn hình.
+Màn hình lớn hợp với kiểu "danh sách – chi tiết": chọn job bên trái, đọc chi tiết bên phải mà không mất
+danh sách. Bài này cũng là ví dụ về giao diện **thích nghi** theo chỗ trống (size class), không theo loại máy.
 
 | Màn hình | Tab Job | Các tab khác |
 | --- | --- | --- |
@@ -137,8 +141,8 @@ INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortr
 | --- | --- | --- |
 | `Packages/CIKit/Tests/CIFeaturesTests/SplitViewTests.swift` | Windows (`swift test`) và CI | `selectJob`, `selectedJobID`, deep link chọn đúng job, đổi máy chủ bỏ chọn, lề đọc |
 | `CIAppTests/IPadInfoPlistTests.swift` | CI (macOS) | `UIDeviceFamily` = [1, 2], 4 hướng xoay trên iPad, iPhone chỉ dựng dọc |
-| `JobSplitViewTests` (UI test) | CI, máy `flows`, iPhone | Mở với `-split-view`: chạm dòng mở job, Quay lại về danh sách, deep link mở job (cả khi đang ở tab khác), link tới job không có báo lỗi, tìm kiếm |
-| `IPadLayoutTests` (UI test) | chỉ iPad Simulator; trên iPhone tự **skip** | Hai cột cạnh nhau, "Chọn một job", deep link đổi job đang xem mà danh sách vẫn còn; chụp ảnh `30-ipad-job` |
+| `JobSplitViewTests` (UI test, `CIAppUITests/SplitViewTests.swift`) | CI, máy `flows`, iPhone | Mở với `-split-view`: chạm dòng mở job, Quay lại về danh sách, deep link mở job (cả khi đang ở tab khác), link tới job không có báo lỗi, tìm kiếm |
+| `IPadLayoutTests` (UI test, cùng file) | chỉ iPad Simulator; trên iPhone tự **skip** | Hai cột cạnh nhau, "Chọn một job", deep link đổi job đang xem mà danh sách vẫn còn; chụp ảnh `30-ipad-job` |
 
 ### Vì sao không vẽ ảnh iPad bằng ImageRenderer
 
@@ -176,3 +180,55 @@ máy theo dòng đó (GitHub cho tối đa 5 máy macOS cùng lúc: 4 máy test 
 
 Máy `flows` không cần sửa: `IPadLayoutTests` tự skip trên iPhone. Ảnh `30-ipad-job.png` (iPad nằm
 ngang) sẽ nằm trong artifact `screenshots-ipad` và được commit vào `docs/screenshots/` như các ảnh khác.
+
+## Giới hạn
+
+- CI hiện chỉ có iPhone Simulator (máy `audit`, `screenshots`, `flows`). Split view được thử trên iPhone nhờ
+  `LaunchArgument.splitView` (`testSplitViewOpensJobFromListAndDeepLink`, `testDeepLinkToMissingJobShowsErrorInSplitView`,
+  `testSearchWorksInSplitView`), còn `IPadLayoutTests` tự skip. Vì vậy **chưa có ảnh `30-ipad-job.png`** trong
+  `docs/screenshots/`: ảnh chỉ có sau khi thêm máy iPad theo đề xuất ở trên.
+- **Trên Windows** chạy được `AppRouter` và `ReadableWidth` (`swift test`). `NavigationSplitView`, size class và
+  `IPadInfoPlistTests` cần CI macOS. Xem app trên iPad thật thì cần iPad cài app ([Cài lên iPhone](cai-len-iphone.md),
+  cùng cách); không cần tài khoản Apple trả phí. Thử chia đôi màn hình, Stage Manager chỉ làm được trên iPad thật
+  hoặc iPad Simulator (cần Mac).
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [AppRouter.swift](../Packages/CIKit/Sources/CIFeatures/Navigation/AppRouter.swift): `jobsPath`, `selectedJobID` đọc từ `jobsPath`, `selectJob(id:in:)`, `open(_:)`.
+2. [SplitViewTests.swift (CIKit)](../Packages/CIKit/Tests/CIFeaturesTests/SplitViewTests.swift): các tình huống chọn, bỏ chọn, chọn lại, deep link.
+3. [JobsView.swift](../CIApp/Features/Jobs/JobsView.swift): `usesSplitView`, `splitView` (`columnVisibility`, `preferredCompactColumn`), `.id(router.selectedJobID)` ở cột phải.
+4. [ReadableWidth.swift](../Packages/CIKit/Sources/CIFeatures/Navigation/ReadableWidth.swift) rồi [ReadableContentWidth.swift](../CIApp/DesignSystem/Components/ReadableContentWidth.swift): hàm tính lề thuần, và modifier chỉ thêm lề khi `horizontalSizeClass == .regular`.
+5. [project.yml](../project.yml): `TARGETED_DEVICE_FAMILY` và hai khoá `INFOPLIST_KEY_UISupportedInterfaceOrientations…`; kiểm bằng [IPadInfoPlistTests.swift](../CIAppTests/IPadInfoPlistTests.swift).
+6. [SplitViewTests.swift (UI test)](../CIAppUITests/SplitViewTests.swift): `JobSplitViewTests` trên iPhone, `IPadLayoutTests` với `XCTSkipUnless`.
+
+**Bài tập:**
+
+1. **Phá để xem test nào bắt.** Trong `AppRouter.selectJob(id:in:)`, xoá dòng `guard id != selectedJobID else { return }`. Chạy `swift test --package-path Packages/CIKit`: `reselectingSameJobKeepsRoute` đỏ.
+   Gợi ý: trên iPad, bỏ dòng này thì chạm lại dòng đang chọn sẽ làm màn chi tiết bị dựng lại từ đầu (mất vị trí cuộn, đóng màn log).
+2. **Đổi độ rộng đọc.** Đổi `ReadableWidth.maxWidth` từ 700 thành 600. `centersContentOnWideScreens`, `roundsDown` và bộ tham số 700 của `noMarginOnNarrowScreens` đỏ; tính lại số đúng rồi sửa test.
+   Gợi ý: lề = (độ rộng màn hình − 600) / 2, làm tròn xuống. Ảnh iPhone trên CI không đổi, vì sao?
+3. **Mở rộng.** Thêm `public func selectNextJob(in jobs: [Job])` vào `AppRouter`: chọn job ngay sau job đang chọn (chưa chọn thì chọn job đầu, đang ở cuối thì giữ nguyên). Viết 2–3 test trong `JobSelectionTests`.
+   Gợi ý: tìm vị trí bằng `jobs.firstIndex(where:)` rồi gọi lại `selectJob(id:in:)`, đừng gán `jobsPath` trực tiếp.
+4. **Xem CI bắt lỗi.** Trong `project.yml`, đổi `TARGETED_DEVICE_FAMILY` của target CIApp từ `"1,2"` thành `"1"`, mở Pull Request (job "Đồng bộ CIApp.xcodeproj" tự sinh lại project). Trên máy `flows`, `IPadInfoPlistTests.supportsIPhoneAndIPad` đỏ.
+   Gợi ý: Windows không bắt được lỗi này vì `swift test` không build app; trả lại `"1,2"` sau khi xem.
+
+**Tự kiểm tra:**
+
+1. Vì sao dùng `horizontalSizeClass` thay cho "máy này có phải iPad không"?
+2. Vì sao job đang chọn đọc từ `jobsPath` thay vì giữ một biến `selectedJobID` riêng?
+3. Bỏ `.id(router.selectedJobID)` ở cột phải thì chuyện gì xảy ra, và vì sao (gợi ý: `@State`)?
+4. `preferredCompactColumn` dùng khi nào?
+5. Vì sao không vẽ ảnh iPad bằng `ImageRenderer` trong unit test?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Cùng một iPad có lúc rộng lúc hẹp (chia đôi màn hình, Stage Manager); size class đổi thì SwiftUI vẽ lại đúng kiểu giao diện.
+2. Một nguồn sự thật: đổi giữa split view và NavigationStack (đổi cỡ cửa sổ) vẫn mở đúng job, và mọi đường mở job (`router.open`) chạy y như trên iPhone.
+3. `JobDetailView` giữ ViewModel trong `@State`, mà `@State` chỉ nhận giá trị ban đầu một lần: chọn job khác vẫn hiện job cũ. Đổi `.id` thì SwiftUI tạo View mới.
+4. Khi split view thu lại thành một ngăn xếp (màn hình hẹp): nó chọn cột nằm trên cùng.
+5. `ImageRenderer` không vẽ phần lớn view UIKit, mà `List`, `NavigationStack`, `NavigationSplitView` trên iOS dựng bằng UIKit: ảnh chỉ có ô giữ chỗ.
+
+</details>

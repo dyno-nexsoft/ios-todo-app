@@ -16,7 +16,7 @@ let sceneLog = Logger(subsystem: AppIdentifiers.logSubsystem, category: "scene")
 ///   (UserDefaults, dùng chung mọi cửa sổ, còn mãi tới khi xoá app) và SwiftData (dữ liệu của app).
 ///
 /// Những gì dùng chung cho cả app (máy chủ, khoá Face ID…) vẫn tạo một lần ở CIApp.swift.
-/// Xem docs/khoi-phuc-trang-thai.md.
+/// Xem docs/bai-30-khoi-phuc-trang-thai.md.
 struct SceneRoot: View {
     @Environment(ServerStore.self) private var store
 

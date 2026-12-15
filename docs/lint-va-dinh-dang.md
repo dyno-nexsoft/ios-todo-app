@@ -18,7 +18,7 @@ Workflow `lint.yml` chạy trên Linux ở mỗi PR có sửa file `.swift`, kho
 - **SwiftFormat** chạy `--lint`: chỉ kiểm tra, không sửa. Code chưa định dạng thì đỏ.
 - **SwiftLint** chạy `--strict`: cảnh báo cũng làm đỏ, nên không có cảnh báo nào bị bỏ quên.
 - **`swift test`** cho phần logic, giống [lệnh chạy trên Windows](test-tren-windows.md).
-- **Bản dịch tiếng Anh**: `ci/check-translations.py` đọc `Localizable.xcstrings` và báo chuỗi chưa có bản tiếng Anh, chưa dịch xong, hoặc bản dịch thiếu/thừa chỗ điền giá trị (`%@`, `%lld`), ở mọi nhánh của dạng số nhiều và substitution (Bài 28, xem [Bản địa hoá nâng cao](ban-dia-hoa.md#kiểm-tra-bản-dịch-trên-ci)). Chạy trên máy bằng `python ci/check-translations.py`; test của chính script: `python ci/test-check-translations.py`.
+- **Bản dịch tiếng Anh**: `ci/check-translations.py` đọc `Localizable.xcstrings` và báo chuỗi chưa có bản tiếng Anh, chưa dịch xong, hoặc bản dịch thiếu/thừa chỗ điền giá trị (`%@`, `%lld`), ở mọi nhánh của dạng số nhiều và substitution (Bài 28, xem [Bản địa hoá nâng cao](bai-28-ban-dia-hoa.md#kiểm-tra-bản-dịch-trên-ci)). Chạy trên máy bằng `python ci/check-translations.py`; test của chính script: `python ci/test-check-translations.py`.
 
 ## Trên máy Windows
 

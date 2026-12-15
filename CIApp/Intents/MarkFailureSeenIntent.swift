@@ -1,7 +1,7 @@
 import AppIntents
 import CIModels
 
-/// Nút "Đã xem" trên widget (Bài 27, widget tương tác từ iOS 17). Xem docs/widget-tuong-tac.md.
+/// Nút "Đã xem" trên widget (Bài 27, widget tương tác từ iOS 17). Xem docs/bai-27-widget-tuong-tac.md.
 ///
 /// File này biên dịch vào CẢ app lẫn widget extension (xem `sources` của CIAppWidget trong project.yml), như
 /// tài liệu "Adding interactivity to widgets and Live Activities" của Apple yêu cầu với intent của nút

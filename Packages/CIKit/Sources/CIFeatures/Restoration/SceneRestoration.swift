@@ -7,7 +7,7 @@ import Foundation
 ///
 /// Lưu bằng `@SceneStorage` (xem SceneRoot.swift): mỗi cửa sổ một bản, iOS giữ cùng ảnh chụp của cửa
 /// sổ và chỉ trả lại khi chính hệ thống đã tắt app (thiếu bộ nhớ, app ở nền lâu). Người dùng vuốt app
-/// khỏi màn hình đa nhiệm thì iOS bỏ luôn bản này. Xem docs/khoi-phuc-trang-thai.md.
+/// khỏi màn hình đa nhiệm thì iOS bỏ luôn bản này. Xem docs/bai-30-khoi-phuc-trang-thai.md.
 ///
 /// Chỉ lưu **id** của job, không lưu cả `Job`: mở lại sau vài giờ thì dữ liệu cũ đã sai (job đang chạy
 /// giờ đã xong), và job có thể không còn. Màn chi tiết tải lại job theo id, như khi mở từ deep link.

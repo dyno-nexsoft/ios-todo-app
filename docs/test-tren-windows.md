@@ -1,7 +1,7 @@
 # Chạy unit test trên Windows (không cần Mac)
 
 Phần logic của app (Model, Networking, ViewModel, máy chủ demo) nằm trong package nội bộ
-`Packages/CIKit` (Bài 21, xem [Chia module](chia-module.md)), không cần SwiftUI hay iOS, nên
+`Packages/CIKit` (Bài 21, xem [Chia module](bai-21-chia-module.md)), không cần SwiftUI hay iOS, nên
 chạy được bằng `swift test` ngay trên Windows: lỗi biên dịch và test sai hiện ra sau vài giây,
 không phải chờ 10–15 phút CI macOS. Giao diện, UI test, Keychain và bản dịch vẫn chỉ kiểm tra
 được trên CI macOS.
@@ -51,7 +51,7 @@ swift test --package-path Packages/CIKit --filter BuildFormTests
 
 Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing, tải swift-syntax cho
 macro của Bài 31); build sạch sau đó khoảng 1 phút, trong đó swift-syntax chiếm khoảng 10 giây trên máy 16 luồng,
-gần 1,5 phút nếu chỉ có 4 nhân (xem [Tự viết Swift macro](swift-macro.md#thời-gian-build)); khi chỉ sửa vài
+gần 1,5 phút nếu chỉ có 4 nhân (xem [Tự viết Swift macro](bai-31-swift-macro.md#thời-gian-build)); khi chỉ sửa vài
 file, cả build lẫn test xong trong khoảng 5–20 giây. Mỗi target test in một dòng kết quả, ví dụ `Test run with 293 tests in 62 suites passed`; cộng
 lại cả 7 target Swift Testing là 443 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
 riêng dòng `Executed 5 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
@@ -72,7 +72,7 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `CINetworkingTests/NetworkingTests.swift`: địa chỉ máy chủ, decode JSON, dấu vân tay | ✅ | ✅ |
 | `CINetworkingTests/HTTPCIClientTests.swift`: HTTPCIClient thật qua `URLProtocol` giả | ✅ | ✅ |
 | `CIFeaturesTests/FeatureTests.swift`: form build, định dạng, gộp trang job, ViewModel + máy chủ demo | ✅ | ✅ |
-| `CIFeaturesTests/LocaleFormatTests.swift`: định dạng theo vùng (Bài 28) với `Locale` cố định (vi_VN, en_US, fr_FR, ar_EG), lịch và múi giờ cố định: thời lượng, phần trăm, giờ lưu offline, "25 phút trước", dung lượng. So chịu được khác biệt nhỏ giữa Foundation trên Windows/Linux và Apple (xem [Bản địa hoá nâng cao](ban-dia-hoa.md#foundation-trên-windowslinux-khác-apple-một-chút)) | ✅ | ✅ |
+| `CIFeaturesTests/LocaleFormatTests.swift`: định dạng theo vùng (Bài 28) với `Locale` cố định (vi_VN, en_US, fr_FR, ar_EG), lịch và múi giờ cố định: thời lượng, phần trăm, giờ lưu offline, "25 phút trước", dung lượng. So chịu được khác biệt nhỏ giữa Foundation trên Windows/Linux và Apple (xem [Bản địa hoá nâng cao](bai-28-ban-dia-hoa.md#foundation-trên-windowslinux-khác-apple-một-chút)) | ✅ | ✅ |
 | `CIFeaturesTests/DeepLinkRoutingTests.swift`: deep link mở đúng tab và job (`AppRouter`), theo dõi job xong (`JobWatcher`) | ✅ | ✅ |
 | `CIFeaturesTests/JobSummaryTests.swift`: bản tóm tắt job cho widget, kho App Group | ✅ | ✅ |
 | `CIFeaturesTests/WidgetTests.swift`: gửi bản tóm tắt cho widget, logic App Intents | ✅ | ✅ |
@@ -138,5 +138,5 @@ CoreTransferable, BackgroundTasks, Core Spotlight, Firebase, Foundation Models, 
 
 Thêm file Swift mới: file logic (chỉ dùng Foundation/Observation) đặt vào module hợp lý trong
 `Packages/CIKit/Sources/`, file dùng SwiftUI/UIKit/Security đặt vào `CIApp/` (bảng đầy đủ ở
-[Chia module](chia-module.md#thêm-file-mới-vào-đâu)). File test mới trong `Packages/CIKit/Tests/<Module>Tests/` tự động
+[Chia module](bai-21-chia-module.md#thêm-file-mới-vào-đâu)). File test mới trong `Packages/CIKit/Tests/<Module>Tests/` tự động
 chạy trên Windows; test cần app đã build hay API chỉ có trên Apple thì đặt vào `CIAppTests/`.
