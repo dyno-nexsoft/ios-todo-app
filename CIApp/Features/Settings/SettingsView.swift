@@ -237,8 +237,13 @@ struct SettingsView: View {
         Section {
             if store.hasAPIKey {
                 LabeledContent("API key") {
-                    Label("Đã lưu", systemImage: "lock.fill")
-                        .foregroundStyle(Color.successText)
+                    // HStack chứ không `Label`: xem ServiceRow (StatusView.swift), dòng cao bất thường trên iPad
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "lock.fill")
+                            .accessibilityHidden(true)
+                        Text("Đã lưu")
+                    }
+                    .foregroundStyle(Color.successText)
                 }
                 .accessibilityIdentifier(AccessibilityID.apiKeySaved)
                 Button("Xoá API key", role: .destructive) { store.deleteAPIKey() }

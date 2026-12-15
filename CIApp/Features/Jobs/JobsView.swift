@@ -87,8 +87,11 @@ struct JobsView: View {
     private var splitView: some View {
         NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: compactColumn) {
             jobList(inSplitView: true)
-                // Đủ rộng cho tên job, số job và dòng log cuối; phần còn lại dành cho chi tiết
-                .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 460)
+                // Nằm ngang thì đủ rộng cho tên job, số job và dòng log cuối. `min` phải nhỏ hơn độ rộng
+                // iOS 27 dành cho cột trái khi iPad dựng dọc (khoảng 305 điểm trên iPad mini): `min: 320`
+                // làm iOS bỏ kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, chọn job xong
+                // vẫn che chi tiết (cột luôn hiện vì `columnVisibility = .all`).
+                .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 460)
         } detail: {
             detailColumn
         }

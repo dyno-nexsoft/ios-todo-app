@@ -12,7 +12,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 
 | | |
 | --- | --- |
-| [Lộ trình bài học](docs/lo-trinh-bai-hoc.md) | **Bắt đầu ở đây**: 31 bài theo thứ tự, mỗi bài có bài tập để tự học lại; các bài cần Mac hoặc tài khoản Apple trả phí |
+| [Lộ trình bài học](docs/lo-trinh-bai-hoc.md) | **Bắt đầu ở đây**: 32 bài theo thứ tự, mỗi bài có bài tập để tự học lại; các bài cần Mac hoặc tài khoản Apple trả phí |
 | [Chức năng](docs/chuc-nang.md) | Các tab, API dùng, dữ liệu mẫu, cách kết nối máy chủ thật |
 | [Kiến trúc](docs/kien-truc.md) | MVVM, Dependency Injection, bảo mật, cấu trúc thư mục, Bundle ID, đa ngôn ngữ |
 | [Quy trình và CI](docs/quy-trinh-ci.md) | Mỗi bài một Pull Request, `project.yml`, artifact, Release |

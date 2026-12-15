@@ -50,6 +50,11 @@ Theo tài liệu của Apple:
 - **`columnVisibility`** điều khiển cột trái hiện hay ẩn. App bắt đầu bằng `.all` (hiện cả hai cột)
   và kiểu `.balanced` (hai cột đặt cạnh nhau). Mặc định (`.automatic`), iPad dựng dọc giấu danh sách đi,
   chỉ còn màn "Chọn một job" trống trơn. Người dùng bấm nút ẩn/hiện cột thì SwiftUI tự ghi giá trị mới.
+- **`navigationSplitViewColumnWidth(min:ideal:max:)`** đặt độ rộng cột trái. `min` phải nhỏ hơn độ rộng iOS dành
+  cho cột trái khi iPad **dựng dọc** (khoảng 305 điểm trên iPad mini với iOS 27): từng đặt `min: 320` thì iOS 27 bỏ
+  kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, và vì `columnVisibility = .all` nên chọn job xong
+  danh sách vẫn che chi tiết. App dùng `min: 300, ideal: 340`: nằm ngang thì cột rộng 340, dọc thì iOS thu lại.
+  UI test của CI chỉ chụp iPad nằm ngang, nên lỗi này phải thử bằng tay trên iPad dựng dọc.
 - **`preferredCompactColumn`** (iOS 17) chọn cột nằm trên cùng khi split view **thu lại** thành một
   ngăn xếp (màn hình hẹp). Bấm "Quay lại" thì SwiftUI ghi `.sidebar` vào binding này.
 - **Chưa chọn job**: cột phải hiện `ContentUnavailableView` "Chọn một job".
