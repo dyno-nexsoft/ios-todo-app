@@ -2015,6 +2015,16 @@
         }
       }
     },
+    "Thời gian chạy (giây)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration (seconds)"
+          }
+        }
+      }
+    },
     "Thời gian chạy (phút)": {
       "localizations": {
         "en": {

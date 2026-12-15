@@ -224,7 +224,8 @@ struct FormFieldRow: View {
     private var prompt: Text {
         let text = switch field.kind {
         case .list: Text("Cách nhau bằng dấu phẩy")
-        case .integer: Text(verbatim: "0")
+        // Ô số không gợi ý "0": để trống thì app không gửi và máy chủ tự chọn (máy chủ thật mặc định
+        // build_number theo giờ trong ngày), hiện "0" làm người dùng tưởng sẽ gửi số 0.
         default: field.isRequired ? Text("Bắt buộc") : Text("Không bắt buộc")
         }
         // Màu chữ gợi ý mặc định của iOS rất nhạt (dưới chuẩn tương phản): dùng token của Design System

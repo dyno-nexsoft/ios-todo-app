@@ -35,7 +35,7 @@ struct BuildStatsSection: View {
                 }
                 OutcomeLegend()
                 if !stats.runs.isEmpty {
-                    DurationChart(runs: stats.runs, average: stats.averageDuration)
+                    DurationChart(runs: stats.runs, average: stats.averageDuration, unit: stats.durationUnit)
                 }
                 DailyResultsChart(days: stats.days)
             }
@@ -84,6 +84,8 @@ private struct OutcomeLegend: View {
 private struct DurationChart: View {
     let runs: [BuildStats.Run]
     let average: TimeInterval?
+    /// Giây hay phút, tuỳ job dài nhất (xem `BuildStats.durationUnit`).
+    let unit: BuildStats.DurationUnit
     @Environment(\.locale) private var locale
 
     /// Chiều cao lớn theo cỡ chữ, để chữ trên trục to ra vẫn còn chỗ cho cột.
@@ -91,8 +93,13 @@ private struct DurationChart: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("Thời gian chạy (phút)")
-                .font(.headline)
+            Group {
+                switch unit {
+                case .seconds: Text("Thời gian chạy (giây)")
+                case .minutes: Text("Thời gian chạy (phút)")
+                }
+            }
+            .font(.headline)
             Text("Mỗi cột là một job đã xong, vạch đứt là thời gian trung bình.")
                 .font(.footnote)
                 .foregroundStyle(Color.secondaryText)
@@ -101,7 +108,7 @@ private struct DurationChart: View {
                 ForEach(runs) { run in
                     BarMark(
                         x: .value("Lần chạy", run.label),
-                        y: .value("Phút", run.duration / 60)
+                        y: .value("Thời gian chạy", run.duration / unit.divisor)
                     )
                     .foregroundStyle(run.outcome.color)
                     // VoiceOver đọc từng cột: "Lần chạy #107, 5 phút, 30 giây, Lỗi"
@@ -109,7 +116,7 @@ private struct DurationChart: View {
                     .accessibilityValue(Text(verbatim: "\(JobFormat.duration(run.duration, locale: locale)), \(String(localized: run.outcome.state.title))"))
                 }
                 if let average {
-                    RuleMark(y: .value("Trung bình", average / 60))
+                    RuleMark(y: .value("Trung bình", average / unit.divisor))
                         .foregroundStyle(Color.primary)
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                         .accessibilityLabel(Text("Thời gian chạy trung bình"))
