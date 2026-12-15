@@ -18,6 +18,11 @@ public enum AppConfig {
     /// biên dịch và trả `URL` không optional: gõ sai là lỗi đỏ trong Xcode, không còn dấu `!` có thể crash.
     public static let sourceCodeURL = #URL("https://github.com/dyno-nexsoft/ios-todo-app")
 
+    /// Chính sách quyền riêng tư (nút trong Cài đặt). App Store bắt buộc có trang này: đặt cùng địa chỉ vào ô
+    /// "Privacy Policy URL" trên App Store Connect (Bài 25). Nội dung: docs/chinh-sach-quyen-rieng-tu.md.
+    public static let privacyPolicyURL =
+        #URL("https://github.com/dyno-nexsoft/ios-todo-app/blob/main/docs/chinh-sach-quyen-rieng-tu.md")
+
     /// Số job mỗi lần tải (máy chủ cho phép 1–200).
     public static let jobPageSize = 30
 

@@ -92,8 +92,11 @@ targets:
       # Firebase (Bài 20). Chỉ app dùng; widget extension không có Firebase.
       - package: Firebase
         product: FirebaseCore
+      # FirebaseAnalyticsCore thay cho FirebaseAnalytics: cùng module `FirebaseAnalytics` (code không đổi), nhưng không kéo
+      # theo GoogleAppMeasurementIdentitySupport (link AdSupport, nơi có IDFA) và GoogleAdsOnDeviceConversion. App không
+      # quảng cáo, không hỏi quyền theo dõi (ATT), nên không cần hai thư viện đó. Xem docs/bai-25-phat-hanh.md.
       - package: Firebase
-        product: FirebaseAnalytics
+        product: FirebaseAnalyticsCore
       - package: Firebase
         product: FirebaseCrashlytics
       - package: Firebase

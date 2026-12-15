@@ -265,6 +265,16 @@
         }
       }
     },
+    "Chính sách quyền riêng tư": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        }
+      }
+    },
     "Chưa chọn máy chủ CI.": {
       "extractionState": "manual",
       "localizations": {

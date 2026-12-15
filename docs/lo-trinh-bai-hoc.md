@@ -63,11 +63,11 @@ CI dùng chung cho mọi bài: kiểm tra đủ bản dịch tiếng Anh, bảng
 
 ## Làm tiếp
 
-Đã làm hết các bài làm được trên Windows (Bài 9–31). Còn vài việc nhỏ, không thành bài riêng:
+Đã làm hết các bài làm được trên Windows (Bài 1–32) và các việc nhỏ đi kèm: ảnh mẫu snapshot (Bài 22), ảnh iPad trên CI
+(Bài 18), ảnh đúng cỡ App Store, `FirebaseAnalyticsCore`, [chính sách quyền riêng tư](chinh-sach-quyen-rieng-tu.md) (Bài 25).
 
-- Bài 20: bật Crashlytics và tạo tham số Remote Config trên Firebase Console (xem [Firebase](bai-20-firebase.md)).
-- Bài 22: sau khi CI chạy xanh lần đầu, tải ảnh mẫu snapshot từ artifact rồi commit (xem [Snapshot test và performance test](bai-22-snapshot-va-hieu-nang.md#quy-trình-ảnh-mẫu)).
-- Bài 25: cân nhắc đổi sang product `FirebaseAnalyticsCore` (không kéo theo thư viện quảng cáo), chụp ảnh đúng cỡ App Store, viết trang chính sách quyền riêng tư (xem [Chuẩn bị phát hành](bai-25-phat-hanh.md)).
+Còn một việc người dùng tự làm, cần đăng nhập tài khoản Firebase: bật Crashlytics và tạo tham số Remote Config trên
+Firebase Console (xem [Firebase](bai-20-firebase.md)).
 
 Tiếp theo là các bài M ở dưới, khi có Mac.
 

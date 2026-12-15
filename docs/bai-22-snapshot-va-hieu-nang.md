@@ -274,9 +274,9 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `ci.yml`, máy `flows` | `CIAppTests/ComponentSnapshotTests.swift` (6 test × sáng/tối). Ảnh mới hoặc ảnh đỏ nằm trong artifact `screenshots-flows`, thư mục `snapshots-new/`, `snapshots-failed/` |
 | `docs/screenshots/` | Bài này **không** thêm ảnh đánh số nào: ảnh của snapshot test không lẫn vào ảnh giao diện |
 
-Lúc viết lại tài liệu này, repo **chưa có** thư mục `CIAppTests/__Snapshots__/`: snapshot test đang ở chế độ
-"lần đầu" (ghi ảnh vào `snapshots-new/`, không so, không đỏ). Muốn test thật sự canh giao diện thì làm bước
-"Lần đầu" ở trên: tải artifact, xem ảnh, commit ảnh mẫu.
+Ảnh mẫu đầu tiên (12 ảnh) được commit vào `CIAppTests/__Snapshots__/` sau Bài 32, lấy từ artifact `screenshots-flows`
+của lượt CI 49482602837 theo đúng các bước "Lần đầu" ở trên. Từ đó snapshot test so ảnh thật: giao diện của 6 thành
+phần lệch quá ngưỡng là máy `flows` đỏ.
 
 ## Giới hạn
 
@@ -311,9 +311,9 @@ Lúc viết lại tài liệu này, repo **chưa có** thư mục `CIAppTests/__
    `PerformanceFixtures.longLog(lineCount: 20_000)`, tách dòng, đo `LogSearch.matches(in:query:)` (Bài 26) bằng
    `measureHotPath(..., limit: .seconds(10))`, và kiểm tra số dòng tìm được lớn hơn 0.
    Gợi ý: `@testable import CIFeatures` đã có sẵn nên gọi được hàm `internal`; xem cách các test khác tự tính đáp án.
-4. **Tạo ảnh mẫu đầu tiên (cần CI).** Đẩy một nhánh có đổi code Swift, tải artifact `screenshots-flows`, mở
-   `snapshots-new/`, chép 12 ảnh vào `CIAppTests/__Snapshots__/` và đẩy tiếp. Sau đó đổi một màu trong
-   `CIApp/DesignSystem/Tokens.swift`: `ComponentSnapshotTests` phải đỏ, `snapshots-failed/` có ảnh `-khac-biet.png`.
+4. **Xem snapshot test bắt lỗi giao diện (cần CI).** Đổi một màu trong `CIApp/DesignSystem/Tokens.swift` (ví dụ
+   `Color.secondaryText`), đẩy nhánh: `ComponentSnapshotTests` trên máy `flows` đỏ, artifact `screenshots-flows` có
+   `snapshots-failed/` với ảnh `-khac-biet.png`. Xem ảnh khác biệt rồi trả màu về như cũ.
    Gợi ý: commit chỉ đổi `docs/` không chạy `ci.yml` (`paths-ignore`).
 
 **Tự kiểm tra:**

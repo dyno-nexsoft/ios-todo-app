@@ -119,7 +119,7 @@ Muốn thử Firebase với dự án của riêng mình:
 - **Không đọc được IDFA** (mã quảng cáo): app không bao giờ hỏi quyền App Tracking Transparency, nên iOS
   chỉ trả về IDFA toàn số 0. Lưu ý (Bài 25 đọc lại `Package.swift` của Firebase 13.3.0 và GoogleAppMeasurement
   13.2.0): product `FirebaseAnalytics` có kéo theo `GoogleAppMeasurementIdentitySupport` (link AdSupport) và
-  `GoogleAdsOnDeviceConversion`; muốn bỏ hẳn thì đổi sang product `FirebaseAnalyticsCore`. Xem
+  `GoogleAdsOnDeviceConversion`; từ sau Bài 32 app dùng product `FirebaseAnalyticsCore`, không có hai thư viện đó. Xem
   [Chuẩn bị phát hành](bai-25-phat-hanh.md#firebase-và-idfa).
 - **Công tắc "Gửi báo cáo lỗi ẩn danh"** trong Cài đặt, **mặc định tắt**: App Store (Guideline 5.1.1(ii)) yêu cầu người dùng đồng ý trước khi app thu thập dữ liệu, kể cả ẩn danh. Info.plist có `FIREBASE_ANALYTICS_COLLECTION_ENABLED` và `FirebaseCrashlyticsCollectionEnabled` bằng `NO`, nên trước khi bật công tắc Firebase không gửi gì. Muốn xem số liệu trên Console thì bật công tắc. Tắt thì Analytics ngừng ngay; Crashlytics
   ngừng gửi breadcrumb và lỗi non-fatal ngay, còn crash thì ngừng ghi từ lần mở app sau (giới hạn của

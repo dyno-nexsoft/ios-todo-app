@@ -109,9 +109,12 @@ jobs:
           - key: audit
             name: kiểm tra trợ năng
             tests: "-only-testing:CIAppUITests/AccessibilityAuditTests"
+          # iPhone 17: ảnh 1206 × 2622, đúng cỡ App Store Connect bắt buộc ("iPhone with Dynamic Island (medium
+          # display)"), dùng được ngay khi nộp app (Bài 25). Máy này chụp thêm ảnh iPad ở bước "Ảnh iPad".
           - key: screenshots
             name: ảnh chụp màn hình
             tests: "-only-testing:CIAppUITests/ScreenshotTests"
+            device: "iPhone 17"
           # Mọi test còn lại, kể cả test thêm sau này: không test nào bị quên
           - key: flows
             name: unit test, luồng chính, thông báo
@@ -145,9 +148,19 @@ jobs:
       # (2 → 5,8 phút) và test cũng chậm hơn khoảng 40%, tổng thời gian còn lâu hơn.
       - name: Bật iPhone Simulator
         id: sim
+        env:
+          # Máy nào cần đúng một loại iPhone thì đặt `device` trong matrix (tên đầy đủ, vd "iPhone 17")
+          DEVICE_NAME: ${{ matrix.device || '' }}
         run: |
-          DEVICE=$(xcrun simctl list devices available -j \
-            | jq -c '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last')
+          IPHONES=$(xcrun simctl list devices available -j \
+            | jq -c '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPhone"))]')
+          DEVICE=$(echo "$IPHONES" | jq -c --arg name "$DEVICE_NAME" '[.[] | select(.name == $name)] | last')
+          if [ "$DEVICE" = "null" ]; then
+            if [ -n "$DEVICE_NAME" ]; then
+              echo "::warning::Không có Simulator \"$DEVICE_NAME\": dùng iPhone mặc định"
+            fi
+            DEVICE=$(echo "$IPHONES" | jq -c 'last')
+          fi
           UDID=$(echo "$DEVICE" | jq -r .udid)
           NAME=$(echo "$DEVICE" | jq -r .name)
           echo "Dùng $NAME ($UDID)"
@@ -204,6 +217,52 @@ jobs:
             -resultBundlePath TestResults.xcresult \
             $TESTS \
             2>&1 | $FORMATTER
+
+      # Bài 18: giao diện iPad (danh sách và chi tiết cạnh nhau). Bản build cho Simulator ở trên chạy được cả trên
+      # iPad (TARGETED_DEVICE_FAMILY "1,2"), nên chỉ cần bật iPad rồi chạy lại test, không build lại. Chụp ảnh 30.
+      # IPadLayoutTests trên các máy iPhone tự bỏ qua (XCTSkip); đây là nơi duy nhất nó chạy thật.
+      - name: Ảnh iPad
+        if: matrix.key == 'screenshots' && (success() || failure())
+        env:
+          TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+        run: |
+          set -o pipefail
+          # iPad Pro 13 inch: ảnh 2752 × 2064 (nằm ngang), đúng cỡ iPad 13" App Store Connect bắt buộc với app hỗ trợ iPad
+          IPADS=$(xcrun simctl list devices available -j \
+            | jq -c '[.devices | to_entries[] | select(.key | test("iOS")) | .value[] | select(.name | startswith("iPad Pro"))]')
+          IPAD=$(echo "$IPADS" | jq -c '[.[] | select(.name | contains("13-inch"))] | last')
+          if [ "$IPAD" = "null" ]; then IPAD=$(echo "$IPADS" | jq -c 'last'); fi
+          if [ "$IPAD" = "null" ]; then
+            echo "::warning::Máy CI không có iPad Pro Simulator: bỏ qua ảnh iPad"
+            exit 0
+          fi
+          UDID=$(echo "$IPAD" | jq -r .udid)
+          echo "Dùng $(echo "$IPAD" | jq -r .name) ($UDID)"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+          FORMATTER=cat
+          if command -v xcbeautify >/dev/null; then FORMATTER="xcbeautify --renderer github-actions"; fi
+          xcodebuild test-without-building \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "id=$UDID" \
+            -derivedDataPath DerivedData \
+            -resultBundlePath TestResults-ipad.xcresult \
+            -only-testing:CIAppUITests/IPadLayoutTests \
+            2>&1 | $FORMATTER
+          xcrun simctl shutdown "$UDID" || true
+          # XCUIScreen chụp bộ đệm màn hình theo chiều dọc gốc của iPad, kể cả khi test đã xoay máy nằm ngang: nội
+          # dung trong ảnh bị nghiêng 90° (run 49482602837). Ảnh dọc mà test chụp lúc nằm ngang thì xoay lại 90° ngược
+          # chiều kim đồng hồ (`sips -r` xoay theo chiều kim đồng hồ, 270 = ngược 90).
+          SHOT=screenshots/30-ipad-job.png
+          if [ -f "$SHOT" ]; then
+            W=$(sips -g pixelWidth "$SHOT" | awk '/pixelWidth/ {print $2}')
+            H=$(sips -g pixelHeight "$SHOT" | awk '/pixelHeight/ {print $2}')
+            if [ "$W" -lt "$H" ]; then sips -r 270 "$SHOT" > /dev/null; fi
+            sips -g pixelWidth -g pixelHeight "$SHOT"
+          fi
 
       # Push giả lập: Simulator nhận push mà không cần APNs hay tài khoản Apple trả phí.
       # File ci/push-demo.apns có cùng dạng với push thật mà máy chủ gửi qua APNs, kèm khoá "link"
@@ -302,7 +361,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: TestResults-xcresult-${{ matrix.key }}
-          path: TestResults.xcresult
+          path: |
+            TestResults.xcresult
+            TestResults-ipad.xcresult
+          if-no-files-found: ignore
           retention-days: 7
 
   build-ipa:

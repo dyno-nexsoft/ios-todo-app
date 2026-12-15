@@ -19,6 +19,7 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | [Cài lên iPhone](docs/cai-len-iphone.md) | Sideloadly với Apple ID miễn phí |
 | [Chạy unit test trên Windows](docs/test-tren-windows.md) | `swift test` cho phần logic, không cần Mac |
 | [Lint và định dạng code](docs/lint-va-dinh-dang.md) | SwiftFormat, SwiftLint: chạy trên máy và trên CI |
+| [Chính sách quyền riêng tư](docs/chinh-sach-quyen-rieng-tu.md) | Dữ liệu app lưu, gửi đi đâu; báo cáo lỗi ẩn danh chỉ khi người dùng bật (tiếng Việt, English) |
 
 ### Các bài học
 
@@ -41,5 +42,9 @@ Mọi thứ làm được từ máy Windows: **GitHub Actions (macOS runner)** b
 | English: Jobs | English: Job | English: Build | Chữ cỡ lớn |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/10-en-danh-sach.png" width="180"> | <img src="docs/screenshots/11-en-chi-tiet.png" width="180"> | <img src="docs/screenshots/12-en-build.png" width="180"> | <img src="docs/screenshots/14-chi-tiet-chu-lon.png" width="180"> |
+
+| iPad (danh sách và chi tiết cạnh nhau) |
+| :---: |
+| <img src="docs/screenshots/30-ipad-job.png" width="560"> |
 
 *Ảnh do CI tự chụp trong mỗi Pull Request và commit vào `docs/screenshots/`, nên clone về là có, xem offline được.*
