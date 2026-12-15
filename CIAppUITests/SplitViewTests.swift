@@ -60,9 +60,14 @@ final class JobSplitViewTests: UITestCase {
 
 /// Bài 18 trên iPad thật sự: danh sách và chi tiết nằm cạnh nhau, chụp ảnh 30-ipad-job.
 ///
-/// Trên iPhone (máy `flows` của CI) test tự bỏ qua (skip, không đỏ). Chạy được khi CI có thêm một máy
-/// dùng iPad Simulator (xem đoạn YAML mẫu trong docs/bai-18-ipad.md).
+/// Trên iPhone (máy `flows` của CI) test tự bỏ qua (skip, không đỏ). Chạy thật ở bước "Ảnh iPad" của máy
+/// `screenshots` (xem docs/bai-18-ipad.md).
 final class IPadLayoutTests: UITestCase {
+    /// iPad Pro 13 inch bật ngay sau loạt test iPhone trên cùng máy CI nên chậm thất thường: run 49490094021 cả test mất
+    /// 223 giây (lần khác 30–60 giây) và deep link chưa đổi job sau 10 giây, chạy lại thì xanh. Chờ lâu hơn chỉ làm test
+    /// chậm khi app thật sự hỏng; app chạy đúng thì điều kiện thoả ngay khi tới, không phải chờ hết.
+    private let slowSimulatorTimeout: TimeInterval = 30
+
     @MainActor
     func testListAndDetailSideBySide() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Chỉ chạy trên iPad Simulator")
@@ -74,7 +79,7 @@ final class IPadLayoutTests: UITestCase {
         let placeholder = app.descendants(matching: .any).matching(NSPredicate(
             format: "identifier == %@ OR label == %@", AccessibilityID.noJobSelected, "Chọn một job"
         )).firstMatch
-        XCTAssertTrue(placeholder.waitForExistence(timeout: 5), "Không thấy màn \"Chọn một job\"")
+        XCTAssertTrue(placeholder.waitForExistence(timeout: slowSimulatorTimeout), "Không thấy màn \"Chọn một job\"")
 
         openJob("j-demo-107", in: app)
         let state = element(AccessibilityID.jobState, in: app)
@@ -85,7 +90,8 @@ final class IPadLayoutTests: UITestCase {
 
         // Deep link chọn job khác: chi tiết đổi, danh sách vẫn còn
         app.open(DeepLink.job(id: "j-demo-105").url)
-        waitUntil(state, matches: "label == 'Thành công'", "ciapp://job/… không đổi job đang xem")
+        waitUntil(state, matches: "label == 'Thành công'", "ciapp://job/… không đổi job đang xem",
+                  timeout: slowSimulatorTimeout)
         XCTAssertTrue(element(AccessibilityID.job("j-demo-105"), in: app).isHittable)
     }
 }
