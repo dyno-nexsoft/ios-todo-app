@@ -57,19 +57,15 @@ struct BuildStatsSection: View {
 /// Tự vẽ thay cho chú thích có sẵn của Charts (`foregroundStyle(by:)`), để chữ dùng màu đạt
 /// tương phản và co giãn theo Dynamic Type như các chữ khác trong app.
 private struct OutcomeLegend: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                // Cỡ chữ trợ năng: luôn xếp dọc. `ViewThatFits` vẫn chọn hàng ngang vì chữ trong Label được
-                // phép xuống dòng, kết quả là từng chữ cái bị bẻ ("T / hành công", "L / ỗi").
-                VStack(alignment: .leading, spacing: Spacing.xxs) { items }
-            } else {
-                // Đủ chỗ thì xếp ngang; không vừa thì xếp dọc (không bị cắt chữ).
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Spacing.md) { items }
-                    VStack(alignment: .leading, spacing: Spacing.xxs) { items }
+        RowOrColumnLayout(spacing: Spacing.md, lineSpacing: Spacing.xxs) {
+            // HStack chứ không `Label`: trong List của iOS 27, `Label` đặt trong layout tự viết làm dòng cao
+            // bất thường và mất chữ (như ServiceRow, StatusView.swift).
+            ForEach(BuildOutcome.allCases, id: \.self) { outcome in
+                HStack(spacing: Spacing.xs) {
+                    Image(systemName: "circle.fill")
+                        .foregroundStyle(outcome.color)
+                    Text(outcome.state.title)
                 }
             }
         }
@@ -77,16 +73,54 @@ private struct OutcomeLegend: View {
         // VoiceOver không cần chú thích màu: mỗi cột của biểu đồ đã đọc kèm kết quả.
         .accessibilityHidden(true)
     }
+}
 
-    private var items: some View {
-        ForEach(BuildOutcome.allCases, id: \.self) { outcome in
-            Label {
-                Text(outcome.state.title)
-            } icon: {
-                Image(systemName: "circle.fill")
-                    .foregroundStyle(outcome.color)
+/// Xếp ngang nếu mọi mục vừa một hàng mà không phải xuống dòng, không thì xếp dọc.
+///
+/// Thay cho `ViewThatFits { HStack; VStack }`: chữ trong Label được phép xuống dòng nên hàng ngang luôn
+/// "vừa", ở cỡ chữ trợ năng từng chữ cái bị bẻ ("T / hành công"). Cũng không rẽ nhánh theo
+/// `dynamicTypeSize`: đổi sang view khác khi chữ to ra làm audit trợ năng (đo lại đúng phần tử cũ) báo
+/// chữ không co giãn và bị cắt. Layout này đo độ rộng tự nhiên (`.unspecified`) của từng mục.
+private struct RowOrColumnLayout: Layout {
+    let spacing: CGFloat
+    let lineSpacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        if fitsInRow(sizes, width: proposal.width) {
+            return CGSize(width: rowWidth(sizes), height: sizes.map(\.height).max() ?? 0)
+        }
+        let width = proposal.width ?? sizes.map(\.width).max() ?? 0
+        let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        return CGSize(width: width, height: heights.reduce(0, +) + lineSpacing * CGFloat(max(heights.count - 1, 0)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        var point = bounds.origin
+        if fitsInRow(sizes, width: bounds.width) {
+            let height = sizes.map(\.height).max() ?? 0
+            for (subview, size) in zip(subviews, sizes) {
+                subview.place(at: CGPoint(x: point.x, y: point.y + (height - size.height) / 2),
+                              proposal: ProposedViewSize(size))
+                point.x += size.width + spacing
+            }
+        } else {
+            let column = ProposedViewSize(width: bounds.width, height: nil)
+            for subview in subviews {
+                subview.place(at: point, proposal: column)
+                point.y += subview.sizeThatFits(column).height + lineSpacing
             }
         }
+    }
+
+    private func rowWidth(_ sizes: [CGSize]) -> CGFloat {
+        sizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(sizes.count - 1, 0))
+    }
+
+    private func fitsInRow(_ sizes: [CGSize], width: CGFloat?) -> Bool {
+        guard let width else { return true }
+        return rowWidth(sizes) <= width
     }
 }
 
