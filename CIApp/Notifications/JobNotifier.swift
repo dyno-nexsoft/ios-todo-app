@@ -3,11 +3,7 @@ import CIModels
 import CIShared
 import Foundation
 import os
-@preconcurrency import UserNotifications
-
-// `@preconcurrency import`: hai hàm delegate `@MainActor` của JobNotificationDelegate nhận UNNotification /
-// UNNotificationResponse từ iOS. Nếu SDK chưa đánh dấu các kiểu này là Sendable, Swift 6 chỉ cảnh báo thay vì
-// báo lỗi.
+import UserNotifications
 
 /// Ghi lại đường đi của thông báo vào unified log của iOS (xem bằng app Console trên Mac, hoặc
 /// `xcrun simctl spawn <máy> log show` như CI làm). Mức `.notice` để iOS lưu xuống đĩa.
@@ -86,14 +82,16 @@ struct JobNotifier: JobFinishNotifying {
 /// khởi động (CIApp.swift), trước khi iOS kịp báo người dùng vừa bấm vào thông báo (kể cả khi
 /// app đang tắt hẳn và được mở lên chính vì cú bấm đó).
 ///
-/// Swift 6: cả lớp KHÔNG gắn `@MainActor` (gắn cả lớp thì hàm đồng bộ của protocol không khớp được), nhưng
-/// HAI HÀM `async` bên dưới thì gắn `@MainActor`. Lý do (CI run 49422583731, app crash `SIGABRT`):
-/// iOS gọi bản completion handler của Objective-C; Swift tự sinh một đoạn nối, chạy hàm `async` rồi gọi
-/// completion handler của UIKit. Đoạn nối chạy theo cách ly của hàm (`@isolated(any)`): hàm không gắn actor
-/// thì completion handler bị gọi trên luồng nền, mà UIKit chỉ cho gọi trên main thread
-/// (`-[UIApplication _performBlockAfterCATransactionCommitSynchronizes:]` dừng app bằng NSAssertion).
-/// Gắn `@MainActor` thì cả hàm lẫn completion handler chạy trên main thread. Protocol cho phép hàm `async`
-/// gắn actor thay cho yêu cầu không gắn actor (bên gọi vốn đã `await`).
+/// Swift 6: lớp này KHÔNG gắn actor, và dùng bản completion handler của hai hàm delegate thay cho bản `async`.
+///
+/// Lý do (CI run 49422583731, app crash `SIGABRT`): với bản `async`, Swift tự sinh đoạn nối Objective-C, chạy
+/// hàm rồi gọi completion handler của UIKit ngay trên luồng nền của hàm; UIKit chỉ cho gọi trên main thread
+/// (`-[UIApplication _performBlockAfterCATransactionCommitSynchronizes:]` dừng app bằng NSAssertion). Gắn
+/// `@MainActor` cho bản `async` thì không biên dịch được: `UNNotificationResponse`, `UNNotification`,
+/// `UNUserNotificationCenter` không phải `Sendable`, không được chuyển sang main actor (run 49436006631).
+///
+/// Vì vậy: đọc những gì cần (chuỗi link, kiểu `Sendable`) ngay tại chỗ, rồi làm phần còn lại TRÊN MAIN ACTOR,
+/// kể cả gọi completion handler (kiểu `@Sendable` trong SDK nên mang sang main actor được).
 final class JobNotificationDelegate: NSObject, UNUserNotificationCenterDelegate, Sendable {
     private let open: @MainActor @Sendable (DeepLink) -> Void
 
@@ -103,22 +101,37 @@ final class JobNotificationDelegate: NSObject, UNUserNotificationCenterDelegate,
 
     /// Thông báo đến khi app ĐANG MỞ. Mặc định iOS không hiện gì; trả về `.banner` để vẫn hiện
     /// banner trên đầu màn hình (job xong lúc bạn đang xem tab khác).
-    @MainActor
-    func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+    ) {
         notificationLog.notice("Thông báo đến khi app đang mở: \(notification.request.identifier, privacy: .public)")
-        return [.banner, .list, .sound]
+        Task { @MainActor in
+            completionHandler([.banner, .list, .sound])
+        }
     }
 
     /// Người dùng bấm vào thông báo: mở deep link đi kèm.
-    @MainActor
-    func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                didReceive response: UNNotificationResponse) async {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+    ) {
         notificationLog.notice("Người dùng bấm thông báo: \(response.notification.request.identifier, privacy: .public)")
+        let link = Self.link(in: response)
+        let openLink = open   // closure `@Sendable`, mang vào Task được
+        Task { @MainActor in
+            if let link { openLink(link) }
+            completionHandler()   // trên main thread, như UIKit yêu cầu
+        }
+    }
+
+    /// Deep link trong `userInfo` của thông báo (thông báo cục bộ của app, hoặc push từ máy chủ).
+    private static func link(in response: UNNotificationResponse) -> DeepLink? {
         guard let text = response.notification.request.content.userInfo[JobNotifier.linkKey] as? String,
-              let url = URL(string: text),
-              let link = DeepLink(url: url)
-        else { return }
-        open(link)   // đã ở main actor
+              let url = URL(string: text)
+        else { return nil }
+        return DeepLink(url: url)
     }
 }

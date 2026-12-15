@@ -44,25 +44,23 @@ Bật trong **Cài đặt → Thông báo → Báo khi job xong**. Lần đầu 
 
 Muốn được báo **cả khi app đã đóng** thì máy chủ phải gửi **push** qua APNs (Apple Push Notification service). Việc này cần tài khoản Apple Developer trả phí và chứng chỉ push. Push đi qua cùng delegate, nên chỉ cần máy chủ gửi kèm khoá `"link"`.
 
-### Swift 6: lớp delegate không gắn actor, hai hàm `async` gắn `@MainActor`
+### Swift 6: delegate dùng bản completion handler, làm việc trên main actor
 
-`JobNotificationDelegate` không gắn `@MainActor` cho cả lớp: hàm đồng bộ của protocol không gắn actor, gắn cả
-lớp thì không khớp được. Nhưng hai hàm `async` (`willPresent`, `didReceive`) thì **phải** gắn `@MainActor`.
+`JobNotificationDelegate` không gắn actor và dùng bản **completion handler** của `willPresent`/`didReceive`
+thay cho bản `async`. Bài học từ CI:
 
-Bài học từ CI (run 49422583731): app crash `SIGABRT` khi bấm thông báo sau một lúc chạy nền. Bản ghi crash
-(`.ips` trong file `.xcresult` của CI) cho thấy:
-
-1. iOS gọi bản Objective-C có completion handler. Swift tự sinh một đoạn nối: chạy hàm `async` của mình, xong
-   thì gọi completion handler của UIKit.
-2. Đoạn nối chạy theo cách ly của hàm (`@isolated(any)`). Hàm không gắn actor thì completion handler bị gọi trên
-   luồng nền (`com.apple.root.user-initiated-qos.cooperative`).
-3. UIKit chỉ cho gọi completion handler trên main thread: `-[UIApplication _performBlockAfterCATransactionCommitSynchronizes:]`
-   dừng app bằng `NSAssertion`.
-
-Gắn `@MainActor` thì cả hàm lẫn completion handler chạy trên main thread. Swift cho phép hàm `async` gắn actor
-thay cho yêu cầu không gắn actor của protocol, vì bên gọi vốn đã `await`. Lỗi kiểu này không lộ ra khi biên
-dịch và cũng không phải lần nào cũng xảy ra (test thông báo khi app mở vẫn xanh), chỉ test bấm thông báo sau
-khi app chạy nền mới bắt được.
+1. **Bản `async` không gắn actor làm app crash** (run 49422583731, `SIGABRT`, thấy trong bản ghi `.ips` của file
+   `.xcresult`). iOS gọi bản Objective-C; Swift tự sinh đoạn nối chạy hàm `async` rồi gọi completion handler của
+   UIKit ngay trên luồng nền (`com.apple.root.user-initiated-qos.cooperative`). UIKit chỉ cho gọi trên main
+   thread: `-[UIApplication _performBlockAfterCATransactionCommitSynchronizes:]` dừng app bằng `NSAssertion`. Lỗi
+   không lộ ra khi biên dịch và không phải lần nào cũng xảy ra: test thông báo lúc app mở vẫn xanh, chỉ test bấm
+   thông báo sau khi app chạy nền mới bắt được.
+2. **Gắn `@MainActor` cho bản `async` thì không biên dịch** (run 49436006631): `UNNotificationResponse`,
+   `UNNotification`, `UNUserNotificationCenter` không phải `Sendable`, không được chuyển sang main actor
+   (`@preconcurrency import` cũng không gỡ được).
+3. **Cách đang dùng:** ngay trong hàm, đọc chuỗi link (kiểu `Sendable`) ra khỏi `UNNotificationResponse`; rồi
+   `Task { @MainActor in ... }` mở link và gọi completion handler. SDK khai báo completion handler là
+   `@escaping @Sendable`, nên mang sang main actor được.
 
 ## Thử trên CI (Simulator)
 
