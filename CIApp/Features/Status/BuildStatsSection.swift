@@ -269,7 +269,6 @@ private func sparseAxisLabels(_ labels: [String]) -> [String] {
     return [labels[0], labels[labels.count / 2], labels[labels.count - 1]]
 }
 
-
 #Preview {
     List {
         BuildStatsSection(stats: BuildStats(jobs: DemoCIServer.sampleJobs(now: .now), now: .now))

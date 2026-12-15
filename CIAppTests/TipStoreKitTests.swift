@@ -88,7 +88,7 @@ struct TipStoreKitTests {
 
     /// Hỏi thẳng StoreKit, không qua TipStore: phân biệt lỗi của môi trường với lỗi của TipStore.
     private static func storeKitReturnsNoProducts() async -> Bool {
-        let products = (try? await Product.products(for: TipProduct.allIDs)) ?? []
+        let products = await (try? Product.products(for: TipProduct.allIDs)) ?? []
         return products.isEmpty
     }
 

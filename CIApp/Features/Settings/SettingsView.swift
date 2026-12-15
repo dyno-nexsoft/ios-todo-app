@@ -237,10 +237,8 @@ struct SettingsView: View {
         Section {
             if store.hasAPIKey {
                 LabeledContent("API key") {
-                    // HStack chứ không `Label`: xem ServiceRow (StatusView.swift), dòng cao bất thường trên iPad
-                    HStack(spacing: Spacing.xs) {
-                        Image(systemName: "lock.fill")
-                            .accessibilityHidden(true)
+                    HStack(spacing: Spacing.xs) {   // không `Label`: xem ServiceRow (StatusView.swift)
+                        Image(systemName: "lock.fill").accessibilityHidden(true)
                         Text("Đã lưu")
                     }
                     .foregroundStyle(Color.successText)
@@ -259,8 +257,7 @@ struct SettingsView: View {
                     .accessibilityIdentifier(AccessibilityID.saveAPIKeyButton)
             }
             if let keyError {
-                Text(verbatim: keyError)
-                    .foregroundStyle(Color.dangerText)
+                Text(verbatim: keyError).foregroundStyle(Color.dangerText)
             }
         } header: {
             SectionHeader("API key")
@@ -289,8 +286,7 @@ struct SettingsView: View {
     }
 }
 
-// Hai mục thêm sau (Bài 14, Bài 15) nằm trong extension để thân struct không quá dài (SwiftLint
-// `type_body_length`). Cùng file nên vẫn đọc được các thuộc tính `private` ở trên.
+// Mục thêm sau (Bài 14, 15) ở extension cho thân struct không quá dài (SwiftLint `type_body_length`), cùng file nên đọc được `private`.
 extension SettingsView {
     // MARK: - Live Activity
 
