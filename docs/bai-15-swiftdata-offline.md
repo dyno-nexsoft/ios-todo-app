@@ -1,6 +1,6 @@
-# Xem offline bằng SwiftData (Bài 15)
+# Bài 15: Xem offline bằng SwiftData
 
-[← README](../README.md)
+[← Bài 14](bai-14-live-activities.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 16 →](bai-16-swift-charts.md)
 
 Mở app là thấy ngay danh sách job của lần trước, không phải chờ máy chủ. Ra khỏi mạng nội bộ (đi về nhà, mất Wi-Fi) vẫn xem được danh sách và log của những job vừa xem, kèm dòng báo **"Đang xem dữ liệu lưu lúc 14:05"**.
 
@@ -12,11 +12,11 @@ App lưu một bản sao nhỏ xuống iPhone bằng **SwiftData**, framework l�
 | --- | --- | --- |
 | Logic thuần | `Packages/CIKit/Sources/CIFeatures/Offline/OfflineCachePolicy.swift` | Khoá theo máy chủ, chọn job cần giữ, cắt log, chọn log cần xoá. Không import SwiftData |
 | Protocol + bản trong RAM | `Packages/CIKit/Sources/CIFeatures/Offline/OfflineStore.swift` | `OfflineStore` (protocol), `OfflineCache` (kho của **một** máy chủ), `InMemoryOfflineStore` (cho test, Preview) |
-| Bản SwiftData | `Offline/SwiftDataOfflineStore.swift` | Hai model `@Model`, đọc ghi bằng `mainContext`, tạo container lúc khởi động |
-| Nối vào app | `App/ServerStore.swift` | Giữ `OfflineStore`, đưa `offlineCache` của máy chủ đang kết nối cho các màn hình, xoá dữ liệu máy chủ cũ |
-| Danh sách, log | `JobsViewModel`, `LogViewModel` | Hiện dữ liệu đã lưu trước, tải mới sau, lưu lại khi tải xong |
-| Dòng báo | `OfflineBanner` (trong `Jobs/JobComponents.swift`) | "Đang xem dữ liệu lưu lúc …" thay cho dòng lỗi khi đang xem bản đã lưu |
-| Cài đặt | `Settings/SettingsView.swift` | Mục **Dữ liệu offline**: số job, số log, dung lượng, nút **Xoá dữ liệu đã lưu** |
+| Bản SwiftData | `CIApp/Offline/SwiftDataOfflineStore.swift` | Hai model `@Model`, đọc ghi bằng `mainContext`, tạo container lúc khởi động |
+| Nối vào app | `CIApp/App/ServerStore.swift` | Giữ `OfflineStore`, đưa `offlineCache` của máy chủ đang kết nối cho các màn hình, xoá dữ liệu máy chủ cũ |
+| Danh sách, log | `Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift`, `Packages/CIKit/Sources/CIFeatures/JobDetail/LogViewModel.swift` | Hiện dữ liệu đã lưu trước, tải mới sau, lưu lại khi tải xong |
+| Dòng báo | `OfflineBanner` (trong `CIApp/Features/Jobs/JobComponents.swift`) | "Đang xem dữ liệu lưu lúc …" thay cho dòng lỗi khi đang xem bản đã lưu |
+| Cài đặt | `CIApp/Features/Settings/SettingsView.swift` | Mục **Dữ liệu offline**: số job, số log, dung lượng, nút **Xoá dữ liệu đã lưu** |
 
 ## SwiftData: bốn khái niệm
 
@@ -101,7 +101,7 @@ Cách khác là **mỗi máy chủ một file** cơ sở dữ liệu. Cách đó
 | Mỗi log | 64 KB cuối | Lỗi build thường nằm ở cuối. Cắt ở đầu một dòng, không cắt giữa ký tự tiếng Việt hay emoji |
 | Ghi danh sách | tối đa mỗi 30 giây khi tự làm mới | Danh sách tự làm mới mỗi 5 giây; không ghi lại nếu không có gì đổi |
 
-Danh sách đang lọc (ví dụ chỉ job lỗi) thì không lưu: đó không phải toàn cảnh máy chủ. Ngược lại, bộ lọc và ô tìm kiếm chạy được trên bản đã lưu khi mất mạng ([Bài 17](tim-kiem-va-chia-se.md)).
+Danh sách đang lọc (ví dụ chỉ job lỗi) thì không lưu: đó không phải toàn cảnh máy chủ. Ngược lại, bộ lọc và ô tìm kiếm chạy được trên bản đã lưu khi mất mạng ([Bài 17](bai-17-tim-kiem-va-chia-se.md)).
 
 ## Stale-while-revalidate
 
@@ -148,9 +148,53 @@ UI test cần các test không ảnh hưởng nhau, nên khi có `LaunchArgument
 
 Thêm `LaunchArgument.offline` thì máy chủ giả lập ném lỗi mất mạng cho mọi yêu cầu, cùng dạng lỗi `HTTPCIClient` ném khi URLSession báo không có mạng. Lúc đó những gì hiện trên màn hình chắc chắn đọc từ bộ nhớ offline.
 
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `OfflineSwiftDataTests` (CIAppTests) và ba UI test trong `CIAppUITests/OfflineCacheTests.swift`: `testJobListAvailableOfflineAfterRelaunch` (chụp ảnh `docs/screenshots/25-offline.png`), `testViewedLogAvailableOfflineAfterRelaunch`, `testSettingsShowsAndClearsSavedData`. Ảnh 25 được đăng vào comment của PR.
+
 ## Giới hạn
 
 - Chỉ lưu danh sách "Tất cả" và log đã mở. Chi tiết job xem offline là bản lấy từ danh sách đã lưu.
 - Danh sách đã lưu không có con trỏ trang sau: cuộn tới cuối thì phải chờ có mạng mới tải thêm được.
 - Khi tự làm mới, danh sách được ghi lại tối đa mỗi 30 giây: đóng app ngay sau khi một job đổi trạng thái thì lần mở sau có thể thấy trạng thái cũ vài giây, tới khi tải được bản mới.
 - Nút **Xoá dữ liệu đã lưu** xoá bản sao trên máy. Danh sách đang hiện trong tab Job vẫn còn, và được lưu lại ở lần tải mới tiếp theo (kéo để làm mới, mở lại app). Muốn không lưu nữa thì ngắt kết nối.
+- **Trên Windows** chỉ chạy được phần thuần và bản trong RAM (`swift test`); SwiftData chỉ có trên nền tảng Apple, nên `SwiftDataOfflineStore` chỉ được biên dịch và test trên CI macOS. Không cần iPhone thật hay tài khoản Apple trả phí: UI test trên Simulator đã giả lập được "mất mạng". Muốn thử cảm giác thật (tắt Wi-Fi) thì cài lên iPhone ([Cài lên iPhone](cai-len-iphone.md)).
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [OfflineCachePolicy.swift](../Packages/CIKit/Sources/CIFeatures/Offline/OfflineCachePolicy.swift): `OfflineServerKey.server`, `jobsToKeep`, `logTail` (cắt theo byte mà không cắt giữa ký tự), `shouldSaveJobs`.
+2. [OfflineStore.swift](../Packages/CIKit/Sources/CIFeatures/Offline/OfflineStore.swift): protocol `OfflineStore`, `OfflineCache` gắn sẵn khoá máy chủ, `InMemoryOfflineStore`.
+3. [SwiftDataOfflineStore.swift](../CIApp/Offline/SwiftDataOfflineStore.swift): hai `@Model`, `FetchDescriptor` + `#Predicate`, `forLaunch` / `onDisk` (mở không được thì xoá file).
+4. [JobsViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift): `load()` gọi `showCachedJobsIfEmpty()` trước khi hỏi máy chủ, `cachedAt`, `saveToCache(force:)`.
+5. [ServerStore.swift](../CIApp/App/ServerStore.swift): tạo `OfflineCache` cho máy chủ đang kết nối, `removeAll(except:)` khi đổi máy chủ.
+6. [OfflineStoreContract.swift](../Packages/CIKit/Tests/CIFeaturesTests/OfflineStoreContract.swift): một bộ kiểm tra dùng cho cả bản RAM lẫn bản SwiftData.
+
+**Bài tập:**
+
+1. **Phá để xem test nào bắt.** Trong `OfflineServerKey.server(_:)` bỏ `.lowercased()`, chạy `swift test --package-path Packages/CIKit`. Test `sameServerWithDifferentSpellingSharesKey` phải đỏ.
+   Gợi ý: nghĩ xem người dùng gõ `CI.local` hôm nay và `ci.local` hôm sau thì dữ liệu đã lưu đi đâu.
+2. **Đổi giới hạn ghi.** Đổi `minimumJobSaveInterval` từ 30 thành 90 giây. Test `throttlesAutomaticJobSaves` đỏ; sửa test cho khớp giới hạn mới.
+   Gợi ý: hàm `day(_:)` trong `OfflineStoreContract.swift` tính bằng **phút**, không phải ngày.
+3. **Mở rộng.** Coi `https://ci.local:443` và `https://ci.local` là một máy chủ. Viết test mới trong `OfflineServerKeyTests` trước (đỏ), rồi sửa `OfflineServerKey.server` cho xanh; ba test khoá cũ phải vẫn xanh.
+   Gợi ý: `URLComponents(url:resolvingAgainstBaseURL:)` cho đọc và xoá `port`; chỉ bỏ cổng khi nó là cổng mặc định của `scheme`.
+4. **Xem CI bắt lỗi.** Trong `JobsViewModel.load()` tạm xoá dòng `showCachedJobsIfEmpty()`. Trên Windows `showsCachedJobsWhenOffline` đỏ. Đẩy nhánh lên: UI test `testJobListAvailableOfflineAfterRelaunch` trên máy `flows` cũng đỏ và ảnh `25-offline` không được chụp.
+   Gợi ý: đọc thông báo lỗi trong tóm tắt CI ("Danh sách đã lưu không hiện khi mất mạng"), rồi trả lại dòng đã xoá.
+
+**Tự kiểm tra:**
+
+1. Vì sao model SwiftData phải là `class` chứ không phải `struct`?
+2. `mainContext` có autosave, sao app vẫn gọi `save()` ngay?
+3. Đã xoá dữ liệu khi đổi máy chủ, sao mọi bản ghi vẫn cần cột `server`?
+4. Khi nào nên dùng `@ModelActor` thay vì chỉ dùng `mainContext` trên main actor?
+5. Vì sao app này được phép "xoá file rồi tạo lại" thay cho viết migration?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. SwiftData theo dõi từng object (tham chiếu) để biết object nào vừa đổi và cần ghi lại; `struct` bị sao chép nên không theo dõi được.
+2. UI test đóng app ngay sau khi danh sách hiện ra; chờ autosave thì dữ liệu có thể chưa kịp xuống file.
+3. App có thể bị tắt giữa lúc đang xoá, hoặc một màn hình cũ ghi thêm một nhịp sau khi đổi máy chủ; có khoá thì bản ghi sót không bao giờ hiện ở máy chủ mới.
+4. Khi dữ liệu lớn (hàng chục nghìn bản ghi, nhập file lớn) và đọc ghi trên main thread làm giật giao diện.
+5. Dữ liệu chỉ là bản sao, máy chủ giữ bản thật: mất thì tải lại. Dữ liệu người dùng tự nhập thì phải viết migration.
+
+</details>

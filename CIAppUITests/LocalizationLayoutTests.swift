@@ -1,7 +1,7 @@
 import CIShared
 import XCTest
 
-/// Bài 28: bố cục phải sang trái (RTL) và ngôn ngữ giả gấp đôi độ dài (docs/ban-dia-hoa.md).
+/// Bài 28: bố cục phải sang trái (RTL) và ngôn ngữ giả gấp đôi độ dài (docs/bai-28-ban-dia-hoa.md).
 ///
 /// App chỉ có tiếng Việt và tiếng Anh, cả hai viết từ trái sang phải. Không cần dịch sang tiếng Ả Rập
 /// hay Do Thái để thử RTL: hai tham số khởi động của iOS ép giao diện lật ngược với ngôn ngữ hiện có.

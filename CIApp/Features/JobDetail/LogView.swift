@@ -77,7 +77,7 @@ struct LogView: View {
                 // Không bật .textSelection cho từng dòng: mỗi dòng sẽ thành phần tử tương tác
                 // cao 16pt, audit báo "Hit area is too small". Sao chép cả log bằng nút Chia sẻ.
                 // Log là chữ của terminal (lệnh, đường dẫn, mã lỗi), luôn đọc từ trái sang phải:
-                // giữ nguyên chiều kể cả khi giao diện lật sang phải-sang-trái (Bài 28, docs/ban-dia-hoa.md).
+                // giữ nguyên chiều kể cả khi giao diện lật sang phải-sang-trái (Bài 28, docs/bai-28-ban-dia-hoa.md).
                 .environment(\.layoutDirection, .leftToRight)
                 .padding(Spacing.md)
                 .accessibilityIdentifier(AccessibilityID.logText)

@@ -67,7 +67,7 @@ enum AppRefresh {
         Task {
             await refresher.run()
             // UI test: không đợi được iOS (Simulator không tự chạy làm mới nền), nên tự gọi đúng hàm
-            // iOS sẽ gọi, sau một lúc, trong lúc app vẫn ở nền. Xem docs/chay-nen-va-spotlight.md.
+            // iOS sẽ gọi, sau một lúc, trong lúc app vẫn ở nền. Xem docs/bai-23-chay-nen-va-spotlight.md.
             if AppEnvironment.simulatesBackgroundRefresh {
                 try? await Task.sleep(for: simulatedWakeDelay)
                 backgroundLog.notice("UI test: giả lập iOS đánh thức app")

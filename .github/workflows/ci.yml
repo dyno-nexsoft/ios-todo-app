@@ -30,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       record_snapshots:
-        description: "Ghi lại ảnh mẫu của snapshot test (docs/snapshot-va-hieu-nang.md)"
+        description: "Ghi lại ảnh mẫu của snapshot test (docs/bai-22-snapshot-va-hieu-nang.md)"
         type: boolean
         default: false
 

@@ -48,7 +48,7 @@ struct LiveBuildActivities: BuildActivityManaging {
         )
         do {
             // pushType nil: không xin push token. Cập nhật bằng push cần máy chủ gửi qua APNs và
-            // tài khoản Apple Developer trả phí (xem docs/live-activities.md).
+            // tài khoản Apple Developer trả phí (xem docs/bai-14-live-activities.md).
             let activity = try BuildActivity.request(attributes: attributes, content: content, pushType: nil)
             liveActivityLog.notice("Bắt đầu Live Activity \(activity.id, privacy: .public) cho job \(job.id, privacy: .public)")
             return true

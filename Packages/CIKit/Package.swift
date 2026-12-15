@@ -1,6 +1,6 @@
 // swift-tools-version: 6.0
 //
-// CIKit: package nội bộ của app (Bài 21, xem docs/chia-module.md). Code không phụ thuộc giao diện
+// CIKit: package nội bộ của app (Bài 21, xem docs/bai-21-chia-module.md). Code không phụ thuộc giao diện
 // của app được chia thành các module nhỏ, mỗi module một việc. Module ở dưới không biết gì về
 // module ở trên:
 //
@@ -46,7 +46,7 @@ let package = Package(
     // Thư viện bên ngoài duy nhất của package (Bài 31): swift-syntax, để viết macro. Chỉ target macro và test
     // của nó dùng; không có trong app. Ghim đúng một phiên bản như Firebase trong project.yml. Bản build sẵn
     // (prebuilt) của swift-syntax chỉ có cho vài cặp phiên bản swift-syntax + trình biên dịch: 603.0.2 có cho
-    // Xcode 26.6; Swift 6.4.3 (Windows, Linux) chưa có nên SwiftPM tự build từ mã nguồn (docs/swift-macro.md).
+    // Xcode 26.6; Swift 6.4.3 (Windows, Linux) chưa có nên SwiftPM tự build từ mã nguồn (docs/bai-31-swift-macro.md).
     // Nâng phiên bản: đổi số ở đây rồi chạy `swift package update` để cập nhật Package.resolved.
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-syntax", exact: "603.0.2"),
@@ -60,7 +60,7 @@ let package = Package(
         .target(name: "CIWidgetUI", dependencies: ["CIModels", "CIShared"]),
         // Chỉ Foundation, không phụ thuộc module nào: dùng được cho mọi view, test được trên Windows/Linux.
         .target(name: "CISnapshot"),
-        // Macro (Bài 31, docs/swift-macro.md), hai phần:
+        // Macro (Bài 31, docs/bai-31-swift-macro.md), hai phần:
         // - CIMacrosPlugin: phần cài đặt, chạy thành tiến trình riêng trên máy build mỗi lần trình biên dịch
         //   gặp `#URL`. Luôn build cho máy build (macOS, Windows, Linux), kể cả khi app build cho iPhone.
         // - CIMacros: phần khai báo (`public macro URL`) mà code khác import. Không có code chạy trong app.

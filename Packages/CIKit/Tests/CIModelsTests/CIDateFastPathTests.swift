@@ -4,7 +4,7 @@ import Testing
 
 /// Bài 29: đường đọc nhanh của `CIDate.parse` phải cho ĐÚNG kết quả của cách cũ (`ISO8601DateFormatter`).
 /// Cách kiểm: đọc mỗi chuỗi bằng cả hai cách rồi so. Chạy được trên Windows/Linux và trên Mac,
-/// nên mỗi nền tảng tự so với formatter của chính nó. Giải thích: docs/toi-uu-theo-so-do.md
+/// nên mỗi nền tảng tự so với formatter của chính nó. Giải thích: docs/bai-29-toi-uu-theo-so-do.md
 struct CIDateFastPathTests {
     /// Chuỗi đúng định dạng máy chủ trả về: phải đi đường nhanh (nếu không, tối ưu đã mất mà không ai biết).
     @Test(arguments: [

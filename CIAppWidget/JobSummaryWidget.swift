@@ -7,7 +7,7 @@ import WidgetKit
 // Widget extension: một chương trình nhỏ, RIÊNG với app, được nhúng trong CIApp.app/PlugIns/.
 // iOS chạy nó khi cần vẽ widget trên màn hình chính rồi tắt ngay, nên widget không tự cập nhật
 // liên tục và không gọi mạng ở đây. Dữ liệu là bản tóm tắt app ghi vào App Group
-// (xem JobSummaryStore.swift trong module CIModels và docs/widget-va-app-intents.md).
+// (xem JobSummaryStore.swift trong module CIModels và docs/bai-11-widget-va-app-intents.md).
 
 /// Một "khung hình" của widget: thời điểm hiển thị và dữ liệu lúc đó.
 struct JobSummaryEntry: TimelineEntry, Sendable {

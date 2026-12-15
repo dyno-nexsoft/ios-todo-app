@@ -14,7 +14,7 @@ import XCTest
 ///   khôi phục thì test **skip** kèm lý do, không đỏ: đó là hành vi của iOS, không phải lỗi của app.
 ///
 /// Handoff thật cần hai thiết bị cùng Apple ID; CI chỉ có một Simulator, nên test dựng đúng
-/// `NSUserActivity` máy kia gửi sang (`LaunchArgument.handoffJob`). Xem docs/khoi-phuc-trang-thai.md.
+/// `NSUserActivity` máy kia gửi sang (`LaunchArgument.handoffJob`). Xem docs/bai-30-khoi-phuc-trang-thai.md.
 final class StateRestorationTests: UITestCase {
     /// Lần trước đang xem job #105: mở lại thấy ngay màn chi tiết của nó.
     @MainActor
@@ -83,7 +83,7 @@ final class StateRestorationTests: UITestCase {
     ///
     /// Apple khuyên thử khôi phục trạng thái bằng cách đưa app vào nền rồi dừng nó từ Xcode, không vuốt
     /// tắt. `terminate()` của XCTest gần với cách dừng từ Xcode, nhưng tài liệu không hứa gì. Kết quả trên
-    /// CI ghi lại trong docs/khoi-phuc-trang-thai.md.
+    /// CI ghi lại trong docs/bai-30-khoi-phuc-trang-thai.md.
     @MainActor
     func testSystemRestoreAfterTerminate() throws {
         // Lần đầu: bản lưu giả lập hỏng = bắt đầu sạch, không lấy trạng thái các test khác để lại

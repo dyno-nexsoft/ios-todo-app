@@ -1,6 +1,8 @@
-# Biểu đồ thống kê bằng Swift Charts (Bài 16)
+# Bài 16: Biểu đồ thống kê bằng Swift Charts
 
-[← README](../README.md)
+[← Bài 15](bai-15-swiftdata-offline.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 17 →](bai-17-tim-kiem-va-chia-se.md)
+
+Danh sách job chỉ cho thấy từng lần build riêng lẻ, không trả lời được câu hỏi "build có đang chậm dần không?" hay "dạo này lỗi nhiều hơn không?". Bài này gom 100 job gần nhất thành vài con số và hai biểu đồ, để nhìn một lần là thấy xu hướng.
 
 Cuối tab **Máy chủ** có mục **Thống kê**: tỉ lệ build thành công, thời gian chạy trung bình và hai biểu đồ.
 
@@ -15,7 +17,7 @@ Biểu đồ vẽ bằng **Swift Charts**, framework của Apple có từ iOS 16
 | --- | --- | --- |
 | Logic thuần | `Packages/CIKit/Sources/CIFeatures/Status/BuildStats.swift` | Bỏ job chưa xong, chọn 10 job gần nhất, tính trung bình, nhóm theo ngày, tỉ lệ thành công. Chỉ import Foundation |
 | Tải dữ liệu | `Packages/CIKit/Sources/CIFeatures/Status/StatusViewModel.swift` | Gọi `CIAPI.jobs` lấy 100 job gần nhất, tạo `BuildStats`. Tối đa 1 phút một lần |
-| Vẽ | `Features/Status/BuildStatsSection.swift` | Mục "Thống kê": các dòng số liệu, chú thích màu, hai biểu đồ |
+| Vẽ | `CIApp/Features/Status/BuildStatsSection.swift` | Mục "Thống kê": các dòng số liệu, chú thích màu, hai biểu đồ |
 | Cấu hình | `Packages/CIKit/Sources/CIShared/AppConfig.swift` (`AppConfig.Stats`) | Số job (100), khoảng thời gian tải lại (60 giây) |
 
 Không cần API mới trên máy chủ: thống kê tính từ chính danh sách job mà tab Job vẫn dùng (`GET /jobs?limit=100`).
@@ -114,7 +116,7 @@ Thống kê chỉ tính trên **100 job gần nhất** (ghi ở chân mục). M�
 
 ### Tải lại bao lâu một lần
 
-Tab Máy chủ tự làm mới mỗi 5 giây (trạng thái, hàng đợi). Tải 100 job mỗi 5 giây thì quá nặng cho máy chủ, mà biểu đồ cũng ít khi đổi nhanh như vậy. `StatusViewModel.loadStatsIfNeeded` chỉ tải lại khi đã quá 60 giây (`AppConfig.Stats.refreshInterval`). Kéo để làm mới thì tải ngay (`load(forceStats: true)`).
+Tab Máy chủ tự làm mới mỗi 5 giây (trạng thái, hàng đợi). Tải 100 job mỗi 5 giây thì quá nặng cho máy chủ, mà biểu đồ cũng ít khi đổi nhanh như vậy. `StatusViewModel.load(now:forceStats:)` chỉ tải lại thống kê khi đã quá 60 giây (`AppConfig.Stats.refreshInterval`). Kéo để làm mới thì tải ngay (`load(forceStats: true)`).
 
 Số liệu mới bằng hệt số liệu cũ thì không gán lại (`if stats != newStats`), để SwiftUI không vẽ lại biểu đồ vô ích.
 
@@ -164,8 +166,52 @@ Audit chỉ kiểm phần đang hiện trên màn hình, mà mục Thống kê n
 
 Máy chủ demo có 40 job cũ trải đều 6 ngày trước, thời gian chạy khác nhau (7–14 phút) và vài job test lỗi, để biểu đồ có nội dung. Tổng số job vẫn là 48 như trước.
 
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `StatsChartTests.testStatusTabShowsCharts` (chụp `docs/screenshots/26-thong-ke.png`) và `testCaptureChartsInDarkMode` (chụp `27-thong-ke-toi.png`); máy `audit` chạy `AccessibilityAuditTests.testAuditStatsCharts`. Hai ảnh 26, 27 được đăng vào comment của PR, so với ảnh cũ là thấy biểu đồ đổi gì.
+
 ## Giới hạn
 
 - Thống kê tính từ 100 job gần nhất, không phải toàn bộ lịch sử của máy chủ.
 - Mất mạng thì mục Thống kê giữ số liệu lần tải trước (hoặc không hiện nếu chưa tải được lần nào); số liệu thống kê không được lưu offline.
 - Biểu đồ chỉ để xem: chạm vào cột chưa mở được job. Muốn chọn cột thì dùng `.chartXSelection(value:)` (iOS 17) rồi mở `JobDetailView` cho job tương ứng.
+- **Trên Windows** chỉ chạy được `BuildStats` và `StatusViewModel` (`swift test`). Framework Charts chỉ có trên nền tảng Apple, nên `BuildStatsSection.swift` chỉ được biên dịch trên CI macOS, và muốn xem biểu đồ thì xem ảnh 26, 27 của CI. Nghe VoiceOver đọc từng cột và Audio Graph thì cần iPhone thật ([Cài lên iPhone](cai-len-iphone.md)); không cần tài khoản Apple trả phí.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [BuildStats.swift](../Packages/CIKit/Sources/CIFeatures/Status/BuildStats.swift): `BuildOutcome(_:)` bỏ job chưa xong, ba bước trong `init` (lọc, cột thời gian chạy, nhóm theo ngày), `successRate`.
+2. [BuildStatsTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/BuildStatsTests.swift): cách cố định `now` và lịch UTC để kết quả giống nhau trên mọi máy.
+3. [StatusViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Status/StatusViewModel.swift): `load(now:forceStats:)` chỉ tải thống kê khi đã quá `AppConfig.Stats.refreshInterval`, `if stats != newStats`.
+4. [AppConfig.swift](../Packages/CIKit/Sources/CIShared/AppConfig.swift): `AppConfig.Stats` (100 job, 60 giây).
+5. [BuildStatsSection.swift](../CIApp/Features/Status/BuildStatsSection.swift): `BarMark`, `RuleMark`, `.chartYAxis`, `@ScaledMetric`, nhãn VoiceOver cho từng mark.
+6. [StatusView.swift](../CIApp/Features/Status/StatusView.swift): chỗ mục Thống kê được gắn vào tab Máy chủ (và cờ `statsEnabled` của Bài 20).
+
+**Bài tập:**
+
+1. **Phá để xem test nào bắt.** Trong `BuildStats.init`, đổi `let counted = runs.filter { $0.outcome != .cancelled }` thành `let counted = runs`. Chạy `swift test --package-path Packages/CIKit`: `averageSkipsCancelledRuns` đỏ.
+   Gợi ý: tự tính lại trung bình của 600, 300 và 5 giây để hiểu con số test báo.
+2. **Đổi số ngày.** Đổi `BuildStats.dayCount` từ 7 thành 14. `groupsByDayOldestFirst` đỏ, còn `emptyWhenNothingFinished` vẫn xanh.
+   Gợi ý: so hai test, một test viết số 7 cố định, một test dùng hằng số `BuildStats.dayCount`. Bạn muốn test nào bắt được thay đổi này?
+3. **Mở rộng.** Thêm `public var longestRun: Run?` (cột có `duration` lớn nhất) vào `BuildStats`, viết test mới trong `BuildStatsTests`. Muốn hiện lên màn hình thì thêm một dòng vào `BuildStatsSection`, thêm chuỗi mới vào `CIApp/Resources/Localizable.xcstrings` kèm bản tiếng Anh và chạy `python ci/check-translations.py`.
+   Gợi ý: `runs.max(by:)`; trên CI, ảnh `26-thong-ke` sẽ có thêm dòng mới.
+4. **Xem ảnh CI đổi.** Trong `BuildStatsSection.swift`, đổi chiều cao `@ScaledMetric ... height: CGFloat = 180` của biểu đồ thời gian chạy thành 120, đẩy nhánh lên. So ảnh `26-thong-ke` và `27-thong-ke-toi` trong comment PR với ảnh cũ trong `docs/screenshots/`.
+   Gợi ý: xem `testAuditStatsCharts` còn xanh không; cột thấp quá thì nhãn trục có bị chồng nhau không.
+
+**Tự kiểm tra:**
+
+1. Mark là gì? Kể ba loại mark và khi nào dùng mỗi loại.
+2. Tên trong `.value("Phút", …)` không hiện trên biểu đồ thì dùng để làm gì?
+3. Vì sao nhóm theo ngày bằng `Calendar.startOfDay` mà không chia cho 86 400 giây?
+4. Vì sao tỉ lệ thành công và thời gian trung bình không tính job bị huỷ?
+5. Tab Máy chủ làm mới mỗi 5 giây, sao thống kê chỉ tải lại mỗi 60 giây?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Mark là hình vẽ cho một điểm dữ liệu trong `Chart { }`: `BarMark` cho cột (so sánh từng lần chạy), `RuleMark` cho vạch ngang qua cả biểu đồ (trung bình), `LineMark` cho xu hướng theo thời gian; `SectorMark` cho biểu đồ tròn (iOS 17).
+2. VoiceOver và Audio Graph đọc tên đó làm tên trục; bật chú thích thì nó cũng hiện ra.
+3. Ngày có giờ mùa hè dài 23 hoặc 25 giờ; chia 86 400 giây sẽ xếp job vào nhầm ngày.
+4. Huỷ giữa chừng nên thời gian không phản ánh một lần build thật, và job huỷ thường do người dùng tự huỷ, không phải build hỏng.
+5. Tải 100 job mỗi 5 giây quá nặng cho máy chủ, mà biểu đồ hiếm khi đổi nhanh như vậy. Kéo để làm mới thì vẫn tải ngay.
+
+</details>

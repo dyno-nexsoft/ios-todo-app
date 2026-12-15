@@ -8,7 +8,7 @@ import UIKit
 @testable import CIApp
 
 /// Snapshot test (Bài 22): 6 thành phần giao diện ổn định (Bài 27 thêm widget tương tác), mỗi cái sáng + tối, so với ảnh mẫu trong
-/// `CIAppTests/__Snapshots__/`. Cách làm và quy trình cập nhật ảnh mẫu: docs/snapshot-va-hieu-nang.md
+/// `CIAppTests/__Snapshots__/`. Cách làm và quy trình cập nhật ảnh mẫu: docs/bai-22-snapshot-va-hieu-nang.md
 ///
 /// Chọn thành phần không phụ thuộc thời gian thực, mạng hay animation:
 /// - không dùng `createdAt` ("25 phút trước" tính theo giờ thật lúc chạy);

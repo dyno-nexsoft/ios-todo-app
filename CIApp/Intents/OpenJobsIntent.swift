@@ -12,7 +12,7 @@ import CIShared
 ///
 /// Nút điều khiển (control) nằm trong widget extension, nhưng intent có `openAppWhenRun` thì iOS mở app rồi
 /// chạy `perform()` trong TIẾN TRÌNH CỦA APP. Apple yêu cầu intent như vậy có mặt ở cả hai target: widget
-/// cần nó để dựng nút, app cần nó để chạy. Xem docs/widget-tuong-tac.md.
+/// cần nó để dựng nút, app cần nó để chạy. Xem docs/bai-27-widget-tuong-tac.md.
 struct OpenJobsIntent: AppIntent {
     static var title: LocalizedStringResource { "Mở danh sách job" }
     static var description: IntentDescription { IntentDescription("Mở app CI ở tab Job.") }

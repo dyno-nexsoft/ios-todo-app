@@ -37,7 +37,7 @@ struct CIApp: App {
 
     init() {
         // Firebase khởi động TRƯỚC mọi thứ khác, để Crashlytics bắt được cả crash lúc khởi động.
-        // Thiếu GoogleService-Info.plist, đang UI test hay unit test thì Firebase tắt hẳn (xem docs/firebase.md).
+        // Thiếu GoogleService-Info.plist, đang UI test hay unit test thì Firebase tắt hẳn (xem docs/bai-20-firebase.md).
         let firebase = FirebaseTelemetry.start(isUITesting: AppEnvironment.isUITesting)
         telemetry = firebase.telemetry
         _featureFlags = State(initialValue: FeatureFlagStore(source: firebase.flags))

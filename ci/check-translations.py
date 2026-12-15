@@ -13,7 +13,7 @@ Mỗi chuỗi phải:
 - nếu có dạng số nhiều: đủ các dạng mà tiếng Anh cần ("one", "other"), tên dạng đúng theo CLDR.
 Chuỗi đánh dấu "shouldTranslate": false (ví dụ tên riêng) thì bỏ qua.
 
-Hai cách viết số nhiều trong catalog (xem docs/ban-dia-hoa.md):
+Hai cách viết số nhiều trong catalog (xem docs/bai-28-ban-dia-hoa.md):
 - một số: "variations": {"plural": {"one": …, "other": …}}, mỗi dạng là cả câu, giữ nguyên %lld;
 - nhiều số trong một câu: chuỗi chính "%#@running@ and %#@queued@." và "substitutions": mỗi tên
   (running, queued) có argNum (thứ tự tham số), formatSpecifier ("lld") và các dạng số nhiều viết

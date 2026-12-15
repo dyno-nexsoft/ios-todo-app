@@ -1,8 +1,10 @@
-# Mua trong app với StoreKit 2: "Ủng hộ tác giả" (Bài 13)
+# Bài 13: Mua trong app với StoreKit 2: "Ủng hộ tác giả"
 
-[← README](../README.md)
+[← Bài 12](bai-12-quet-qr.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 14 →](bai-14-live-activities.md)
 
 **Cài đặt → Ủng hộ tác giả** có ba gói: ly trà đá, ly cà phê, tô phở. Bấm một gói thì App Store hiện hộp thoại xác nhận; trả tiền xong app hiện lời cảm ơn. Ủng hộ không mở thêm chức năng nào.
+
+App muốn thu tiền cho nội dung số trên iPhone thì phải đi qua hệ thống mua trong app của Apple (In-App Purchase). Bài này học luồng đó bằng StoreKit 2: tải sản phẩm, mua, xác minh giao dịch, `finish()`, nghe giao dịch đến muộn. Gói ủng hộ là ví dụ đơn giản nhất (consumable, không phải nhớ ai đã mua gì), và toàn bộ được thử bằng cửa hàng giả, không tốn tiền thật.
 
 ## Ba loại sản phẩm mua trong app
 
@@ -71,9 +73,9 @@ Với file này, Simulator mua được mà không cần App Store Connect, tài
 
 ## Test
 
-- **Unit test, chạy cả trên Windows** (`Packages/CIKit/Tests/CIFeaturesTests/TipTests.swift`): xếp gói, ánh xạ kết quả mua ra câu thông báo, không cho mua hai gói cùng lúc, chỉ cảm ơn giao dịch hợp lệ từ `Transaction.updates`.
-- **Unit test với StoreKitTest, chỉ trên CI** (`CIAppTests/TipStoreKitTests.swift`): tải đủ 3 gói consumable đúng thứ tự và giá; `SKTestSession.buyProduct` rồi kiểm giao dịch đã `finish()`; kết quả huỷ và chờ duyệt. Xcode 26.6 có báo cáo `buyProduct` ném `notEntitled` dù cấu hình đúng: chỉ đúng lỗi đó được đánh dấu "lỗi đã biết" (`withKnownIssue`), lỗi khác vẫn làm test đỏ.
-- **UI test** (`CIAppUITests/TipSectionTests.swift`): mở Cài đặt, cuộn tới mục Ủng hộ, kiểm tra 3 gói có giá, chụp ảnh 22. Test **không bấm mua**: hộp thoại xác nhận thuộc hệ thống, và trên Simulator iOS 26 có báo cáo `disableDialogs` không tắt được nó, test sẽ treo.
+- **Unit test, chạy cả trên Windows** (`Packages/CIKit/Tests/CIFeaturesTests/TipTests.swift`): xếp gói (`ordersProductsSmallToLarge`), ánh xạ kết quả mua ra câu thông báo (`mapsOutcomeToNotice`), không cho mua hai gói cùng lúc (`refusesSecondPurchaseWhileBusy`), chỉ cảm ơn giao dịch hợp lệ từ `Transaction.updates` (`thanksForVerifiedUpdate`, `ignoresOtherUpdates`).
+- **Unit test với StoreKitTest, chỉ trên CI** (`CIAppTests/TipStoreKitTests.swift`): tải đủ 3 gói consumable đúng thứ tự và giá (`loadsThreeConsumablesInOrder`); `SKTestSession.buyProduct` rồi kiểm giao dịch đã `finish()` (`verifiedPurchaseIsFinished`); kết quả huỷ và chờ duyệt (`cancelledAndPendingPurchases`). Xcode 26.6 có báo cáo `buyProduct` ném `notEntitled` dù cấu hình đúng: chỉ đúng lỗi đó được đánh dấu "lỗi đã biết" (`withKnownIssue`), lỗi khác vẫn làm test đỏ.
+- **UI test** (`CIAppUITests/TipSectionTests.swift`, `testTipSectionShowsProductsWithPrices`): mở Cài đặt, cuộn tới mục Ủng hộ, kiểm tra 3 gói có giá, chụp ảnh 22 (`docs/screenshots/22-ung-ho.png`). Test **không bấm mua**: hộp thoại xác nhận thuộc hệ thống, và trên Simulator iOS 26 có báo cáo `disableDialogs` không tắt được nó, test sẽ treo.
 
 ## Bản cài bằng Sideloadly
 
@@ -87,3 +89,33 @@ Bản `.ipa` cài bằng Sideloadly với Apple ID miễn phí **không mua th�
 4. Gửi sản phẩm duyệt cùng một phiên bản app.
 
 Apple giữ 15–30% mỗi giao dịch. Code của app không phải đổi gì: cùng mã sản phẩm, StoreKit tự lấy giá thật theo vùng của người mua.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [TipProduct.swift](../Packages/CIKit/Sources/CIShared/TipProduct.swift): ba mã gói, `ordered(_:id:)` xếp lại thứ tự StoreKit trả về.
+2. [TipState.swift](../Packages/CIKit/Sources/CIFeatures/Tips/TipState.swift): `TipPurchaseOutcome` → `TipNotice`, `beginPurchase`/`endPurchase`, `receiveUpdate`.
+3. [TipStore.swift](../CIApp/Tips/TipStore.swift): `loadProducts`, `finishPurchase(_:)` ánh xạ `Product.PurchaseResult`, `listenForTransactions()` với `Task.detached`.
+4. [CIApp.swift](../CIApp/App/CIApp.swift): vì sao `listenForTransactions()` được gọi ngay trong `init()`.
+5. [TipSection.swift](../CIApp/Features/Settings/TipSection.swift): `@Environment(\.purchase)`, hiện `displayPrice`.
+6. [Products.storekit](../Config/Products.storekit) và [TipStoreKitTests.swift](../CIAppTests/TipStoreKitTests.swift): cửa hàng giả và `SKTestSession`.
+
+**Bài tập:**
+
+1. Phá xác minh: trong `TipState.receiveUpdate(productID:isVerified:isRevoked:)`, bỏ `isVerified,` khỏi `guard`. Chạy `swift test --package-path Packages/CIKit --filter TipStateTests`.
+   Gợi ý: một tham số của `ignoresOtherUpdates` đỏ. Giao dịch `.unverified` có thể đến từ máy đã jailbreak.
+2. Phá chống bấm hai lần: trong `beginPurchase(of:)`, bỏ dòng `guard purchasingID == nil`. Chạy lại `TipStateTests`.
+   Gợi ý: `refusesSecondPurchaseWhileBusy` đỏ. Hai hộp thoại mua chồng nhau thì người dùng thấy gì?
+3. Mở rộng: thêm gói thứ tư "Bữa cơm". Trong `TipProduct.swift` thêm `public static let xl = AppIdentifiers.tipProduct("xl")` và đưa vào cuối `allIDs`; thêm sản phẩm vào `Config/Products.storekit` (chép một khối, đổi `productID`, `internalID`, giá, tên). Chạy `swift test --package-path Packages/CIKit --filter TipProductTests`, rồi push nhánh.
+   Gợi ý: trên Windows `productIDsAreUnderAppBundleID` đỏ vì đếm cứng 3 gói. Trên CI xem `loadsThreeConsumablesInOrder` (mảng giá) và ảnh `22-ung-ho` có thêm dòng không. `internalID` phải khác các gói cũ.
+4. Đổi giá trong `Config/Products.storekit` (ví dụ gói nhỏ `25000` → `20000`) rồi push, không sửa test.
+   Gợi ý: `loadsThreeConsumablesInOrder` so giá với `expectedPrices` nên đỏ trên CI; ảnh 22 hiện giá mới. App không viết cứng giá ở đâu cả.
+
+**Tự kiểm tra:**
+
+1. Consumable, non-consumable, subscription khác nhau thế nào? Vì sao gói ủng hộ không cần nút "Khôi phục giao dịch"?
+2. Không gọi `transaction.finish()` thì chuyện gì xảy ra?
+3. Vì sao phải nghe `Transaction.updates` ngay khi app khởi động? Giao dịch nào đi qua đó?
+4. `.verified` và `.unverified` nghĩa là gì? Với hàng có giá trị thì cần kiểm thêm ở đâu?
+5. File `.storekit` thay được những gì so với bán thật, và không thay được gì?

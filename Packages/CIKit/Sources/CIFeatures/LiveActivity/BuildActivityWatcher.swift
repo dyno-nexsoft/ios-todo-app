@@ -94,7 +94,7 @@ enum BuildActivityChange: Equatable, Sendable {
 ///
 /// Giống `JobWatcher` (Bài 9): app bị iOS tạm dừng thì vòng lặp cũng dừng, và Live Activity đứng yên
 /// ở trạng thái cuối app gửi. Muốn cập nhật cả khi app đã đóng, máy chủ phải gửi push của ActivityKit
-/// qua APNs (cần tài khoản Apple Developer trả phí), xem docs/live-activities.md.
+/// qua APNs (cần tài khoản Apple Developer trả phí), xem docs/bai-14-live-activities.md.
 ///
 /// Watcher không tự nhớ job nào đang được theo dõi: mỗi lần hỏi, nó đọc danh sách Live Activity
 /// từ ActivityKit. Nhờ vậy app bị tắt hẳn rồi mở lại vẫn tiếp tục cập nhật đúng các Live Activity cũ.

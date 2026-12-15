@@ -8,7 +8,7 @@ import XCTest
 /// `_simulateLaunchForTaskWithIdentifier` chỉ gõ được trong LLDB của Xcode). Vì vậy app mở với
 /// `LaunchArgument.backgroundRefresh`: vào nền thì chờ 10 giây rồi tự gọi `AppRefresh.handle`, đúng hàm
 /// iOS gọi khi đánh thức app. Test này chứng minh đường xử lý (hỏi máy chủ, so với lần thấy trước,
-/// báo, mở job), KHÔNG chứng minh iOS sẽ đánh thức app lúc nào. Xem docs/chay-nen-va-spotlight.md.
+/// báo, mở job), KHÔNG chứng minh iOS sẽ đánh thức app lúc nào. Xem docs/bai-23-chay-nen-va-spotlight.md.
 final class BackgroundRefreshTests: UITestCase {
     @MainActor
     func testBackgroundRefreshNotifiesJobFinishedWhileInBackground() throws {

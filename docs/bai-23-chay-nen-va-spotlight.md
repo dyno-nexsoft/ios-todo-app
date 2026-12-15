@@ -1,6 +1,11 @@
-# Chạy nền và tìm job bằng Spotlight (Bài 23)
+# Bài 23: Chạy nền và tìm job bằng Spotlight
 
-[← README](../README.md)
+[← Bài 22](bai-22-snapshot-va-hieu-nang.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 24 →](bai-24-ai-tren-may.md)
+
+Trước bài này, app chỉ biết job xong khi **đang mở**: vòng theo dõi `JobWatcher` (Bài 9) hỏi máy chủ mỗi 5 giây,
+rời app là ngừng. Bấm Build rồi khoá máy thì không có thông báo nào, và widget đứng yên với số cũ. Push thật cần
+máy chủ gửi qua APNs và tài khoản trả phí (Bài M3), nên bài này dùng hai cách iOS cho sẵn, không cần máy chủ
+làm gì thêm. Cùng lúc, job được đưa vào Spotlight để tìm từ màn hình chính mà không phải mở app trước.
 
 Hai việc app làm được **khi không mở**:
 
@@ -53,7 +58,7 @@ WindowGroup { … }
 
 ### "Lần thấy": biết job nào MỚI xong
 
-So danh sách job lúc này với danh sách lần trước, như vòng theo dõi của [Bài 9](thong-bao-va-deep-link.md). Khác ở chỗ lần trước có thể là **vài giờ trước, trong một tiến trình khác** (app đã bị tắt), nên phải lưu xuống máy:
+So danh sách job lúc này với danh sách lần trước, như vòng theo dõi của [Bài 9](bai-09-thong-bao-va-deep-link.md). Khác ở chỗ lần trước có thể là **vài giờ trước, trong một tiến trình khác** (app đã bị tắt), nên phải lưu xuống máy:
 
 ```
 SeenJobs { unfinishedIDs: ["j-demo-108", "j-demo-111"], seenAt: 10:02 }   ← UserDefaults
@@ -86,7 +91,7 @@ Quy tắc (code thuần, test trên Windows):
 | App bị vuốt tắt | Thường không chạy nữa | Banner vẫn hiện (iOS hiện, không cần app) |
 | Pin | iOS tự cân đối | Gần như không tốn |
 
-Làm mới nền là **lưới an toàn** khi chưa có push, không thay được push. Push giả lập bằng `xcrun simctl push` đã có từ Bài 9 ([Thông báo và deep link](thong-bao-va-deep-link.md)).
+Làm mới nền là **lưới an toàn** khi chưa có push, không thay được push. Push giả lập bằng `xcrun simctl push` đã có từ Bài 9 ([Thông báo và deep link](bai-09-thong-bao-va-deep-link.md)).
 
 ## Tìm job bằng Spotlight
 
@@ -130,7 +135,7 @@ Id của mục chính là deep link, nên app mở job bằng **đúng đường
 
 ### Vì sao không dùng App Intents `IndexedEntity`
 
-iOS 18 có `IndexedEntity`: một `AppEntity` tự vào Spotlight và dùng được cả trong Siri, Phím tắt. App vẫn hỗ trợ iOS 17, và job chỉ cần tìm rồi mở, nên Core Spotlight là đủ và chạy trên mọi phiên bản. Khi nâng lên iOS 18, có thể đổi job thành `AppEntity` + `IndexedEntity` (xem [Widget và App Intents](widget-va-app-intents.md) cho App Intents).
+iOS 18 có `IndexedEntity`: một `AppEntity` tự vào Spotlight và dùng được cả trong Siri, Phím tắt. App vẫn hỗ trợ iOS 17, và job chỉ cần tìm rồi mở, nên Core Spotlight là đủ và chạy trên mọi phiên bản. Khi nâng lên iOS 18, có thể đổi job thành `AppEntity` + `IndexedEntity` (xem [Widget và App Intents](bai-11-widget-va-app-intents.md) cho App Intents).
 
 ## Test trên CI và giới hạn
 
@@ -180,3 +185,51 @@ Lệnh bắt đầu bằng `_` là API riêng của Apple, **chỉ dùng khi deb
 | `CIApp/App/CIApp.swift` | `.backgroundTask(.appRefresh(…))` |
 | `CIApp/App/RootView.swift` | Vào nền → `AppRefresh`; `.onContinueUserActivity`; đổi máy chủ → xoá chỉ mục và lần thấy |
 | `Config/CIApp-Info.plist` | `BGTaskSchedulerPermittedIdentifiers`, `UIBackgroundModes` |
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [SeenJobs.swift](../Packages/CIKit/Sources/CIFeatures/Notifications/SeenJobs.swift): "lần thấy", `maximumAge`, `JobWatch.newlyFinished`.
+2. [BackgroundRefresh.swift](../Packages/CIKit/Sources/CIFeatures/Background/BackgroundRefresh.swift): `earliestBeginDate`, `jobsToNotify`, `BackgroundRefresher` (một lần làm mới nền).
+3. [AppRefresh.swift](../CIApp/Background/AppRefresh.swift): `BGAppRefreshTaskRequest`, `handle`, giả lập cho UI test, `ExtraBackgroundTime`.
+4. [CIApp.swift](../CIApp/App/CIApp.swift): `.backgroundTask(.appRefresh(…))` gắn vào Scene, closure chỉ giữ `store`.
+5. [JobSpotlight.swift](../Packages/CIKit/Sources/CIFeatures/Spotlight/JobSpotlight.swift): Job → tiêu đề, mô tả, từ khoá; id = deep link.
+6. [CoreSpotlightIndex.swift](../CIApp/Spotlight/CoreSpotlightIndex.swift) và [RootView.swift](../CIApp/App/RootView.swift): ghi/xoá chỉ mục, `.onContinueUserActivity`.
+
+**Bài tập:**
+
+1. **Đổi giới hạn thông báo.** Trong `BackgroundRefresh.swift`, đổi `maximumNotifications = 5` thành `3`. Chạy
+   `swift test --package-path Packages/CIKit --filter BackgroundRefreshRuleTests`: `failedFirstAndLimited` đỏ.
+   Sửa kỳ vọng trong test cho khớp số mới, rồi trả cả hai về như cũ.
+   Gợi ý: test so cả danh sách id lẫn `count`; dòng nào đỏ, dòng nào vẫn xanh?
+2. **Làm lộ dữ liệu vào Spotlight.** Trong `JobSpotlight.entry`, thêm `job.createdBy` vào mảng `candidates`.
+   Chạy `--filter JobSpotlightEntryTests`: `containsOnlyJobSummary` đỏ, báo "Chỉ mục chứa taylor".
+   Gợi ý: đọc lại đoạn "ai cầm máy cũng thấy" ở trên để biết vì sao test này tồn tại.
+3. **Lệch một giây.** Trong `SeenJobs.swift`, đổi `<= Self.maximumAge` thành `<`. Chạy `--filter SeenJobsTests`:
+   `ignoresStaleBaseline` đỏ ở mốc đúng 24 giờ.
+   Gợi ý: test thử cả `maximumAge` và `maximumAge + 1`: đây là cách test biên (boundary).
+4. **Mở rộng: tìm theo nền tảng.** Thêm giá trị `actionParams["platform"]` (ví dụ `"iPhone"`) vào từ khoá, sau
+   nhánh. Cập nhật kỳ vọng `keywords` trong `titleDescriptionAndKeywords` và chạy `--filter JobSpotlight`
+   (khớp cả `JobSpotlightEntryTests` lẫn `JobSpotlightIndexerTests`).
+   Đẩy nhánh lên: `SpotlightOpenTests` và ảnh `33-spotlight` vẫn như cũ.
+   Gợi ý: làm giống cách đọc `branch` (chỉ lấy `.string` khác rỗng); `contentDescription` không cần đổi.
+
+**Tự kiểm tra:**
+
+1. `earliestBeginDate` có phải giờ app chắc chắn được chạy không? iOS dựa vào gì để quyết định?
+2. Vì sao "lần thấy" phải lưu trong UserDefaults, và vì sao `JobWatcher` với làm mới nền dùng chung một bản?
+3. Closure của `.backgroundTask` chạy trên actor nào? Vì sao nó chỉ giữ `store` mà không giữ `self`?
+4. Vì sao id của mục Spotlight là deep link `ciapp://job/…`?
+5. UI test `BackgroundRefreshTests` chứng minh điều gì, và **không** chứng minh điều gì?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Không, chỉ là mốc sớm nhất; iOS xét pin, mạng, chế độ Nguồn điện thấp, thói quen mở app.
+2. Lần trước có thể ở tiến trình khác (app đã tắt); dùng chung để mỗi job chỉ được báo một lần.
+3. Không chạy trên main actor; `store` là class `@MainActor` (tự `Sendable`), rồi `await` sang main actor.
+4. Chạm vào kết quả thì mở bằng đúng đường của deep link (`AppRouter.open`), không cần cách đọc thứ hai.
+5. Chứng minh đường xử lý (hỏi máy chủ, so lần thấy, báo, bấm banner mở job); không chứng minh lúc nào iOS đánh thức app.
+
+</details>

@@ -34,7 +34,7 @@ struct JobsView: View {
     @Environment(AppRouter.self) private var router
 
     /// Chiều ngang đang có: `.regular` = màn hình rộng (iPad toàn màn hình, dọc hay ngang),
-    /// `.compact` = hẹp (iPhone, iPad chia đôi màn hình với cửa sổ hẹp). Xem docs/ipad.md.
+    /// `.compact` = hẹp (iPhone, iPad chia đôi màn hình với cửa sổ hẹp). Xem docs/bai-18-ipad.md.
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     /// Cờ Remote Config (Bài 20): `jobRefreshSeconds` quyết định bao lâu tự làm mới một lần.
@@ -163,7 +163,7 @@ struct JobsView: View {
             .navigationTitle("Job")
             // Ô tìm kiếm (Bài 17). `.navigationBarDrawer(displayMode: .always)`: luôn hiện dưới tiêu đề,
             // không ẩn khi cuộn, và nằm ở đầu màn hình cả trên iOS 26 (mặc định iOS 26 có thể đưa ô
-            // tìm kiếm xuống cuối màn hình). Xem docs/tim-kiem-va-chia-se.md.
+            // tìm kiếm xuống cuối màn hình). Xem docs/bai-17-tim-kiem-va-chia-se.md.
             .searchable(text: $model.searchText,
                         placement: .navigationBarDrawer(displayMode: .always),
                         prompt: Text("Tên job, số job, nhánh"))

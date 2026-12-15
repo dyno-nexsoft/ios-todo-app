@@ -1,4 +1,4 @@
-# Fastfile (Bài 25): các "lane" (chuỗi bước) để build, test và phát hành app CI. Xem docs/phat-hanh.md.
+# Fastfile (Bài 25): các "lane" (chuỗi bước) để build, test và phát hành app CI. Xem docs/bai-25-phat-hanh.md.
 #
 # Chạy trên macOS có Xcode, ở thư mục gốc repo:
 #   bundle install                        # một lần, cài fastlane theo Gemfile
@@ -16,7 +16,7 @@
 #
 # Bí mật (API key, mật khẩu match…) CHỈ đọc từ biến môi trường, KHÔNG BAO GIỜ ghi vào file này: repo public.
 
-# Không tự sinh fastlane/README.md mỗi lần chạy (tài liệu viết tay ở docs/phat-hanh.md)
+# Không tự sinh fastlane/README.md mỗi lần chạy (tài liệu viết tay ở docs/bai-25-phat-hanh.md)
 skip_docs
 # Không gửi thống kê các action đã chạy về máy chủ của fastlane
 opt_out_usage
@@ -41,7 +41,7 @@ end
 # Bài 31: package CIKit có macro (`#URL`, target CIMacrosPlugin). Xcode chỉ chạy macro của package khi
 # người dùng đã bấm "Trust & Enable"; trên máy không có ai bấm (CI, dòng lệnh) thì build báo lỗi
 # "Macro … must be enabled before it can be used". Cờ này bỏ qua bước hỏi đó. Chỉ an toàn vì macro nằm
-# ngay trong repo (không tải từ nơi khác về): xem docs/swift-macro.md.
+# ngay trong repo (không tải từ nơi khác về): xem docs/bai-31-swift-macro.md.
 def skip_macro_validation
   "-skipMacroValidation"
 end
@@ -69,7 +69,7 @@ def require_env!(names)
   missing = names.select { |name| ENV[name].to_s.empty? }
   return if missing.empty?
 
-  UI.user_error!("Thiếu biến môi trường: #{missing.join(', ')}. Xem docs/phat-hanh.md, mục Fastlane.")
+  UI.user_error!("Thiếu biến môi trường: #{missing.join(', ')}. Xem docs/bai-25-phat-hanh.md, mục Fastlane.")
 end
 
 # Đồng bộ CIApp.xcodeproj với project.yml nếu máy có XcodeGen (brew install xcodegen). Không có thì

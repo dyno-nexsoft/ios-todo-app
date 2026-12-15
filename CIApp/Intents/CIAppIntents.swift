@@ -63,7 +63,7 @@ struct RunningJobsIntent: AppIntent {
 ///
 /// Mỗi câu phải chứa tên app (`\(.applicationName)`) đúng một lần. Siri chưa hỗ trợ tiếng Việt,
 /// nên mỗi intent có cả câu tiếng Việt (app Phím tắt, Spotlight) lẫn câu tiếng Anh (Siri).
-/// Xem docs/widget-va-app-intents.md.
+/// Xem docs/bai-11-widget-va-app-intents.md.
 struct CIAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

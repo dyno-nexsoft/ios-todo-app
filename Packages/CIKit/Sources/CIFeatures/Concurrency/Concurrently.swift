@@ -1,6 +1,6 @@
 import Foundation
 
-// Bài 26: chạy nhiều việc song song bằng TaskGroup. Xem docs/swift-concurrency.md.
+// Bài 26: chạy nhiều việc song song bằng TaskGroup. Xem docs/bai-26-swift-concurrency.md.
 
 /// Chạy nhiều yêu cầu cùng lúc, có giới hạn, và gom kết quả TỪNG việc.
 public enum Concurrently {

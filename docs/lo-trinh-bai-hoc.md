@@ -1,49 +1,72 @@
-# Lộ trình các bài còn phải làm
+# Lộ trình bài học
 
 [← README](../README.md)
 
 Cập nhật: 15/12/2026. Ký hiệu: ✅ chạy được trên Simulator và iPhone cài bằng Apple ID miễn phí · 🟡 chỉ chạy trên Simulator (iPhone thật cần tài khoản Apple Developer trả phí) · 🔑 cần tạo tài khoản dịch vụ ngoài.
 
-## Đã xong, đang chờ CI (PR #11)
+## Học lại từ đầu
+
+Mỗi bài có một file `docs/bai-NN-….md` (bấm số bài ở bảng dưới). Cuối mỗi file có mục **Tự học lại bài này**: thứ tự đọc code, bài tập làm được trên Windows (sửa code rồi xem test hoặc ảnh CI nào đổi) và câu hỏi tự kiểm tra. Học theo thứ tự: bài sau dùng lại những gì bài trước dựng.
+
+Trước khi bắt đầu: cài Swift cho Windows để chạy test phần logic ([Chạy unit test trên Windows](test-tren-windows.md)), SwiftFormat và SwiftLint ([Lint và định dạng](lint-va-dinh-dang.md)), đọc [Quy trình làm việc và CI](quy-trinh-ci.md). Tài liệu chung: [Chức năng](chuc-nang.md), [Kiến trúc](kien-truc.md), [Cài lên iPhone](cai-len-iphone.md).
+
+## Đã học
+
+### Phần 1: Nền tảng (app Todo, rồi app CI)
 
 | Bài | Nội dung |
 | --- | --- |
-| 9 | Thông báo khi job xong, deep link `ciapp://`, push giả lập |
-| 10 | Khoá app bằng Face ID |
-| 11 | Widget, App Group, App Intents (Siri, Phím tắt) |
-| 12 | Quét mã QR (VisionKit, Vision) |
-| 13 | StoreKit 2: mục "Ủng hộ tác giả" |
-| 14 | Live Activity, Dynamic Island |
-| 15 | SwiftData: xem job và log khi mất mạng |
-| 16 | Thống kê build ở tab Máy chủ (Swift Charts) |
-| 17 | Tìm kiếm, lọc job, chia sẻ log (`.searchable`, `ShareLink`, `Transferable`) |
-| 18 | Giao diện iPad (`NavigationSplitView`, size class) |
-| 19 | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
-| 20 | Vận hành app với Firebase: Crashlytics, Analytics, Remote Config (🔑 dự án Firebase `ciapp-bai-hoc`) |
-| 21 | Chia module: package nội bộ `CIKit` (`CIShared`, `CIModels`, `CINetworking`, `CIFeatures`, `CIWidgetUI`), `public`/`package`/`internal`, test theo module (`swift test --package-path Packages/CIKit`) |
-| 22 | Snapshot test so với ảnh mẫu (`ImageRenderer`, bộ so ảnh và đọc PNG tự viết trong module `CISnapshot`, ngưỡng sai lệch, ảnh mẫu tạo trên CI) và performance test (`measure(metrics:)`, ngưỡng thô, không đặt baseline trên CI) |
-| 23 | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
-| 24 | Tóm tắt log lỗi bằng AI trên máy (Foundation Models, `@Generable`); CI dùng bản giả vì Simulator trên máy ảo không có Apple Intelligence |
-| 25 | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
-| 26 | Swift Concurrency nâng cao: log trực tiếp bằng `AsyncStream` qua `actor` dùng chung (reentrancy), `withTaskGroup` có giới hạn số task, huỷ task và debounce ô tìm trong log, đồng hồ giả trong test |
-| 27 | Widget tương tác: nút "Đã xem" (`Button(intent:)`, intent chạy trong tiến trình widget, `invalidatableContent`); control "Mở job CI" trong Trung tâm điều khiển (`ControlWidgetButton`, iOS 18, `if #available` trong `WidgetBundle`) |
-| 28 | Bản địa hoá nâng cao: số nhiều trong String Catalog (`variations`, `substitutions`, luật CLDR), định dạng theo `Locale` của View (`LocaleFormat`, test với `Locale` cố định trên Windows), bố cục phải sang trái (RTL), ngôn ngữ giả gấp đôi độ dài; script kiểm tra bản dịch hiểu variations |
-| 29 | Tối ưu theo số đo: đọc JSON 5 000 job từ khoảng 1,9 giây xuống 0,14 giây (Windows, debug) nhờ tự đọc ngày giờ định dạng cố định của máy chủ; thống kê nhanh hơn 5 lần; test so với cách cũ |
-| 30 | Khôi phục trạng thái và Handoff: mỗi cửa sổ một `AppRouter`, `@SceneStorage` lưu tab, id job đang mở (JSON có phiên bản) và chữ tìm kiếm, bỏ qua an toàn bản lưu hỏng, của máy chủ khác, job đã xoá; Handoff màn chi tiết job bằng `NSUserActivity`, nhận chung đường với Spotlight và deep link; UI test dùng bản lưu giả lập |
-| 31 | Tự viết Swift macro: `#URL("…")` kiểm tra URL lúc biên dịch, trả `URL` không optional (target `.macro` với swift-syntax, lỗi biên dịch tiếng Việt kèm đề xuất sửa, test bằng `assertMacroExpansion` với Swift Testing chạy trên Windows); CI và fastlane cần `-skipMacroValidation` |
-| — | CI: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code |
+| [1](bai-01-swift-co-ban.md) | Swift cơ bản: `struct`/`class`, optional, enum có giá trị kèm theo, protocol, closure, `throws` |
+| [2](bai-02-swiftui-co-ban.md) | SwiftUI cơ bản: View, modifier, `@State`, `@Binding`, `List`, `NavigationStack`, `sheet` (app Todo) |
+| [3](bai-03-luu-du-lieu.md) | Lưu dữ liệu: SwiftData (`@Model`, `@Query`), UserDefaults (`@AppStorage`), Keychain |
+| [4](bai-04-mvvm-va-test.md) | MVVM và test: logic tách khỏi View, `@Observable`, Dependency Injection, Swift Testing, UI test |
+| [5](bai-05-he-sinh-thai-va-ci.md) | Hệ sinh thái iOS và học không cần Mac: target, XcodeGen, GitHub Actions, Simulator, ảnh chụp, `.ipa` chưa ký |
+| [6](bai-06-khung-app-design-system.md) | Khung app: design token, `TabView`, chế độ màu (`@AppStorage`), Dark Mode, Dynamic Type |
+| [7](bai-07-da-ngon-ngu-va-tro-nang.md) | Đa ngôn ngữ (String Catalog, tiếng Việt gốc, tiếng Anh) và trợ năng (VoiceOver, tương phản, audit tự động) |
+| [8](bai-08-app-ci-rest-api.md) | App cho máy chủ CI: REST API với `async/await`, giải mã JSON thật, form từ OpenAPI, máy chủ giả `actor`, Keychain, chứng chỉ tự ký (TOFU) |
 
-## Đang làm
+### Phần 2: Tính năng của hệ thống iOS
 
-Chưa có bài nào.
+| Bài | Nội dung |
+| --- | --- |
+| [9](bai-09-thong-bao-va-deep-link.md) | Thông báo khi job xong, deep link `ciapp://`, push giả lập |
+| [10](bai-10-khoa-app-face-id.md) | Khoá app bằng Face ID |
+| [11](bai-11-widget-va-app-intents.md) | Widget, App Group, App Intents (Siri, Phím tắt) |
+| [12](bai-12-quet-qr.md) | Quét mã QR (VisionKit, Vision) |
+| [13](bai-13-storekit.md) | StoreKit 2: mục "Ủng hộ tác giả" |
+| [14](bai-14-live-activities.md) | Live Activity, Dynamic Island |
+| [15](bai-15-swiftdata-offline.md) | SwiftData: xem job và log khi mất mạng |
+| [16](bai-16-swift-charts.md) | Thống kê build ở tab Máy chủ (Swift Charts) |
+| [17](bai-17-tim-kiem-va-chia-se.md) | Tìm kiếm, lọc job, chia sẻ log (`.searchable`, `ShareLink`, `Transferable`) |
+| [18](bai-18-ipad.md) | Giao diện iPad (`NavigationSplitView`, size class) |
+| [19](bai-19-animation-va-haptics.md) | Animation và haptics (`symbolEffect`, `contentTransition`, `sensoryFeedback`) |
+| [20](bai-20-firebase.md) | Vận hành app với Firebase: Crashlytics, Analytics, Remote Config (🔑 dự án Firebase `ciapp-bai-hoc`) |
+
+### Phần 3: Kỹ thuật nâng cao
+
+| Bài | Nội dung |
+| --- | --- |
+| [21](bai-21-chia-module.md) | Chia module: package nội bộ `CIKit` (`CIShared`, `CIModels`, `CINetworking`, `CIFeatures`, `CIWidgetUI`), `public`/`package`/`internal`, test theo module (`swift test --package-path Packages/CIKit`) |
+| [22](bai-22-snapshot-va-hieu-nang.md) | Snapshot test so với ảnh mẫu (`ImageRenderer`, bộ so ảnh và đọc PNG tự viết trong module `CISnapshot`, ngưỡng sai lệch, ảnh mẫu tạo trên CI) và performance test (`measure(metrics:)`, ngưỡng thô, không đặt baseline trên CI) |
+| [23](bai-23-chay-nen-va-spotlight.md) | Chạy nền (`BGAppRefreshTask`) và tìm job bằng Spotlight (Core Spotlight) |
+| [24](bai-24-ai-tren-may.md) | Tóm tắt log lỗi bằng AI trên máy (Foundation Models, `@Generable`); CI dùng bản giả vì Simulator trên máy ảo không có Apple Intelligence |
+| [25](bai-25-phat-hanh.md) | Chuẩn bị phát hành: Privacy Manifest, `ITSAppUsesNonExemptEncryption`, fastlane (lane test, build_unsigned, screenshots chạy được ngay; beta, release viết sẵn), quy trình TestFlight và App Store (giải thích) |
+| [26](bai-26-swift-concurrency.md) | Swift Concurrency nâng cao: log trực tiếp bằng `AsyncStream` qua `actor` dùng chung (reentrancy), `withTaskGroup` có giới hạn số task, huỷ task và debounce ô tìm trong log, đồng hồ giả trong test |
+| [27](bai-27-widget-tuong-tac.md) | Widget tương tác: nút "Đã xem" (`Button(intent:)`, intent chạy trong tiến trình widget, `invalidatableContent`); control "Mở job CI" trong Trung tâm điều khiển (`ControlWidgetButton`, iOS 18, `if #available` trong `WidgetBundle`) |
+| [28](bai-28-ban-dia-hoa.md) | Bản địa hoá nâng cao: số nhiều trong String Catalog (`variations`, `substitutions`, luật CLDR), định dạng theo `Locale` của View (`LocaleFormat`, test với `Locale` cố định trên Windows), bố cục phải sang trái (RTL), ngôn ngữ giả gấp đôi độ dài; script kiểm tra bản dịch hiểu variations |
+| [29](bai-29-toi-uu-theo-so-do.md) | Tối ưu theo số đo: đọc JSON 5 000 job từ khoảng 1,9 giây xuống 0,14 giây (Windows, debug) nhờ tự đọc ngày giờ định dạng cố định của máy chủ; thống kê nhanh hơn 5 lần; test so với cách cũ |
+| [30](bai-30-khoi-phuc-trang-thai.md) | Khôi phục trạng thái và Handoff: mỗi cửa sổ một `AppRouter`, `@SceneStorage` lưu tab, id job đang mở (JSON có phiên bản) và chữ tìm kiếm, bỏ qua an toàn bản lưu hỏng, của máy chủ khác, job đã xoá; Handoff màn chi tiết job bằng `NSUserActivity`, nhận chung đường với Spotlight và deep link; UI test dùng bản lưu giả lập |
+| [31](bai-31-swift-macro.md) | Tự viết Swift macro: `#URL("…")` kiểm tra URL lúc biên dịch, trả `URL` không optional (target `.macro` với swift-syntax, lỗi biên dịch tiếng Việt kèm đề xuất sửa, test bằng `assertMacroExpansion` với Swift Testing chạy trên Windows); CI và fastlane cần `-skipMacroValidation` |
+
+CI dùng chung cho mọi bài: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code, chia 3 máy test chạy cùng lúc ([Quy trình và CI](quy-trinh-ci.md)).
 
 ## Làm tiếp
 
 Đã làm hết các bài làm được trên Windows (Bài 9–31). Còn vài việc nhỏ, không thành bài riêng:
 
-- Bài 20: bật Crashlytics và tạo tham số Remote Config trên Firebase Console (xem [Firebase](firebase.md)).
-- Bài 22: sau khi CI chạy xanh lần đầu, tải ảnh mẫu snapshot từ artifact rồi commit (xem [Snapshot test và performance test](snapshot-va-hieu-nang.md#quy-trình-ảnh-mẫu)).
-- Bài 25: cân nhắc đổi sang product `FirebaseAnalyticsCore` (không kéo theo thư viện quảng cáo), chụp ảnh đúng cỡ App Store, viết trang chính sách quyền riêng tư (xem [Chuẩn bị phát hành](phat-hanh.md)).
+- Bài 20: bật Crashlytics và tạo tham số Remote Config trên Firebase Console (xem [Firebase](bai-20-firebase.md)).
+- Bài 22: sau khi CI chạy xanh lần đầu, tải ảnh mẫu snapshot từ artifact rồi commit (xem [Snapshot test và performance test](bai-22-snapshot-va-hieu-nang.md#quy-trình-ảnh-mẫu)).
+- Bài 25: cân nhắc đổi sang product `FirebaseAnalyticsCore` (không kéo theo thư viện quảng cáo), chụp ảnh đúng cỡ App Store, viết trang chính sách quyền riêng tư (xem [Chuẩn bị phát hành](bai-25-phat-hanh.md)).
 
 Tiếp theo là các bài M ở dưới, khi có Mac.
 
@@ -79,7 +102,7 @@ Những bài này cần Mac (Xcode, Instruments) hoặc tài khoản Apple Devel
 | M5 | Đăng nhập | Sign in with Apple, Passkeys | Tài khoản trả phí |
 | M6 | Đồng bộ iCloud | CloudKit, SwiftData đồng bộ giữa các máy | Tài khoản trả phí |
 | M7 | Widget và App Group trên iPhone thật | Kiểm tra lại Bài 11, 14 trên máy thật (App Group cần đăng ký) | Tài khoản trả phí |
-| M8 | Phát hành | Chạy lane `beta`, `release` đã viết sẵn ở Bài 25 ([Chuẩn bị phát hành](phat-hanh.md)): TestFlight, App Store Connect, StoreKit với sản phẩm thật, xét duyệt của Apple | Tài khoản trả phí |
+| M8 | Phát hành | Chạy lane `beta`, `release` đã viết sẵn ở Bài 25 ([Chuẩn bị phát hành](bai-25-phat-hanh.md)): TestFlight, App Store Connect, StoreKit với sản phẩm thật, xét duyệt của Apple | Tài khoản trả phí |
 | M9 | Mở rộng nền tảng | App Apple Watch, Mac (Catalyst hoặc SwiftUI macOS) | Mac |
 
 Thứ tự gợi ý: M1 → M2 → M3 → M8 (phát hành sớm để học quy trình), các bài còn lại theo nhu cầu.

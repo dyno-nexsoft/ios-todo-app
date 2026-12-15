@@ -1,6 +1,6 @@
-# Snapshot test và performance test (Bài 22)
+# Bài 22: Snapshot test và performance test
 
-[← README](../README.md)
+[← Bài 21](bai-21-chia-module.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 23 →](bai-23-chay-nen-va-spotlight.md)
 
 Hai loại test trong bài này trả lời hai câu hỏi mà unit test thường không trả lời được:
 
@@ -13,7 +13,7 @@ Hai loại test trong bài này trả lời hai câu hỏi mà unit test thườ
 
 Repo đã có hai loại ảnh từ trước, nhưng cả hai chỉ để **người** xem:
 
-| | Ảnh chụp màn hình (Bài 5…) | Snapshot test (bài này) |
+| | Ảnh chụp màn hình (từ Bài 1, CI chụp mỗi PR) | Snapshot test (bài này) |
 | --- | --- | --- |
 | Tạo bằng | UI test, `snapshot()` trong `UITestCase`; ảnh widget, Live Activity vẽ bằng `ImageRenderer` | `ImageRenderer` trong unit test (`CIAppTests/ComponentSnapshotTests.swift`) |
 | Phạm vi | Cả màn hình, app chạy thật với máy chủ demo | Một thành phần (dòng job, widget…) với dữ liệu cố định |
@@ -151,9 +151,9 @@ Người review thấy ngay ảnh cũ và mới cạnh nhau trong diff của Git
 Khi cả loạt ảnh đổi vì lý do không phải code (máy CI lên bản Xcode mới, đổi font hệ thống…), bật biến môi
 trường `SNAPSHOT_RECORD=1`: mọi snapshot ghi đè ảnh mẫu và chép vào `snapshots-new/`, không test nào đỏ.
 Sau đó làm như "lần đầu" ở trên. Trên CI, biến có tiền tố `TEST_RUNNER_` được xcodebuild chuyển vào tiến trình
-test (bỏ tiền tố), giống `TEST_RUNNER_SCREENSHOT_DIR`: workflow đặt `TEST_RUNNER_SNAPSHOT_RECORD=1` ở bước chạy
-test, thường qua một input của `workflow_dispatch` để chỉ bật khi chạy tay. Nhớ tắt lại: lúc đang ghi, snapshot
-test không kiểm tra gì cả.
+test (bỏ tiền tố), giống `TEST_RUNNER_SCREENSHOT_DIR`: `ci.yml` đặt `TEST_RUNNER_SNAPSHOT_RECORD=1` ở bước chạy
+test khi chạy tay (tab Actions → iOS CI → Run workflow) và tick ô `record_snapshots` (input của `workflow_dispatch`).
+PR và push thường không bật. Lúc đang ghi, snapshot test không kiểm tra gì cả.
 
 ### Khi có Mac
 
@@ -196,12 +196,13 @@ kiểu build.
 
 ### Đo xong mới sửa: ví dụ đọc JSON
 
-Trước Bài 29, đọc JSON 5 000 job mất khoảng 1,5 giây: con số đó đáng xem kỹ. Đo riêng từng phần trên cùng
-máy: đọc JSON mà bỏ qua ngày giờ chỉ mất khoảng 0,1 giây; 14 000 lần `CIDate.parse` mất khoảng 1,5 giây.
+Trước Bài 29, đọc JSON 5 000 job mất khoảng 1,5 giây: con số đó đáng xem kỹ. (Đây là số đo lúc làm Bài 22.
+Bài 29 đo lại kỹ hơn, lấy trung vị của nhiều lần chạy, được 1,947 s: xem bảng "Số đo trước và sau" trong
+[Tối ưu theo số đo](bai-29-toi-uu-theo-so-do.md).) Đo riêng từng phần trên cùng máy: đọc JSON mà bỏ qua ngày giờ chỉ mất khoảng 0,1 giây; 14 000 lần `CIDate.parse` mất khoảng 1,5 giây.
 Nguyên nhân: mỗi lần đọc một ngày, `CIDate.parse` tạo một `ISO8601DateFormatter` mới, mà tạo formatter tốn hơn
 nhiều so với dùng nó (dùng lại một formatter: còn khoảng 0,5 giây). Cách sửa thường gặp là giữ sẵn một formatter dùng chung; trong Swift 6 cần chú ý vì
 `ISO8601DateFormatter` không phải `Sendable`. Bài 22 chỉ đo, chưa sửa. Bài 29 sửa theo đúng số đo (và thấy
-dùng lại formatter vẫn chưa đủ nhanh): xem [Tối ưu theo số đo](toi-uu-theo-so-do.md).
+dùng lại formatter vẫn chưa đủ nhanh): xem [Tối ưu theo số đo](bai-29-toi-uu-theo-so-do.md).
 
 ### Vì sao không đặt baseline trên CI
 
@@ -255,8 +256,8 @@ nhận nhanh hơn, và giữ lại để không chậm lại lần nữa. Đặt
 | Test | Windows / Linux (`swift test`) | CI macOS (Simulator) |
 | --- | --- | --- |
 | `CISnapshotTests`: đọc/ghi PNG (dữ liệu do zlib thật tạo), giải nén DEFLATE, CRC-32, Adler-32, so ảnh, ngưỡng, quy trình ảnh mẫu (thư mục tạm) | ✅ | ✅ |
-| `CIPerformanceTests`: bốn đường nóng, ngưỡng thô, in số đo | ✅ (tự đo) | ✅ (thêm `measure(metrics:)`) |
-| `CIAppTests/ComponentSnapshotTests.swift`: vẽ 5 thành phần × sáng/tối, so với ảnh mẫu | ❌ | ✅ |
+| `CIPerformanceTests`: năm đường nóng, ngưỡng thô, in số đo | ✅ (tự đo) | ✅ (thêm `measure(metrics:)`) |
+| `CIAppTests/ComponentSnapshotTests.swift`: vẽ 6 thành phần × sáng/tối, so với ảnh mẫu | ❌ | ✅ |
 
 Chạy riêng hoặc bỏ qua performance test trên máy:
 
@@ -264,3 +265,70 @@ Chạy riêng hoặc bỏ qua performance test trên máy:
 swift test --package-path Packages/CIKit --filter CIPerformanceTests
 swift test --package-path Packages/CIKit --skip CIPerformanceTests
 ```
+
+## CI kiểm tra bài này thế nào
+
+| Ở đâu | Xem gì |
+| --- | --- |
+| `lint.yml`, job "swift test (logic)" (Linux) | `CISnapshotTests` và `CIPerformanceTests` (5 test trong `HotPathPerformanceTests.swift`). Bước "Số đo hiệu năng" chép bảng số đo (`PERF_REPORT_FILE`) vào trang tóm tắt (Summary) của lần chạy |
+| `ci.yml`, máy `flows` | `CIAppTests/ComponentSnapshotTests.swift` (6 test × sáng/tối). Ảnh mới hoặc ảnh đỏ nằm trong artifact `screenshots-flows`, thư mục `snapshots-new/`, `snapshots-failed/` |
+| `docs/screenshots/` | Bài này **không** thêm ảnh đánh số nào: ảnh của snapshot test không lẫn vào ảnh giao diện |
+
+Lúc viết lại tài liệu này, repo **chưa có** thư mục `CIAppTests/__Snapshots__/`: snapshot test đang ở chế độ
+"lần đầu" (ghi ảnh vào `snapshots-new/`, không so, không đỏ). Muốn test thật sự canh giao diện thì làm bước
+"Lần đầu" ở trên: tải artifact, xem ảnh, commit ảnh mẫu.
+
+## Giới hạn
+
+- **Windows:** chạy được toàn bộ phần so ảnh (`CISnapshotTests`) và performance test (tự đo bằng
+  `ContinuousClock`, không có `measure(metrics:)`). Không vẽ được SwiftUI nên không tạo được ảnh mẫu.
+- **CI macOS:** vẽ và so ảnh trên Simulator; ảnh mẫu phải lấy từ CI. Số đo hiệu năng trên CI chỉ để xem.
+- **Cần Mac:** Instruments, baseline của Xcode, xem ảnh đính kèm trong Report navigator. Không cần iPhone thật
+  hay tài khoản trả phí.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [ImageDiff.swift](../Packages/CIKit/Sources/CISnapshot/ImageDiff.swift): `SnapshotTolerance.standard`, cách đếm pixel "khác" (`delta > maxColorDelta`).
+2. [SnapshotVerifier.swift](../Packages/CIKit/Sources/CISnapshot/SnapshotVerifier.swift): đọc `SNAPSHOT_RECORD`, `SCREENSHOT_DIR`; chưa có ảnh mẫu / đang ghi / so sánh; ghi file vào đâu.
+3. [ViewSnapshot.swift](../CIAppTests/ViewSnapshot.swift): `ImageRenderer`, scale 2, `environment` cố định, vẽ lại vào sRGB rồi gọi `SnapshotVerifier`.
+4. [ComponentSnapshotTests.swift](../CIAppTests/ComponentSnapshotTests.swift): dữ liệu cố định, khung từng thành phần.
+5. [MeasureHotPath.swift](../Packages/CIKit/Tests/CIPerformanceTests/MeasureHotPath.swift): đo một lần so ngưỡng thô, đo thêm in trung vị, `#if canImport(Darwin)`.
+6. [HotPathPerformanceTests.swift](../Packages/CIKit/Tests/CIPerformanceTests/HotPathPerformanceTests.swift) và [PerformanceFixtures.swift](../Packages/CIKit/Tests/CIPerformanceTests/PerformanceFixtures.swift): năm đường nóng, dữ liệu tạo bằng công thức.
+
+**Bài tập:**
+
+1. **Làm hỏng ngưỡng màu.** Trong `ImageDiff.swift`, đổi `guard delta > tolerance.maxColorDelta` thành `>=`.
+   Chạy `swift test --package-path Packages/CIKit --filter CISnapshotTests`: `smallColorNoiseIsIgnored` đỏ.
+   Trả lại như cũ.
+   Gợi ý: đọc chú thích của test: lệch **đúng bằng** ngưỡng vẫn phải tính là giống.
+2. **Thấy ngưỡng thô hoạt động.** Trong `HotPathPerformanceTests.swift`, đổi `limit: .seconds(10)` của
+   `testFilteringTenThousandJobs` thành `.milliseconds(1)`, chạy `--filter CIPerformanceTests`: test đỏ, thông báo
+   in số đo. Trả lại rồi chạy `--skip CIPerformanceTests` để thấy phần còn lại nhanh hơn bao nhiêu.
+   Gợi ý: so số in ra với bảng số đo tham khảo ở trên; chỉ so trên cùng một máy.
+3. **Mở rộng: đo thêm một đường nóng.** Thêm `testSearchingLongLog` vào `HotPathPerformanceTests.swift`: lấy
+   `PerformanceFixtures.longLog(lineCount: 20_000)`, tách dòng, đo `LogSearch.matches(in:query:)` (Bài 26) bằng
+   `measureHotPath(..., limit: .seconds(10))`, và kiểm tra số dòng tìm được lớn hơn 0.
+   Gợi ý: `@testable import CIFeatures` đã có sẵn nên gọi được hàm `internal`; xem cách các test khác tự tính đáp án.
+4. **Tạo ảnh mẫu đầu tiên (cần CI).** Đẩy một nhánh có đổi code Swift, tải artifact `screenshots-flows`, mở
+   `snapshots-new/`, chép 12 ảnh vào `CIAppTests/__Snapshots__/` và đẩy tiếp. Sau đó đổi một màu trong
+   `CIApp/DesignSystem/Tokens.swift`: `ComponentSnapshotTests` phải đỏ, `snapshots-failed/` có ảnh `-khac-biet.png`.
+   Gợi ý: commit chỉ đổi `docs/` không chạy `ci.yml` (`paths-ignore`).
+
+**Tự kiểm tra:**
+
+1. Snapshot test khác ảnh chụp màn hình trong `docs/screenshots/` ở những điểm nào?
+2. Vì sao ảnh mẫu phải tạo trên CI, không tạo trên một máy Mac bất kỳ?
+3. Hai ngưỡng `maxColorDelta` và `maxDifferentPixelRatio` để làm gì? Đổi một ký tự có bị bắt không?
+4. Vì sao không đặt baseline cho performance test trên CI, và vì sao không gọi `measure(block:)` trên Windows/Linux?
+
+<details>
+<summary>Gợi ý trả lời</summary>
+
+1. Snapshot: một thành phần, dữ liệu cố định, máy so pixel, đổi là đỏ. Ảnh chụp: cả màn hình, người xem, luôn xanh.
+2. Chữ định dạng bằng `formatted()` và bản dịch theo ngôn ngữ, múi giờ của Simulator; bản Xcode khác vẽ hơi khác.
+3. Bỏ qua nhiễu khi vẽ chữ; đổi một ký tự (100–300 pixel) có thể lọt ngưỡng 0,1%.
+4. Baseline gắn với từng máy, máy CI dùng chung dao động 20–50%; `measure(block:)` ở đó tự đỏ khi độ lệch chuẩn quá 10%.
+
+</details>

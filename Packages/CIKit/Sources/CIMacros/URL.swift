@@ -1,6 +1,6 @@
 import Foundation
 
-/// URL viết sẵn trong code, được kiểm tra **lúc biên dịch** (Bài 31, xem docs/swift-macro.md).
+/// URL viết sẵn trong code, được kiểm tra **lúc biên dịch** (Bài 31, xem docs/bai-31-swift-macro.md).
 ///
 ///     let source = #URL("https://github.com/dyno-nexsoft/ios-todo-app")   // kiểu URL, không phải URL?
 ///

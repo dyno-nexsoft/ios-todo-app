@@ -3,7 +3,7 @@ import SwiftDiagnostics
 import SwiftSyntax
 import SwiftSyntaxMacros
 
-/// Phần cài đặt của macro `#URL("…")` (Bài 31, xem docs/swift-macro.md).
+/// Phần cài đặt của macro `#URL("…")` (Bài 31, xem docs/bai-31-swift-macro.md).
 ///
 /// Code này KHÔNG nằm trong app: trình biên dịch chạy nó như một chương trình riêng (plugin) trên máy
 /// build (Mac của CI, máy Windows, container Linux) mỗi khi gặp `#URL(...)` trong code. Nó nhận cây cú

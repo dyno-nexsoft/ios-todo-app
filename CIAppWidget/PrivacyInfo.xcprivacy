@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<!--
-	Privacy Manifest của widget extension (Bài 25, xem docs/phat-hanh.md).
+	Privacy Manifest của widget extension (Bài 25, xem docs/bai-25-phat-hanh.md).
 
 	Apple yêu cầu mỗi bundle có file thực thi dùng required reason API phải có Privacy Manifest riêng:
 	CIAppWidget.appex là chương trình riêng (nằm trong CIApp.app/PlugIns/), không dùng chung file của app

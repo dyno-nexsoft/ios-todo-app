@@ -58,7 +58,7 @@ final class CachedLogRecord {
 ///
 /// Dùng `container.mainContext` (gắn `@MainActor`) cho mọi thao tác. Dữ liệu nhỏ (tối đa 100 job
 /// và 10 log, mỗi log 64 KB) nên đọc ghi trên main thread vẫn nhanh. Dữ liệu lớn hơn thì nên chuyển
-/// sang một `@ModelActor` chạy nền (xem docs/swiftdata-offline.md).
+/// sang một `@ModelActor` chạy nền (xem docs/bai-15-swiftdata-offline.md).
 @MainActor
 final class SwiftDataOfflineStore: OfflineStore {
     let container: ModelContainer

@@ -1,6 +1,6 @@
-# Bản địa hoá nâng cao (Bài 28)
+# Bài 28: Bản địa hoá nâng cao
 
-[← README](../README.md)
+[← Bài 27](bai-27-widget-tuong-tac.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 29 →](bai-29-toi-uu-theo-so-do.md)
 
 App có hai ngôn ngữ: tiếng Việt (ngôn ngữ gốc, chuỗi viết thẳng trong code) và tiếng Anh (trong String
 Catalog `CIApp/Resources/Localizable.xcstrings`). Dịch từng câu là phần dễ. Bài này làm phần khó hơn, những
@@ -42,7 +42,7 @@ và `Localizable.stringsdict` (số nhiều). Khi build, Xcode biên dịch nó 
   được kiểm tra trên CI coi là xong.
 - Không có bản tiếng Việt riêng: thiếu bản dịch thì iOS hiện chính khoá, mà khoá đã là câu tiếng Việt.
 - Chuỗi trong code package `CIKit` được thêm tay (`"extractionState": "manual"`), xem
-  [Chia module](chia-module.md#đa-ngôn-ngữ-trong-module).
+  [Chia module](bai-21-chia-module.md#đa-ngôn-ngữ-trong-module).
 
 Thêm hay sửa chuỗi trên Windows: sửa file JSON bằng script Python, ghi lại bằng
 `json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"` để giữ đúng định dạng hiện có (khoá xếp
@@ -272,3 +272,42 @@ accessibility identifier: chữ trên màn hình đã bị nhân đôi nên khô
 
 Chỉ CI macOS kiểm chứng được: Xcode có biên dịch được `variations`/`substitutions` thành `.stringsdict` không,
 Foundation của Apple có chọn đúng dạng không, giao diện lật có đúng không.
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [Localizable.xcstrings](../CIApp/Resources/Localizable.xcstrings): tìm `"Tính trên %lld job gần nhất."` (một số) và `"Có %lld job đang chạy và %lld job đang chờ."` (substitutions).
+2. [check-translations.py](../ci/check-translations.py): `REQUIRED_PLURALS`, `placeholders`, `check_entry`; script nhận đường dẫn catalog làm tham số thứ nhất.
+3. [LocaleFormat.swift](../Packages/CIKit/Sources/CIFeatures/Localization/LocaleFormat.swift): mỗi hàm nhận `locale`; `relative` dời ngày để test truyền được `now`.
+4. [LocaleFormatTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/LocaleFormatTests.swift): `normalized`, `percentFollowsRegionRules`, `sameDayDependsOnTimeZone`.
+5. [LogView.swift](../CIApp/Features/JobDetail/LogView.swift): `.environment(\.layoutDirection, .leftToRight)` cho cột log.
+6. [LocalizationLayoutTests.swift](../CIAppUITests/LocalizationLayoutTests.swift): tham số khởi động RTL và chuỗi gấp đôi, ảnh 39–41.
+7. [LocalizationTests.swift](../CIAppTests/LocalizationTests.swift): `pluralizesStatsFooter`, `pluralizesEachNumberSeparately` (chạy trên CI macOS).
+
+**Bài tập:**
+
+1. *Làm hỏng String Catalog (trên bản sao).* Chép `CIApp/Resources/Localizable.xcstrings` ra một file tạm, trong bản sao
+   xoá nhánh `"one"` của `"Tính trên %lld job gần nhất."`, rồi chạy `python ci/check-translations.py <file tạm>`. Làm lại
+   với nhánh `"other"` đổi `%lld` thành `%@`. Mỗi lần script báo lỗi gì?
+   Gợi ý: hai lỗi khác loại: thiếu dạng số nhiều tiếng Anh cần, và chỗ điền giá trị không khớp câu gốc.
+2. *Tự ghép phần trăm.* Trong `LocaleFormat.percent`, thay dòng `return ratio.formatted(...)` bằng
+   `return "\(Int((ratio * 100).rounded()))%"`. Chạy `swift test --package-path Packages/CIKit --filter LocaleFormatTests`:
+   test nào đỏ, test nào vẫn xanh? Hoàn tác.
+   Gợi ý: tiếng Việt và tiếng Anh vẫn đúng "86%"; chỉ hai test thử vùng khác bắt được: `percentFollowsRegionRules`
+   (tiếng Pháp "86 %") và `arabicUsesItsOwnDigits` (chữ số Ả Rập).
+3. *Mở rộng test.* Thêm vào `LocaleFormatTests` một test cho `LocaleFormat.duration(334, locale: Locale(identifier: "fr_FR"))`
+   và `LocaleFormat.byteCount(5_400_000, locale: Locale(identifier: "fr_FR"))`, chạy lệnh ở bài 2.
+   Gợi ý: so sau `normalized(...)`, và chỉ kiểm tra phần cốt lõi (`contains("34")`, `contains("Mo")`) như các test có sẵn,
+   vì bản CLDR trên Windows và trên Apple có thể khác nhau ở khoảng trắng.
+4. *Xem RTL trên CI.* Xoá dòng `.environment(\.layoutDirection, .leftToRight)` trong `LogView.swift`, đẩy nhánh lên. So ảnh
+   `40-rtl-log.png` với bản trên `main`. Có test nào đỏ không? Hoàn tác.
+   Gợi ý: `testRightToLeftLayout` chỉ đo vị trí thanh tab, nên không đỏ; lỗi này chỉ lộ ra khi nhìn ảnh.
+
+**Tự kiểm tra:**
+
+1. Vì sao không nên viết `if count == 1` để chọn "job"/"jobs"? Dạng `one` trong tiếng Pháp gồm những số nào?
+2. Khi nào dùng `variations` → `plural`, khi nào cần `substitutions`?
+3. Vì sao `LocaleFormat` nhận `locale` làm tham số thay vì dùng `Locale.current`?
+4. Phần nào của giao diện phải giữ trái sang phải khi giao diện lật, và vì sao?
+5. Vì sao `testDoubleLengthPseudolanguage` tìm phần tử bằng accessibility identifier chứ không bằng chữ?

@@ -1,4 +1,4 @@
-# Appfile: thông tin app mà mọi lane của fastlane dùng chung (Bài 25, xem docs/phat-hanh.md).
+# Appfile: thông tin app mà mọi lane của fastlane dùng chung (Bài 25, xem docs/bai-25-phat-hanh.md).
 #
 # Repo public: KHÔNG ghi Apple ID, Team ID hay mật khẩu vào đây. Những giá trị đó chỉ đọc từ biến môi
 # trường (trên CI là GitHub Secret). Biến chưa đặt thì dòng tương ứng không có tác dụng.

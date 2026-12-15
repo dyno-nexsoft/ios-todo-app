@@ -1,18 +1,20 @@
-# Live Activity theo dõi build (Bài 14)
+# Bài 14: Live Activity theo dõi build
 
-[← README](../README.md)
+[← Bài 13](bai-13-storekit.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 15 →](bai-15-swiftdata-offline.md)
 
 Bắt đầu một build rồi khoá iPhone: màn hình khoá và Dynamic Island hiện job đang chạy, trạng thái, dòng log cuối và thời gian chạy. Job xong thì Live Activity hiện kết quả rồi tự gỡ.
+
+Build chạy vài phút. Thông báo của [Bài 9](bai-09-thong-bao-va-deep-link.md) chỉ báo lúc xong, widget của [Bài 11](bai-11-widget-va-app-intents.md) không cập nhật liên tục. Live Activity dành cho đúng việc "đang diễn ra": liếc màn hình khoá là thấy build tới đâu, không phải mở app.
 
 | Màn hình khoá | Dynamic Island (mở rộng) |
 | :---: | :---: |
 | <img src="screenshots/23-live-activity.png" width="360"> | <img src="screenshots/24-dynamic-island.png" width="360"> |
 
-Bật trong **Cài đặt → Live Activity khi build** (mặc định tắt). Chạm vào Live Activity thì mở chi tiết job, bằng link `ciapp://job/<id>` của [Bài 9](thong-bao-va-deep-link.md).
+Bật trong **Cài đặt → Live Activity khi build** (mặc định tắt). Chạm vào Live Activity thì mở chi tiết job, bằng link `ciapp://job/<id>` của [Bài 9](bai-09-thong-bao-va-deep-link.md).
 
 ## Live Activity khác widget ở đâu
 
-Cả hai đều do widget extension vẽ (`CIAppWidget/`, [Bài 11](widget-va-app-intents.md)), nhưng:
+Cả hai đều do widget extension vẽ (`CIAppWidget/`, [Bài 11](bai-11-widget-va-app-intents.md)), nhưng:
 
 | | Widget | Live Activity |
 | --- | --- | --- |
@@ -144,8 +146,47 @@ Nhờ protocol `BuildActivityManaging`, watcher không biết ActivityKit: unit 
 
 ## Thử trên CI
 
-- **Unit test** (`Packages/CIKit/Tests/CIFeaturesTests/LiveActivityTests.swift`, chạy cả trên Windows): ánh xạ `Job` → `ContentState` (bỏ emoji, ưu tiên lý do lỗi, cắt dòng dài), tên `#111 · Build ứng dụng`, deep link, dismissal policy, khi nào cần cập nhật, đọc JSON `content-state` của push, watcher với máy chủ giả lập: cập nhật, kết thúc, gỡ job không còn.
-- **Ảnh** (`CIAppTests/LiveActivitySnapshotTests.swift`): giống ảnh widget, test vẽ thẳng view của Live Activity bằng `ImageRenderer` thành `23-live-activity.png` và `24-dynamic-island.png`. Thẻ màn hình khoá và "viên thuốc" đen của Dynamic Island được làm lại gần giống.
-- **UI test** (`CIAppUITests/LiveActivityTests.swift`): bật công tắc, bắt đầu build với `-fast-demo-jobs`, chờ job chạy xong, kiểm tra app vẫn chạy và công tắc vẫn bật. Test không đọc màn hình khoá: nó thuộc SpringBoard và XCUITest không có cách ổn định để khoá Simulator rồi đọc Live Activity.
+- **Unit test** (`Packages/CIKit/Tests/CIFeaturesTests/LiveActivityTests.swift`, chạy cả trên Windows): ánh xạ `Job` → `ContentState` (bỏ emoji, ưu tiên lý do lỗi, cắt dòng dài), tên `#111 · Build ứng dụng`, deep link, dismissal policy (`BuildActivityDismissalTests`), khi nào cần cập nhật (`updatesOnlyWhenChangedOrAboutToGoStale`), đọc JSON `content-state` của push (`decodesPushContentState`), watcher với máy chủ giả lập (`BuildActivityWatcherTests`): cập nhật, kết thúc, gỡ job không còn.
+- **Ảnh** (`CIAppTests/LiveActivitySnapshotTests.swift`): giống ảnh widget, test vẽ thẳng view của Live Activity bằng `ImageRenderer` thành `23-live-activity.png` (`rendersLockScreen`) và `24-dynamic-island.png` (`rendersExpandedDynamicIsland`); `rendersEveryPhase` vẽ thử mọi trạng thái nhưng không lưu ảnh. Thẻ màn hình khoá và "viên thuốc" đen của Dynamic Island được làm lại gần giống.
+- **UI test** (`CIAppUITests/LiveActivityTests.swift`, `testBuildWithLiveActivityFinishes`): bật công tắc, bắt đầu build với `-fast-demo-jobs`, chờ job chạy xong, kiểm tra app vẫn chạy và công tắc vẫn bật. Test không đọc màn hình khoá: nó thuộc SpringBoard và XCUITest không có cách ổn định để khoá Simulator rồi đọc Live Activity.
 
 Trên Mac có Xcode: chạy app trên Simulator iPhone có Dynamic Island, bật công tắc, bắt đầu build, rồi về màn hình chính (Dynamic Island thu gọn) hoặc bấm ⌘L để khoá máy.
+
+## Giới hạn
+
+| Việc | Windows | CI (Simulator) | Cần thêm |
+| --- | :---: | :---: | --- |
+| `ContentState`, dismissal policy, watcher, đọc JSON push | `swift test` | có | |
+| Hình màn hình khoá, Dynamic Island | | vẽ bằng `ImageRenderer`, ảnh 23, 24 | |
+| Live Activity thật trên màn hình khoá, Dynamic Island | | không (UI test không đọc được SpringBoard) | iPhone thật (cài bằng Sideloadly) hoặc Simulator trên Mac |
+| Cập nhật khi app đã đóng (push ActivityKit) | | không | tài khoản Apple Developer trả phí (khoá APNs) và máy chủ giữ push token |
+
+## Tự học lại bài này
+
+**Đọc code theo thứ tự:**
+
+1. [BuildActivity.swift](../Packages/CIKit/Sources/CIModels/BuildActivity.swift): attributes và `ContentState`, `staleInterval`, `BuildActivityDismissal.forPhase`.
+2. [BuildActivityWatcher.swift](../Packages/CIKit/Sources/CIFeatures/LiveActivity/BuildActivityWatcher.swift): `ContentState(job:)`, `needsUpdate`, `check()` xử lý 404, job xong, job đang chạy.
+3. [LiveBuildActivities.swift](../CIApp/LiveActivity/LiveBuildActivities.swift): không giữ `Activity`, mỗi lần tìm lại trong `Activity.activities`.
+4. [BuildActivityViews.swift](../Packages/CIKit/Sources/CIWidgetUI/BuildActivityViews.swift): `Text(timerInterval:)`, dòng nhắc khi `isStale`.
+5. [BuildLiveActivity.swift](../CIAppWidget/BuildLiveActivity.swift) và [CIAppWidgetBundle.swift](../CIAppWidget/CIAppWidgetBundle.swift): `ActivityConfiguration`, `DynamicIsland`, một `@main` cho cả extension.
+6. [live-activity-push.apns](../ci/live-activity-push.apns) và [LiveActivityTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/LiveActivityTests.swift): định dạng push và test `decodesPushContentState`.
+
+**Bài tập:**
+
+1. Phá hợp đồng với push: trong `BuildActivity.swift`, đổi `case succeeded` thành `case succeeded = "success"`. Chạy `swift test --package-path Packages/CIKit --filter BuildActivityContentTests`.
+   Gợi ý: `decodesPushContentState` đỏ vì JSON gửi `"phase": "succeeded"`. Đổi tên trong code là phải đổi cả máy chủ gửi push.
+2. Phá xử lý job biến mất: trong `BuildActivityWatcher.check(now:)`, xoá khối `catch CIError.server(404, _, _) { … }`. Chạy `swift test --package-path Packages/CIKit --filter BuildActivityWatcherTests`.
+   Gợi ý: `endsActivityOfMissingJob` đỏ. Lỗi 404 rơi xuống nhánh "lỗi mạng, thử lại sau", nên màn hình khoá hiện "Đang chạy" tới 8 giờ.
+3. Mở rộng: cho job thành công ở lại 30 phút thay vì 15. Sửa `successLinger` trong `BuildActivity.swift`, chạy `swift test --package-path Packages/CIKit --filter BuildActivity` (cả ba suite trong `LiveActivityTests.swift` đều bắt đầu bằng `BuildActivity`).
+   Gợi ý: hai test viết cứng `15 * 60` (`successLingersFifteenMinutes`, `updatesThenEndsWhenBuildFinishes`) sẽ đỏ: sửa cả test (và tên test), cả bảng "Dismissal policy" trong bài này.
+4. Xem dòng nhắc "Chưa cập nhật": trong `CIAppTests/LiveActivitySnapshotTests.swift`, test `rendersLockScreen`, truyền thêm `isStale: true` vào `BuildActivityLockScreenView(...)`. Push nhánh, so ảnh `23-live-activity` trong PR với `docs/screenshots/`.
+   Gợi ý: dòng nhắc chỉ hiện khi job chưa xong (`!state.phase.isFinished`). Xem xong thì trả test về như cũ để ảnh 23 trong `docs/` không đổi.
+
+**Tự kiểm tra:**
+
+1. Live Activity khác widget ở những điểm nào (ai tạo, dữ liệu đến từ đâu, sống bao lâu)?
+2. Attributes và `ContentState` khác nhau thế nào? Vì sao `ContentState` không chứa cả `Job`?
+3. Vì sao app không cần gửi bản cập nhật mỗi giây để đồng hồ thời gian chạy nhảy số?
+4. `staleDate` giải quyết vấn đề gì khi app đã vào nền?
+5. Vì sao app chỉ giữ `id` của Live Activity mà không giữ đối tượng `Activity`?
