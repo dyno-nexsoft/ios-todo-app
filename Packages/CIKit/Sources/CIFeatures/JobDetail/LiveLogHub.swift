@@ -69,7 +69,7 @@ public actor LiveLogHub {
     private let api: any CIAPI
     private let interval: Duration
     /// Đồng hồ để chờ giữa hai lần đọc. App dùng `ContinuousClock`, test dùng đồng hồ giả để không
-    /// phải chờ 2 giây thật (docs/bai-26-swift-concurrency.md#test-bằng-đồng-hồ-giả).
+    /// phải chờ 2 giây thật (docs/bai-26-swift-concurrency.md, mục "Test không phụ thuộc thời gian thật: đồng hồ giả").
     private let clock: any Clock<Duration>
     private let maxBufferedBytes: Int
     /// Chờ bao lâu trước khi nối lại luồng SSE vừa rớt (Bài 32).

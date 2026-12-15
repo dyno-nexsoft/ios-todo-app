@@ -48,7 +48,7 @@ Widget **không tự gọi máy chủ**. API key nằm trong Keychain của app,
 2. `WidgetSummaryPublisher` ghi bản tóm tắt (JSON) vào **UserDefaults của App Group** `group.io.github.dynonexsoft.ciapp`.
 3. Rồi gọi `WidgetCenter.shared.reloadAllTimelines()`: iOS hỏi lại widget và vẽ hình mới.
 
-Số liệu không đổi thì không ghi và không bảo widget vẽ lại. iOS giới hạn số lần widget được vẽ lại, còn app thì tải lại mỗi 5 giây. Ngoại lệ: quá 15 phút chưa ghi thì vẫn ghi lại, để dòng "Cập nhật lúc…" trên widget không quá cũ.
+Số liệu không đổi thì không ghi và không bảo widget vẽ lại. iOS giới hạn số lần widget được vẽ lại, còn app thì tải lại mỗi 5 giây. Ngoại lệ: quá 15 phút chưa ghi thì vẫn ghi lại, để dòng "Cập nhật 14:05" (giờ ghi lần cuối) trên widget không quá cũ.
 
 **App Group** là một vùng dữ liệu chung. Mọi target khai báo cùng tên App Group trong entitlements (`Config/CIApp.entitlements`, `Config/CIAppWidget.entitlements`) thì đọc ghi chung được. `UserDefaults.standard` thì không: mỗi chương trình có "hộp cát" (sandbox) riêng.
 
@@ -148,7 +148,7 @@ Trên iPhone: giữ tay trên màn hình chính, bấm **+**, tìm **CI**. Mở 
 **Bài tập:**
 
 1. Phá "lỗi gần nhất": trong `JobSummary.init(jobs:now:)` (file `JobSummaryPublishing.swift`), đổi `jobs.first { $0.state == .failed }` thành `jobs.last { … }`. Chạy `swift test --package-path Packages/CIKit --filter JobSummaryTests`.
-   Gợi ý: `summarizesDemoJobs` đỏ: máy chủ trả job mới nhất trước, nên `last` là job lỗi cũ nhất (#102).
+   Gợi ý: `summarizesDemoJobs` đỏ: máy chủ trả job mới nhất trước, nên `last` là job lỗi cũ nhất trong 48 job mẫu: #62 (trong 40 job cũ thêm cho Bài 16, job test số 98, 92, …, 62 bị lỗi), không phải #107.
 2. Phá chống ghi thừa: trong `JobSummary.swift`, đổi `refreshInterval` từ `15 * 60` thành `5`. Chạy lại `JobSummaryTests`.
    Gợi ý: `replacesOnlyWhenContentChangesOrIsOld` đỏ. Nghĩ xem điều gì xảy ra với giới hạn số lần vẽ lại của iOS khi app tải lại mỗi 5 giây.
 3. Phá intent chạy sớm: trong `IntentNavigator.open(_:)`, bỏ nhánh `else { pending = link }`. Chạy `swift test --package-path Packages/CIKit --filter IntentNavigatorTests`.

@@ -9,14 +9,14 @@ chữ cỡ lớn. Bài này dựng khung đó: **design token**, thanh tab, lự
 
 ## Design System
 
-Một chỗ định nghĩa khoảng cách, bo góc, màu và kiểu chữ: [Tokens.swift](../CIApp/DesignSystem/Tokens.swift).
+Một chỗ định nghĩa khoảng cách, bo góc, màu và icon: [Tokens.swift](../CIApp/DesignSystem/Tokens.swift).
 
 | Token | Ví dụ | Quy tắc |
 | --- | --- | --- |
 | `Spacing` | `.xs` = 8, `.md` = 16 | bội số của 4, không gõ số lẻ trong View |
-| `Radius` | `.md` = 12 | |
-| Màu theo **vai trò** | `.danger`, `.successText`, `.secondaryText` | viết `.danger` thay vì `.red`; màu chữ phải đạt tương phản WCAG AA (≥ 4,5:1), xem [Bài 7](bai-07-da-ngon-ngu-va-tro-nang.md) |
-| `Font` | `.statValue` | luôn dựa trên text style (`.largeTitle`, `.headline`…) để co giãn theo Dynamic Type |
+| Màu theo **vai trò** | `.dangerText`, `.successText`, `.secondaryText` | viết `.dangerText` thay vì `.red`; màu chữ phải đạt tương phản WCAG AA (≥ 4,5:1), xem [Bài 7](bai-07-da-ngon-ngu-va-tro-nang.md) |
+| `Radius` | `.md` = 12 | View của app không dùng: `List` kiểu `.insetGrouped` tự bo góc theo hệ thống. Chỉ khung bao component trong snapshot test dùng |
+| Kiểu chữ | `.headline`, `.footnote` | dùng thẳng text style của hệ thống để co giãn theo Dynamic Type; không có token chữ riêng (`Font.statValue`, `statLabel` từ thời tab Máy chủ còn thẻ thống kê đã xoá khi không còn View nào dùng) |
 | `IconTile` | `.blue`, `.red` | màu ô icon kiểu app Cài đặt; cố định ở cả sáng và tối, đạt ≥ 4,5:1 với icon trắng |
 | `ToolbarSymbol` | `.more`, `.filter(isActive:)` | icon nút trên thanh điều hướng; iOS 26 trở lên dùng icon không viền (xem dưới) |
 
@@ -83,7 +83,7 @@ Màu hệ thống (`systemGroupedBackground`…) tự đổi theo Dark Mode, nê
 
 **Tự kiểm tra:**
 
-1. Vì sao đặt màu theo vai trò (`.danger`) thay vì theo tên (`.red`)?
+1. Vì sao đặt màu theo vai trò (`.dangerText`) thay vì theo tên (`.red`)?
 2. Vì sao font phải dựa trên text style?
 3. `@AppStorage` lưu enum bằng cách nào?
 4. Vì sao màu icon và màu chữ "thành công" lại khác nhau?

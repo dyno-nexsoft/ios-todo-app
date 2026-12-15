@@ -155,8 +155,8 @@ Kết quả ghi "Dựa trên N dòng cuối của log" khi log bị cắt. Mỗi
 
 FoundationModels có những tên rất chung: `Prompt`, `Instructions`, `Transcript`, `Tool`, `GeneratedContent`… Để không lặp lại lỗi biên dịch kiểu `Transaction` của StoreKit (Bài 13):
 
-- `FoundationModelsLogSummarizer.swift` chỉ import `Foundation` và `FoundationModels`, **không** import SwiftUI;
-- `AISummarySection.swift` (giao diện) chỉ import SwiftUI và dùng protocol `LogSummarizing`, không biết FoundationModels;
+- `FoundationModelsLogSummarizer.swift` import `FoundationModels` (cùng `Foundation` và các module của CIKit), **không** import SwiftUI;
+- `AISummarySection.swift` (giao diện) import SwiftUI (cùng các module của CIKit), **không** import FoundationModels, chỉ dùng protocol `LogSummarizing`;
 - không kiểu nào của app trùng tên với kiểu của FoundationModels.
 
 ## Kiến trúc

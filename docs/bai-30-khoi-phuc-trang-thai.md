@@ -139,7 +139,8 @@ Mọi thứ đọc từ bản lưu đều coi là không đáng tin. Gặp gì l
 | Tên tab lạ (bản app sau bỏ một tab) | Giữ tab mặc định, job vẫn mở lại được |
 | Máy chủ khác (người dùng đổi máy chủ, có khi ở cửa sổ khác) | Giữ tab, **không** mở job của máy chủ cũ |
 | Id job rỗng, dài quá 200 ký tự, có ký tự điều khiển; hơn 10 màn | Bỏ id đó (hoặc cả ngăn xếp) |
-| Job đã bị xoá trên máy chủ | Màn chi tiết tải job, máy chủ trả 404 → lặng lẽ về danh sách (`AppRouter.discardRestoredJob`) |
+| Chữ tìm kiếm dài bất thường | Chỉ lấy 200 ký tự đầu (`SceneRestoration.maximumSearchLength`, test `searchTextIsLimited`) |
+| Job đã bị xoá trên máy chủ | Màn chi tiết tải job, máy chủ trả 404 hoặc 410 (`SceneRestoration.isMissingJob`) → lặng lẽ về danh sách (`AppRouter.discardRestoredJob`) |
 | Mất mạng lúc mở lại | Giữ màn lỗi với nút Thử lại: job có thể vẫn còn |
 
 Job bị xoá chỉ được "lặng lẽ bỏ" khi nó được **mở lại từ bản lưu** (`AppRouter.restoredJobIDs`). Job người dùng tự mở, hay mở từ deep link, mà không còn thì vẫn hiện "Không mở được job": người dùng vừa bấm vào, họ cần biết vì sao không mở được.
@@ -288,7 +289,7 @@ Trên iPhone không có Xcode: mở nhiều app nặng (game, camera quay 4K) ch
    Gợi ý: bản lưu phiên bản 1 viết tay không có khoá này. Hai cách đúng: trường optional, hoặc tăng phiên bản và thêm
    `case 1:` trong `decode`.
 2. *Dùng `hashValue` cho dấu máy chủ.* Trong `serverFingerprint`, thay vòng FNV-1a bằng
-   `String(UInt64(bitPattern: Int64(identity.hashValue)), radix: 16)`. Chạy lại lệnh trên. Hoàn tác.
+   `String(UInt64(bitPattern: Int64(identity.hashValue)), radix: 16)`. Chạy `swift test --package-path Packages/CIKit --filter ServerFingerprint` (lệnh của bài tập 1 không chạy suite này). Hoàn tác.
    Gợi ý: `matchesPublishedFNV1aValues` đỏ; chạy hai lần sẽ thấy giá trị đổi giữa các lần, đúng lý do bài này không dùng `hashValue`.
 3. *Một thay đổi, hai tầng test.* Trong `SceneRestoration.fixture`, đổi `.openJob` từ `"j-demo-105"` sang `"j-demo-106"`.
    Chạy `swift test` trước: test nào đỏ? Nếu sửa cả unit test cho xanh rồi đẩy nhánh lên, test nào trên CI (máy `flows`)

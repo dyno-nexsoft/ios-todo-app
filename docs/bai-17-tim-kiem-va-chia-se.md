@@ -22,7 +22,7 @@ Màn **Log** có thêm hai nút: **Sao chép log** (dán vào Ghi chú, Slack…
 | File log (thuần) | `Packages/CIKit/Sources/CIFeatures/JobDetail/LogExport.swift` | Tên file theo số job, nội dung file. Không import SwiftUI |
 | File log (`Transferable`) | `CIApp/Features/JobDetail/LogExport+Transferable.swift` | Cho `ShareLink` biết gửi gì: byte văn bản UTF-8 kèm tên file |
 | Màn log | `CIApp/Features/JobDetail/LogView.swift` | Nút **Sao chép log** (`UIPasteboard`) và **Chia sẻ log** (`ShareLink`) |
-| Link job | `CIApp/Features/JobDetail/JobDetailView.swift` | `ShareLink(item: DeepLink.job(id:).url)` trong menu **Thao tác** |
+| Link job | `CIApp/Features/JobDetail/JobDetailView.swift`, `CIApp/Features/Jobs/JobComponents.swift` (`JobContextMenu`) | `ShareLink(item: DeepLink.job(id:).url)` trong menu **Thao tác** của màn chi tiết, và trong menu nhấn giữ một dòng job ở danh sách (kèm **Sao chép link job**) |
 
 ## Ô tìm kiếm: `.searchable`
 
@@ -165,13 +165,26 @@ Nhanh hơn mở bảng chia sẻ khi chỉ muốn dán log vào đâu đó. Bấ
 
 ```swift
 ShareLink(item: DeepLink.job(id: job.id).url) {
-    Label("Chia sẻ link job", systemImage: "link")
+    Label("Chia sẻ link job", systemImage: "square.and.arrow.up")
 }
 ```
 
 Dùng lại `DeepLink` của [Bài 9](bai-09-thong-bao-va-deep-link.md): link `ciapp://job/j-demo-107` chỉ chứa **mã job**. Không có địa chỉ máy chủ, không có API key, nên gửi nhầm cũng không lộ gì. Người nhận chạm vào link thì app của họ mở đúng job đó, nếu app đang kết nối **cùng máy chủ**. Chia sẻ URL thì `ShareLink` không cần `preview`.
 
 `ShareLink` đặt được trong `Menu`: nó thành một mục của menu, chạm vào thì menu đóng và bảng chia sẻ mở.
+
+Không cần mở màn chi tiết mới chia sẻ được: **nhấn giữ** một dòng job (tab Job, tab Máy chủ) thì hiện menu
+`JobContextMenu`, giống nhấn giữ một thư trong Mail. Menu có hai mục, cùng một link `ciapp://job/<mã>`:
+
+```swift
+.contextMenu { JobContextMenu(job: job) }
+
+// JobContextMenu
+ShareLink(item: url) { Label("Chia sẻ link job", systemImage: "square.and.arrow.up") }
+Button("Sao chép link job", systemImage: "link") { UIPasteboard.general.url = url }
+```
+
+Hai menu dùng cùng chữ và cùng icon cho "Chia sẻ link job", để người dùng nhận ra đó là một việc ([Bài 33](bai-33-trai-nghiem-kieu-apple.md)).
 
 ## Test
 

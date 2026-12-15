@@ -54,15 +54,20 @@ Theo tài liệu của Apple:
   cho cột trái khi iPad **dựng dọc** (khoảng 305 điểm trên iPad mini với iOS 27): từng đặt `min: 320` thì iOS 27 bỏ
   kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, và vì `columnVisibility = .all` nên chọn job xong
   danh sách vẫn che chi tiết. App dùng `min: 240, ideal: 360`: nằm ngang (và iPhone Duo mở ra) thì cột rộng 360, dọc thì iOS thu lại.
+  UI test của CI chỉ chụp iPad nằm ngang, nên lỗi này phải thử bằng tay trên iPad dựng dọc.
 - **Cột phải cũng cần `navigationSplitViewColumnWidth`** (app dùng `min: 320, ideal: 600`). iPhone Duo mở ra mà cầm dọc
   thì màn trong chỉ rộng khoảng 670 điểm, hẹp hơn iPad mini dựng dọc (744). Ở độ rộng đó, cột phải không khai báo độ rộng
   thì iOS 27 bỏ kiểu `.balanced` dù cột trái nhỏ đến đâu (đã thử `ideal` 280): danh sách thành lớp phủ đè lên chi tiết.
-  Khai báo `min` cho cột phải thì iOS biết hai cột vừa màn hình và đặt cạnh nhau. Lỗi này chỉ thấy trên Duo cầm dọc
-  (`set_posture open` rồi xoay), UI test không bắt được.
-  UI test của CI chỉ chụp iPad nằm ngang, nên lỗi này phải thử bằng tay trên iPad dựng dọc.
+  Khai báo `min` cho cột phải thì iOS biết hai cột vừa màn hình và đặt cạnh nhau. Lỗi này chỉ thấy trên Duo mở ra
+  cầm dọc (`set_posture open` rồi xoay), UI test không bắt được.
 - **`preferredCompactColumn`** (iOS 17) chọn cột nằm trên cùng khi split view **thu lại** thành một
   ngăn xếp (màn hình hẹp). Bấm "Quay lại" thì SwiftUI ghi `.sidebar` vào binding này.
 - **Chưa chọn job**: cột phải hiện `ContentUnavailableView` "Chọn một job".
+- **Dòng đang chọn** được tô nền màu nhấn đặc. SwiftUI báo điều đó qua `@Environment(\.backgroundProminence)`
+  (`.increased`): chữ màu mặc định tự thành trắng, nhưng màu tự đặt (`.dangerText`, `.secondaryText`) thì không,
+  chữ đỏ và xám trên nền xanh gần như không đọc được. `JobRowStyle.style(_:prominence:secondary:)` trong
+  [JobComponents.swift](../CIApp/Features/Jobs/JobComponents.swift) đổi sang màu phân cấp của hệ thống (`.primary`,
+  `.secondary`) khi dòng được chọn, như dòng được chọn trong Mail.
 
 ## Vì sao iPhone vẫn dùng NavigationStack
 
@@ -129,7 +134,8 @@ Form { ... }
 
 Dùng ở màn Kết nối, tab Build, Máy chủ, Cài đặt. **Không** dùng ở cột chi tiết job của split view:
 
-- Cột đó đã hẹp (khoảng 450–770 điểm), không cần thu lại.
+- Cột đó đã hẹp hơn màn hình đúng bằng cột danh sách (360 điểm khi đủ chỗ). iPad lớn nằm ngang thì nó vẫn rộng
+  hơn 700 điểm, nhưng lý do dưới đây quan trọng hơn.
 - Từ iOS 26, cột danh sách nổi đè lên mép trái cột chi tiết. Lề mặc định của List đã tính phần bị đè, còn lề tự đặt bằng
   `contentMargins` thì tính từ mép thật của cột, nên mép trái các thẻ bo góc nằm dưới cột danh sách.
 - `contentMargins` **thay** lề mặc định chứ không cộng thêm. Vì thế khi không cần thu nội dung (cửa sổ hẹp hơn 700 điểm)

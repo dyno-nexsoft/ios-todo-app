@@ -40,7 +40,7 @@ Như Bài 11: extension không `import CIApp` được, nên những gì hai bê
 ### Info.plist và widget bundle
 
 - `Config/CIApp-Info.plist` có `NSSupportsLiveActivities = YES`. Thiếu khoá này thì `ActivityAuthorizationInfo().areActivitiesEnabled` luôn là `false`, app không tạo được Live Activity nào.
-- Một extension chỉ có một `@main`. Trước đây `@main` nằm trên widget `JobSummaryWidget`; nay là `CIAppWidgetBundle` gom hai thứ:
+- Một extension chỉ có một `@main`. Trước đây `@main` nằm trên widget `JobSummaryWidget`; nay là `CIAppWidgetBundle` gom các widget lại. Bài này thêm Live Activity; sau đó [Bài 27](bai-27-widget-tuong-tac.md) thêm nút Trung tâm điều khiển:
 
 ```swift
 @main
@@ -48,6 +48,9 @@ struct CIAppWidgetBundle: WidgetBundle {
     var body: some Widget {
         JobSummaryWidget()
         BuildLiveActivity()
+        if #available(iOS 18, *) {   // Bài 27
+            OpenJobsControl()
+        }
     }
 }
 ```
@@ -70,7 +73,7 @@ struct BuildActivityAttributes: Codable, Hashable, Sendable {
 
 - **Attributes** không đổi trong suốt đời Live Activity: job nào, tên gì. **ContentState** là phần app cập nhật.
 - `ContentState` không chứa cả `Job`: mỗi bản cập nhật tối đa 4 KB. Dòng log dài bị cắt còn 120 ký tự.
-- Extension không có `JobState` (nằm trong `CIApp/Models`), nên có kiểu riêng `BuildActivityPhase`. App ánh xạ `JobState` sang nó.
+- Extension không dùng `JobState` (nằm trong module `CIModels`, [Job.swift](../Packages/CIKit/Sources/CIModels/Job.swift); tên hiển thị dịch được của nó ở `CIApp/Models/JobState+Title.swift`, chỉ có trong app), nên có kiểu riêng `BuildActivityPhase`. App ánh xạ `JobState` sang nó.
 - Thời gian chạy dùng `Text(timerInterval: start...Date.distantFuture, countsDown: false)`: **iOS tự đếm**, app không cần gửi bản cập nhật mỗi giây. Job xong thì `pauseTime:` dừng đồng hồ ở tổng thời gian chạy.
 
 ## Cập nhật khi app đang mở
@@ -84,6 +87,12 @@ struct BuildActivityAttributes: Codable, Hashable, Sendable {
 3. Watcher không tự nhớ job nào: danh sách nằm trong ActivityKit. App bị tắt hẳn rồi mở lại vẫn cập nhật tiếp các Live Activity cũ.
 
 Tắt công tắc thì app gỡ mọi Live Activity của nó, vì sẽ không cập nhật chúng nữa.
+
+Live Activity không cần xin quyền như thông báo, nhưng người dùng có thể tắt nó cho riêng app trong Cài đặt của
+iPhone. Khi đó bật công tắc trong app cũng vô ích. Vì vậy mỗi lần bật, và mỗi lần mở trang Cài đặt của app,
+`SettingsView` kiểm tra `LiveBuildActivities.areEnabled` (`ActivityAuthorizationInfo().areActivitiesEnabled`).
+Nếu bị tắt thì công tắc tự gạt về tắt, chú thích đổi thành "Live Activity của app đang bị tắt trong Cài đặt của
+iPhone." và hiện nút **Mở Cài đặt** (`UIApplication.openSettingsURLString`).
 
 ### Dismissal policy: ở lại bao lâu sau khi xong
 

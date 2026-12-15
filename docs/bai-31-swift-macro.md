@@ -228,7 +228,8 @@ Các test khác của package (đã đổi sang `#URL`) vẫn chạy cả trên 
 
 Đã đổi sang `#URL`:
 
-- `CIShared/AppConfig.swift`: `sourceCodeURL` (nút "Mã nguồn trên GitHub" trong Cài đặt).
+- `CIShared/AppConfig.swift`: `sourceCodeURL` (nút "Mã nguồn trên GitHub" trong Cài đặt) và `privacyPolicyURL`
+  (nút "Chính sách quyền riêng tư", thêm ở Bài 25).
 - Test của package: `DeepLinkTests` (2 chỗ), `OfflineCacheTests` (5 chỗ), `ServerQRCodeTests` (1 chỗ). Trước
   đó là `try #require(URL(string: "…"))`: giờ hàm test không cần `throws`, và gõ sai URL mẫu là lỗi biên dịch
   thay vì test đỏ lúc chạy.
@@ -251,7 +252,7 @@ Muốn gọi `#URL` trực tiếp trong code của app (`CIApp/`) thì thêm pro
   product: CIMacros
 ```
 
-rồi `import CIMacros`. Hiện chưa cần: app chỉ đọc `AppConfig.sourceCodeURL`. App, widget và UI test vẫn build
+rồi `import CIMacros`. Hiện chưa cần: app chỉ đọc `AppConfig.sourceCodeURL` và `AppConfig.privacyPolicyURL`. App, widget và UI test vẫn build
 macro (vì `CIShared` dùng nó) mà **không phải sửa `project.yml`**: Xcode tự build `CIMacrosPlugin` cho máy Mac
 khi build `CIShared`, giống như khi dùng một package bên ngoài có macro: chỉ khai báo product thư viện, target
 macro đi kèm được build theo.

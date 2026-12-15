@@ -39,7 +39,7 @@ Bật trong **Cài đặt → Thông báo → Báo khi job xong**. Lần đầu 
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
 | Theo dõi | `Packages/CIKit/Sources/CIFeatures/Notifications/JobWatcher.swift` | Khi app đang mở, hỏi máy chủ mỗi 5 giây. So với lần trước để tìm job vừa chuyển sang thành công, lỗi hoặc huỷ |
-| Gửi | `Notifications/JobNotifier.swift` | Tạo thông báo cục bộ: tiêu đề `#111 · Thành công`, kèm deep link trong `userInfo["link"]` |
+| Gửi | `CIApp/Notifications/JobNotifier.swift` | Tạo thông báo cục bộ: tiêu đề `#111 · Thành công`, kèm deep link trong `userInfo["link"]` |
 | Nhận | `JobNotificationDelegate` (cùng file) | App đang mở: vẫn hiện banner. Người dùng bấm: mở deep link |
 
 **Thông báo cục bộ** do chính app tạo, không cần máy chủ hỗ trợ hay tài khoản Apple trả phí. Giới hạn: iOS tạm dừng app khi bạn rời app, nên vòng theo dõi cũng dừng.

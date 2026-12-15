@@ -206,7 +206,7 @@ tự làm mới), bật lại mạng rồi mở lại app.
 | `CIAppUITests/CrashReportSettingsTests.swift` (CI, máy `flows`) | App chạy được khi UI test (Firebase tắt), mục Báo cáo lỗi ghi "không bật Firebase", công tắc bật/tắt được; ảnh `32-bao-cao-loi` |
 | Chưa kiểm được tự động | Gửi thật lên Firebase (UI test cố ý tắt). Kiểm bằng tay theo các bước ở trên, với bản `.ipa` của CI |
 
-**CI kiểm tra bài này thế nào:** máy `flows` chạy `TelemetryTests` (trong `swift test` của CIKit) và UI test `CrashReportSettingsTests.testFirebaseIsOffDuringUITests`, chụp `docs/screenshots/32-bao-cao-loi.png` (đăng vào comment PR). Trước khi build, bước "Cấu hình Firebase từ secret" của `ci.yml` ghi file cấu hình nếu có secret; log của bước chỉ báo có hay không, không in nội dung.
+**CI kiểm tra bài này thế nào:** `TelemetryTests` chạy hai lần: trong `swift test` của lint.yml (Linux), và trong scheme `CIApp` của ci.yml (máy `flows`, cùng các test của package CIKit). Máy `flows` còn chạy UI test `CrashReportSettingsTests.testFirebaseIsOffDuringUITests`, chụp `docs/screenshots/32-bao-cao-loi.png` (đăng vào comment PR). Trước khi build, bước "Cấu hình Firebase từ secret" của `ci.yml` ghi file cấu hình nếu có secret; log của bước chỉ báo có hay không, không in nội dung.
 
 ## Giới hạn
 

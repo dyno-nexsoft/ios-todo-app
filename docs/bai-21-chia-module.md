@@ -35,7 +35,7 @@ qua nhau.
 | Module | Chứa gì | Ai dùng |
 | --- | --- | --- |
 | `CIShared` | `LaunchArgument`, `AccessibilityID`, `AppTab`, `DeepLink`, `TipProduct`, `AppConfig`, `AppInfo` | app, widget, **UI test** |
-| `CIModels` | `Job`, `JobState`, `ServerInfo`, `JSONValue`, `LogBuffer`, `BuildForm`, `JobSummary` + `JobSummaryStore` (App Group), `SeenFailureStatus` + `SeenFailureStore` (nút "Đã xem" của widget, Bài 27), `BuildActivityAttributes` (dữ liệu Live Activity) | app, widget |
+| `CIModels` | `Job`, `JobState`, `ServerHealth` + `ServerStatus` (file `ServerInfo.swift`), `JSONValue`, `LogBuffer`, `BuildForm`, `JobSummary` + `JobSummaryStore` (App Group), `SeenFailureStatus` + `SeenFailureStore` (nút "Đã xem" của widget, Bài 27), `BuildActivityAttributes` (dữ liệu Live Activity) | app, widget |
 | `CINetworking` | `CIAPI` (protocol), `HTTPCIClient`, `ServerAddress`, `TrustDelegate`, `DemoCIServer` (máy chủ giả lập) | app |
 | `CIFeatures` | ViewModel (`@MainActor @Observable`) và logic thuần của từng tính năng: `JobsViewModel`, `AppRouter`, `AppLock`, `JobWatcher`, `OfflineCache`, `Telemetry`, `LogSummaryViewModel`… | app |
 | `CIWidgetUI` | View SwiftUI của widget (`JobSummaryWidgetView`) và Live Activity (`BuildActivityLockScreenView`, `BuildActivityIslandRegion`) | widget, app (ảnh chụp trong unit test) |
@@ -147,9 +147,9 @@ Mỗi module có một target test trong `Packages/CIKit/Tests/`:
 
 | Target test | Test gì |
 | --- | --- |
-| `CISharedTests` | Đọc và dựng deep link |
-| `CIModelsTests` | Ngày giờ, `JSONValue`, chữ trong log, `LogBuffer` |
-| `CINetworkingTests` | Địa chỉ máy chủ, decode JSON, dấu vân tay, `HTTPCIClient` qua `URLProtocol` giả |
+| `CISharedTests` | Đọc và dựng deep link; Bundle ID chỉ được ghi ở những chỗ đã biết, và các chỗ đó khớp nhau (`AppIdentifierUsageTests`) |
+| `CIModelsTests` | Ngày giờ (cả đường đọc nhanh của Bài 29, `CIDateFastPathTests`), `JSONValue`, chữ trong log, `LogBuffer`, trạng thái "Đã xem" của widget (`SeenFailureTests`), bộ đọc frame SSE (`ServerSentEventsTests`, Bài 32) |
+| `CINetworkingTests` | Địa chỉ máy chủ, decode JSON, dấu vân tay, `HTTPCIClient` qua `URLProtocol` giả, luồng sự kiện SSE (`EventStreamTests`, Bài 32) |
 | `CIFeaturesTests` | ViewModel với máy chủ demo, điều hướng, widget, Live Activity, offline, Firebase (bản giả), AI (bản giả)… |
 | `PrivacyManifestTests` | Privacy Manifest của app và widget (đọc file trong repo) |
 | `CISnapshotTests` | Bộ so ảnh của snapshot test: PNG, giải nén DEFLATE, ngưỡng sai lệch, quy trình ảnh mẫu (Bài 22) |
@@ -174,7 +174,7 @@ Code trong module vẫn viết `String(localized: "…")` và `Text("…")` như
 **bundle chính** (`Bundle.main`): khi chạy trong app là `CIApp.app`, trong widget là `CIAppWidget.appex`. Cả
 hai đều có `Localizable.xcstrings`, nên chữ trong module được dịch như trước.
 
-Xcode chỉ tự lấy chuỗi từ code **của target** có String Catalog, không lấy từ code của package. 27 chuỗi giờ
+Xcode chỉ tự lấy chuỗi từ code **của target** có String Catalog, không lấy từ code của package. 30 chuỗi giờ
 chỉ còn nằm trong module được đánh dấu `"extractionState": "manual"` trong
 `CIApp/Resources/Localizable.xcstrings`: Xcode giữ nguyên chúng thay vì coi là chuỗi cũ (stale). Thêm chuỗi
 mới trong module thì thêm tay vào catalog, cũng với `"extractionState": "manual"`.

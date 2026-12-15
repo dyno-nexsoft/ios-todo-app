@@ -11,11 +11,11 @@ Bật trong **Cài đặt → Bảo mật → Khoá bằng Face ID**. Lúc bật
 | Mảnh ghép | File | Làm gì |
 | --- | --- | --- |
 | Logic khoá/mở | `Packages/CIKit/Sources/CIFeatures/Lock/AppLock.swift` | Nhận các lần đổi `scenePhase`, quyết định khi nào che, khi nào khoá, khi nào mở |
-| Face ID thật | `Lock/BiometricAuthenticator.swift` | Gọi `LAContext` của framework LocalAuthentication |
+| Face ID thật | `CIApp/Lock/BiometricAuthenticator.swift` | Gọi `LAContext` của framework LocalAuthentication |
 | Face ID giả | `FakeAuthenticator` (trong `AppLock.swift`) | Trả kết quả định sẵn, cho UI test và unit test |
-| Màn khoá | `Lock/LockScreen.swift` | Nền đặc che toàn màn hình, nút **Mở khoá** |
-| Nối vào app | `App/RootView.swift` | Đọc `scenePhase`, đặt màn khoá đè lên nội dung |
-| Công tắc | `Features/Settings/SettingsView.swift` | `@AppStorage(AppLock.enabledKey)` (UserDefaults chuẩn, dùng chung một object với `AppLock`) |
+| Màn khoá | `CIApp/Lock/LockScreen.swift` | Nền đặc che toàn màn hình, nút **Mở khoá** |
+| Nối vào app | `CIApp/App/RootView.swift` | Đọc `scenePhase`, đặt màn khoá đè lên nội dung |
+| Công tắc | `CIApp/Features/Settings/SettingsView.swift` | `@AppStorage(AppLock.enabledKey)` (UserDefaults chuẩn, dùng chung một object với `AppLock`) |
 | Câu hỏi quyền | `Config/CIApp-Info.plist` | `NSFaceIDUsageDescription` |
 
 ## `scenePhase`: app đang ở trạng thái nào

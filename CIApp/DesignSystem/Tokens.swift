@@ -16,7 +16,8 @@ enum Spacing {
     static let xl: CGFloat = 32
 }
 
-/// Độ bo góc chuẩn.
+/// Độ bo góc chuẩn. View của app không dùng (`List` kiểu `.insetGrouped` tự bo góc theo hệ thống);
+/// còn khung bao component trong snapshot test (ComponentSnapshotTests) dùng `.md`.
 enum Radius {
     static let sm: CGFloat = 8
     static let md: CGFloat = 12
@@ -130,8 +131,6 @@ extension View {
     }
 }
 
-/// Kiểu chữ. Luôn dựa trên text style (.largeTitle, .headline…) để tự co giãn theo Dynamic Type.
-extension Font {
-    static let statValue = Font.system(.largeTitle, design: .rounded, weight: .bold)
-    static let statLabel = Font.subheadline.weight(.medium)
-}
+// Kiểu chữ: dùng thẳng text style của hệ thống (.headline, .footnote…) để tự co giãn theo Dynamic Type.
+// Không còn token chữ riêng: `statValue`/`statLabel` (từ thời tab Máy chủ còn thẻ thống kê) đã xoá khi
+// không View nào dùng nữa.

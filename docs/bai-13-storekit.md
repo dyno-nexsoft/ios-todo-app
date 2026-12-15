@@ -22,8 +22,8 @@ Tiền ủng hộ là **consumable**: mua xong là "dùng" ngay (lời cảm ơn
 | --- | --- | --- |
 | Mã gói | `Packages/CIKit/Sources/CIShared/TipProduct.swift` | Ba mã `io.github.dynonexsoft.ciapp.tip.small/medium/large`, thứ tự hiển thị |
 | Trạng thái | `Packages/CIKit/Sources/CIFeatures/Tips/TipState.swift` | Đang tải, đang mua gói nào, câu thông báo. Không dính StoreKit nên test được trên Windows |
-| Cửa hàng | `Tips/TipStore.swift` | Gọi StoreKit: tải gói, mua, nghe `Transaction.updates` |
-| Giao diện | `Features/Settings/TipSection.swift` | Mục trong Cài đặt |
+| Cửa hàng | `CIApp/Tips/TipStore.swift` | Gọi StoreKit: tải gói, mua, nghe `Transaction.updates` |
+| Giao diện | `CIApp/Features/Settings/TipSection.swift` | Mục trong Cài đặt |
 | Cửa hàng giả | `Config/Products.storekit` | Ba gói, tên và mô tả tiếng Việt + tiếng Anh, giá |
 
 Luồng mua:
@@ -74,7 +74,7 @@ Với file này, Simulator mua được mà không cần App Store Connect, tài
 ## Test
 
 - **Unit test, chạy cả trên Windows** (`Packages/CIKit/Tests/CIFeaturesTests/TipTests.swift`): xếp gói (`ordersProductsSmallToLarge`), ánh xạ kết quả mua ra câu thông báo (`mapsOutcomeToNotice`), không cho mua hai gói cùng lúc (`refusesSecondPurchaseWhileBusy`), chỉ cảm ơn giao dịch hợp lệ từ `Transaction.updates` (`thanksForVerifiedUpdate`, `ignoresOtherUpdates`).
-- **Unit test với StoreKitTest, chỉ trên CI** (`CIAppTests/TipStoreKitTests.swift`): tải đủ 3 gói consumable đúng thứ tự và giá (`loadsThreeConsumablesInOrder`); `SKTestSession.buyProduct` rồi kiểm giao dịch đã `finish()` (`verifiedPurchaseIsFinished`); kết quả huỷ và chờ duyệt (`cancelledAndPendingPurchases`). Xcode 26.6 có báo cáo `buyProduct` ném `notEntitled` dù cấu hình đúng: chỉ đúng lỗi đó được đánh dấu "lỗi đã biết" (`withKnownIssue`), lỗi khác vẫn làm test đỏ.
+- **Unit test với StoreKitTest, chỉ trên CI** (`CIAppTests/TipStoreKitTests.swift`): tải đủ 3 gói consumable đúng thứ tự và giá (`loadsThreeConsumablesInOrder`); `SKTestSession.buyProduct` rồi kiểm giao dịch đã `finish()` (`verifiedPurchaseIsFinished`); kết quả huỷ và chờ duyệt (`cancelledAndPendingPurchases`). Có hai "lỗi đã biết" (`withKnownIssue`), lỗi khác vẫn làm test đỏ: Xcode 26.6 có báo cáo `buyProduct` ném `notEntitled` dù cấu hình đúng (`verifiedPurchaseIsFinished`); và đôi khi `SKTestSession` không trả sản phẩm nào cho tiến trình app (log `StoreKitInternalError.noAccount`), khi đó `loadsThreeConsumablesInOrder` dừng sớm thay vì đỏ (chỉ khi chính StoreKit cũng trả rỗng).
 - **UI test** (`CIAppUITests/TipSectionTests.swift`, `testTipSectionShowsProductsWithPrices`): mở Cài đặt, cuộn tới mục Ủng hộ, kiểm tra 3 gói có giá, chụp ảnh 22 (`docs/screenshots/22-ung-ho.png`). Test **không bấm mua**: hộp thoại xác nhận thuộc hệ thống, và trên Simulator iOS 26 có báo cáo `disableDialogs` không tắt được nó, test sẽ treo.
 
 ## Bản cài bằng Sideloadly
@@ -108,9 +108,9 @@ Apple giữ 15–30% mỗi giao dịch. Code của app không phải đổi gì:
 2. Phá chống bấm hai lần: trong `beginPurchase(of:)`, bỏ dòng `guard purchasingID == nil`. Chạy lại `TipStateTests`.
    Gợi ý: `refusesSecondPurchaseWhileBusy` đỏ. Hai hộp thoại mua chồng nhau thì người dùng thấy gì?
 3. Mở rộng: thêm gói thứ tư "Bữa cơm". Trong `TipProduct.swift` thêm `public static let xl = AppIdentifiers.tipProduct("xl")` và đưa vào cuối `allIDs`; thêm sản phẩm vào `Config/Products.storekit` (chép một khối, đổi `productID`, `internalID`, giá, tên). Chạy `swift test --package-path Packages/CIKit --filter TipProductTests`, rồi push nhánh.
-   Gợi ý: trên Windows `productIDsAreUnderAppBundleID` đỏ vì đếm cứng 3 gói. Trên CI xem `loadsThreeConsumablesInOrder` (mảng giá) và ảnh `22-ung-ho` có thêm dòng không. `internalID` phải khác các gói cũ.
+   Gợi ý: trên Windows hai test đỏ: `productIDsAreUnderAppBundleID` vì đếm cứng 3 gói, và `ordersProductsSmallToLarge` vì mảng `fromStoreKit` viết tay trong test chỉ có 3 gói, kết quả không bằng `allIDs` 4 gói. Trên CI xem `loadsThreeConsumablesInOrder` (mảng giá) và ảnh `22-ung-ho` có thêm dòng không. `internalID` phải khác các gói cũ.
 4. Đổi giá trong `Config/Products.storekit` (ví dụ gói nhỏ `25000` → `20000`) rồi push, không sửa test.
-   Gợi ý: `loadsThreeConsumablesInOrder` so giá với `expectedPrices` nên đỏ trên CI; ảnh 22 hiện giá mới. App không viết cứng giá ở đâu cả.
+   Gợi ý: `loadsThreeConsumablesInOrder` so giá với `expectedPrices` nên đỏ trên CI; ảnh 22 hiện giá mới. App không viết cứng giá ở đâu cả. Lưu ý: nếu lần chạy đó StoreKit trả danh sách rỗng (`noAccount`, xem mục Test), test dừng sớm ở nhánh "lỗi đã biết" và **không** đỏ. Khi đó xem log test có dòng `noAccount` không, và chạy lại.
 
 **Tự kiểm tra:**
 

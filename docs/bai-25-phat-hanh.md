@@ -107,7 +107,7 @@ App Store Connect **không đọc** manifest để tự điền nhãn: người 
 | Mục đích từng loại | Như bảng ở trên: Crash/Performance/Other Diagnostic → App Functionality; còn lại → Analytics |
 | Privacy Policy URL | **Bắt buộc** với mọi app (Guideline 5.1.1(i)), xem checklist |
 
-Công tắc "Gửi báo cáo lỗi ẩn danh" **không** làm thay đổi nhãn: mặc định đang bật nên dữ liệu vẫn được thu thập.
+Công tắc "Gửi báo cáo lỗi ẩn danh" **không** làm thay đổi nhãn: công tắc mặc định tắt (`TelemetryConsent.defaultValue = false`), nhưng người dùng bật lên thì app gửi dữ liệu, nên vẫn phải khai. Nhãn nói app *có thể* thu thập gì, không nói mặc định bật hay tắt.
 
 ## Mã hoá: `ITSAppUsesNonExemptEncryption`
 
@@ -135,7 +135,7 @@ Nếu sau này thêm mã hoá riêng (ví dụ tự mã hoá log bằng AES trư
 | `beta` | `match` (certificate + profile) → ký thủ công cho app và widget → `build_app` (gym) → `upload_to_testflight` (pilot) | Tài khoản trả phí + bí mật bên dưới |
 | `release` | `upload_to_app_store` (deliver) với bản build **đã có trên TestFlight** (`build_number:57`), tuỳ chọn gửi duyệt `submit:true`; duyệt xong không tự phát hành | Tài khoản trả phí |
 
-Mọi lane đều đồng bộ `CIApp.xcodeproj` bằng XcodeGen trước nếu máy có `xcodegen`.
+Lane `test`, `screenshots` và `build_unsigned` đồng bộ `CIApp.xcodeproj` bằng XcodeGen trước nếu máy có `xcodegen` (hàm `sync_xcodeproj`). Lane `beta` và `release` dùng `CIApp.xcodeproj` đã commit.
 
 ### Chạy
 
@@ -219,12 +219,12 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 | Việc | Trạng thái trong repo |
 | --- | --- |
 | Icon 1024×1024, không trong suốt | ✅ `CIApp/Resources/Assets.xcassets/AppIcon.appiconset` có một ảnh 1024×1024 (Xcode tự sinh các cỡ khác). Kiểm tra lại không có kênh alpha |
-| Ảnh chụp iPhone (bắt buộc): "iPhone with Dynamic Island (medium display)", 1206×2622 (iPhone 17) hoặc 1179×2556 | ✅ Máy `screenshots` của CI chạy trên iPhone 17 Simulator: ảnh trong `docs/screenshots/` đúng 1206×2622 |
+| Ảnh chụp iPhone (bắt buộc): "iPhone with Dynamic Island (medium display)", 1206×2622 (iPhone 17) hoặc 1179×2556 | Chưa đủ. Ảnh 01–15 trong `docs/screenshots/` (máy `screenshots` của CI, iPhone 17 Simulator) đúng 1206×2622. Các ảnh 16–44 chụp trên Simulator khác nên là 1170×2532: chụp lại trên iPhone 17 trước khi nộp |
 | Ảnh chụp iPad 13" (bắt buộc vì app hỗ trợ iPad): 2064×2752 hoặc 2048×2732 (dọc hoặc ngang) | ✅ `30-ipad-job.png`, iPad Pro 13 inch nằm ngang (bước "Ảnh iPad" của CI, xem [Giao diện iPad](bai-18-ipad.md#ảnh-ipad-trên-ci)). Nên chụp thêm vài màn iPad khác trước khi nộp |
 | URL chính sách quyền riêng tư | ✅ [Chính sách quyền riêng tư](chinh-sach-quyen-rieng-tu.md) (tiếng Việt và tiếng Anh), link trong Cài đặt (`AppConfig.privacyPolicyURL`); dán cùng địa chỉ vào App Store Connect |
 | Mô tả, từ khoá (tối đa 100 ký tự), URL hỗ trợ, danh mục, xếp hạng tuổi | Chưa có. Có thể quản lý bằng `fastlane deliver init` (thư mục `fastlane/metadata/`) |
 | Phiên bản (`MARKETING_VERSION`, `project.yml`: 2.0.0) | Tăng mỗi lần phát hành, phải lớn hơn bản đã duyệt trước |
-| Số build (`CURRENT_PROJECT_VERSION`) | ✅ CI dùng `run_number + 40` (ci.yml, release.yml, lane `build_unsigned`/`beta`): luôn tăng, không trùng |
+| Số build (`CURRENT_PROJECT_VERSION`) | ✅ CI dùng `run_number + 40` (ci.yml, lane `build_unsigned`/`beta`): luôn tăng, không trùng. release.yml không tự tính: nó đọc số build trong .ipa mà ci.yml đã build |
 | Mã hoá | ✅ `ITSAppUsesNonExemptEncryption = NO` |
 | Privacy Manifest app + widget | ✅ Có test |
 | Nhãn App Privacy khớp manifest | Điền theo bảng ở trên |

@@ -45,7 +45,8 @@ CI chạy UI test trên iPhone Simulator, chụp từng màn hình (`snapshot("0
 
 **Bài tập:**
 
-1. Trong `JobRow`, đổi thứ tự `.padding()` và `.background(…)` (hoặc thêm một cặp như vậy). Push nhánh, so ảnh
+1. Trong `JobRow` (`CIApp/Features/Jobs/JobComponents.swift`, hiện chỉ có `.padding(.vertical, Spacing.xxs)`), thêm một cặp
+   `.padding()` và `.background(Color.yellow)`, rồi đổi thứ tự hai dòng đó. Push nhánh, so ảnh
    `02-danh-sach-job` trong PR với ảnh trong `docs/screenshots/`.
    Gợi ý: modifier bọc từ trong ra ngoài; nền vẽ trước hay sau padding cho kết quả khác nhau.
 2. Thêm một dòng chữ nhỏ (ví dụ thời gian tạo job) vào `JobRow`. Xem ảnh 02 và 13 (chữ cỡ lớn) có vỡ bố cục không.
