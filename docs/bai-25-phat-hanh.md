@@ -171,7 +171,7 @@ Bài này **không sửa** `.github/workflows/`. Đánh giá:
 | | Giữ `xcodebuild` như hiện tại | Đổi sang `bundle exec fastlane …` |
 | --- | --- | --- |
 | Thời gian | Không cài thêm gì | Thêm bước `ruby/setup-ruby` + `bundle install`: lần đầu khoảng 1 đến 2 phút (fastlane kéo theo khoảng 100 gem), có cache (`bundler-cache: true`) thì vài giây, trên mỗi máy macOS |
-| Kiểm soát | Đã tinh chỉnh từng bước: bật Simulator trước khi build, `build-for-testing` rồi `test-without-building`, quay video, push giả lập, chia 3 máy | scan gộp build và test, đổi tên/đường dẫn file kết quả; muốn giữ các tinh chỉnh thì Fastfile phải viết lại gần như nguyên văn |
+| Kiểm soát | Đã tinh chỉnh từng bước: bật Simulator trước khi build, `build-for-testing` rồi `test-without-building`, quay video, push giả lập, chia 2 máy | scan gộp build và test, đổi tên/đường dẫn file kết quả; muốn giữ các tinh chỉnh thì Fastfile phải viết lại gần như nguyên văn |
 | Chạy giống trên máy | Lệnh dài, phải chép từ ci.yml | `bundle exec fastlane test` y hệt CI |
 | Giá trị thật | | Nằm ở `match`, `gym`, `pilot`, `deliver`: ký app và tải lên Apple |
 
@@ -279,6 +279,6 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 2. Hai thư viện đó không có Privacy Manifest riêng.
 3. Không: người phát hành tự trả lời, và phải khớp manifest.
 4. `test`, `screenshots`, `build_unsigned` chỉ cần Mac; `beta`, `release` cần tài khoản trả phí, API key App Store Connect, Team ID, repo `match`.
-5. CI đã tinh chỉnh từng bước (chia 3 máy, quay video, push giả lập); fastlane có giá trị thật ở phần ký và tải lên.
+5. CI đã tinh chỉnh từng bước (chia 2 máy, quay video, push giả lập); fastlane có giá trị thật ở phần ký và tải lên.
 
 </details>

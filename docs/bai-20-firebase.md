@@ -84,8 +84,8 @@ cáo crash giả vào dự án, làm bẩn số liệu, và GitHub sẽ cảnh b
 
 `project.yml` **không** khai báo file này trong `sources`, kể cả với `optional: true`. Đã kiểm tra mã
 nguồn XcodeGen: `optional` chỉ tắt bước kiểm tra lúc sinh project, file vẫn được đưa vào Copy Bundle
-Resources; khi build mà file không có thì Xcode báo `Build input file cannot be found`. Lại thêm job
-"Đồng bộ CIApp.xcodeproj" sinh project trên máy không có file.
+Resources; khi build mà file không có thì Xcode báo `Build input file cannot be found`. Lại thêm bước
+sinh project của CI (`.github/actions/xcodegen`) chạy trước khi ghi file từ secret.
 
 Thay vào đó target CIApp có script chạy cuối mỗi lần build, **"Chép GoogleService-Info.plist (nếu
 có)"**: có `Config/GoogleService-Info.plist` thì chép vào trong app, không có thì xoá bản cũ (nếu có) và

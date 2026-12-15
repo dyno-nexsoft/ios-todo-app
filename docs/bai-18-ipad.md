@@ -175,8 +175,8 @@ chỉ có ô giữ chỗ. Ảnh iPad thật cần iPad Simulator.
 
 ### Ảnh iPad trên CI
 
-Không thêm máy macOS riêng cho iPad: mỗi lượt CI đã dùng 4 máy (3 máy test + 1 máy build-ipa), mà GitHub chỉ cho tối đa
-5 máy macOS chạy cùng lúc, nên hai PR chạy cùng lúc đã phải xếp hàng. Thay vào đó, máy `screenshots` sau khi chụp ảnh iPhone thì bật thêm **iPad Pro 13 inch Simulator**
+Không thêm máy macOS riêng cho iPad: máy macOS là loại GitHub hay thiếu nhất (xem [Quy trình và CI](quy-trinh-ci.md)),
+mỗi lượt CI đã dùng 3 máy (2 máy test + 1 máy build-ipa). Thay vào đó, máy `screenshots` sau khi chụp ảnh iPhone thì bật thêm **iPad Pro 13 inch Simulator**
 và chạy lại test trên đó, không build lại: bản build cho Simulator chạy được cả trên iPad vì app khai
 `TARGETED_DEVICE_FAMILY: "1,2"`. Bước "Ảnh iPad" trong `.github/workflows/ci.yml`:
 
@@ -222,7 +222,7 @@ Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi 
    Gợi ý: lề = (độ rộng màn hình − 600) / 2, làm tròn xuống. Ảnh iPhone trên CI không đổi, vì sao?
 3. **Mở rộng.** Thêm `public func selectNextJob(in jobs: [Job])` vào `AppRouter`: chọn job ngay sau job đang chọn (chưa chọn thì chọn job đầu, đang ở cuối thì giữ nguyên). Viết 2–3 test trong `JobSelectionTests`.
    Gợi ý: tìm vị trí bằng `jobs.firstIndex(where:)` rồi gọi lại `selectJob(id:in:)`, đừng gán `jobsPath` trực tiếp.
-4. **Xem CI bắt lỗi.** Trong `project.yml`, đổi `TARGETED_DEVICE_FAMILY` của target CIApp từ `"1,2"` thành `"1"`, mở Pull Request (job "Đồng bộ CIApp.xcodeproj" tự sinh lại project). Trên máy `flows`, `IPadInfoPlistTests.supportsIPhoneAndIPad` đỏ.
+4. **Xem CI bắt lỗi.** Trong `project.yml`, đổi `TARGETED_DEVICE_FAMILY` của target CIApp từ `"1,2"` thành `"1"`, mở Pull Request (CI tự sinh lại project trước khi build). Trên máy `flows`, `IPadInfoPlistTests.supportsIPhoneAndIPad` đỏ.
    Gợi ý: Windows không bắt được lỗi này vì `swift test` không build app; trả lại `"1,2"` sau khi xem.
 
 **Tự kiểm tra:**

@@ -7,15 +7,17 @@ name: iOS CI
 #
 # Luồng của file này:
 #   nhánh bài học → Pull Request vào main
-#     1. xcodeproj : sinh lại CIApp.xcodeproj từ project.yml; nếu khác thì commit vào nhánh PR
-#     2. test      : unit test + UI test trên Simulator, chia cho 3 máy macOS chạy cùng lúc
-#                    (kiểm tra trợ năng / unit test + luồng chính / ảnh chụp), chụp màn hình, quay video
-#     3. build-ipa : build .ipa chưa ký để cài lên iPhone thật (chạy SONG SONG với test,
+#     1. test      : unit test + UI test trên Simulator, chia cho 2 máy macOS chạy cùng lúc
+#                    (unit test + luồng chính / ảnh chụp + kiểm tra trợ năng), chụp màn hình, quay video
+#     2. build-ipa : so CIApp.xcodeproj đã commit với project.yml (khác thì commit vào nhánh PR), rồi
+#                    build .ipa chưa ký để cài lên iPhone thật (chạy SONG SONG với test,
 #                    nên chỉ cài .ipa của run có job test xanh)
+#     Cả hai job tự sinh CIApp.xcodeproj từ project.yml trước khi build (.github/actions/xcodegen),
+#     nên không job nào phải chờ job khác mới được bắt đầu.
 #     4. screenshots: đăng ảnh giao diện vào comment của PR (và cập nhật ảnh cho README khi vào main)
 #     5. commit-screenshots: chép ảnh vào docs/screenshots/ và commit vào nhánh PR,
 #        để khi merge thì source trên main có luôn ảnh mới nhất
-#   merge vào main: chạy lại 1–3; xanh thì release.yml tạo Release từ file .ipa của lần chạy này
+#   merge vào main: chạy lại 1–2; xanh thì release.yml tạo Release từ file .ipa của lần chạy này
 
 # Chỉ sửa tài liệu (README, docs/, ảnh), cấu hình git hoặc cấu hình lint thì không cần build lại app trên
 # máy macOS (loại runner đắt và chậm nhất của GitHub Actions). lint.yml vẫn chạy cho cấu hình lint.
@@ -50,53 +52,15 @@ env:
   APP_BUNDLE_ID: io.github.dynonexsoft.ciapp
 
 jobs:
-  xcodeproj:
-    name: Đồng bộ CIApp.xcodeproj
-    runs-on: macos-latest
-    timeout-minutes: 10
-    outputs:
-      sha: ${{ steps.sync.outputs.sha }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # Với PR: checkout đúng nhánh của PR (không phải merge commit) để còn push ngược vào được
-          ref: ${{ github.head_ref || github.ref_name }}
-
-      - name: Cài XcodeGen ${{ env.XCODEGEN_VERSION }}
-        run: |
-          curl -sSL -o "$RUNNER_TEMP/xcodegen.zip" \
-            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
-
-      - name: Sinh project và so sánh với bản đã commit
-        id: sync
-        run: |
-          xcodegen generate
-          if [ -z "$(git status --porcelain -- "$PROJECT")" ]; then
-            echo "::notice::CIApp.xcodeproj đã khớp với project.yml"
-          elif [ "${{ github.event_name }}" = "pull_request" ]; then
-            git config user.name  "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -- "$PROJECT"
-            # [skip ci]: không tạo thêm run mới, vì các job sau trong run này đã test đúng commit vừa push
-            git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml [skip ci]"
-            git push
-            echo "::notice::Đã commit CIApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
-          else
-            git status --porcelain -- "$PROJECT"
-            echo "::error::CIApp.xcodeproj chưa khớp project.yml. Hãy thay đổi qua Pull Request để CI tự đồng bộ."
-            exit 1
-          fi
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-  # UI test chạy lần lượt từng test, nên chia cho 3 máy chạy CÙNG LÚC. Mỗi máy tự build: build mất
+  # UI test chạy lần lượt từng test, nên chia cho 2 máy chạy CÙNG LÚC. Mỗi máy tự build: build mất
   # khoảng 2 phút, còn build một lần rồi chuyển sang máy khác thì các máy test phải chờ build xong
   # mới được cấp máy và bật simulator, tổng thời gian lâu hơn.
-  # GitHub cho tối đa 5 máy macOS chạy cùng lúc: 3 máy test + 1 máy build-ipa.
+  # Mỗi lần chạy chỉ cần 3 máy macOS (2 máy test + 1 máy build-ipa), không job nào chờ job nào. Trước đây
+  # có thêm một job đồng bộ xcodeproj mà mọi job khác phải chờ, và 3 máy test: lúc GitHub thiếu máy macOS
+  # (12/2026, "job was not acquired by Runner … capacity constraints"), chỉ cần job đồng bộ không có máy là
+  # cả lần chạy bị bỏ, không test nào chạy.
   test:
     name: Test (${{ matrix.name }})
-    needs: xcodeproj
     runs-on: macos-latest
     # Máy flows (unit test + mọi UI test còn lại) mất khoảng 42 phút sau Bài 31 (run 49373621450 bị huỷ
     # vì quá 40 phút, ngay sau khi chạy xong test)
@@ -106,14 +70,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - key: audit
-            name: kiểm tra trợ năng
-            tests: "-only-testing:CIAppUITests/AccessibilityAuditTests"
           # iPhone 17: ảnh 1206 × 2622, đúng cỡ App Store Connect bắt buộc ("iPhone with Dynamic Island (medium
           # display)"), dùng được ngay khi nộp app (Bài 25). Máy này chụp thêm ảnh iPad ở bước "Ảnh iPad".
+          # Kiểm tra trợ năng chạy chung máy này (khoảng 20 phút): vẫn xong trước máy flows (khoảng 42 phút).
           - key: screenshots
-            name: ảnh chụp màn hình
-            tests: "-only-testing:CIAppUITests/ScreenshotTests"
+            name: ảnh chụp màn hình, kiểm tra trợ năng
+            tests: "-only-testing:CIAppUITests/ScreenshotTests -only-testing:CIAppUITests/AccessibilityAuditTests"
             device: "iPhone 17"
           # Mọi test còn lại, kể cả test thêm sau này: không test nào bị quên
           - key: flows
@@ -123,7 +85,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.xcodeproj.outputs.sha }}
+          # Với PR: đúng commit của nhánh PR (không phải merge commit), như ảnh và video gắn vào PR
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      # Tự sinh project, không chờ build-ipa commit bản đã đồng bộ: cùng project.yml thì ra cùng file
+      - uses: ./.github/actions/xcodegen
+        with:
+          version: ${{ env.XCODEGEN_VERSION }}
 
       # Cấu hình Firebase (Bài 20) nằm trong GitHub Secret FIREBASE_PLIST_BASE64, KHÔNG commit vì repo
       # public. Ghi ra Config/GoogleService-Info.plist (đã có trong .gitignore) trước khi build. Không có
@@ -330,7 +298,7 @@ jobs:
           python3 ci/coverage-summary.py coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Mỗi máy upload một artifact riêng (tên trùng nhau thì lỗi). Job sau gom lại bằng
-      # pattern "screenshots-*". Máy kiểm tra trợ năng không chụp ảnh nào.
+      # pattern "screenshots-*".
       - name: Upload ảnh chụp màn hình
         if: always()
         uses: actions/upload-artifact@v7
@@ -373,13 +341,37 @@ jobs:
     name: Build IPA chưa ký (cho iPhone thật)
     # Không chờ job test: hai job chạy trên hai máy khác nhau cùng lúc, tiết kiệm gần 2 phút.
     # Đổi lại, run có test đỏ vẫn có file .ipa: chỉ cài .ipa của run xanh (release.yml lo việc này).
-    needs: xcodeproj
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.xcodeproj.outputs.sha }}
+          # Với PR: checkout đúng nhánh của PR (không phải merge commit) để còn push ngược vào được
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - uses: ./.github/actions/xcodegen
+        with:
+          version: ${{ env.XCODEGEN_VERSION }}
+
+      # Job ngắn nhất (khoảng 6 phút) nên lo việc commit project: xong trước khi commit-screenshots checkout
+      # nhánh PR. Trên main thì không tự commit: báo đỏ, release.yml không phát hành bản của lần chạy này.
+      - name: So CIApp.xcodeproj với bản đã commit
+        run: |
+          if [ -z "$(git status --porcelain -- "$PROJECT")" ]; then
+            echo "::notice::CIApp.xcodeproj đã khớp với project.yml"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- "$PROJECT"
+            # [skip ci]: không tạo thêm run mới, vì run này đã test đúng project vừa sinh
+            git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml [skip ci]"
+            git push
+            echo "::notice::Đã commit CIApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
+          else
+            git status --porcelain -- "$PROJECT"
+            echo "::error::CIApp.xcodeproj chưa khớp project.yml. Hãy thay đổi qua Pull Request để CI tự đồng bộ."
+            exit 1
+          fi
 
       # Cấu hình Firebase (Bài 20) nằm trong GitHub Secret FIREBASE_PLIST_BASE64, KHÔNG commit vì repo
       # public. Ghi ra Config/GoogleService-Info.plist (đã có trong .gitignore) trước khi build. Không có
@@ -443,7 +435,7 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
     steps:
-      # Gom ảnh của cả 3 máy test vào một thư mục (merge-multiple)
+      # Gom ảnh của cả 2 máy test vào một thư mục (merge-multiple)
       - name: Tải ảnh từ các máy test
         continue-on-error: true
         uses: actions/download-artifact@v8
@@ -522,9 +514,11 @@ jobs:
 
   commit-screenshots:
     name: Commit ảnh vào docs/screenshots
-    needs: [xcodeproj, test]
-    # Chỉ khi là PR và test xanh trên CẢ 3 máy: ảnh của lần test đỏ có thể thiếu hoặc sai
-    if: ${{ github.event_name == 'pull_request' && needs.test.result == 'success' }}
+    # build-ipa: chỉ để chạy sau commit đồng bộ xcodeproj (nếu có), checkout nhánh PR là có luôn commit đó.
+    # build-ipa đỏ vẫn chạy (!cancelled()), miễn test xanh.
+    needs: [test, build-ipa]
+    # Chỉ khi là PR và test xanh trên CẢ 2 máy: ảnh của lần test đỏ có thể thiếu hoặc sai
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
