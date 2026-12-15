@@ -4,14 +4,14 @@
 
 | Tab | Làm được gì | API dùng | Cần API key |
 | --- | --- | --- | :---: |
-| **Job** | Danh sách mới nhất, tìm theo tên, số job, nhánh (gõ không dấu cũng được), lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, tự cập nhật mỗi 5 giây. Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem, tìm và lọc được | `GET /jobs` | |
+| **Job** | Danh sách mới nhất, tìm theo tên, số job, nhánh (gõ không dấu cũng được), lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, job đổi trạng thái hiện ngay (máy chủ đẩy về; máy chủ cũ thì tự cập nhật mỗi 5 giây). Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem, tìm và lọc được | `GET /jobs`, `GET /status/events` | |
 | | Chi tiết: trạng thái, nguyên nhân lỗi, máy chạy, thời gian, tham số, lệnh, chia sẻ link `ciapp://job/…` | `GET /jobs/{id}` | |
 | | Job lỗi: **tóm tắt lỗi bằng AI** chạy trên máy (tóm tắt, bước lỗi, nguyên nhân có thể, gợi ý sửa), cần iOS 26 và máy bật Apple Intelligence | `GET /jobs/{id}/log?offset=` | |
-| | Job đang chạy: mục **Log trực tiếp** ngay trong màn chi tiết, dòng mới hiện theo thời gian thực, tự cuộn xuống cuối, có nút tạm dừng cuộn | `GET /jobs/{id}/log?offset=` | |
+| | Job đang chạy: mục **Log trực tiếp** ngay trong màn chi tiết, dòng mới hiện theo thời gian thực, tự cuộn xuống cuối, có nút tạm dừng cuộn | `GET /jobs/{id}/events?raw=1` (máy chủ cũ: `GET /jobs/{id}/log?offset=`) | |
 | | Log chạy trực tiếp, tự cuộn, tìm chữ trong log (chỉ hiện các dòng khớp, gõ không dấu cũng được), sao chép, chia sẻ thành file `log-job-107.txt`. Log của 10 job xem gần nhất xem được khi mất mạng | `GET /jobs/{id}/log?offset=` | |
 | | Huỷ, chạy lại, chạy ngay (bỏ qua hàng đợi) | `POST /jobs/{id}/cancel`, `retry`, `promote` | ✓ |
 | **Build** | Form build **dựng tự động từ tài liệu OpenAPI** của máy chủ | `GET /openapi.json`, `POST /jobs/build` | ✓ |
-| **Máy chủ** | Job đang chạy, hàng đợi, các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /health` | |
+| **Máy chủ** | Job đang chạy, hàng đợi (đổi là hiện ngay), các dịch vụ, phiên bản, thời gian chạy liên tục | `GET /status`, `GET /status/events`, `GET /health` | |
 | | Thống kê: tỉ lệ thành công, thời gian chạy trung bình, biểu đồ thời gian chạy 10 job gần nhất và kết quả theo ngày (7 ngày) | `GET /jobs?limit=100` | |
 | **Cài đặt** | Đổi máy chủ, bật thông báo khi job xong, bật Live Activity khi build, API key (lưu trong Keychain), khoá bằng Face ID, chế độ màu, ngôn ngữ, ủng hộ tác giả (mua trong app), dung lượng và nút xoá dữ liệu offline, gửi báo cáo lỗi ẩn danh | | |
 
@@ -21,7 +21,9 @@ Job lỗi có nút **Tóm tắt lỗi bằng AI**: mô hình ngôn ngữ của A
 
 Khoá app bằng Face ID (rời app thì che nội dung, mở lại phải xác thực): xem [Khoá app bằng Face ID](bai-10-khoa-app-face-id.md).
 
-Màn chi tiết và màn Log cùng xem một job thì chỉ có một vòng hỏi máy chủ (2 giây một lần); rời màn hình hay job xong thì app thôi hỏi. Tab Máy chủ tải tình trạng, job đang chạy và thống kê cùng lúc, phần nào lỗi thì phần khác vẫn hiện; danh sách job tự cập nhật cả job chưa xong ở các trang đã cuộn tới: xem [Swift Concurrency nâng cao](bai-26-swift-concurrency.md).
+Màn chi tiết và màn Log cùng xem một job thì chỉ có một kết nối tới máy chủ; rời màn hình hay job xong thì kết nối đóng lại. Tab Máy chủ tải tình trạng, job đang chạy và thống kê cùng lúc, phần nào lỗi thì phần khác vẫn hiện; danh sách job tự cập nhật cả job chưa xong ở các trang đã cuộn tới: xem [Swift Concurrency nâng cao](bai-26-swift-concurrency.md).
+
+Log, danh sách job và hàng đợi do máy chủ **đẩy về** ngay khi có (Server-Sent Events), không phải chờ lần hỏi kế tiếp. Rớt mạng thì app tự nối lại sau 1, 2, 4… giây và đọc tiếp đúng chỗ, không mất và không lặp dòng log. Máy chủ bản cũ chưa có luồng sự kiện, hoặc mạng chặn kết nối dài, thì app tự quay về hỏi định kỳ như trước (log 2 giây, danh sách và tab Máy chủ 5 giây): xem [Server-Sent Events](bai-32-server-sent-events.md).
 
 Mục **Thống kê** ở cuối tab Máy chủ vẽ bằng Swift Charts, tính từ 100 job gần nhất và tải lại mỗi phút: xem [Biểu đồ bằng Swift Charts](bai-16-swift-charts.md).
 

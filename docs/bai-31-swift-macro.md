@@ -1,6 +1,6 @@
 # Bài 31: Tự viết Swift macro
 
-[← Bài 30](bai-30-khoi-phuc-trang-thai.md) · [Lộ trình](lo-trinh-bai-hoc.md)
+[← Bài 30](bai-30-khoi-phuc-trang-thai.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 32 →](bai-32-server-sent-events.md)
 
 Trước bài này, địa chỉ mã nguồn trong `AppConfig` được viết như sau:
 

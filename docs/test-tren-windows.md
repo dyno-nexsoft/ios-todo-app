@@ -53,7 +53,7 @@ Lần đầu tiên trên máy mất vài phút (dựng cache module của Founda
 macro của Bài 31); build sạch sau đó khoảng 1 phút, trong đó swift-syntax chiếm khoảng 10 giây trên máy 16 luồng,
 gần 1,5 phút nếu chỉ có 4 nhân (xem [Tự viết Swift macro](bai-31-swift-macro.md#thời-gian-build)); khi chỉ sửa vài
 file, cả build lẫn test xong trong khoảng 5–20 giây. Mỗi target test in một dòng kết quả, ví dụ `Test run with 293 tests in 62 suites passed`; cộng
-lại cả 7 target Swift Testing là 443 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+lại cả 7 target Swift Testing là 496 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
 riêng dòng `Executed 5 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
 chỉ cần kiểm tra nhanh:
 
