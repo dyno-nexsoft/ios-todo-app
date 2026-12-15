@@ -19,6 +19,11 @@ public final class StatusViewModel {
     public private(set) var stats: BuildStats?
     /// Lúc tải thống kê gần nhất, để không tải lại 100 job mỗi 5 giây.
     @ObservationIgnored private var statsLoadedAt: Date?
+    /// Đang nhận trạng thái trực tiếp qua luồng của máy chủ (Bài 32).
+    public private(set) var isLive = false
+    /// Số lần luồng đã gửi trạng thái mới. `load` so trước và sau khi chờ máy chủ: luồng gửi trong lúc
+    /// chờ thì trạng thái từ `GET /status` đã cũ hơn, không ghi đè.
+    @ObservationIgnored private var streamedStatusCount = 0
 
     private let api: any CIAPI
 
@@ -45,6 +50,7 @@ public final class StatusViewModel {
     public func load(now: Date = .now, forceStats: Bool = false) async {
         let includeStats = forceStats || statsLoadedAt.map { now.timeIntervalSince($0) >= AppConfig.Stats.refreshInterval } ?? true
         let api = api
+        let streamedBefore = streamedStatusCount
         // Task con chạy song song, ngoài main actor. Chúng chỉ trả dữ liệu (`Sendable`); gán vào
         // thuộc tính của ViewModel thì làm ở đây, trên main actor, sau khi nhận kết quả.
         let parts = await withTaskGroup(of: Part.self) { group in
@@ -75,7 +81,7 @@ public final class StatusViewModel {
             case .health(.failure(let error)):
                 healthError = error
             case .status(.success(let newStatus)):
-                if status != newStatus { status = newStatus }
+                if streamedStatusCount == streamedBefore, status != newStatus { status = newStatus }
             case .status(.failure(let error)):
                 statusError = error
             case .stats(.success(let page)):
@@ -90,6 +96,41 @@ public final class StatusViewModel {
         }
         // Thứ tự cố định (health trước), không theo task nào xong trước: cùng lỗi thì cùng câu báo.
         errorMessage = (healthError ?? statusError).map(describe)
+    }
+
+    // MARK: - Cập nhật trực tiếp (Bài 32)
+
+    /// Giữ tab luôn mới cho tới khi Task bị huỷ: nghe luồng trạng thái (`status` → hàng đợi đổi ngay), và
+    /// vẫn tải lại định kỳ (tình trạng máy chủ, thống kê): mỗi 5 giây, hoặc mỗi 30 giây khi luồng đang chạy.
+    public func keepUpdated(clock: any Clock<Duration> = ContinuousClock()) async {
+        await withDiscardingTaskGroup { group in
+            group.addTask { await self.followServerEvents(clock: clock) }
+            group.addTask { await self.reloadPeriodically(clock: clock) }
+        }
+    }
+
+    func followServerEvents(clock: any Clock<Duration>) async {
+        await StatusEventFollower(api: api, clock: clock).run(
+            setLive: { isLive = $0 },
+            handle: { event in
+                guard case .status(let newStatus) = event else { return }
+                streamedStatusCount += 1
+                if status != newStatus { status = newStatus }
+            },
+            reconnected: { await load() }
+        )
+    }
+
+    func reloadPeriodically(clock: any Clock<Duration>) async {
+        while !Task.isCancelled {
+            await load()
+            let wait = isLive ? AppConfig.Streaming.backupRefresh : AppConfig.Refresh.status
+            do {
+                try await clock.sleep(for: wait)
+            } catch {
+                return
+            }
+        }
     }
 
     public func promote(_ job: Job) async {

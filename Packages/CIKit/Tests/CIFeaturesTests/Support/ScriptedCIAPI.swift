@@ -13,6 +13,11 @@ actor ScriptedCIAPI: CIAPI {
     private var holdsLogRequests = false
     private var heldRequests: [CheckedContinuation<Void, Never>] = []
     private var statusError: CIError?
+    private var jobList: [Job] = []
+    private var holdsJobsRequests = false
+    private var heldJobsRequests: [CheckedContinuation<Void, Never>] = []
+    /// Số lần `jobs` được gọi (Bài 32: đếm lần tự làm mới).
+    private(set) var jobsCalls = 0
     /// Số lần `log` được gọi (kể cả lần lỗi, lần đang bị giữ).
     private(set) var logCalls = 0
     /// Số lần `log` đã trả lời xong (thành công hoặc lỗi).
@@ -30,6 +35,19 @@ actor ScriptedCIAPI: CIAPI {
     /// `count` lần đọc log tới sẽ lỗi như mất mạng.
     func failNextLogReads(_ count: Int) { logFailuresLeft = count }
     func failStatus(with error: CIError) { statusError = error }
+    /// Danh sách `jobs` trả về (trang duy nhất).
+    func setJobs(_ jobs: [Job]) { jobList = jobs }
+    /// Giữ mọi lời gọi `jobs` mới lại cho tới `releaseHeldJobsRequests` (Bài 32: sự kiện đến giữa lúc tải).
+    func holdJobsRequests() { holdsJobsRequests = true }
+    var heldJobsRequestCount: Int { heldJobsRequests.count }
+
+    func releaseHeldJobsRequests() {
+        holdsJobsRequests = false
+        let held = heldJobsRequests
+        heldJobsRequests = []
+        held.forEach { $0.resume() }
+    }
+
     /// Giữ mọi lời gọi `log` mới lại, KHÔNG phản ứng khi Task bị huỷ (giống một request đã gửi đi).
     func holdLogRequests() { holdsLogRequests = true }
     var heldRequestCount: Int { heldRequests.count }
@@ -73,7 +91,11 @@ actor ScriptedCIAPI: CIAPI {
     }
 
     func jobs(state: JobState?, before cursor: String?, limit: Int) async throws -> JobPage {
-        JobPage(jobs: [])
+        jobsCalls += 1
+        if holdsJobsRequests {
+            await withCheckedContinuation { heldJobsRequests.append($0) }
+        }
+        return JobPage(jobs: jobList)
     }
 
     func cancel(id: String) async throws -> Job { throw CIError.transport("không dùng trong test") }

@@ -35,6 +35,19 @@ public enum AppConfig {
         public static let status: Duration = .seconds(5)
     }
 
+    /// Luồng sự kiện máy chủ đẩy về (Server-Sent Events, Bài 32).
+    public enum Streaming {
+        /// Rớt luồng thì chờ chừng này rồi nối lại; mỗi lần lỗi liền nhau chờ gấp đôi (1, 2, 4… giây).
+        public static let firstRetryDelay: Duration = .seconds(1)
+        /// Chờ tối đa chừng này giữa hai lần nối lại.
+        public static let maxRetryDelay: Duration = .seconds(30)
+        /// Nối lại hỏng chừng này lần liền (không nhận được gì) thì thôi, quay về hỏi định kỳ.
+        public static let maxFailedAttempts = 3
+        /// Luồng trạng thái đang chạy thì danh sách job và tab Máy chủ vẫn tải lại định kỳ để phòng
+        /// lỡ sự kiện, nhưng thưa hơn nhiều: mỗi chừng này (thay vì 5 giây).
+        public static let backupRefresh: Duration = .seconds(30)
+    }
+
     /// Mục "Thống kê" của tab Máy chủ (Bài 16).
     public enum Stats {
         /// Tính trên bao nhiêu job gần nhất (một lần gọi `CIAPI.jobs`).

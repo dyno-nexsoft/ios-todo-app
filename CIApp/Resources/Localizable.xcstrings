@@ -1405,6 +1405,17 @@
         }
       }
     },
+    "Máy chủ không hỗ trợ cập nhật trực tiếp.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The server does not support live updates."
+          }
+        }
+      }
+    },
     "Máy chủ không mô tả form build.": {
       "extractionState": "manual",
       "localizations": {
