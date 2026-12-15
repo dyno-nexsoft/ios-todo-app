@@ -253,14 +253,16 @@ jobs:
             -only-testing:CIAppUITests/IPadLayoutTests \
             2>&1 | $FORMATTER
           xcrun simctl shutdown "$UDID" || true
-          # XCUIScreen chụp bộ đệm màn hình theo chiều dọc gốc của iPad, kể cả khi test đã xoay máy nằm ngang: nội
-          # dung trong ảnh bị nghiêng 90° (run 49482602837). Ảnh dọc mà test chụp lúc nằm ngang thì xoay lại 90° ngược
-          # chiều kim đồng hồ (`sips -r` xoay theo chiều kim đồng hồ, 270 = ngược 90).
+          # XCUIScreen chụp iPad nằm ngang thành pixel theo chiều dọc gốc của máy, kèm cờ "xoay 90°" (Orientation = 8
+          # trong EXIF/XMP). Trình xem hiểu cờ (VS Code, GitHub) tự xoay; trình xem bỏ qua cờ thì thấy ảnh nghiêng.
+          # Xoay hẳn pixel (`sips -r` theo chiều kim đồng hồ, 270 = ngược 90) RỒI bỏ cờ: chỉ xoay mà giữ cờ thì trình
+          # xem hiểu cờ xoay thêm lần nữa, ảnh lại nghiêng (README sau PR #15).
           SHOT=screenshots/30-ipad-job.png
           if [ -f "$SHOT" ]; then
             W=$(sips -g pixelWidth "$SHOT" | awk '/pixelWidth/ {print $2}')
             H=$(sips -g pixelHeight "$SHOT" | awk '/pixelHeight/ {print $2}')
             if [ "$W" -lt "$H" ]; then sips -r 270 "$SHOT" > /dev/null; fi
+            python3 ci/png-bo-co-xoay.py "$SHOT"
             sips -g pixelWidth -g pixelHeight "$SHOT"
           fi
 
