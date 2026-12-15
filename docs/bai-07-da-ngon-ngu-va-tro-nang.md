@@ -32,7 +32,7 @@ Audit báo cả lỗi của control hệ thống hoặc lỗi đo sai (ví dụ 
 ## CI kiểm chứng thế nào
 
 - [LocalizationTests.swift](../CIAppTests/LocalizationTests.swift): app có `vi` và `en`, các chuỗi chính dịch đúng, chuỗi có tham số.
-- [AccessibilityAuditTests.swift](../CIAppUITests/AccessibilityAuditTests.swift): audit từng màn hình (máy "ảnh chụp màn hình, kiểm tra trợ năng").
+- [AccessibilityAuditTests.swift](../CIAppUITests/AccessibilityAuditTests.swift): audit từng màn hình (máy "kiểm tra trợ năng").
 - Ảnh tiếng Anh `10`–`12`, chữ cỡ lớn `13`–`15`.
 - Workflow Lint chạy `check-translations.py` mỗi PR.
 

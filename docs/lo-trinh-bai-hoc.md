@@ -60,7 +60,7 @@ Trước khi bắt đầu: cài Swift cho Windows để chạy test phần logic
 | [32](bai-32-server-sent-events.md) | Server-Sent Events: log trực tiếp, danh sách job và hàng đợi do máy chủ đẩy về (`URLSession.bytes(for:)`, bộ đọc frame theo chuẩn WHATWG tự viết, test trên Windows), nối lại bằng `Last-Event-ID` không mất và không lặp log, giãn cách khi thử lại, quay về hỏi định kỳ khi máy chủ cũ hay mạng không cho; so với polling, WebSocket, push |
 | [33](bai-33-trai-nghiem-kieu-apple.md) | Trải nghiệm kiểu app Apple: bàn phím có đường thoát (`@FocusState`, nút "Xong" trên bàn phím số, Return chuyển ô, `scrollDismissesKeyboard`), vuốt dòng để chạy lại hay huỷ (`swipeActions`, dùng chung quy tắc với menu), thao tác phá huỷ ở cuối menu và hỏi lại khi có gì để mất, lỗi thao tác tách khỏi lỗi tải, trạng thái log nhất quán, thời gian tương đối tự cập nhật (`TimelineView`, bẫy `context.date`), dòng "Đang lọc" |
 
-CI dùng chung cho mọi bài: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code, chia 2 máy test chạy cùng lúc ([Quy trình và CI](quy-trinh-ci.md)).
+CI dùng chung cho mọi bài: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code, chia 3 máy test chạy cùng lúc ([Quy trình và CI](quy-trinh-ci.md)).
 
 ## Làm tiếp
 

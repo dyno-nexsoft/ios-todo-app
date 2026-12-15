@@ -176,9 +176,11 @@ final class AccessibilityAuditTests: UITestCase {
             if !element.isEnabled { return true }
             // 3. iOS 26: thanh tab và thanh tiêu đề Liquid Glass làm mờ dần nội dung sát chúng
             //    (scroll edge effect). Audit đo màu trên hình đã bị làm mờ nên báo thiếu tương phản.
-            //    Ẩn thanh tab (`-hide-tab-bar`) thì mép dưới màn hình vẫn có vùng mờ đó.
-            if tabBar.exists, frame.maxY > tabBar.frame.minY - 90 { return true }
-            if !tabBar.exists, frame.maxY > app.frame.maxY - 90 { return true }
+            //    Ẩn thanh tab (`-hide-tab-bar`) thì mép dưới màn hình vẫn có vùng mờ đó. Thanh tab ẩn vẫn
+            //    "exists", khung nằm dưới mép màn hình (CI báo chữ "Lỗi" của chú thích ở y≈764 trên máy cao
+            //    852 điểm): lấy mép nào cao hơn, thanh tab hay đáy màn hình.
+            let bottomEdge = min(tabBar.exists ? tabBar.frame.minY : .infinity, app.frame.maxY)
+            if frame.maxY > bottomEdge - 90 { return true }
             if isUnderNavigationBarEdge(frame, navigationBar) { return true }
 
         case .dynamicType:

@@ -7,8 +7,8 @@ name: iOS CI
 #
 # Luồng của file này:
 #   nhánh bài học → Pull Request vào main
-#     1. test      : unit test + UI test trên Simulator, chia cho 2 máy macOS chạy cùng lúc
-#                    (unit test + luồng chính / ảnh chụp + kiểm tra trợ năng), chụp màn hình, quay video
+#     1. test      : unit test + UI test trên Simulator, chia cho 3 máy macOS chạy cùng lúc
+#                    (kiểm tra trợ năng / unit test + luồng chính / ảnh chụp), chụp màn hình, quay video
 #     2. build-ipa : so CIApp.xcodeproj đã commit với project.yml (khác thì commit vào nhánh PR), rồi
 #                    build .ipa chưa ký để cài lên iPhone thật (chạy SONG SONG với test,
 #                    nên chỉ cài .ipa của run có job test xanh)
@@ -52,13 +52,14 @@ env:
   APP_BUNDLE_ID: io.github.dynonexsoft.ciapp
 
 jobs:
-  # UI test chạy lần lượt từng test, nên chia cho 2 máy chạy CÙNG LÚC. Mỗi máy tự build: build mất
+  # UI test chạy lần lượt từng test, nên chia cho 3 máy chạy CÙNG LÚC. Mỗi máy tự build: build mất
   # khoảng 2 phút, còn build một lần rồi chuyển sang máy khác thì các máy test phải chờ build xong
   # mới được cấp máy và bật simulator, tổng thời gian lâu hơn.
-  # Mỗi lần chạy chỉ cần 3 máy macOS (2 máy test + 1 máy build-ipa), không job nào chờ job nào. Trước đây
-  # có thêm một job đồng bộ xcodeproj mà mọi job khác phải chờ, và 3 máy test: lúc GitHub thiếu máy macOS
-  # (12/2026, "job was not acquired by Runner … capacity constraints"), chỉ cần job đồng bộ không có máy là
-  # cả lần chạy bị bỏ, không test nào chạy.
+  # Mỗi lần chạy cần 4 máy macOS (3 máy test + 1 máy build-ipa), không job nào chờ job nào. Trước đây có
+  # thêm một job đồng bộ xcodeproj mà mọi job khác phải chờ: lúc GitHub thiếu máy macOS (12/2026, "job was
+  # not acquired by Runner … capacity constraints"), job đồng bộ không có máy là cả lần chạy bị bỏ.
+  # Đã thử gộp kiểm tra trợ năng vào máy ảnh chụp (iPhone 17) để còn 3 máy: audit của mọi màn hình báo
+  # "Audit failed to complete in time" (run 49670717193), nên tách lại như cũ.
   test:
     name: Test (${{ matrix.name }})
     runs-on: macos-latest
@@ -70,12 +71,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - key: audit
+            name: kiểm tra trợ năng
+            tests: "-only-testing:CIAppUITests/AccessibilityAuditTests"
           # iPhone 17: ảnh 1206 × 2622, đúng cỡ App Store Connect bắt buộc ("iPhone with Dynamic Island (medium
           # display)"), dùng được ngay khi nộp app (Bài 25). Máy này chụp thêm ảnh iPad ở bước "Ảnh iPad".
-          # Kiểm tra trợ năng chạy chung máy này (khoảng 20 phút): vẫn xong trước máy flows (khoảng 42 phút).
           - key: screenshots
-            name: ảnh chụp màn hình, kiểm tra trợ năng
-            tests: "-only-testing:CIAppUITests/ScreenshotTests -only-testing:CIAppUITests/AccessibilityAuditTests"
+            name: ảnh chụp màn hình
+            tests: "-only-testing:CIAppUITests/ScreenshotTests"
             device: "iPhone 17"
           # Mọi test còn lại, kể cả test thêm sau này: không test nào bị quên
           - key: flows
@@ -298,7 +301,7 @@ jobs:
           python3 ci/coverage-summary.py coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Mỗi máy upload một artifact riêng (tên trùng nhau thì lỗi). Job sau gom lại bằng
-      # pattern "screenshots-*".
+      # pattern "screenshots-*". Máy kiểm tra trợ năng không chụp ảnh nào.
       - name: Upload ảnh chụp màn hình
         if: always()
         uses: actions/upload-artifact@v7
@@ -435,7 +438,7 @@ jobs:
       REPO: ${{ github.repository }}
       PR: ${{ github.event.pull_request.number }}
     steps:
-      # Gom ảnh của cả 2 máy test vào một thư mục (merge-multiple)
+      # Gom ảnh của cả 3 máy test vào một thư mục (merge-multiple)
       - name: Tải ảnh từ các máy test
         continue-on-error: true
         uses: actions/download-artifact@v8
@@ -517,7 +520,7 @@ jobs:
     # build-ipa: chỉ để chạy sau commit đồng bộ xcodeproj (nếu có), checkout nhánh PR là có luôn commit đó.
     # build-ipa đỏ vẫn chạy (!cancelled()), miễn test xanh.
     needs: [test, build-ipa]
-    # Chỉ khi là PR và test xanh trên CẢ 2 máy: ảnh của lần test đỏ có thể thiếu hoặc sai
+    # Chỉ khi là PR và test xanh trên CẢ 3 máy: ảnh của lần test đỏ có thể thiếu hoặc sai
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
