@@ -11,6 +11,12 @@ enum AppEnvironment {
     /// (control của hệ thống) để audit chỉ đo nội dung của app.
     static let hidesTabBar = isUITesting && ProcessInfo.processInfo.arguments.contains(LaunchArgument.hideTabBar)
 
+    /// Cũng chỉ khi kiểm tra trợ năng (cùng cờ `hideTabBar`): tab Máy chủ tải MỘT lần rồi thôi, không tự làm mới
+    /// mỗi 5 giây. Máy chủ giả lập đổi job liên tục; mỗi lần tải lại, các dòng thêm/bớt/trượt kèm hiệu ứng, audit
+    /// đo trúng lúc chữ đang mờ dần nên mỗi lượt CI báo một lỗi khác nhau ở màn Thống kê (nhãn "Tên máy" thiếu
+    /// tương phản ở run 49438138765, "Kết quả theo ngày" bị cắt ở run trước). Màn hình đứng yên thì đo mới đúng.
+    static let pausesAutoRefresh = hidesTabBar
+
     /// Tab Job luôn dùng split view, kể cả trên màn hình hẹp (`LaunchArgument.splitView`, Bài 18).
     /// Trên iPhone, `NavigationSplitView` tự thu lại thành một ngăn xếp: giao diện giống NavigationStack
     /// nhưng chạy qua đúng code chọn job, cột chi tiết, deep link của iPad.

@@ -73,6 +73,7 @@ struct StatusView: View {
             .task {
                 while !Task.isCancelled {
                     await model.load()
+                    if AppEnvironment.pausesAutoRefresh { break }   // kiểm tra trợ năng: màn hình đứng yên
                     try? await Task.sleep(for: AppConfig.Refresh.status)
                 }
             }
