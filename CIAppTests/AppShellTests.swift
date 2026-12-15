@@ -51,10 +51,7 @@ struct AppInfoTests {
     }
 }
 
-/// Kho kết nối: chuyển giữa máy chủ demo / chưa kết nối, lưu API key trong Keychain.
-/// Mỗi test dùng kho UserDefaults và Keychain riêng, không đụng dữ liệu thật của app.
 /// Bundle ID và các tên trong Info.plist đã build khớp `AppIdentifiers` (Xcode thay `$(APP_BUNDLE_ID)` khi build).
-@MainActor
 struct AppIdentifiersBuildTests {
     @Test func bundleIDMatchesAppIdentifiers() {
         #expect(Bundle.main.bundleIdentifier == AppIdentifiers.app)
@@ -67,6 +64,9 @@ struct AppIdentifiersBuildTests {
     }
 }
 
+/// Kho kết nối: chuyển giữa máy chủ demo / chưa kết nối, lưu API key trong Keychain.
+/// Mỗi test dùng kho UserDefaults và Keychain riêng, không đụng dữ liệu thật của app.
+@MainActor
 struct ServerStoreTests {
     private func makeStore() -> ServerStore {
         let name = "test-\(UUID().uuidString)"
