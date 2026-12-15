@@ -98,20 +98,25 @@ struct JobRow: View {
     let job: Job
     /// Ngôn ngữ và vùng của View (Bài 28): thường là của máy, Preview/test có thể đặt khác.
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.sm) {
             JobStateIcon(state: job.state)
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                HStack(alignment: .firstTextBaseline) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    // Cỡ chữ trợ năng: số lần chạy xuống dòng riêng. Để cùng hàng thì "#108" chiếm cả một cột
+                    // bên phải, tên job còn quá hẹp và bị bẻ từng chữ cái ("Buil / d / ứng / dụn / g").
                     job.titleText
                         .font(.headline)
-                    Spacer()
-                    if let runNumber = job.runNumber {
-                        Text(verbatim: "#\(runNumber)")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(Color.secondaryText)
+                    runNumberText
+                } else {
+                    HStack(alignment: .firstTextBaseline) {
+                        job.titleText
+                            .font(.headline)
+                        Spacer()
+                        runNumberText
                     }
                 }
 
@@ -124,9 +129,20 @@ struct JobRow: View {
                 // MỘT Text duy nhất thay vì nhiều Text rời trong HStack:
                 // chữ lớn thì xuống dòng tự nhiên (không vỡ thành nhiều cột), và dấu "·"
                 // không bị audit đo riêng như một phần tử quá nhỏ.
-                Text(verbatim: metadata)
-                    .font(.footnote)
-                    .foregroundStyle(Color.secondaryText)
+                Group {
+                    if job.state == .running, job.startedAt != nil {
+                        // Job đang chạy: thời gian chạy tính theo giờ hiện tại, mà dòng chỉ vẽ lại khi dữ liệu
+                        // job đổi. Thử với máy chủ thật: build chạy nhiều phút cùng một dòng log thì số giây
+                        // đứng yên. TimelineView vẽ lại mỗi giây, chỉ cho job đang chạy.
+                        TimelineView(.periodic(from: .now, by: 1)) { context in
+                            Text(verbatim: metadata(now: context.date))
+                        }
+                    } else {
+                        Text(verbatim: metadata(now: .now))
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(Color.secondaryText)
             }
         }
         .padding(.vertical, Spacing.xxs)
@@ -134,17 +150,25 @@ struct JobRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder private var runNumberText: some View {
+        if let runNumber = job.runNumber {
+            Text(verbatim: "#\(runNumber)")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Color.secondaryText)
+        }
+    }
+
     /// "taylor · 25 phút trước · 5 phút, 34 giây"
-    private var metadata: String {
+    private func metadata(now: Date) -> String {
         var parts: [String] = []
         if let createdBy = job.createdBy {
             parts.append(createdBy)
         }
         if let createdAt = job.createdAt {
             // "25 phút trước" / "25 minutes ago", theo ngôn ngữ và vùng của View
-            parts.append(LocaleFormat.relative(createdAt, locale: locale))
+            parts.append(LocaleFormat.relative(createdAt, now: now, locale: locale))
         }
-        if let duration = job.duration() {
+        if let duration = job.duration(now: now) {
             parts.append(JobFormat.duration(duration, locale: locale))
         }
         return parts.joined(separator: " · ")

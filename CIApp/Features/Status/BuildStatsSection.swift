@@ -57,11 +57,21 @@ struct BuildStatsSection: View {
 /// Tự vẽ thay cho chú thích có sẵn của Charts (`foregroundStyle(by:)`), để chữ dùng màu đạt
 /// tương phản và co giãn theo Dynamic Type như các chữ khác trong app.
 private struct OutcomeLegend: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        // Đủ chỗ thì xếp ngang; chữ cỡ lớn không vừa thì xếp dọc (không bị cắt chữ).
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.md) { items }
-            VStack(alignment: .leading, spacing: Spacing.xxs) { items }
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Cỡ chữ trợ năng: luôn xếp dọc. `ViewThatFits` vẫn chọn hàng ngang vì chữ trong Label được
+                // phép xuống dòng, kết quả là từng chữ cái bị bẻ ("T / hành công", "L / ỗi").
+                VStack(alignment: .leading, spacing: Spacing.xxs) { items }
+            } else {
+                // Đủ chỗ thì xếp ngang; không vừa thì xếp dọc (không bị cắt chữ).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.md) { items }
+                    VStack(alignment: .leading, spacing: Spacing.xxs) { items }
+                }
+            }
         }
         .font(.footnote)
         // VoiceOver không cần chú thích màu: mỗi cột của biểu đồ đã đọc kèm kết quả.
@@ -87,6 +97,7 @@ private struct DurationChart: View {
     /// Giây hay phút, tuỳ job dài nhất (xem `BuildStats.durationUnit`).
     let unit: BuildStats.DurationUnit
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Chiều cao lớn theo cỡ chữ, để chữ trên trục to ra vẫn còn chỗ cho cột.
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 180
@@ -124,10 +135,25 @@ private struct DurationChart: View {
                 }
             }
             .chartXAxis {
-                AxisMarks { _ in
-                    AxisValueLabel()
+                if dynamicTypeSize.isAccessibilitySize {
+                    // `AxisMarks(values:)` không có tác dụng với trục dạng chữ: giữ mọi mốc, chỉ ghi chữ ở vài cột
+                    let shown = sparseAxisLabels(runs.map(\.label))
+                    AxisMarks { value in
+                        AxisValueLabel {
+                            if let label = value.as(String.self), shown.contains(label) {
+                                Text(verbatim: label)
+                                    .dynamicTypeSize(sparseAxisLabelSize)
+                            }
+                        }
                         .font(.caption)
                         .foregroundStyle(Color.secondaryText)
+                    }
+                } else {
+                    AxisMarks { _ in
+                        AxisValueLabel()
+                            .font(.caption)
+                            .foregroundStyle(Color.secondaryText)
+                    }
                 }
             }
             .chartYAxis {
@@ -160,6 +186,7 @@ private struct DurationChart: View {
 private struct DailyResultsChart: View {
     let days: [BuildStats.Day]
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 160
 
@@ -185,10 +212,25 @@ private struct DailyResultsChart: View {
                 }
             }
             .chartXAxis {
-                AxisMarks { _ in
-                    AxisValueLabel()
+                if dynamicTypeSize.isAccessibilitySize {
+                    // `AxisMarks(values:)` không có tác dụng với trục dạng chữ: giữ mọi mốc, chỉ ghi chữ ở vài cột
+                    let shown = sparseAxisLabels(days.map(shortName))
+                    AxisMarks { value in
+                        AxisValueLabel {
+                            if let label = value.as(String.self), shown.contains(label) {
+                                Text(verbatim: label)
+                                    .dynamicTypeSize(sparseAxisLabelSize)
+                            }
+                        }
                         .font(.caption)
                         .foregroundStyle(Color.secondaryText)
+                    }
+                } else {
+                    AxisMarks { _ in
+                        AxisValueLabel()
+                            .font(.caption)
+                            .foregroundStyle(Color.secondaryText)
+                    }
                 }
             }
             .chartYAxis {
@@ -216,6 +258,17 @@ private struct DailyResultsChart: View {
         day.date.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(locale))
     }
 }
+
+/// Nhãn trục ngang ở cỡ chữ trợ năng: chỉ cột đầu, giữa và cuối, chữ không to quá cỡ `.xxxLarge`
+/// (`sparseAxisLabelSize`). Ghi nhãn mọi cột, chữ to hết cỡ, thì nhãn đè lên nhau thành một vệt không đọc được
+/// và nhãn ở cột sát mép bị cắt mất nửa (thử ở cỡ chữ lớn nhất). Số liệu từng cột vẫn có cho VoiceOver.
+private let sparseAxisLabelSize: ClosedRange<DynamicTypeSize> = .xSmall ... .xxxLarge
+
+private func sparseAxisLabels(_ labels: [String]) -> [String] {
+    guard labels.count > 3 else { return labels }
+    return [labels[0], labels[labels.count / 2], labels[labels.count - 1]]
+}
+
 
 #Preview {
     List {

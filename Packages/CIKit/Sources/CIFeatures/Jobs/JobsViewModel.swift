@@ -260,11 +260,23 @@ public final class JobsViewModel {
     /// 2. Tự tải lại trang đầu định kỳ: mỗi `interval` như trước Bài 32, hoặc mỗi
     ///    `AppConfig.Streaming.backupRefresh` (30 giây) khi luồng đang chạy: chỉ để phòng lỡ sự kiện.
     ///
+    /// `catchUp`: quay lại màn hình (đổi tab rồi về) khi danh sách đã tải từ trước. Lúc rời màn hình luồng
+    /// đã đóng, job tạo trong lúc đó (ví dụ vừa bấm Build ở tab Build) không có sự kiện nào gửi tới, mà
+    /// lần tự làm mới đầu tiên phải chờ hết `interval`: tải lại trang đầu NGAY, song song với lúc mở luồng.
+    /// Sự kiện đến trong lúc tải vẫn được áp lại sau (`reapplyEventsDuringLoad`), không bị trang cũ ghi đè.
+    ///
     /// `withDiscardingTaskGroup`: hai Task con, huỷ Task cha thì cả hai bị huỷ; không cần kết quả.
-    public func keepUpdated(every interval: Duration, clock: any Clock<Duration> = ContinuousClock()) async {
+    public func keepUpdated(
+        every interval: Duration,
+        catchUp: Bool = false,
+        clock: any Clock<Duration> = ContinuousClock()
+    ) async {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.followServerEvents(clock: clock) }
-            group.addTask { await self.refreshPeriodically(every: interval, clock: clock) }
+            group.addTask {
+                if catchUp { await self.refreshHead() }
+                await self.refreshPeriodically(every: interval, clock: clock)
+            }
         }
     }
 
