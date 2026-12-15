@@ -13,6 +13,9 @@ import Observation
 ///
 /// Tìm kiếm và bộ lọc trạng thái (Bài 17) lọc ngay trên danh sách đã tải (`visibleJobs`),
 /// nên có kết quả tức thì và dùng được cả khi mất mạng.
+///
+/// Cập nhật trực tiếp (Bài 32): `keepUpdated` nghe luồng trạng thái máy chủ (`job_upsert`, `job_removed`)
+/// để job đổi trạng thái hiện ngay, và vẫn tự tải lại định kỳ để dự phòng (thưa hơn khi luồng đang chạy).
 @MainActor
 @Observable
 public final class JobsViewModel {
@@ -58,6 +61,8 @@ public final class JobsViewModel {
     public private(set) var cachedAt: Date?
     /// Lần kéo làm mới gần nhất đã xong (Bài 19): View rung nhẹ, hoặc rung báo lỗi nếu không tải được.
     public private(set) var refreshHaptic: HapticEvent?
+    /// Đang nhận cập nhật trực tiếp qua luồng trạng thái của máy chủ (Bài 32).
+    public private(set) var isLive = false
 
     let pageSize: Int
     private let api: any CIAPI
@@ -79,6 +84,10 @@ public final class JobsViewModel {
     private let telemetry: Telemetry
     /// Số lần liền không tải được danh sách. Chạm ngưỡng thì báo Crashlytics một lần (non-fatal).
     private(set) var failureStreak = FailureStreak()
+    /// Số lần tải đang chờ máy chủ, và các sự kiện luồng đến trong lúc đó (Bài 32). Trang tải về phản ánh
+    /// máy chủ lúc NHẬN yêu cầu; sự kiện đến trong lúc chờ có thể mới hơn, nên áp lại sau khi thay danh sách.
+    @ObservationIgnored private var loadsInFlight = 0
+    @ObservationIgnored private var eventsDuringLoad: [StatusStreamEvent] = []
 
     public init(
         api: any CIAPI,
@@ -121,12 +130,15 @@ public final class JobsViewModel {
         showCachedJobsIfEmpty()
         isLoading = true
         defer { isLoading = false }
+        beginLoad()
+        defer { endLoad() }
         let requested = filter
         do {
             let page = try await api.jobs(state: requested, before: nil, limit: pageSize)
             // Đổi bộ lọc trong lúc chờ: kết quả này đã cũ, lần tải của bộ lọc mới sẽ cập nhật
             guard filter == requested else { return }
             jobs = page.jobs
+            reapplyEventsDuringLoad()
             loadedFilter = requested
             nextCursor = page.nextCursor
             errorMessage = nil
@@ -153,6 +165,8 @@ public final class JobsViewModel {
     public func refreshHead() async {
         guard !isLoading, !isLoadingMore else { return }
         let requested = filter
+        beginLoad()
+        defer { endLoad() }
         do {
             let page = try await api.jobs(state: requested, before: nil, limit: pageSize)
             guard filter == requested else { return }
@@ -173,6 +187,7 @@ public final class JobsViewModel {
                 }
                 if !merged.keptTail { nextCursor = page.nextCursor }
             }
+            reapplyEventsDuringLoad()
             errorMessage = nil
             publishSummary(of: page.jobs)
             failureStreak.recordSuccess()
@@ -233,6 +248,81 @@ public final class JobsViewModel {
             saveToCache(force: true)
         } catch {
             errorMessage = describe(error)
+        }
+    }
+
+    // MARK: - Cập nhật trực tiếp (Bài 32)
+
+    /// Giữ danh sách luôn mới cho tới khi Task bị huỷ (gọi trong `.task` của View, rời màn hình là dừng).
+    ///
+    /// Chạy song song hai việc:
+    /// 1. Nghe luồng trạng thái của máy chủ (`StatusEventFollower`): job mới/đổi hiện ngay.
+    /// 2. Tự tải lại trang đầu định kỳ: mỗi `interval` như trước Bài 32, hoặc mỗi
+    ///    `AppConfig.Streaming.backupRefresh` (30 giây) khi luồng đang chạy: chỉ để phòng lỡ sự kiện.
+    ///
+    /// `withDiscardingTaskGroup`: hai Task con, huỷ Task cha thì cả hai bị huỷ; không cần kết quả.
+    public func keepUpdated(every interval: Duration, clock: any Clock<Duration> = ContinuousClock()) async {
+        await withDiscardingTaskGroup { group in
+            group.addTask { await self.followServerEvents(clock: clock) }
+            group.addTask { await self.refreshPeriodically(every: interval, clock: clock) }
+        }
+    }
+
+    func followServerEvents(clock: any Clock<Duration>) async {
+        await StatusEventFollower(api: api, clock: clock).run(
+            setLive: { isLive = $0 },
+            handle: { apply($0) },
+            // Luồng trạng thái không phát lại: rớt rồi nối lại thì tải lại trang đầu cho chắc
+            reconnected: { await refreshHead() }
+        )
+    }
+
+    func refreshPeriodically(every interval: Duration, clock: any Clock<Duration>) async {
+        while !Task.isCancelled {
+            let wait = isLive ? max(interval, AppConfig.Streaming.backupRefresh) : interval
+            do {
+                try await clock.sleep(for: wait)
+            } catch {
+                return   // bị huỷ
+            }
+            await refreshHead()
+        }
+    }
+
+    /// Áp một sự kiện của luồng trạng thái vào danh sách.
+    private func apply(_ event: StatusStreamEvent) {
+        if loadsInFlight > 0 { eventsDuringLoad.append(event) }
+        applyToList(event)
+    }
+
+    private func applyToList(_ event: StatusStreamEvent) {
+        let updated: [Job]
+        switch event {
+        case .jobUpsert(let job):
+            updated = JobList.upsert(job, into: jobs, filter: loadedFilter)
+        case .jobRemoved(let id):
+            updated = JobList.remove(id: id, from: jobs)
+        case .connected, .status, .ignored:
+            return   // hàng đợi là việc của tab Máy chủ
+        }
+        guard updated != jobs else { return }   // không đổi thì không vẽ lại
+        jobs = updated
+        saveToCache(force: false)
+    }
+
+    private func beginLoad() {
+        loadsInFlight += 1
+    }
+
+    private func endLoad() {
+        loadsInFlight -= 1
+        if loadsInFlight == 0 { eventsDuringLoad = [] }
+    }
+
+    /// Vừa thay danh sách bằng trang tải về: áp lại các sự kiện đến trong lúc chờ (mới hơn trang đó).
+    private func reapplyEventsDuringLoad() {
+        for event in eventsDuringLoad {
+            applyToList(event)
         }
     }
 

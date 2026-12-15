@@ -125,6 +125,7 @@ public struct NonFatalReport: Equatable, Sendable {
         case .server(let status, _, _): ("CIError.server", status)
         case .transport: ("CIError.transport", 0)
         case .decoding: ("CIError.decoding", 0)
+        case .streamingUnsupported: ("CIError.streamingUnsupported", 0)
         }
     }
 

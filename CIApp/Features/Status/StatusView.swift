@@ -71,10 +71,11 @@ struct StatusView: View {
             // Kéo để làm mới thì tải lại cả thống kê (bình thường 1 phút mới tải lại một lần)
             .refreshable { await model.load(forceStats: true) }
             .task {
-                while !Task.isCancelled {
-                    await model.load()
-                    if AppEnvironment.pausesAutoRefresh { break }   // kiểm tra trợ năng: màn hình đứng yên
-                    try? await Task.sleep(for: AppConfig.Refresh.status)
+                if AppEnvironment.pausesAutoRefresh {
+                    await model.load()   // kiểm tra trợ năng: màn hình đứng yên, không nghe luồng
+                } else {
+                    // Bài 32: hàng đợi cập nhật qua luồng trạng thái (SSE), tải lại định kỳ để dự phòng
+                    await model.keepUpdated()
                 }
             }
         }

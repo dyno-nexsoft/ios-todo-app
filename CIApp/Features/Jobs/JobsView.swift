@@ -190,12 +190,11 @@ struct JobsView: View {
             // `.task`: chạy khi View xuất hiện, TỰ HUỶ khi View biến mất (chuyển tab, đóng app).
             .task {
                 if !model.hasLoaded { await model.load() }
-                // Tự làm mới định kỳ để thấy job đổi trạng thái. Khoảng chờ đọc từ Remote Config
-                // (`job_refresh_seconds`, Bài 20), mặc định 5 giây.
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: featureFlags.jobRefreshInterval)
-                    await model.refreshHead()
-                }
+                // Cập nhật trực tiếp (Bài 32): nghe luồng trạng thái của máy chủ (SSE) để job đổi trạng thái
+                // hiện ngay, và vẫn tự làm mới định kỳ để dự phòng. Khoảng chờ đọc từ Remote Config
+                // (`job_refresh_seconds`, Bài 20), mặc định 5 giây; luồng đang chạy thì giãn ra 30 giây.
+                // Rời màn hình thì `.task` bị huỷ: kết nối luồng đóng lại.
+                await model.keepUpdated(every: featureFlags.jobRefreshInterval)
             }
     }
 

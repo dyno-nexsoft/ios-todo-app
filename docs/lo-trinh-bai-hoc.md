@@ -57,6 +57,7 @@ Trước khi bắt đầu: cài Swift cho Windows để chạy test phần logic
 | [29](bai-29-toi-uu-theo-so-do.md) | Tối ưu theo số đo: đọc JSON 5 000 job từ khoảng 1,9 giây xuống 0,14 giây (Windows, debug) nhờ tự đọc ngày giờ định dạng cố định của máy chủ; thống kê nhanh hơn 5 lần; test so với cách cũ |
 | [30](bai-30-khoi-phuc-trang-thai.md) | Khôi phục trạng thái và Handoff: mỗi cửa sổ một `AppRouter`, `@SceneStorage` lưu tab, id job đang mở (JSON có phiên bản) và chữ tìm kiếm, bỏ qua an toàn bản lưu hỏng, của máy chủ khác, job đã xoá; Handoff màn chi tiết job bằng `NSUserActivity`, nhận chung đường với Spotlight và deep link; UI test dùng bản lưu giả lập |
 | [31](bai-31-swift-macro.md) | Tự viết Swift macro: `#URL("…")` kiểm tra URL lúc biên dịch, trả `URL` không optional (target `.macro` với swift-syntax, lỗi biên dịch tiếng Việt kèm đề xuất sửa, test bằng `assertMacroExpansion` với Swift Testing chạy trên Windows); CI và fastlane cần `-skipMacroValidation` |
+| [32](bai-32-server-sent-events.md) | Server-Sent Events: log trực tiếp, danh sách job và hàng đợi do máy chủ đẩy về (`URLSession.bytes(for:)`, bộ đọc frame theo chuẩn WHATWG tự viết, test trên Windows), nối lại bằng `Last-Event-ID` không mất và không lặp log, giãn cách khi thử lại, quay về hỏi định kỳ khi máy chủ cũ hay mạng không cho; so với polling, WebSocket, push |
 
 CI dùng chung cho mọi bài: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code, chia 3 máy test chạy cùng lúc ([Quy trình và CI](quy-trinh-ci.md)).
 

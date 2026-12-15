@@ -5,6 +5,8 @@ import Foundation
 
 // Bài 26: log trực tiếp bằng AsyncStream, dùng chung giữa các màn hình nhờ một `actor`.
 // Xem docs/bai-26-swift-concurrency.md.
+// Bài 32: log đến qua luồng Server-Sent Events khi máy chủ có, hỏi định kỳ chỉ còn là dự phòng.
+// Xem docs/bai-32-server-sent-events.md.
 
 /// Một sự kiện của log trực tiếp (xem `LiveLogHub`).
 public enum LiveLogEvent: Sendable, Equatable {
@@ -18,6 +20,11 @@ public enum LiveLogEvent: Sendable, Equatable {
 }
 
 /// Đọc log của các job đang chạy và phát cho mọi màn hình đang xem, MỖI JOB MỘT VÒNG ĐỌC.
+///
+/// Cách đọc (Bài 32): job đang chạy thì mở luồng SSE (`CIAPI.jobEvents`), máy chủ tự đẩy log về ngay khi
+/// có. Rớt mạng thì nối lại với `Last-Event-ID` (giãn dần 1, 2, 4… giây). Luồng không dùng được (máy chủ
+/// cũ trả 404, nền tảng không hỗ trợ, nối hỏng nhiều lần liền) thì quay về cách của Bài 26: hỏi
+/// `api.log` mỗi 2 giây. Màn hình không cần biết đang dùng cách nào: sự kiện phát ra y hệt nhau.
 ///
 /// Màn chi tiết job (mục "Log trực tiếp") và màn Log có thể cùng xem một job. Không có hub, mỗi màn
 /// tự hỏi máy chủ mỗi 2 giây: gấp đôi số yêu cầu, và hai màn thấy log lệch nhau. Hub giữ một "feed"
@@ -65,6 +72,8 @@ public actor LiveLogHub {
     /// phải chờ 2 giây thật (docs/bai-26-swift-concurrency.md#test-bằng-đồng-hồ-giả).
     private let clock: any Clock<Duration>
     private let maxBufferedBytes: Int
+    /// Chờ bao lâu trước khi nối lại luồng SSE vừa rớt (Bài 32).
+    private let retryBackoff: RetryBackoff
     private var feeds: [String: Feed] = [:]
     /// Số tăng dần, dùng làm mã người nghe và `generation` của feed.
     private var counter = 0
@@ -74,16 +83,19 @@ public actor LiveLogHub {
     ///     stream được, nên hỏi lại theo chu kỳ).
     ///   - clock: đồng hồ để chờ giữa hai lần đọc.
     ///   - maxBufferedBytes: giữ tối đa chừng này byte mỗi job để phát lại cho người nghe đến sau.
+    ///   - retryBackoff: thời gian chờ trước khi nối lại luồng SSE (đo bằng `clock`).
     public init(
         api: any CIAPI,
         interval: Duration = AppConfig.Refresh.log,
         clock: any Clock<Duration> = ContinuousClock(),
-        maxBufferedBytes: Int = LiveLogHub.defaultMaxBufferedBytes
+        maxBufferedBytes: Int = LiveLogHub.defaultMaxBufferedBytes,
+        retryBackoff: RetryBackoff = RetryBackoff()
     ) {
         self.api = api
         self.interval = interval
         self.clock = clock
         self.maxBufferedBytes = maxBufferedBytes
+        self.retryBackoff = retryBackoff
     }
 
     /// Nghe log của một job.
@@ -130,7 +142,7 @@ public actor LiveLogHub {
         feeds[jobID] = Feed(generation: generation, followsUntilFinished: followsUntilFinished)
         // Task không cấu trúc (unstructured): sống lâu hơn lời gọi `events`, dừng khi bị huỷ
         // (hết người nghe) hoặc job xong. Task tạo trong actor chạy trên chính actor này.
-        feeds[jobID]?.task = Task { await self.poll(jobID: jobID, generation: generation) }
+        feeds[jobID]?.task = Task { await self.run(jobID: jobID, generation: generation) }
     }
 
     private func unsubscribe(_ subscriberID: Int, from jobID: String) {
@@ -145,6 +157,16 @@ public actor LiveLogHub {
     /// Feed đang chạy cho `jobID` vẫn là feed `generation` (chưa bị xoá, chưa bị thay bằng feed mới).
     private func isCurrent(_ jobID: String, _ generation: Int) -> Bool {
         feeds[jobID]?.generation == generation
+    }
+
+    /// Job đang chạy: nghe luồng SSE trước. Luồng không dùng được thì hỏi định kỳ (từ byte đã đọc tới).
+    /// Job đã xong khi mở: chỉ cần đọc một lần, hỏi thẳng `api.log` cho nhẹ.
+    private func run(jobID: String, generation: Int) async {
+        if feeds[jobID]?.followsUntilFinished == true,
+           await stream(jobID: jobID, generation: generation) == .ended {
+            return
+        }
+        await poll(jobID: jobID, generation: generation)
     }
 
     /// Vòng đọc của một feed: đọc phần mới, phát cho người nghe, chờ một chu kỳ, lặp lại.
@@ -184,6 +206,114 @@ public actor LiveLogHub {
                 return   // bị huỷ trong lúc chờ
             }
         }
+    }
+
+    // MARK: - Luồng SSE (Bài 32)
+
+    private enum StreamOutcome {
+        /// Xong việc: job đã xong, hết người nghe, hoặc feed đã bị thay.
+        case ended
+        /// Luồng không dùng được: chuyển sang hỏi định kỳ.
+        case unavailable
+    }
+
+    /// Nghe luồng sự kiện của job, tự nối lại khi rớt, cho tới khi job xong.
+    ///
+    /// Nối lại gửi `lastEventID` (id của sự kiện cuối đã nhận, dạng `<seq>/<offset>`): máy chủ phát tiếp
+    /// đúng chỗ đó. Nếu máy chủ vẫn gửi thừa (id cũ), `deliverStreamed` bỏ phần log đã có theo vị trí byte.
+    private func stream(jobID: String, generation: Int) async -> StreamOutcome {
+        var backoff = retryBackoff
+        var failures = 0
+        var lastEventID: String?
+        while isCurrent(jobID, generation) {
+            var received = false
+            do {
+                for try await event in api.jobEvents(id: jobID, lastEventID: lastEventID) {
+                    // ⚠️ Sau mỗi `await` (chờ sự kiện): feed có thể đã bị xoá hoặc thay (reentrancy)
+                    guard isCurrent(jobID, generation) else { return .ended }
+                    if !received {
+                        received = true
+                        failures = 0
+                        backoff.reset()
+                    }
+                    if let id = event.id { lastEventID = id }
+                    if try await handle(event, jobID: jobID, generation: generation) { return .ended }
+                }
+                // Luồng đóng mà chưa có `finished` (máy chủ khởi động lại, proxy cắt): nối lại bên dưới
+            } catch {
+                if let outcome = streamFailed(error, jobID: jobID, generation: generation) { return outcome }
+            }
+            guard !Task.isCancelled, isCurrent(jobID, generation) else { return .ended }
+            if !received {
+                failures += 1
+                // Nối mãi không được (proxy chặn kết nối dài…): hỏi định kỳ chắc ăn hơn
+                if failures >= AppConfig.Streaming.maxFailedAttempts { return .unavailable }
+            }
+            do {
+                try await clock.sleep(for: backoff.nextDelay())
+            } catch {
+                return .ended   // bị huỷ trong lúc chờ
+            }
+        }
+        return .ended
+    }
+
+    /// Luồng ném lỗi. Trả về cách kết thúc nếu không nên nối lại; `nil` = lỗi mạng, đã báo, nối lại sau.
+    private func streamFailed(_ error: any Error, jobID: String, generation: Int) -> StreamOutcome? {
+        // Bị huỷ (hết người nghe) không phải lỗi mạng: dừng im lặng
+        guard !Task.isCancelled, isCurrent(jobID, generation) else { return .ended }
+        if let ciError = error as? CIError, ciError.meansStreamUnavailable { return .unavailable }
+        fail(describe(error), jobID: jobID)
+        return nil
+    }
+
+    /// Xử lý một sự kiện của luồng. Trả `true` khi feed đã đóng (job xong).
+    private func handle(_ event: JobStreamEvent, jobID: String, generation: Int) async throws -> Bool {
+        switch event.kind {
+        case .log(let chunk):
+            try await deliverStreamed(Data(chunk.utf8), endOffset: event.logOffset, jobID: jobID, generation: generation)
+        case .finished:
+            markReachable(jobID)
+            close(jobID, finished: true)
+            return true
+        case .error:
+            // Trục trặc của JOB (không phải của kết nối), job có thể vẫn chạy và dòng lỗi thật đã nằm trong
+            // log. Không hiện như lỗi mạng. Nguồn của luồng hỏng thì máy chủ đóng luồng: nối lại ở trên.
+            markReachable(jobID)
+        case .queued, .started, .promoted, .status, .unknown:
+            markReachable(jobID)
+        }
+        return false
+    }
+
+    /// Một đoạn log từ luồng, kết thúc ở byte `endOffset` (bắt đầu ở `endOffset - data.count`). So với
+    /// byte đã có (`offset` của feed):
+    /// - đã có hết (nối lại, máy chủ gửi thừa): bỏ, không hiện log hai lần;
+    /// - có một phần: chỉ lấy phần mới;
+    /// - hở một khúc (lỡ log): đọc bù bằng `api.log` từ byte đã có. Các đoạn sau trùng phần đọc bù thì bị bỏ.
+    private func deliverStreamed(_ data: Data, endOffset: Int?, jobID: String, generation: Int) async throws {
+        guard let offset = feeds[jobID]?.offset else { return }
+        guard let end = endOffset else {
+            // Máy chủ không nói vị trí: chỉ còn cách tin là nối tiếp
+            deliver(LogChunk(data: data, nextOffset: offset + data.count), jobID: jobID)
+            return
+        }
+        if end - data.count > offset {
+            let caughtUp = try await api.log(id: jobID, offset: offset)
+            guard isCurrent(jobID, generation) else { return }
+            deliver(caughtUp, jobID: jobID)
+        } else if end > offset {
+            deliver(LogChunk(data: Data(data.suffix(end - offset)), nextOffset: end), jobID: jobID)
+        } else {
+            markReachable(jobID)
+        }
+    }
+
+    /// Kết nối tốt nhưng không có chữ mới: báo cho người nghe nếu họ đang chờ tin "đọc được" (lần đầu,
+    /// hoặc sau một lỗi). Không thì không phát gì.
+    private func markReachable(_ jobID: String) {
+        guard let offset = feeds[jobID]?.offset else { return }
+        deliver(LogChunk(data: Data(), nextOffset: offset), jobID: jobID)
     }
 
     // MARK: - Phát sự kiện
