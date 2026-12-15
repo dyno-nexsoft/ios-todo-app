@@ -46,13 +46,13 @@ def skip_macro_validation
   "-skipMacroValidation"
 end
 
-# Bundle ID của app và widget extension (khớp PRODUCT_BUNDLE_IDENTIFIER trong project.yml)
+# Bundle ID của app và widget extension (khớp APP_BUNDLE_ID trong project.yml, test AppIdentifierUsageTests kiểm tra)
 def app_bundle_id
   "io.github.dynonexsoft.ciapp"
 end
 
 def widget_bundle_id
-  "io.github.dynonexsoft.ciapp.widget"
+  "#{app_bundle_id}.widget"
 end
 
 # Cùng cách đánh số build với ci.yml và release.yml: số thứ tự run của GitHub Actions + 40.

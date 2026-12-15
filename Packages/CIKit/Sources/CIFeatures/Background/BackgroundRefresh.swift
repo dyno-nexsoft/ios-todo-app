@@ -11,7 +11,7 @@ import Foundation
 public enum BackgroundRefresh {
     /// Tên tác vụ làm mới nền. Phải có trong `BGTaskSchedulerPermittedIdentifiers` của
     /// Config/CIApp-Info.plist, nếu không iOS từ chối lên lịch (unit test BackgroundInfoPlistTests kiểm tra).
-    public static let taskIdentifier = "io.github.dynonexsoft.ciapp.refresh"
+    public static let taskIdentifier = AppIdentifiers.backgroundRefreshTask
 
     /// Xin iOS đánh thức app sớm nhất sau 15 phút. Đây chỉ là mốc SỚM NHẤT: iOS tự quyết định giờ
     /// chạy thật (tuỳ pin, mạng, thói quen dùng app), có khi vài giờ sau, có khi không chạy.

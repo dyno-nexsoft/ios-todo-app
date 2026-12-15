@@ -1,11 +1,12 @@
 import BackgroundTasks
 import CIFeatures
+import CIShared
 import Foundation
 import os
 import UIKit
 
 /// Ghi lại đường đi của việc chạy nền vào unified log của iOS (xem bằng app Console trên Mac).
-let backgroundLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "background")
+let backgroundLog = Logger(subsystem: AppIdentifiers.logSubsystem, category: "background")
 
 /// Phần gọi iOS của việc làm mới nền (Bài 23): lên lịch bằng `BGTaskScheduler`, và chạy
 /// `BackgroundRefresher` khi iOS đánh thức app (`.backgroundTask(.appRefresh(…))` trong CIApp.swift).

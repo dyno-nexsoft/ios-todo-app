@@ -3,6 +3,7 @@ import Testing
 @testable import CIFeatures
 @testable import CIModels
 @testable import CINetworking
+@testable import CIShared
 
 // Bài 23: logic thuần của làm mới nền. Chạy được cả bằng `swift test` trên Windows.
 // Phần gọi iOS (BGTaskScheduler) không thử được ở đây: xem BackgroundInfoPlistTests (CI) và
@@ -75,7 +76,7 @@ struct BackgroundRefreshRuleTests {
 
     /// Phải trùng `BGTaskSchedulerPermittedIdentifiers` trong Config/CIApp-Info.plist.
     @Test func taskIdentifierIsStable() {
-        #expect(BackgroundRefresh.taskIdentifier == "io.github.dynonexsoft.ciapp.refresh")
+        #expect(BackgroundRefresh.taskIdentifier == AppIdentifiers.app + ".refresh")
     }
 
     @Test func notifiesNothingWhenSwitchIsOff() {

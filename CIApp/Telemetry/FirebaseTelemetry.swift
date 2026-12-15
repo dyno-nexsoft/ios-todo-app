@@ -14,6 +14,7 @@
 // File này cố ý KHÔNG import SwiftUI: SwiftUI có nhiều tên kiểu phổ biến (`Transaction`, `Animation`,
 // `Text`…), import chung với framework khác dễ bị trùng tên. Kiểu nào có thể trùng thì ghi rõ module.
 import CIFeatures
+import CIShared
 @_implementationOnly import FirebaseAnalytics
 @_implementationOnly import FirebaseCore
 @_implementationOnly import FirebaseCrashlytics
@@ -29,7 +30,7 @@ enum FirebaseTelemetry {
 
     /// Log của app (xem bằng Console.app hoặc `log show` trên Simulator). Chỉ ghi bật hay tắt, không ghi khoá.
     /// Ghi rõ `os.Logger`: file này import cả các module Firebase, tránh trùng tên kiểu giữa các framework.
-    private static let log = os.Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "firebase")
+    private static let log = os.Logger(subsystem: AppIdentifiers.logSubsystem, category: "firebase")
 
     /// Dịch vụ đã khởi động. Gọi MỘT lần trong `CIApp.init()`, trước khi dựng giao diện.
     @MainActor

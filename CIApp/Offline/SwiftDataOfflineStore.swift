@@ -9,7 +9,7 @@ import SwiftData
 // target app; logic chọn job, cắt log nằm ở OfflineCachePolicy.swift (module CIFeatures).
 
 /// Nhật ký lỗi của bộ nhớ offline (xem bằng Console.app hoặc `log stream` trên Simulator).
-let offlineLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "offline")
+let offlineLog = Logger(subsystem: AppIdentifiers.logSubsystem, category: "offline")
 
 /// Một job đã lưu. `@Model` biến class thành một "bảng" trong cơ sở dữ liệu: mỗi thuộc tính
 /// lưu trữ là một cột, mỗi object là một dòng. SwiftData tự sinh phần đọc/ghi.

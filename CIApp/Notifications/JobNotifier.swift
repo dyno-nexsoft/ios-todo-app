@@ -8,7 +8,7 @@ import UserNotifications
 /// Ghi lại đường đi của thông báo vào unified log của iOS (xem bằng app Console trên Mac, hoặc
 /// `xcrun simctl spawn <máy> log show` như CI làm). Mức `.notice` để iOS lưu xuống đĩa.
 /// `privacy: .public`: mặc định iOS che chuỗi động thành `<private>`.
-let notificationLog = Logger(subsystem: "io.github.dynonexsoft.ciapp", category: "notifications")
+let notificationLog = Logger(subsystem: AppIdentifiers.logSubsystem, category: "notifications")
 
 /// Gửi thông báo cục bộ (local notification) khi job xong, bằng framework UserNotifications.
 ///
