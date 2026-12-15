@@ -296,3 +296,67 @@ struct ErrorRow: View {
         OfflineBanner(savedAt: .now.addingTimeInterval(-600), message: "Không kết nối được máy chủ.") {}
     }
 }
+
+// MARK: - Vuốt dòng
+
+/// Nút hiện ra khi vuốt một dòng job (Bài 33), cùng quy tắc với menu "…" của màn chi tiết (`JobDetailViewModel`).
+/// "Huỷ" không dùng `role: .destructive`: trong List, vai trò đó khiến SwiftUI trượt dòng ra khỏi danh sách như khi
+/// xoá thư, trong khi job huỷ xong vẫn còn đó. Màu đỏ đặt bằng `tint`.
+struct JobSwipeActions: View {
+    let job: Job
+    let cancel: () -> Void
+    let retry: () -> Void
+
+    var body: some View {
+        if JobDetailViewModel.canCancel(job) {
+            Button("Huỷ", systemImage: "stop.circle", action: cancel)
+                .tint(.red)
+        }
+        if JobDetailViewModel.canRetry(job) {
+            Button("Chạy lại", systemImage: "arrow.clockwise", action: retry)
+                .tint(.blue)
+        }
+    }
+}
+
+// MARK: - Đang lọc
+
+/// Dòng "Đang lọc: Lỗi" ở đầu danh sách, có nút bỏ lọc (Bài 33).
+struct ActiveFilterRow: View {
+    let state: JobState
+    let clear: () -> Void
+
+    var body: some View {
+        // Chữ lớn (cỡ trợ năng) thì nút xuống dòng dưới, không bóp chữ còn một cột hẹp
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                label
+                Spacer()
+                clearButton
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                label
+                clearButton
+            }
+        }
+        .font(.subheadline)
+    }
+
+    private var label: some View {
+        Label {
+            Text("Đang lọc: \(Text(state.title))")
+        } icon: {
+            Image(systemName: state.systemImage)
+        }
+        .foregroundStyle(Color.secondaryText)
+        // Gắn vào chữ, không gắn vào cả dòng: identifier đặt ở khung ngoài đè lên identifier của nút bên trong
+        .accessibilityIdentifier(AccessibilityID.activeFilterRow)
+    }
+
+    private var clearButton: some View {
+        // `.borderless`: chỉ chữ là nút, chạm vào phần còn lại của dòng không bỏ lọc
+        Button("Bỏ lọc", action: clear)
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier(AccessibilityID.clearFilterButton)
+    }
+}

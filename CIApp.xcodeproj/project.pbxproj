@@ -111,6 +111,7 @@
 		F247F4148BF0D17560DD7670 /* OfflineStoreContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E1F7B8F78DB71396085A65 /* OfflineStoreContract.swift */; };
 		F348CBCB79F98546CC530855 /* AccessibilityAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C3E1D0628F73725A906121B /* AccessibilityAuditTests.swift */; };
 		F3CFFAB282A6E22185AC4E57 /* TipSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 606ED4CEB09189E92B366FCA /* TipSection.swift */; };
+		DFB46284996D120D09F94685 /* SettingsSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = C46EBB90A5187FDEA9624136 /* SettingsSections.swift */; };
 		F5E01DB1B267BE36FD9D75E5 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E97A2CC935E25F8C77ECD920 /* QRScannerView.swift */; };
 		F98ED4BBE3390482D6F76E53 /* BuildLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 282C83970F86DA0CCD9CFD9A /* BuildLiveActivity.swift */; };
 		FBC6EBAF140BAC2267C491C8 /* CIAppUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A1425684176324860595109 /* CIAppUITests.swift */; };
@@ -195,6 +196,7 @@
 		5FC787A24E9A539F6F037A3A /* LiveLogSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveLogSection.swift; sourceTree = "<group>"; };
 		602C6C07B6ECDECE697416B3 /* CIAppUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CIAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		606ED4CEB09189E92B366FCA /* TipSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipSection.swift; sourceTree = "<group>"; };
+		C46EBB90A5187FDEA9624136 /* SettingsSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSections.swift; sourceTree = "<group>"; };
 		615B6911595EAE5071560AC7 /* CIAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIAppIntents.swift; sourceTree = "<group>"; };
 		667318752DEEDE7DACDC48C7 /* UITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestCase.swift; sourceTree = "<group>"; };
 		6A1425684176324860595109 /* CIAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CIAppUITests.swift; sourceTree = "<group>"; };
@@ -575,6 +577,7 @@
 		B47CFEBFDC22A1CA7C80216F /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				C46EBB90A5187FDEA9624136 /* SettingsSections.swift */,
 				3C5B3DC8B0166EC18A099229 /* SettingsView.swift */,
 				606ED4CEB09189E92B366FCA /* TipSection.swift */,
 			);
@@ -994,6 +997,7 @@
 				45B4C5107ED9815FFB410E38 /* SectionHeader.swift in Sources */,
 				B07F5F0CCE065E3F98532BA6 /* ServerStore.swift in Sources */,
 				94D9DD4B85759915FE6CA93D /* SettingsView.swift in Sources */,
+				DFB46284996D120D09F94685 /* SettingsSections.swift in Sources */,
 				261557491B0623B063DBA7A7 /* StatusView.swift in Sources */,
 				72E997B900E500CFCF1417FB /* SwiftDataOfflineStore.swift in Sources */,
 				AA659BE7CDF16E69F7F2E603 /* Telemetry+Environment.swift in Sources */,

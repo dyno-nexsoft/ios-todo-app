@@ -10,16 +10,9 @@ struct SettingsView: View {
     @Environment(ServerStore.self) private var store
     @Environment(TipStore.self) private var tips
 
-    /// Đọc và ghi lựa chọn chế độ màu trong UserDefaults. `RootView` cũng đọc cùng khoá này,
-    /// nên đổi ở đây thì cả app đổi màu ngay.
-    @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
-
     /// Hàm mở một URL (trang web, hoặc trang Cài đặt của iOS), do hệ thống cung cấp.
     @Environment(\.openURL) private var openURL
 
-    /// Chữ trong ô API key. Chỉ nằm trong bộ nhớ, bấm "Lưu" mới ghi vào Keychain.
-    @State private var newAPIKey = ""
-    @State private var keyError: String?
     @State private var confirmingDisconnect = false
 
     /// Công tắc "Báo khi job xong". RootView đọc cùng khoá để bật/tắt vòng theo dõi job.
@@ -56,40 +49,10 @@ struct SettingsView: View {
                 serverSection
                 notificationSection
                 liveActivitySection
-                apiKeySection
+                APIKeySection()   // SettingsSections.swift
                 lockSection
 
-                Section {
-                    // Như app Cài đặt (Màn hình & Độ sáng): một dòng ghi lựa chọn hiện tại, chạm vào thì mở
-                    // trang chọn riêng. Trước đây Picker dạng .inline nằm ngay đây, tên "Chế độ màu" thành một
-                    // dòng chữ trơ trọi không chạm được phía trên ba lựa chọn.
-                    NavigationLink {
-                        appearancePage
-                    } label: {
-                        LabeledContent {
-                            Text(appearance.title)
-                                .foregroundStyle(Color.secondaryText)
-                        } label: {
-                            SettingsLabel("Chế độ màu", systemImage: "circle.lefthalf.filled", tile: IconTile.blue)
-                        }
-                    }
-
-                    // iOS có sẵn trang chọn ngôn ngữ RIÊNG cho từng app (Cài đặt → CI → Ngôn ngữ).
-                    Button {
-                        openURL(URL(string: UIApplication.openSettingsURLString)!)
-                    } label: {
-                        LabeledContent {
-                            Text(currentLanguageName)
-                                .foregroundStyle(Color.secondaryText)
-                        } label: {
-                            SettingsLabel("Ngôn ngữ", systemImage: "globe", tile: IconTile.blue)
-                        }
-                    }
-                    .foregroundStyle(.primary)
-                    .accessibilityHint("Mở Cài đặt của iPhone để đổi ngôn ngữ cho app")
-                } header: {
-                    SectionHeader("Giao diện")
-                }
+                AppearanceSection()   // chế độ màu, ngôn ngữ (SettingsSections.swift)
 
                 TipSection()
 
@@ -104,10 +67,10 @@ struct SettingsView: View {
                     } label: {
                         SettingsLabel("Phiên bản", systemImage: "info", tile: IconTile.gray)
                     }
-                    externalLink("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right",
-                                 tile: IconTile.gray, destination: AppConfig.sourceCodeURL)
-                    externalLink("Chính sách quyền riêng tư", systemImage: "hand.raised.fill",
-                                 tile: IconTile.blue, destination: AppConfig.privacyPolicyURL)
+                    ExternalLinkRow("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right",
+                                    tile: IconTile.gray, destination: AppConfig.sourceCodeURL)
+                    ExternalLinkRow("Chính sách quyền riêng tư", systemImage: "hand.raised.fill",
+                                    tile: IconTile.blue, destination: AppConfig.privacyPolicyURL)
                 } header: {
                     SectionHeader("Thông tin")
                 }
@@ -246,80 +209,9 @@ struct SettingsView: View {
             }
         }
     }
-
-    // MARK: - API key
-
-    private var apiKeySection: some View {
-        Section {
-            if store.hasAPIKey {
-                LabeledContent {
-                    // HStack chứ không `Label`: xem ServiceRow (StatusView.swift), dòng cao bất thường trên iPad
-                    HStack(spacing: Spacing.xs) {
-                        Image(systemName: "lock.fill")
-                            .accessibilityHidden(true)
-                        Text("Đã lưu")
-                    }
-                    .foregroundStyle(Color.successText)
-                } label: {
-                    SettingsLabel("API key", systemImage: "key.fill", tile: IconTile.gray)
-                }
-                .accessibilityIdentifier(AccessibilityID.apiKeySaved)
-                Button("Xoá API key", role: .destructive) { store.deleteAPIKey() }
-                    .foregroundStyle(Color.dangerText)
-                    .accessibilityIdentifier(AccessibilityID.deleteAPIKeyButton)
-            } else {
-                // SecureField: ô nhập ẩn ký tự (••••), không gợi ý, không lưu vào bàn phím.
-                // Không đặt `.textContentType(.password)`: key không phải mật khẩu đăng nhập,
-                // gắn vào thì bàn phím hiện thanh gợi ý mật khẩu không liên quan.
-                // Phím Return thành "Xong" và lưu luôn, không cần chạm nút bên dưới.
-                SecureField("API key", text: $newAPIKey, prompt: Text("Dán API key"))
-                    .submitLabel(.done)
-                    .onSubmit { if canSaveKey { saveKey() } }
-                    .accessibilityIdentifier(AccessibilityID.apiKeyField)
-                // Nút chỉ hiện khi đã có chữ: nút bị mờ trong Form có màu y như chữ gợi ý "Dán API key",
-                // trông như hai dòng gợi ý chồng nhau.
-                if canSaveKey {
-                    Button("Lưu vào Keychain", action: saveKey)
-                        .accessibilityIdentifier(AccessibilityID.saveAPIKeyButton)
-                }
-            }
-            if let keyError {
-                Text(verbatim: keyError)
-                    .foregroundStyle(Color.dangerText)
-            }
-        } header: {
-            SectionHeader("API key")
-        } footer: {
-            SectionHeader("Cần để bắt đầu build, huỷ hoặc chạy lại job. Xem job và log thì không cần. Key được mã hoá trong Keychain và chỉ nằm trên iPhone này.", isFooter: true)
-        }
-    }
-
-    private var canSaveKey: Bool {
-        !newAPIKey.trimmingCharacters(in: .whitespaces).isEmpty
-    }
-
-    private func saveKey() {
-        do {
-            try store.saveAPIKey(newAPIKey)
-            newAPIKey = ""
-            keyError = nil
-        } catch {
-            keyError = String(localized: "Không lưu được vào Keychain.")
-        }
-    }
-
-    // MARK: - Ngôn ngữ
-
-    /// Tên ngôn ngữ app đang dùng, viết bằng chính ngôn ngữ đó: "Tiếng Việt", "English".
-    private var currentLanguageName: String {
-        let code = Bundle.main.preferredLocalizations.first ?? "vi"
-        let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
-        return name.capitalized(with: Locale(identifier: code))
-    }
 }
 
-// Hai mục thêm sau (Bài 14, Bài 15) nằm trong extension để thân struct không quá dài (SwiftLint
-// `type_body_length`). Cùng file nên vẫn đọc được các thuộc tính `private` ở trên.
+// Mục thêm sau (Bài 14, 15) ở extension cho thân struct không quá dài (SwiftLint `type_body_length`), cùng file nên đọc được `private`.
 extension SettingsView {
     // MARK: - Live Activity
 
@@ -395,43 +287,6 @@ extension SettingsView {
         } footer: {
             SectionHeader("Lưu danh sách job và log của \(OfflineCachePolicy.maxLogs) job xem gần nhất để xem khi mất mạng. Đổi máy chủ hay ngắt kết nối thì dữ liệu cũ bị xoá.", isFooter: true)
         }
-    }
-
-    // MARK: - Chế độ màu, link ra ngoài
-
-    /// Trang chọn chế độ màu: mỗi lựa chọn một dòng, dấu ✓ ở dòng đang chọn (như app Cài đặt).
-    private var appearancePage: some View {
-        Form {
-            // `.labelsHidden()`: tên "Chế độ màu" đã là tiêu đề trang, không lặp lại thành một dòng
-            Picker("Chế độ màu", selection: $appearance) {
-                ForEach(AppAppearance.allCases) { option in
-                    Text(option.title).tag(option)
-                }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        }
-        .readableContentWidth()
-        .navigationTitle("Chế độ màu")
-        .navigationBarTitleDisplayMode(.inline)
-        .hidesTabBarDuringAudit()
-    }
-
-    /// Dòng mở một trang web: ô icon, chữ màu thường và mũi tên ↗ ở cuối dòng như các dòng mở ra ngoài
-    /// của app Cài đặt (thay cho chữ xanh của `Link` mặc định).
-    private func externalLink(_ title: LocalizedStringKey, systemImage: String, tile: Color,
-                              destination: URL) -> some View {
-        Link(destination: destination) {
-            HStack {
-                SettingsLabel(title, systemImage: systemImage, tile: tile)
-                Spacer()
-                Image(systemName: "arrow.up.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.secondaryText)
-                    .accessibilityHidden(true)
-            }
-        }
-        .foregroundStyle(.primary)
     }
 
     private func refreshOfflineUsage() {

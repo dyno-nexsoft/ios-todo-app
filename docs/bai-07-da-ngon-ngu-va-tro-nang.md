@@ -13,7 +13,7 @@ Phần nâng cao (số nhiều phức tạp, định dạng theo `Locale`, bố 
 - `Text("Cài đặt")` nhận `LocalizedStringKey` nên **được dịch**; `Text(someString)` với biến kiểu `String` thì **không**
   được dịch. Chuỗi ngoài View dùng `String(localized:)` hoặc `LocalizedStringResource`.
 - Số ít / số nhiều: tiếng Việt không đổi ("3 job"), tiếng Anh thì đổi ("1 job" / "3 jobs"): khai báo biến thể trong catalog.
-- iOS cho mỗi app một ngôn ngữ riêng: nút "Ngôn ngữ" trong Cài đặt mở trang Cài đặt của iOS (`openSettingsURLString`). Bên phải dòng đó ghi ngôn ngữ app đang dùng, viết bằng chính ngôn ngữ ấy ("Tiếng Việt", "English"): `currentLanguageName` lấy mã từ `Bundle.main.preferredLocalizations` rồi đọc tên bằng `Locale.localizedString(forLanguageCode:)`.
+- iOS cho mỗi app một ngôn ngữ riêng: nút "Ngôn ngữ" trong Cài đặt mở trang Cài đặt của iOS (`openSettingsURLString`). Bên phải dòng đó ghi ngôn ngữ app đang dùng, viết bằng chính ngôn ngữ ấy ("Tiếng Việt", "English"): `currentLanguageName` (`AppearanceSection` trong [SettingsSections.swift](../CIApp/Features/Settings/SettingsSections.swift)) lấy mã từ `Bundle.main.preferredLocalizations` rồi đọc tên bằng `Locale.localizedString(forLanguageCode:)`.
 - Trên Windows (và trên CI Linux), [check-translations.py](../ci/check-translations.py) kiểm tra mọi chuỗi đều có bản tiếng Anh.
 
 ## Trợ năng

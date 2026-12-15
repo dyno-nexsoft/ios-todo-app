@@ -9,11 +9,11 @@ Mỗi mục dưới đây là một chỗ như vậy, kèm quy tắc trong Human
 | Chỗ khựng tay | Quy tắc (HIG) | Sửa thế nào | Ở đâu trong code |
 | --- | --- | --- | --- |
 | Ô `build_number` mở bàn phím số rồi không đóng được | Bàn phím luôn phải có đường thoát | Nút "Xong" phía trên bàn phím, Return chuyển sang ô kế tiếp, cuộn thì bàn phím trượt xuống | `BuildView` (`@FocusState`, `ToolbarItemGroup(placement: .keyboard)`) |
-| Ô API key: Return chỉ cất bàn phím; nút "Lưu" mờ trông như chữ gợi ý | Phím Return làm việc chính của ô | Return là lưu; nút chỉ hiện khi đã gõ | `SettingsView.apiKeySection` |
-| Muốn chạy lại job lỗi phải mở chi tiết, rồi mở menu "…" | Thao tác hay dùng nên có lối tắt | Vuốt dòng: "Chạy lại" hoặc "Huỷ" | `JobsView.swipeActions(for:)`, `JobsViewModel.perform(_:on:)` |
+| Ô API key: Return chỉ cất bàn phím; nút "Lưu" mờ trông như chữ gợi ý | Phím Return làm việc chính của ô | Return là lưu; nút chỉ hiện khi đã gõ | `APIKeySection` (SettingsSections.swift) |
+| Muốn chạy lại job lỗi phải mở chi tiết, rồi mở menu "…" | Thao tác hay dùng nên có lối tắt | Vuốt dòng: "Chạy lại" hoặc "Huỷ" | `JobSwipeActions` (JobComponents.swift), `JobsViewModel.perform(_:on:)` |
 | "Huỷ job" nằm đầu menu "…" | Thao tác phá huỷ đặt cuối, tách nhóm | Đưa xuống cuối, trong `Section` riêng | `JobDetailView.actionsMenu` |
 | "Đặt lại" xoá cả form không hỏi | Hỏi lại trước khi làm mất dữ liệu | Nút mờ khi chưa sửa gì; có sửa thì hỏi lại | `BuildViewModel.hasChanges`, `BuildView` |
-| Đang lọc mà không nhận ra, tưởng mất job | Cho người dùng biết họ đang ở đâu | Dòng "Đang lọc: Lỗi · Bỏ lọc" đầu danh sách | `ActiveFilterRow` trong `JobsView.swift` |
+| Đang lọc mà không nhận ra, tưởng mất job | Cho người dùng biết họ đang ở đâu | Dòng "Đang lọc: Lỗi · Bỏ lọc" đầu danh sách | `ActiveFilterRow` trong `JobComponents.swift` |
 | Màn Log của job đang chờ vừa có vòng xoay vừa ghi "Log trống" | Trạng thái phải nhất quán | Tách "Đang chờ log" và "Log trống" | `LogView` (`overlay`) |
 | "3 phút trước" đứng yên | Thông tin trên màn hình phải đúng lúc đang nhìn | `TimelineView` vẽ lại mỗi phút | `JobRow` |
 | Icon chia sẻ khác nhau giữa hai menu | Một việc, một chữ, một icon | Cùng `square.and.arrow.up` | `JobContextMenu`, `JobDetailView` |
@@ -87,16 +87,28 @@ chữ**, và Return cũng lưu luôn (`.submitLabel(.done)` + `.onSubmit`).
 Mail cho vuốt một thư để lưu trữ hay đánh dấu. App làm tương tự: vuốt một dòng job sang trái.
 
 ```swift
+// JobsView: gắn vào mỗi dòng
 .swipeActions(edge: .trailing) {
-    if JobDetailViewModel.canCancel(job) {
-        Button("Huỷ", systemImage: "stop.circle") { jobToCancel = job }   // hỏi lại trước khi huỷ
-            .tint(.red)
+    JobSwipeActions(job: job, cancel: { jobToCancel = job }) {   // "Huỷ" thì hỏi lại trước
+        Task { await model.perform(.retry, on: job) }
     }
-    if JobDetailViewModel.canRetry(job) {
-        Button("Chạy lại", systemImage: "arrow.clockwise") {
-            Task { await model.perform(.retry, on: job) }
+}
+
+// JobComponents.swift: nút nào hiện tuỳ trạng thái job
+struct JobSwipeActions: View {
+    let job: Job
+    let cancel: () -> Void
+    let retry: () -> Void
+
+    var body: some View {
+        if JobDetailViewModel.canCancel(job) {
+            Button("Huỷ", systemImage: "stop.circle", action: cancel)
+                .tint(.red)
         }
-        .tint(.blue)
+        if JobDetailViewModel.canRetry(job) {
+            Button("Chạy lại", systemImage: "arrow.clockwise", action: retry)
+                .tint(.blue)
+        }
     }
 }
 ```
@@ -225,9 +237,9 @@ swift test --package-path Packages/CIKit --filter "ViewModelTests|LocaleFormatTe
 **Đọc code theo thứ tự:**
 
 1. [BuildView.swift](../CIApp/Features/Build/BuildView.swift): `focusedField`, `nextTypedField(after:)`, `FormFieldRow`, thanh `.keyboard`, `confirmingReset`.
-2. [SettingsView.swift](../CIApp/Features/Settings/SettingsView.swift): `apiKeySection`, `canSaveKey`.
-3. [JobsViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift): `perform(_:on:)`, `actingJobID`, `actionError`.
-4. [JobsView.swift](../CIApp/Features/Jobs/JobsView.swift): `swipeActions(for:)`, `confirmationDialog`, `alert`, `ActiveFilterRow`.
+2. [SettingsSections.swift](../CIApp/Features/Settings/SettingsSections.swift): `APIKeySection`, `canSaveKey`.
+3. [JobsViewModel+Actions.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel+Actions.swift): `perform(_:on:)`; `actingJobID`, `actionError` trong [JobsViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift).
+4. [JobsView.swift](../CIApp/Features/Jobs/JobsView.swift): `.swipeActions`, `confirmationDialog`, `alert`; [JobComponents.swift](../CIApp/Features/Jobs/JobComponents.swift): `JobSwipeActions`, `ActiveFilterRow`.
 5. [JobDetailView.swift](../CIApp/Features/JobDetail/JobDetailView.swift): `actionsMenu`.
 6. [LogView.swift](../CIApp/Features/JobDetail/LogView.swift): `overlay`; [JobComponents.swift](../CIApp/Features/Jobs/JobComponents.swift): `JobRow`, `isRecent`.
 

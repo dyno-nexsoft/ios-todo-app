@@ -63,15 +63,13 @@ public final class JobsViewModel {
     public private(set) var refreshHaptic: HapticEvent?
     /// Đang nhận cập nhật trực tiếp qua luồng trạng thái của máy chủ (Bài 32).
     public private(set) var isLive = false
-    /// Job đang có thao tác vuốt chạy dở (Bài 33): dòng đó tạm không vuốt được nữa, tránh bấm hai lần.
-    public private(set) var actingJobID: String?
-    /// Lỗi của thao tác vuốt (chưa có API key, máy chủ từ chối…). Tách khỏi `errorMessage`: `errorMessage`
-    /// là lỗi TẢI danh sách, hiện thành dòng "Không tải được" kèm nút thử lại, không hợp với lỗi thao tác.
-    /// View hiện bằng alert rồi gán `nil` khi người dùng đóng.
+    /// Job đang có thao tác vuốt chạy dở, và lỗi của thao tác vuốt (Bài 33, JobsViewModel+Actions.swift).
+    public internal(set) var actingJobID: String?
     public var actionError: String?
 
     let pageSize: Int
-    private let api: any CIAPI
+    /// `internal` chứ không `private`: phần thao tác vuốt ở JobsViewModel+Actions.swift cũng gọi máy chủ.
+    let api: any CIAPI
     /// Nhận bản tóm tắt cho widget mỗi lần tải xong (Bài 11). `nil` = không gửi (unit test cũ, Preview).
     private let summaryPublisher: (any JobSummaryPublishing)?
     /// Bộ nhớ offline của máy chủ đang kết nối (Bài 15). `nil` = không lưu (unit test cũ, Preview).
@@ -157,36 +155,6 @@ public final class JobsViewModel {
             reportIfRepeated(error)
         }
         hasLoaded = true
-    }
-
-    /// Kéo để làm mới: tải lại trang đầu như `load()`, xong thì báo View rung (Bài 19).
-    /// Tự làm mới định kỳ (`refreshHead`) không rung: người dùng không vừa làm gì.
-    public func refresh() async {
-        await load()
-        refreshHaptic = HapticEvent(number: (refreshHaptic?.number ?? 0) + 1,
-                                    haptic: HapticRules.refreshFinished(failed: errorMessage != nil))
-    }
-
-    /// Thao tác nhanh ngay trên danh sách, khi vuốt một dòng (Bài 33): huỷ, chạy lại hoặc ưu tiên job
-    /// mà không phải mở màn chi tiết. Xong thì tải lại trang đầu: job mới của "Chạy lại" hiện lên đầu danh
-    /// sách, job vừa huỷ đổi trạng thái. Quy tắc thao tác nào hợp lệ dùng chung với màn chi tiết
-    /// (`JobDetailViewModel.canCancel(_:)`…), để vuốt và menu "…" không bao giờ lệch nhau.
-    public func perform(_ action: JobDetailViewModel.Action, on job: Job) async {
-        guard actingJobID == nil else { return }
-        actingJobID = job.id
-        defer { actingJobID = nil }
-        do {
-            switch action {
-            case .cancel: _ = try await api.cancel(id: job.id)
-            case .retry: _ = try await api.retry(id: job.id)
-            case .promote: _ = try await api.promote(id: job.id)
-            }
-            actionError = nil
-        } catch {
-            actionError = describe(error)
-            return
-        }
-        await refreshHead()
     }
 
     /// Tự làm mới định kỳ: tải trang đầu rồi GỘP vào danh sách, không mất các trang đã cuộn tới.
@@ -408,5 +376,16 @@ public final class JobsViewModel {
     private func publishSummary(of page: [Job]) {
         guard filter == nil else { return }
         summaryPublisher?.publish(JobSummary(jobs: page, now: .now))
+    }
+}
+
+// Ở extension cho thân class không quá dài (SwiftLint `type_body_length`), cùng file nên ghi được `private(set)`.
+public extension JobsViewModel {
+    /// Kéo để làm mới: tải lại trang đầu như `load()`, xong thì báo View rung (Bài 19).
+    /// Tự làm mới định kỳ (`refreshHead`) không rung: người dùng không vừa làm gì.
+    func refresh() async {
+        await load()
+        refreshHaptic = HapticEvent(number: (refreshHaptic?.number ?? 0) + 1,
+                                    haptic: HapticRules.refreshFinished(failed: errorMessage != nil))
     }
 }
