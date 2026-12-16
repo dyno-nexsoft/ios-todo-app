@@ -48,7 +48,7 @@ struct OfflineSwiftDataTests {
         let swiftData = try #require(store as? SwiftDataOfflineStore)
         // Tính trước rồi mới #expect: #expect tách lời gọi ngoài cùng `a.allSatisfy(b)` thành closure
         // `{ $0.allSatisfy($1) }`, mà `allSatisfy` là `rethrows` nên Swift báo "call can throw" khi đối số là
-        // key path (CI run 49369009391).
+        // key path.
         let allInMemory = swiftData.container.configurations.allSatisfy(\.isStoredInMemoryOnly)
         #expect(allInMemory)
         #expect(store.jobs(server: OfflineServerKey.demo) == nil)

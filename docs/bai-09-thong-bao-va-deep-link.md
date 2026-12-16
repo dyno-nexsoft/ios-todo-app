@@ -51,13 +51,13 @@ Muốn được báo **cả khi app đã đóng** thì máy chủ phải gửi *
 `JobNotificationDelegate` không gắn actor và dùng bản **completion handler** của `willPresent`/`didReceive`
 thay cho bản `async`. Bài học từ CI:
 
-1. **Bản `async` không gắn actor làm app crash** (run 49422583731, `SIGABRT`, thấy trong bản ghi `.ips` của file
+1. **Bản `async` không gắn actor làm app crash** (`SIGABRT`, thấy trong bản ghi `.ips` của file
    `.xcresult`). iOS gọi bản Objective-C; Swift tự sinh đoạn nối chạy hàm `async` rồi gọi completion handler của
    UIKit ngay trên luồng nền (`com.apple.root.user-initiated-qos.cooperative`). UIKit chỉ cho gọi trên main
    thread: `-[UIApplication _performBlockAfterCATransactionCommitSynchronizes:]` dừng app bằng `NSAssertion`. Lỗi
    không lộ ra khi biên dịch và không phải lần nào cũng xảy ra: test thông báo lúc app mở vẫn xanh, chỉ test bấm
    thông báo sau khi app chạy nền mới bắt được.
-2. **Gắn `@MainActor` cho bản `async` thì không biên dịch** (run 49436006631): `UNNotificationResponse`,
+2. **Gắn `@MainActor` cho bản `async` thì không biên dịch**: `UNNotificationResponse`,
    `UNNotification`, `UNUserNotificationCenter` không phải `Sendable`, không được chuyển sang main actor
    (`@preconcurrency import` cũng không gỡ được).
 3. **Cách đang dùng:** ngay trong hàm, đọc chuỗi link (kiểu `Sendable`) ra khỏi `UNNotificationResponse`; rồi

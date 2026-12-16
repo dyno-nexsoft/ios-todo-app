@@ -58,8 +58,8 @@ jobs:
   test:
     name: Test (${{ matrix.name }})
     runs-on: macos-latest
-    # Máy flows (unit test + mọi UI test còn lại) mất khoảng 42 phút sau Bài 31 (run 49373621450 bị huỷ
-    # vì quá 40 phút, ngay sau khi chạy xong test), cộng khoảng 6 phút build .ipa
+    # Máy flows (unit test + mọi UI test còn lại) mất khoảng 42 phút sau Bài 31 (từng bị huỷ vì quá
+    # 40 phút, ngay sau khi chạy xong test), cộng khoảng 6 phút build .ipa
     timeout-minutes: 75
     strategy:
       # Một máy đỏ thì vẫn chạy hết các máy còn lại: một lần chạy CI thấy được toàn bộ lỗi
@@ -102,7 +102,7 @@ jobs:
             git add -- "$PROJECT"
             # Push bằng github.token không tạo run mới, nên không cần (và KHÔNG được) ghi dấu bỏ qua CI vào tin nhắn:
             # nút "Squash and merge" gộp tin nhắn của mọi commit trong PR vào commit trên main, dấu đó lọt theo và
-            # main bỏ qua cả CI lẫn Release (PR #17).
+            # main bỏ qua cả CI lẫn Release.
             git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml"
             git push origin "HEAD:refs/heads/${{ github.head_ref }}"
             echo "::notice::Đã commit CIApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
@@ -243,7 +243,7 @@ jobs:
           # XCUIScreen chụp iPad nằm ngang thành pixel theo chiều dọc gốc của máy, kèm cờ "xoay 90°" (Orientation = 8
           # trong EXIF/XMP). Trình xem hiểu cờ (VS Code, GitHub) tự xoay; trình xem bỏ qua cờ thì thấy ảnh nghiêng.
           # Xoay hẳn pixel (`sips -r` theo chiều kim đồng hồ, 270 = ngược 90) RỒI bỏ cờ: chỉ xoay mà giữ cờ thì trình
-          # xem hiểu cờ xoay thêm lần nữa, ảnh lại nghiêng (README sau PR #15).
+          # xem hiểu cờ xoay thêm lần nữa, ảnh lại nghiêng.
           SHOT=screenshots/30-ipad-job.png
           if [ -f "$SHOT" ]; then
             W=$(sips -g pixelWidth "$SHOT" | awk '/pixelWidth/ {print $2}')
@@ -294,7 +294,7 @@ jobs:
 
       # Kiểm tra trợ năng trên iPhone mặc định của máy CI (iPhone cuối danh sách, iPhone 16e trên image
       # macos-26), không trên iPhone 17 ở trên: audit trên iPhone 17 của CI báo "Audit failed to complete in
-      # time" ở mọi màn hình (run 49670717193). Dùng lại bản build ở trên, tắt iPhone 17 để audit có đủ CPU.
+      # time" ở mọi màn hình. Dùng lại bản build ở trên, tắt iPhone 17 để audit có đủ CPU.
       - name: Kiểm tra trợ năng
         if: matrix.key == 'screenshots' && (success() || failure())
         run: |

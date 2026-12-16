@@ -127,7 +127,7 @@ final class AccessibilityAuditTests: UITestCase {
             // 8. "Text clipped" KHÔNG chỉ ra phần tử nào. Mọi chữ app vẽ (SwiftUI Text) đều là phần
             //    tử trợ năng nên audit luôn chỉ ra được; lỗi không kèm phần tử đến từ phần UIKit của
             //    hệ thống mà app không chạm tới (nhiều khả năng là thanh điều hướng của màn chi tiết).
-            //    Bằng chứng: cùng một code lúc qua lúc đỏ (Bài 8, PR #5, main sau PR #8), và đổi
+            //    Bằng chứng: cùng một code lúc qua lúc đỏ (từ Bài 8, cả trên nhánh PR lẫn main), và đổi
             //    nhãn nút hay chờ chuyển cảnh chỉ làm lỗi hiếm đi chứ không hết. Chữ cỡ lớn của màn
             //    chi tiết vẫn được kiểm bằng mắt qua ảnh 14 trong ScreenshotTests.
             if issue.auditType == .textClipped { return true }
@@ -139,7 +139,7 @@ final class AccessibilityAuditTests: UITestCase {
             //    - "Chi tiết job": thanh tab Liquid Glass của iOS 26 phản chiếu mờ nội dung cuộn bên dưới
             //      (thấy ở đáy ảnh 03); phần phản chiếu là chữ không có phần tử.
             //    Chỉ bỏ qua 3 loại có thể sinh ra từ chữ đọc trên ảnh (chữ không có phần tử, Dynamic Type,
-            //    tương phản), chỉ ở hai màn này (CI run 49373621450). Ảnh 26, 27 (biểu đồ) và 03, 14 (chi tiết,
+            //    tương phản), chỉ ở hai màn này. Ảnh 26, 27 (biểu đồ) và 03, 14 (chi tiết,
             //    chữ lớn) kiểm bằng mắt. Lỗi không chỉ ra phần tử ở màn khác, hay loại khác, vẫn làm test đỏ.
             let fromScreenText: [XCUIAccessibilityAuditType] = [.elementDetection, .dynamicType, .contrast]
             return ["Thống kê", "Chi tiết job"].contains(screen) && fromScreenText.contains(issue.auditType)
@@ -214,7 +214,7 @@ final class AccessibilityAuditTests: UITestCase {
             }
             // 10. Nút dạng Label (biểu tượng + chữ) có chữ tiếng Việt mang dấu chồng (ỗ, ắ, ả, ã…): dấu nhô
             //     lên cao hơn khung dòng chữ nên audit đoán là bị cắt. Ảnh 01 ("Chọn ảnh có mã QR") và 03
-            //     ("Tóm tắt lỗi bằng AI") cho thấy chữ hiện đủ (CI run 49373621450). Chỉ bỏ qua đúng hai nút này
+            //     ("Tóm tắt lỗi bằng AI") cho thấy chữ hiện đủ. Chỉ bỏ qua đúng hai nút này
             //     (theo identifier của nút, hoặc nhãn: audit chỉ ra phần tử chữ bên trong nút, có thể không mang
             //     identifier); nút khác bị báo cắt chữ vẫn làm test đỏ.
             let checkedLabelButtons = [AccessibilityID.pickQRPhotoButton, AccessibilityID.aiSummaryButton]

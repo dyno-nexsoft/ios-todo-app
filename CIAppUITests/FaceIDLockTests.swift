@@ -125,7 +125,7 @@ final class FaceIDLockTests: UITestCase {
     ///
     /// Không chờ bằng vòng lặp `Thread.sleep`: XCTest nhận thay đổi `app.state` qua run loop của tiến trình
     /// test, mà `Thread.sleep` chặn run loop, nên `state` đứng yên ở `.runningForeground` dù app đã vào nền
-    /// (CI run 49373621450, cả 3 test của lớp này). `XCTWaiter` vừa chờ vừa chạy run loop. Vào nền có thể là
+    /// (từng làm cả 3 test của lớp này đỏ trên CI). `XCTWaiter` vừa chờ vừa chạy run loop. Vào nền có thể là
     /// `.runningBackground` hoặc đã bị tạm dừng (`.runningBackgroundSuspended`), nên chờ "khác foreground".
     @MainActor
     private func waitUntilInBackground(_ app: XCUIApplication) {

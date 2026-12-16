@@ -85,11 +85,11 @@ struct JobNotifier: JobFinishNotifying {
 ///
 /// Swift 6: lớp này KHÔNG gắn actor, và dùng bản completion handler của hai hàm delegate thay cho bản `async`.
 ///
-/// Lý do (CI run 49422583731, app crash `SIGABRT`): với bản `async`, Swift tự sinh đoạn nối Objective-C, chạy
+/// Lý do (app crash `SIGABRT` trên CI): với bản `async`, Swift tự sinh đoạn nối Objective-C, chạy
 /// hàm rồi gọi completion handler của UIKit ngay trên luồng nền của hàm; UIKit chỉ cho gọi trên main thread
 /// (`-[UIApplication _performBlockAfterCATransactionCommitSynchronizes:]` dừng app bằng NSAssertion). Gắn
 /// `@MainActor` cho bản `async` thì không biên dịch được: `UNNotificationResponse`, `UNNotification`,
-/// `UNUserNotificationCenter` không phải `Sendable`, không được chuyển sang main actor (run 49436006631).
+/// `UNUserNotificationCenter` không phải `Sendable`, không được chuyển sang main actor.
 ///
 /// Vì vậy: đọc những gì cần (chuỗi link, kiểu `Sendable`) ngay tại chỗ, rồi làm phần còn lại TRÊN MAIN ACTOR,
 /// kể cả gọi completion handler (kiểu `@Sendable` trong SDK nên mang sang main actor được).

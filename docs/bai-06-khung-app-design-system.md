@@ -5,7 +5,7 @@
 App "đồ chơi" thành app "sản phẩm" khi mọi màn hình trông thống nhất, có điều hướng rõ ràng, chạy đẹp ở chế độ tối và với
 chữ cỡ lớn. Bài này dựng khung đó: **design token**, thanh tab, lựa chọn chế độ màu lưu lại, Dynamic Type.
 
-(Bài 6 làm trên app Todo, PR #2; khung này được giữ lại khi Bài 8 thay nội dung bằng app CI.)
+(Bài 6 làm trên app Todo; khung này được giữ lại khi Bài 8 thay nội dung bằng app CI.)
 
 ## Design System
 
