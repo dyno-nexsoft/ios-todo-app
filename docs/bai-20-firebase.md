@@ -77,7 +77,7 @@ cáo crash giả vào dự án, làm bẩn số liệu, và GitHub sẽ cảnh b
 - File nằm trong `.gitignore`, **không bao giờ commit**.
 - Nội dung file (mã hoá base64) nằm trong GitHub Secret `FIREBASE_PLIST_BASE64`.
 - `ci.yml` có bước "Cấu hình Firebase từ secret": giải mã thành `Config/GoogleService-Info.plist` trước khi
-  build, ở cả máy test lẫn máy build `.ipa`. Chỉ chạy `plutil -lint` để kiểm tra, không in nội dung.
+  build, trên cả 2 máy test (máy `flows` dùng luôn file đó để build `.ipa`). Chỉ chạy `plutil -lint` để kiểm tra, không in nội dung.
   Không có secret (PR từ fork) thì bỏ qua.
 
 ### Đưa file vào app mà không bắt buộc phải có
@@ -206,7 +206,7 @@ tự làm mới), bật lại mạng rồi mở lại app.
 | `CIAppUITests/CrashReportSettingsTests.swift` (CI, máy `flows`) | App chạy được khi UI test (Firebase tắt), mục Báo cáo lỗi ghi "không bật Firebase", công tắc bật/tắt được; ảnh `32-bao-cao-loi` |
 | Chưa kiểm được tự động | Gửi thật lên Firebase (UI test cố ý tắt). Kiểm bằng tay theo các bước ở trên, với bản `.ipa` của CI |
 
-**CI kiểm tra bài này thế nào:** `TelemetryTests` chạy hai lần: trong `swift test` của lint.yml (Linux), và trong scheme `CIApp` của ci.yml (máy `flows`, cùng các test của package CIKit). Máy `flows` còn chạy UI test `CrashReportSettingsTests.testFirebaseIsOffDuringUITests`, chụp `docs/screenshots/32-bao-cao-loi.png` (đăng vào comment PR). Trước khi build, bước "Cấu hình Firebase từ secret" của `ci.yml` ghi file cấu hình nếu có secret; log của bước chỉ báo có hay không, không in nội dung.
+**CI kiểm tra bài này thế nào:** các test trong `TelemetryTests.swift` chạy hai lần: trong `swift test` của lint.yml (Linux), và trong scheme `CIApp` của ci.yml (máy `flows`, cùng các test của package CIKit). Máy `flows` còn chạy UI test `CrashReportSettingsTests.testFirebaseIsOffDuringUITests`, chụp `docs/screenshots/32-bao-cao-loi.png` (đăng vào comment PR). Trước khi build, bước "Cấu hình Firebase từ secret" của `ci.yml` ghi file cấu hình nếu có secret; log của bước chỉ báo có hay không, không in nội dung.
 
 ## Giới hạn
 

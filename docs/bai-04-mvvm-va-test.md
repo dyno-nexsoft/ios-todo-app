@@ -11,8 +11,9 @@ thành ba phần để logic test được độc lập:
 | **ViewModel** | trạng thái của màn hình và hành động (tải, lọc, huỷ job); không `import SwiftUI` | [JobsViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift) |
 | **View** | chỉ hiển thị ViewModel và gọi hàm của nó | [JobsView.swift](../CIApp/Features/Jobs/JobsView.swift) |
 
-Trong app Todo (commit `e56035d`) bước đầu của ý này là `TodoFilter` và `TodoValidator` trong `TodoLogic.swift`: logic
-thuần tách khỏi View, nên test không cần giao diện (`git show e56035d:TodoAppTests/TodoLogicTests.swift`).
+Bước đầu của ý này nhỏ hơn cả ViewModel: một hàm thuần tách khỏi View. Ví dụ `JobFormat.withoutLeadingSymbol` bỏ ký hiệu
+đầu dòng ("✅ Succeeded" → "Succeeded") trước khi `JobRow` hiển thị; vì nó không đụng tới giao diện, test chỉ cần gọi hàm
+và so kết quả (`JobFormatTests` trong [FeatureTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/FeatureTests.swift)).
 
 ## Các mảnh ghép
 
@@ -37,7 +38,7 @@ không bằng chữ hiển thị, nên đổi ngôn ngữ không làm hỏng tes
 
 **Đọc code theo thứ tự:**
 
-1. `TodoLogic.swift` và `TodoLogicTests.swift` ở commit `e56035d`: test đầu tiên, `@Test(arguments:)`.
+1. [JobFormat.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobFormat.swift) và `JobFormatTests` trong [FeatureTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/FeatureTests.swift): hàm thuần và test đầu tiên với `@Test(arguments:)`, mỗi cặp đầu vào/kết quả là một trường hợp.
 2. [CIAPI.swift](../Packages/CIKit/Sources/CINetworking/CIAPI.swift): protocol để thay máy chủ thật bằng máy chủ giả.
 3. [JobsViewModel.swift](../Packages/CIKit/Sources/CIFeatures/Jobs/JobsViewModel.swift): `@Observable`, `@MainActor`, `load()`, `loadMoreIfNeeded`.
 4. [JobsView.swift](../CIApp/Features/Jobs/JobsView.swift): View giữ ViewModel bằng `@State` và chỉ gọi hàm của nó.

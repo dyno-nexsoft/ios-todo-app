@@ -7,7 +7,7 @@
 | File | Khi nào chạy | Làm gì | Máy |
 | --- | --- | --- | --- |
 | `.github/workflows/lint.yml` | Mỗi PR (và khi merge vào `main`) có sửa file `.swift`, file bản dịch `.xcstrings` hoặc cấu hình lint | SwiftFormat, SwiftLint, `swift test` phần logic, đủ bản dịch tiếng Anh | Linux, khoảng 1 phút |
-| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test chia cho 2 máy chạy cùng lúc, ảnh, `.ipa` | macOS, 10–20 phút |
+| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test chia cho 2 máy chạy cùng lúc, ảnh, `.ipa` | macOS, khoảng 45–50 phút (máy `flows` lâu nhất: test khoảng 42 phút, build `.ipa` khoảng 6 phút) |
 | `.github/workflows/release.yml` | Sau khi `ci.yml` trên `main` chạy xanh | Tạo Release kèm `.ipa` | Linux, vài giây |
 
 Lint chạy trên Linux nên báo lỗi định dạng sau khoảng 1 phút, không phải chờ máy macOS. Chạy được cả ba công cụ trên máy Windows trước khi push: xem [Lint và định dạng code](lint-va-dinh-dang.md) và [Chạy unit test trên Windows](test-tren-windows.md).
@@ -26,13 +26,23 @@ nhánh bai-8-...  ──push──►  Pull Request vào main
                        Xem ảnh, duyệt ──► Merge ──► main có project mới + ảnh mới trong source
                                                       │
                                                       └─ 4. ci.yml trên main xanh: release.yml tạo Release kèm .ipa
+```
 
 Mỗi máy macOS tự sinh `CIApp.xcodeproj` từ `project.yml` trước khi build (`.github/actions/xcodegen`), nên hai
 máy bắt đầu ngay, không chờ nhau. Trước đây mỗi lần chạy cần 5 máy macOS: một job "Đồng bộ CIApp.xcodeproj" mà
 mọi job khác phải chờ, 3 máy test, 1 máy build `.ipa`. Tháng 12/2026 GitHub thiếu máy macOS ("job was not
 acquired by Runner … capacity constraints"): job đồng bộ không có máy là cả lần chạy bị bỏ, không test nào
 chạy. Nhiều máy hơn không làm CI tốt hơn, chỉ thêm chỗ để kẹt.
-```
+
+### Commit của bot (`chore(ci): …`)
+
+Ở bước 1 và 3, CI tự commit vào nhánh PR với tên `github-actions[bot]`. Vì vậy trước khi đẩy tiếp, chạy
+`git pull --no-rebase` để lấy các commit đó về, không thì `git push` bị từ chối.
+
+Bot đẩy bằng `github.token` mặc định của workflow, mà commit đẩy bằng token này **không tạo lượt CI mới**, nên không
+có vòng lặp "bot commit → CI chạy → bot commit". Vì thế tin nhắn commit của bot không cần, và không được, chứa dấu bỏ
+qua CI: nút "Squash and merge" trên GitHub gộp tin nhắn của mọi commit trong PR vào commit trên `main`, dấu đó lọt
+theo, và `main` bỏ qua cả `ci.yml` lẫn `release.yml`.
 
 **Quy tắc quan trọng:** cấu hình project (target, Bundle ID, phiên bản, Info.plist…) được sửa trong **`project.yml`**, không sửa trong Xcode. Thêm hoặc xoá file `.swift` thì không cần sửa gì, CI tự cập nhật project. Nếu sửa thẳng trong Xcode, thay đổi sẽ bị ghi đè ở lần đồng bộ sau.
 
@@ -57,7 +67,8 @@ Mỗi máy có artifact riêng, đuôi là `key` của máy:
 
 - `screenshots-…`: ảnh PNG của từng màn hình (job đăng ảnh gom ảnh của cả 2 máy)
 - `ui-flow-video-…`: video quá trình UI test trên máy đó
-- `TestResults-xcresult-…`: kết quả test chi tiết (kể cả `TestResults-audit.xcresult` của kiểm tra trợ năng), chỉ có khi máy đó đỏ
+- `TestResults-xcresult-…`: kết quả test chi tiết (kể cả `TestResults-ipad.xcresult` của ảnh iPad và `TestResults-audit.xcresult` của kiểm tra trợ năng), chỉ có khi máy đó đỏ
+- `simulator-notifications-log`: log thông báo của Simulator, để xem vì sao test thông báo đỏ
 - `CIApp-unsigned-ipa`: file để cài lên iPhone thật. **Chỉ lấy từ run xanh**: máy `flows` build file .ipa cả khi test đỏ.
 
 ## Release

@@ -3,7 +3,7 @@
 Phần logic của app (Model, Networking, ViewModel, máy chủ demo) nằm trong package nội bộ
 `Packages/CIKit` (Bài 21, xem [Chia module](bai-21-chia-module.md)), không cần SwiftUI hay iOS, nên
 chạy được bằng `swift test` ngay trên Windows: lỗi biên dịch và test sai hiện ra sau vài giây,
-không phải chờ 10–15 phút CI macOS. Giao diện, UI test, Keychain và bản dịch vẫn chỉ kiểm tra
+không phải chờ gần một tiếng CI macOS. Giao diện, UI test và Keychain vẫn chỉ kiểm tra
 được trên CI macOS.
 
 Trên Mac, cùng lệnh `swift test --package-path Packages/CIKit` cũng chạy được (biên dịch cho macOS, không
@@ -57,8 +57,8 @@ swift test --package-path Packages/CIKit --filter BuildFormTests
 Lần đầu tiên trên máy mất vài phút (dựng cache module của Foundation và Swift Testing, tải swift-syntax cho
 macro của Bài 31); build sạch sau đó khoảng 1 phút, trong đó swift-syntax chiếm khoảng 10 giây trên máy 16 luồng,
 gần 1,5 phút nếu chỉ có 4 nhân (xem [Tự viết Swift macro](bai-31-swift-macro.md#thời-gian-build)); khi chỉ sửa vài
-file, cả build lẫn test xong trong khoảng 5–20 giây. Mỗi target test in một dòng kết quả, ví dụ `Test run with 293 tests in 62 suites passed`; cộng
-lại cả 7 target Swift Testing là 496 test. Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
+file, cả build lẫn test xong trong khoảng 5–20 giây. Mỗi target test in một dòng kết quả, ví dụ `Test run with 349 tests in 70 suites passed`; cộng
+lại cả 7 target Swift Testing là 506 test (sau Bài 33). Performance test (Bài 22, target `CIPerformanceTests`) dùng XCTest nên in
 riêng dòng `Executed 5 tests` và các dòng `⏱` có số đo; chúng làm lần chạy lâu thêm khoảng 10 giây. Bỏ qua khi
 chỉ cần kiểm tra nhanh:
 

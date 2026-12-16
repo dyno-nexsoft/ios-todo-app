@@ -226,7 +226,7 @@ Muốn thử mô hình thật: chạy app (bản không có tham số UI test) t
    `--filter LogExcerptTests`: `demoFailedLogFitsStandardBudget` đỏ vì log job #107 bị cắt. Trả lại.
    Gợi ý: `isTrimmed` so `includedLines` với `totalLines`.
 3. **Lỗi chỉ CI bắt.** Trong `FakeLogSummarizer.sampleVietnamese`, sửa `summary` để không còn cụm "2 trong 214 test".
-   `swift test --filter FakeLogSummarizerTests` vẫn xanh. Đẩy nhánh lên: `testSummarizesFailedJobWithFakeModel`
+   `swift test --package-path Packages/CIKit --filter FakeLogSummarizerTests` vẫn xanh. Đẩy nhánh lên: `testSummarizesFailedJobWithFakeModel`
    (máy `flows`) đỏ ở dòng kiểm tra tóm tắt.
    Gợi ý: unit test so với chính `sampleVietnamese`, còn UI test so với một cụm chữ cố định.
 4. **Mở rộng: bỏ dòng lặp.** Log hay có cùng một dòng lặp nhiều lần liền nhau. Sửa `LogExcerpt.tail` để giữ một

@@ -5,8 +5,6 @@
 App "đồ chơi" thành app "sản phẩm" khi mọi màn hình trông thống nhất, có điều hướng rõ ràng, chạy đẹp ở chế độ tối và với
 chữ cỡ lớn. Bài này dựng khung đó: **design token**, thanh tab, lựa chọn chế độ màu lưu lại, Dynamic Type.
 
-(Bài 6 làm trên app Todo; khung này được giữ lại khi Bài 8 thay nội dung bằng app CI.)
-
 ## Design System
 
 Một chỗ định nghĩa khoảng cách, bo góc, màu và icon: [Tokens.swift](../CIApp/DesignSystem/Tokens.swift).
@@ -70,7 +68,8 @@ Màu hệ thống (`systemGroupedBackground`…) tự đổi theo Dark Mode, nê
 
 **Bài tập:**
 
-1. Đổi `Spacing.md` từ 16 thành 24, push, so ảnh `02` và `07` với bản trong `docs/screenshots/`.
+1. Đổi `Spacing.md` từ 16 thành 24, push, so ảnh `03` (chi tiết job), `04` (log), `06` (máy chủ, mục Thống kê) và `18`
+   (khoá app) với bản trong `docs/screenshots/`. Ảnh `02` (danh sách) không đổi: tìm `Spacing.md` trong repo để biết vì sao.
    Gợi ý: một token đổi, cả app đổi theo: đó là lợi ích của design system.
 2. Đổi `Color.secondaryText` ở chế độ sáng thành xám nhạt hơn (ví dụ `#9A9AA0`), push: `AccessibilityAuditTests` báo
    "Contrast failed" ở đâu?

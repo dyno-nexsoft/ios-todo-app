@@ -21,7 +21,7 @@ Phần nâng cao (số nhiều phức tạp, định dạng theo `Locale`, bố 
 | Việc | Cách làm | Ví dụ |
 | --- | --- | --- |
 | Gộp một dòng thành một phần tử cho VoiceOver | `.accessibilityElement(children: .combine)` | `ServiceRow` ([StatusView.swift](../CIApp/Features/Status/StatusView.swift)): "Máy chủ, Hoạt động"; `JobRow` |
-| Đọc giá trị, gợi ý | `.accessibilityValue(…)`, `.accessibilityHint(…)` | [BuildStatsSection.swift](../CIApp/Features/Status/BuildStatsSection.swift), [SettingsView.swift](../CIApp/Features/Settings/SettingsView.swift) |
+| Đọc giá trị, gợi ý | `.accessibilityValue(…)`, `.accessibilityHint(…)` | [BuildStatsSection.swift](../CIApp/Features/Status/BuildStatsSection.swift), [SettingsSections.swift](../CIApp/Features/Settings/SettingsSections.swift) |
 | Ẩn biểu tượng trang trí | `.accessibilityHidden(true)` | nhiều View |
 | Chữ đủ tương phản | màu chữ riêng đạt WCAG AA ([Tokens.swift](../CIApp/DesignSystem/Tokens.swift)) | `.secondaryText` |
 | Tự kiểm tra | `try app.performAccessibilityAudit()` trong UI test (Xcode 15+) | [AccessibilityAuditTests.swift](../CIAppUITests/AccessibilityAuditTests.swift) |

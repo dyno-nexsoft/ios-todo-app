@@ -218,7 +218,7 @@ Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi 
 
 1. **Phá để xem test nào bắt.** Trong `AppRouter.selectJob(id:in:)`, xoá dòng `guard id != selectedJobID else { return }`. Chạy `swift test --package-path Packages/CIKit`: `reselectingSameJobKeepsRoute` đỏ.
    Gợi ý: trên iPad, bỏ dòng này thì chạm lại dòng đang chọn sẽ làm màn chi tiết bị dựng lại từ đầu (mất vị trí cuộn, đóng màn log).
-2. **Đổi độ rộng đọc.** Đổi `ReadableWidth.maxWidth` từ 700 thành 600. `centersContentOnWideScreens`, `roundsDown` và bộ tham số 700 của `noMarginOnNarrowScreens` đỏ; tính lại số đúng rồi sửa test.
+2. **Đổi độ rộng đọc.** Đổi `ReadableWidth.maxWidth` từ 700 thành 600. `centersContentOnWideScreens`, `roundsDown`, `centersContentWhenWiderThanMaxWidth`, bộ tham số 700 của `noMarginOnNarrowScreens` và của `keepsSystemMarginInNarrowColumns` đỏ; tính lại số đúng rồi sửa test.
    Gợi ý: lề = (độ rộng màn hình − 600) / 2, làm tròn xuống. Ảnh iPhone trên CI không đổi, vì sao?
 3. **Mở rộng.** Thêm `public func selectNextJob(in jobs: [Job])` vào `AppRouter`: chọn job ngay sau job đang chọn (chưa chọn thì chọn job đầu, đang ở cuối thì giữ nguyên). Viết 2–3 test trong `JobSelectionTests`.
    Gợi ý: tìm vị trí bằng `jobs.firstIndex(where:)` rồi gọi lại `selectJob(id:in:)`, đừng gán `jobsPath` trực tiếp.
