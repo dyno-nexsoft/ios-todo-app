@@ -1,8 +1,9 @@
 name: Lint
 
 # Kiểm tra nhanh trên Linux (khoảng 1 phút), chạy song song với ci.yml (macOS, 10–15 phút):
-#   format     : SwiftFormat --lint, code chưa định dạng thì đỏ (sửa bằng cách chạy swiftformat .)
-#   swiftlint  : SwiftLint --strict, cảnh báo cũng làm đỏ
+#   format     : SwiftFormat. Trên PR: code chưa định dạng thì bot tự chạy swiftformat . rồi commit vào nhánh PR.
+#                Trên main (và PR từ fork, không push được): chỉ kiểm tra, chưa định dạng thì đỏ.
+#   swiftlint  : SwiftLint --strict trên code ĐÃ định dạng (chờ job format), cảnh báo cũng làm đỏ
 #   swift-test : swift test cho phần logic (package Packages/CIKit, Bài 21), giống lệnh chạy trên Windows
 #   translations: mọi chuỗi trong String Catalog có bản tiếng Anh (ci/check-translations.py)
 # Phiên bản công cụ ghim ở đây và khớp với hướng dẫn chạy trên máy: docs/lint-va-dinh-dang.md
@@ -29,8 +30,21 @@ jobs:
     name: SwiftFormat
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write      # commit code đã định dạng vào nhánh PR
+    outputs:
+      # Commit đã định dạng (commit của bot nếu có, không thì chính commit được kiểm tra): SwiftLint đọc commit này
+      sha: ${{ steps.format.outputs.sha }}
+    env:
+      # Chỉ tự sửa trên PR từ chính repo này. PR từ fork: token chỉ đọc, không push vào nhánh của fork được.
+      AUTOFIX: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+      HEAD_REF: ${{ github.head_ref }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # PR từ repo này: ngọn nhánh PR (không phải merge commit checkout lấy mặc định), để commit đẩy thẳng lên
+          # nhánh. Còn lại (main, fork: nhánh nằm ở repo khác) để rỗng: checkout lấy commit mặc định.
+          ref: ${{ env.AUTOFIX == 'true' && github.head_ref || '' }}
 
       - name: Cài SwiftFormat ${{ env.SWIFTFORMAT_VERSION }}
         run: |
@@ -44,12 +58,40 @@ jobs:
           echo "SWIFTFORMAT=$RUNNER_TEMP/swiftformat/bin-swiftformat" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/swiftformat/bin-swiftformat" --version
 
-      - name: Kiểm tra định dạng
+      - name: Kiểm tra định dạng (trên PR thì tự sửa)
+        id: format
         run: |
-          if ! "$SWIFTFORMAT" . --lint; then
+          if "$SWIFTFORMAT" . --lint; then
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$AUTOFIX" != "true" ]; then
             echo "::error::Code chưa được định dạng. Chạy 'swiftformat .' rồi commit lại (xem docs/lint-va-dinh-dang.md)."
             exit 1
           fi
+          "$SWIFTFORMAT" .
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- '*.swift'
+          git diff --cached --stat
+          # Dòng cuối `skip-checks: true` (sau hai dòng trống): không tạo lượt CI cho commit của bot, giống commit
+          # ảnh và CIApp.xcodeproj trong ci.yml (lý do: docs/quy-trinh-ci.md, mục "Commit của bot"). Code đã định
+          # dạng được SwiftLint ở job sau kiểm tra, và được build đầy đủ trên macOS khi merge vào main (release.yml
+          # chỉ phát hành bản của lượt CI xanh trên main).
+          printf '%s\n\n\n%s\n' "chore(ci): định dạng code bằng SwiftFormat" "skip-checks: true" \
+            | git commit --cleanup=verbatim -F -
+          # ci.yml có thể vừa commit CIApp.xcodeproj vào cùng nhánh: lấy về rồi thử lại (khác file, không xung đột)
+          PUSHED=""
+          for i in 1 2 3; do
+            if git push origin "HEAD:refs/heads/$HEAD_REF"; then PUSHED=1; break; fi
+            git pull --rebase origin "$HEAD_REF"
+          done
+          if [ -z "$PUSHED" ]; then
+            echo "::error::Không đẩy được code đã định dạng lên nhánh $HEAD_REF. Chạy 'swiftformat .' rồi commit lại."
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "::warning::Code chưa định dạng: bot đã chạy 'swiftformat .' và commit vào nhánh $HEAD_REF. Chạy 'git pull --no-rebase' trước khi sửa tiếp."
 
   swiftlint:
     name: SwiftLint
@@ -57,8 +99,14 @@ jobs:
     timeout-minutes: 10
     # Image chính thức của SwiftLint, đã kèm SourceKit (SwiftLint cần nó để hiểu cú pháp Swift)
     container: ghcr.io/realm/swiftlint:0.65.1
+    # Chờ job format: SwiftLint có nhiều quy tắc trùng với định dạng (khoảng trắng, dấu phẩy, dòng trống), kiểm tra
+    # code chưa định dạng thì đỏ oan đúng những chỗ bot vừa sửa. Job format đỏ (main, fork) thì vẫn chạy, trên commit gốc.
+    needs: format
+    if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.format.outputs.sha }}   # rỗng (job format đỏ) thì checkout lấy commit mặc định
 
       - name: SwiftLint --strict
         run: swiftlint lint --strict --reporter github-actions-logging

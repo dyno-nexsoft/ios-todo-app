@@ -36,13 +36,18 @@ chạy. Nhiều máy hơn không làm CI tốt hơn, chỉ thêm chỗ để k�
 
 ### Commit của bot (`chore(ci): …`)
 
-Ở bước 1 và 3, CI tự commit vào nhánh PR với tên `github-actions[bot]`. Vì vậy trước khi đẩy tiếp, chạy
-`git pull --no-rebase` để lấy các commit đó về, không thì `git push` bị từ chối.
+Ở bước 1 và 3, CI tự commit vào nhánh PR với tên `github-actions[bot]`. `lint.yml` cũng vậy khi code chưa định dạng:
+bot chạy `swiftformat .` rồi commit `chore(ci): định dạng code bằng SwiftFormat` (xem
+[Lint và định dạng code](lint-va-dinh-dang.md#trên-ci)). Vì vậy trước khi đẩy tiếp, chạy `git pull --no-rebase` để lấy
+các commit đó về, không thì `git push` bị từ chối. Hai workflow cùng đẩy vào một nhánh nên mỗi bước commit đều thử lại
+tối đa 3 lần (lấy commit mới về bằng `git pull --rebase` rồi đẩy lại); các commit này sửa những file khác nhau nên không
+xung đột.
 
 Commit của bot vẫn tạo lượt CI mới cho PR. Repo public đặt GitHub Actions "duyệt trước khi chạy cho người đóng góp lần
 đầu", và `github-actions[bot]` bị tính là người đóng góp lần đầu, nên lượt đó nằm ở trạng thái **action required**
 (chờ duyệt): nhìn PR tưởng CI không chạy. Không cần duyệt: project và ảnh trong commit đó vừa được build, test, chụp
-bởi chính lượt CI xanh ngay trước. Để GitHub khỏi tạo lượt chờ duyệt, tin nhắn commit của bot kết thúc bằng hai dòng
+bởi chính lượt CI xanh ngay trước; code bot định dạng thì được SwiftLint kiểm tra ngay trong lượt đó và build đầy đủ
+khi merge vào `main`. Để GitHub khỏi tạo lượt chờ duyệt, tin nhắn commit của bot kết thúc bằng hai dòng
 trống rồi dòng `skip-checks: true` (cách bỏ qua CI của GitHub, xem "Skipping workflow runs" trong tài liệu GitHub
 Actions). Vì vậy kết quả CI cần xem là lượt của commit **trước** commit bot, tức commit bạn push.
 

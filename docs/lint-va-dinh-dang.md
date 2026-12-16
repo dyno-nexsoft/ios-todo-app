@@ -15,8 +15,15 @@ Mỗi quy tắc bị tắt hay nới lỏng đều có comment giải thích nga
 
 Workflow `lint.yml` chạy trên Linux ở mỗi PR có sửa file `.swift`, khoảng 1 phút:
 
-- **SwiftFormat** chạy `--lint`: chỉ kiểm tra, không sửa. Code chưa định dạng thì đỏ.
-- **SwiftLint** chạy `--strict`: cảnh báo cũng làm đỏ, nên không có cảnh báo nào bị bỏ quên.
+- **SwiftFormat** kiểm tra bằng `--lint`. Trên PR, code chưa định dạng thì bot tự chạy `swiftformat .` rồi commit
+  `chore(ci): định dạng code bằng SwiftFormat` vào nhánh PR (job vẫn xanh, kèm cảnh báo nhắc `git pull --no-rebase`).
+  Trên `main` và PR từ fork (token không được push vào nhánh của fork) thì chỉ kiểm tra: chưa định dạng là đỏ.
+  Code bot vừa định dạng chưa được build lại trên PR: nó được build đầy đủ khi merge vào `main`, và `release.yml` chỉ
+  phát hành bản của lượt CI xanh. Vẫn nên tự chạy `swiftformat .` trước khi push để bot ít phải ra tay.
+- **SwiftLint** chạy `--strict` trên code **đã định dạng** (chờ job SwiftFormat xong): nhiều quy tắc của SwiftLint
+  trùng với định dạng (khoảng trắng, dấu phẩy, dòng trống), kiểm tra bản chưa định dạng thì đỏ oan đúng những chỗ bot
+  vừa sửa. Cảnh báo cũng làm đỏ, nên không có cảnh báo nào bị bỏ quên. SwiftLint chỉ tự sửa được một phần nên bot không
+  sửa: lỗi SwiftLint vẫn phải sửa tay.
 - **`swift test`** cho phần logic, giống [lệnh chạy trên Windows](test-tren-windows.md).
 - **Bản dịch tiếng Anh**: `ci/check-translations.py` đọc `Localizable.xcstrings` và báo chuỗi chưa có bản tiếng Anh, chưa dịch xong, hoặc bản dịch thiếu/thừa chỗ điền giá trị (`%@`, `%lld`), ở mọi nhánh của dạng số nhiều và substitution (Bài 28, xem [Bản địa hoá nâng cao](bai-28-ban-dia-hoa.md#kiểm-tra-bản-dịch-trên-ci)). Chạy trên máy bằng `python ci/check-translations.py`; test của chính script: `python ci/test-check-translations.py`.
 
