@@ -193,6 +193,12 @@ mà giữ cờ thì VS Code và GitHub xoay thêm lần nữa, đúng cỡ ảnh
 cầu với app hỗ trợ iPad). Ảnh vào artifact `screenshots-screenshots` và được commit vào `docs/screenshots/` như các ảnh khác.
 Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi bỏ qua.
 
+iPad bật ngay sau loạt test iPhone trên cùng máy, nên có lượt Simulator không lên: `simctl bootstatus` chờ 3 phút rồi
+dừng, và `xcodebuild` báo "Unable to find a device". Bước này vì vậy kiểm tra máy đã ở trạng thái `Booted` (đọc
+`simctl list devices -j`); chưa thì tắt, `simctl erase` rồi bật lại một lần. Lần hai vẫn không lên thì bước đỏ với lỗi rõ
+ràng, chứ không bỏ qua: bỏ qua thì không có ảnh iPad, và job commit ảnh (thay toàn bộ `docs/screenshots/`) sẽ xoá mất
+`30-ipad-job.png`.
+
 ## Giới hạn
 
 - iPad chỉ chạy `IPadLayoutTests` (bước "Ảnh iPad" của máy `screenshots`). Các luồng khác của split view được thử trên

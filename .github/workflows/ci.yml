@@ -225,8 +225,25 @@ jobs:
           fi
           UDID=$(echo "$IPAD" | jq -r .udid)
           echo "Dùng $(echo "$IPAD" | jq -r .name) ($UDID)"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
+          # iPad bật ngay sau loạt test iPhone trên cùng máy CI, có lượt `bootstatus` chờ 3 phút rồi kết thúc với
+          # trạng thái lỗi (máy không lên), và `xcodebuild` báo "Unable to find a device". Kiểm tra máy đã thật sự
+          # "Booted"; chưa thì tắt, xoá dữ liệu (erase) rồi bật lại một lần. Lần hai vẫn không lên thì dừng ở đây với
+          # lỗi rõ ràng (không bỏ qua: bỏ qua thì job commit ảnh xoá mất 30-ipad-job.png khỏi docs/screenshots).
+          ipad_state() {
+            xcrun simctl list devices -j | jq -r --arg udid "$UDID" '.devices[][] | select(.udid == $udid) | .state'
+          }
+          for attempt in 1 2; do
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b || true
+            if [ "$(ipad_state)" = "Booted" ]; then break; fi
+            echo "::warning::iPad Simulator chưa lên (lần $attempt, trạng thái: $(ipad_state))"
+            if [ "$attempt" = 2 ]; then
+              echo "::error::iPad Simulator không khởi động được sau 2 lần"
+              exit 1
+            fi
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl erase "$UDID" || true
+          done
           xcrun simctl status_bar "$UDID" override --time "9:41" \
             --batteryState charged --batteryLevel 100 --wifiBars 3 || true
           FORMATTER=cat
