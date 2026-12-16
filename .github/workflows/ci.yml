@@ -100,8 +100,10 @@ jobs:
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- "$PROJECT"
-            # [skip ci]: không tạo thêm run mới, vì run này đã test đúng project vừa sinh
-            git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml [skip ci]"
+            # Push bằng github.token không tạo run mới, nên không cần (và KHÔNG được) ghi dấu bỏ qua CI vào tin nhắn:
+            # nút "Squash and merge" gộp tin nhắn của mọi commit trong PR vào commit trên main, dấu đó lọt theo và
+            # main bỏ qua cả CI lẫn Release (PR #17).
+            git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml"
             git push origin "HEAD:refs/heads/${{ github.head_ref }}"
             echo "::notice::Đã commit CIApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
           else
@@ -548,8 +550,8 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- docs/screenshots
-          # [skip ci]: commit này chỉ có ảnh, không cần chạy lại CI
-          git commit -m "chore(ci): cập nhật ảnh giao diện trong docs/screenshots [skip ci]"
+          # Không ghi dấu bỏ qua CI vào tin nhắn: xem lý do ở bước commit CIApp.xcodeproj phía trên
+          git commit -m "chore(ci): cập nhật ảnh giao diện trong docs/screenshots"
           for i in 1 2 3; do
             if git push; then break; fi
             git pull --rebase   # có người vừa push vào nhánh PR: lấy về rồi thử lại
