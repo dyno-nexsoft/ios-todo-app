@@ -176,7 +176,7 @@ chỉ có ô giữ chỗ. Ảnh iPad thật cần iPad Simulator.
 ### Ảnh iPad trên CI
 
 Không thêm máy macOS riêng cho iPad: máy macOS là loại GitHub hay thiếu nhất (xem [Quy trình và CI](quy-trinh-ci.md)),
-mỗi lượt CI đã dùng 4 máy (3 máy test + 1 máy build-ipa). Thay vào đó, máy `screenshots` sau khi chụp ảnh iPhone thì bật thêm **iPad Pro 13 inch Simulator**
+mỗi lượt CI chỉ dùng 2 máy, và thêm máy là thêm chỗ để kẹt. Thay vào đó, máy `screenshots` sau khi chụp ảnh iPhone thì bật thêm **iPad Pro 13 inch Simulator**
 và chạy lại test trên đó, không build lại: bản build cho Simulator chạy được cả trên iPad vì app khai
 `TARGETED_DEVICE_FAMILY: "1,2"`. Bước "Ảnh iPad" trong `.github/workflows/ci.yml`:
 

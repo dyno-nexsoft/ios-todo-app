@@ -195,7 +195,7 @@ Hai menu dùng cùng chữ và cùng icon cho "Chia sẻ link job", để ngư�
 | `CIAppTests/LocalizationTests.swift` | Chỉ CI macOS | Bản dịch "Tên job, số job, nhánh", "Chia sẻ link job" |
 | `CIAppUITests/SearchAndShareTests.swift` | Chỉ CI macOS | Gõ `sync` thấy job 107 (ảnh `28-tim-kiem`), gõ chuỗi lạ thấy màn không có kết quả; bộ lọc "Lỗi" + tìm "feature"; sao chép và chia sẻ log (ảnh `29-chia-se-log`); menu có "Chia sẻ link job" |
 
-**CI kiểm tra bài này thế nào:** máy `flows` chạy `LocalizationTests` và bốn UI test của `SearchAndShareTests`: `testSearchFindsJobAndShowsNoResults` (chụp `docs/screenshots/28-tim-kiem.png`), `testFilterCombinesWithSearch`, `testCopyAndShareLog` (chụp `29-chia-se-log.png`), `testJobMenuHasShareLink`. Máy `audit` chạy `AccessibilityAuditTests` trên màn danh sách có ô tìm kiếm.
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `LocalizationTests` và bốn UI test của `SearchAndShareTests`: `testSearchFindsJobAndShowsNoResults` (chụp `docs/screenshots/28-tim-kiem.png`), `testFilterCombinesWithSearch`, `testCopyAndShareLog` (chụp `29-chia-se-log.png`), `testJobMenuHasShareLink`. Máy `screenshots` chạy `AccessibilityAuditTests` trên màn danh sách có ô tìm kiếm.
 
 ### Bảng chia sẻ trong UI test
 

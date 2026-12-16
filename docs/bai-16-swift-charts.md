@@ -170,7 +170,7 @@ Audit chỉ kiểm phần đang hiện trên màn hình, mà mục Thống kê n
 
 Máy chủ demo có 40 job cũ trải đều 6 ngày trước, thời gian chạy khác nhau (7–14 phút) và vài job test lỗi, để biểu đồ có nội dung. Tổng số job vẫn là 48 như trước.
 
-**CI kiểm tra bài này thế nào:** máy `flows` chạy `StatsChartTests.testStatusTabShowsCharts` (chụp `docs/screenshots/26-thong-ke.png`) và `testCaptureChartsInDarkMode` (chụp `27-thong-ke-toi.png`); máy `audit` chạy `AccessibilityAuditTests.testAuditStatsCharts`. Hai ảnh 26, 27 được đăng vào comment của PR, so với ảnh cũ là thấy biểu đồ đổi gì.
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `StatsChartTests.testStatusTabShowsCharts` (chụp `docs/screenshots/26-thong-ke.png`) và `testCaptureChartsInDarkMode` (chụp `27-thong-ke-toi.png`); máy `screenshots` chạy `AccessibilityAuditTests.testAuditStatsCharts`. Hai ảnh 26, 27 được đăng vào comment của PR, so với ảnh cũ là thấy biểu đồ đổi gì.
 
 ## Giới hạn
 
