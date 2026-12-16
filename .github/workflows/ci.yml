@@ -107,10 +107,13 @@ jobs:
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- "$PROJECT"
-            # Push bằng github.token không tạo run mới, nên không cần (và KHÔNG được) ghi dấu bỏ qua CI vào tin nhắn:
-            # nút "Squash and merge" gộp tin nhắn của mọi commit trong PR vào commit trên main, dấu đó lọt theo và
-            # main bỏ qua cả CI lẫn Release.
-            git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml"
+            # Commit của bot vẫn tạo lượt CI mới cho PR, và vì repo public đặt "duyệt trước khi chạy cho người đóng góp
+            # lần đầu", lượt đó nằm chờ duyệt ("action required"). Project vừa đồng bộ chính là project máy này đã build
+            # và test, nên commit kèm dòng cuối `skip-checks: true` để GitHub không tạo lượt đó. Dòng này phải đứng
+            # cuối tin nhắn, sau HAI dòng trống (--cleanup=verbatim giữ nguyên hai dòng trống, mặc định git gộp lại).
+            # Không lọt sang main: repo đặt squash merge lấy tiêu đề và mô tả PR, không gộp tin nhắn các commit.
+            printf '%s\n\n\n%s\n' "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml" "skip-checks: true" \
+              | git commit --cleanup=verbatim -F -
             git push origin "HEAD:refs/heads/${{ github.head_ref }}"
             echo "::notice::Đã commit CIApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
           else
@@ -587,8 +590,10 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- docs/screenshots
-          # Không ghi dấu bỏ qua CI vào tin nhắn: xem lý do ở bước commit CIApp.xcodeproj phía trên
-          git commit -m "chore(ci): cập nhật ảnh giao diện trong docs/screenshots"
+          # Kèm `skip-checks: true` như commit CIApp.xcodeproj ở job test: ảnh này vừa được chụp từ chính lượt CI xanh
+          # này, chạy lại CI chỉ để duyệt commit ảnh là phí hai máy macOS.
+          printf '%s\n\n\n%s\n' "chore(ci): cập nhật ảnh giao diện trong docs/screenshots" "skip-checks: true" \
+            | git commit --cleanup=verbatim -F -
           for i in 1 2 3; do
             if git push; then break; fi
             git pull --rebase   # có người vừa push vào nhánh PR: lấy về rồi thử lại

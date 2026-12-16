@@ -39,10 +39,17 @@ chạy. Nhiều máy hơn không làm CI tốt hơn, chỉ thêm chỗ để k�
 Ở bước 1 và 3, CI tự commit vào nhánh PR với tên `github-actions[bot]`. Vì vậy trước khi đẩy tiếp, chạy
 `git pull --no-rebase` để lấy các commit đó về, không thì `git push` bị từ chối.
 
-Bot đẩy bằng `github.token` mặc định của workflow, mà commit đẩy bằng token này **không tạo lượt CI mới**, nên không
-có vòng lặp "bot commit → CI chạy → bot commit". Vì thế tin nhắn commit của bot không cần, và không được, chứa dấu bỏ
-qua CI: nút "Squash and merge" trên GitHub gộp tin nhắn của mọi commit trong PR vào commit trên `main`, dấu đó lọt
-theo, và `main` bỏ qua cả `ci.yml` lẫn `release.yml`.
+Commit của bot vẫn tạo lượt CI mới cho PR. Repo public đặt GitHub Actions "duyệt trước khi chạy cho người đóng góp lần
+đầu", và `github-actions[bot]` bị tính là người đóng góp lần đầu, nên lượt đó nằm ở trạng thái **action required**
+(chờ duyệt): nhìn PR tưởng CI không chạy. Không cần duyệt: project và ảnh trong commit đó vừa được build, test, chụp
+bởi chính lượt CI xanh ngay trước. Để GitHub khỏi tạo lượt chờ duyệt, tin nhắn commit của bot kết thúc bằng hai dòng
+trống rồi dòng `skip-checks: true` (cách bỏ qua CI của GitHub, xem "Skipping workflow runs" trong tài liệu GitHub
+Actions). Vì vậy kết quả CI cần xem là lượt của commit **trước** commit bot, tức commit bạn push.
+
+Dòng bỏ qua CI này không được lọt vào `main`, nếu không `main` bỏ qua cả `ci.yml` lẫn `release.yml`. Repo đặt
+**Squash and merge** lấy tiêu đề PR làm tiêu đề commit và mô tả PR làm nội dung (Settings → General → Pull Requests →
+"Default commit message" = "Pull request title and description"), không gộp tin nhắn của từng commit trong PR. Vì
+thế mô tả PR cũng không được chứa dấu bỏ qua CI nào.
 
 **Quy tắc quan trọng:** cấu hình project (target, Bundle ID, phiên bản, Info.plist…) được sửa trong **`project.yml`**, không sửa trong Xcode. Thêm hoặc xoá file `.swift` thì không cần sửa gì, CI tự cập nhật project. Nếu sửa thẳng trong Xcode, thay đổi sẽ bị ghi đè ở lần đồng bộ sau.
 
