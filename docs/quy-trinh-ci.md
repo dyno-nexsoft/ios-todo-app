@@ -7,7 +7,7 @@
 | File | Khi nào chạy | Làm gì | Máy |
 | --- | --- | --- | --- |
 | `.github/workflows/lint.yml` | Mỗi PR (và khi merge vào `main`) có sửa file `.swift`, file bản dịch `.xcstrings` hoặc cấu hình lint | SwiftFormat, SwiftLint, `swift test` phần logic, đủ bản dịch tiếng Anh | Linux, khoảng 1 phút |
-| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test chia cho 2 máy chạy cùng lúc, ảnh, `.ipa` | macOS, khoảng 45–50 phút (máy `flows` lâu nhất: test khoảng 42 phút, build `.ipa` khoảng 6 phút) |
+| `.github/workflows/ci.yml` | Mỗi PR (và khi merge vào `main`), trừ PR chỉ sửa tài liệu, cấu hình git (`.gitignore`, `.gitattributes`) hoặc cấu hình lint | Đồng bộ project, build, unit test + UI test chia cho 2 máy chạy cùng lúc, ảnh, `.ipa` | macOS, khoảng 60–75 phút (máy `flows` lâu nhất: build khoảng 10 phút, test 23–29 phút, build `.ipa` 22–25 phút) |
 | `.github/workflows/release.yml` | Sau khi `ci.yml` trên `main` chạy xanh | Tạo Release kèm `.ipa` | Linux, vài giây |
 
 Lint chạy trên Linux nên báo lỗi định dạng sau khoảng 1 phút, không phải chờ máy macOS. Chạy được cả ba công cụ trên máy Windows trước khi push: xem [Lint và định dạng code](lint-va-dinh-dang.md) và [Chạy unit test trên Windows](test-tren-windows.md).
@@ -70,6 +70,26 @@ Mỗi máy có artifact riêng, đuôi là `key` của máy:
 - `TestResults-xcresult-…`: kết quả test chi tiết (kể cả `TestResults-ipad.xcresult` của ảnh iPad và `TestResults-audit.xcresult` của kiểm tra trợ năng), chỉ có khi máy đó đỏ
 - `simulator-notifications-log`: log thông báo của Simulator, để xem vì sao test thông báo đỏ
 - `CIApp-unsigned-ipa`: file để cài lên iPhone thật. **Chỉ lấy từ run xanh**: máy `flows` build file .ipa cả khi test đỏ.
+
+## Khi CI chạy quá lâu (bị treo)
+
+CI có ba lớp giới hạn thời gian, để một chỗ kẹt không giữ máy macOS tới vài giờ và log chỉ ra đúng chỗ kẹt:
+
+| Lớp | Đặt ở đâu | Mức | Quá mức thì |
+| --- | --- | --- | --- |
+| Từng test | `TEST_TIME_ALLOWANCE` trong `env:` của `ci.yml`, truyền cho `xcodebuild` bằng `-test-timeouts-enabled YES -default-test-execution-time-allowance` | 5 phút (test lâu nhất khoảng 2 phút) | Test đó đỏ với lỗi "exceeded execution time allowance", các test sau vẫn chạy |
+| Từng bước | `timeout-minutes` của bước: bật Simulator, build, chạy test, ảnh iPad, kiểm tra trợ năng, build `.ipa` | Khoảng gấp đôi lần lâu nhất đã gặp | Bước đó đỏ; các bước sau có `if: always()` hoặc `if: success() \|\| failure()` (ảnh iPad, kiểm tra trợ năng, upload ảnh, video, kết quả test) vẫn chạy |
+| Cả job | `timeout-minutes` của job `test` | 120 phút | GitHub huỷ job, chỉ còn chữ "cancelled" |
+
+Muốn biết nên đặt mức bao nhiêu, xem thời gian thật của từng bước ở lượt chạy gần đây (đổi `RUN_ID`):
+
+```bash
+gh api repos/{owner}/{repo}/actions/runs/RUN_ID/jobs \
+  --jq '.jobs[] | "== \(.name)", (.steps[] | select(.completed_at != null)
+        | "\(.name)\t\((.completed_at|fromdateiso8601) - (.started_at|fromdateiso8601))s")'
+```
+
+Thời gian từng test nằm trong log của bước "Chạy test", dạng `✔ testListAndDetailSideBySide (122.463 seconds)`.
 
 ## Release
 

@@ -48,9 +48,14 @@ env:
   XCODEGEN_VERSION: "2.49.1"   # ghim phiên bản để file project sinh ra luôn ổn định
   # Bundle ID của app, trùng APP_BUNDLE_ID trong project.yml (test AppIdentifierUsageTests kiểm tra)
   APP_BUNDLE_ID: io.github.dynonexsoft.ciapp
+  # Giới hạn thời gian cho MỖI test (giây), dùng ở mọi lệnh `xcodebuild test-without-building` bên dưới. Test lâu
+  # nhất mất khoảng 2 phút (SplitViewTests, AccessibilityAuditTests); 5 phút là dư. Không có giới hạn này thì một
+  # test kẹt (chờ một nút không bao giờ hiện, hộp thoại hệ thống chặn màn hình) giữ máy tới hết timeout-minutes
+  # của job, log chỉ ghi "job bị huỷ". Có giới hạn: test đó đỏ, có tên trong log, các test sau vẫn chạy tiếp.
+  TEST_TIME_ALLOWANCE: 300
 
 jobs:
-  # UI test chạy lần lượt từng test, nên chia cho 2 máy chạy CÙNG LÚC, mỗi máy tự build (khoảng 2 phút).
+  # UI test chạy lần lượt từng test, nên chia cho 2 máy chạy CÙNG LÚC, mỗi máy tự build (khoảng 10 phút).
   # Máy macOS là loại GitHub hay thiếu nhất: tháng 12/2026 nhiều job chờ 15 phút rồi bị huỷ ("job was not
   # acquired by Runner … capacity constraints"). Trước đây mỗi lần chạy cần 5 máy macOS (1 job đồng bộ
   # xcodeproj mà mọi job khác phải chờ, 3 máy test, 1 máy build-ipa): chỉ job đồng bộ không có máy là cả
@@ -58,9 +63,11 @@ jobs:
   test:
     name: Test (${{ matrix.name }})
     runs-on: macos-latest
-    # Máy flows (unit test + mọi UI test còn lại) mất khoảng 42 phút sau Bài 31 (từng bị huỷ vì quá
-    # 40 phút, ngay sau khi chạy xong test), cộng khoảng 6 phút build .ipa
-    timeout-minutes: 75
+    # Máy flows lâu nhất: bật Simulator 3–7 phút, build 9–13 phút, test 23–29 phút, build .ipa (Release, build lại
+    # cả Firebase) 22–25 phút, tổng 60–75 phút: mức 75 cũ có lượt chỉ còn dư vài phút. Từng bước dưới đây có
+    # timeout-minutes riêng (khoảng gấp đôi lần lâu nhất đã gặp), nên bước nào kẹt thì đỏ ở đúng bước đó; mức của
+    # cả job chỉ là chốt chặn cuối.
+    timeout-minutes: 120
     strategy:
       # Một máy đỏ thì vẫn chạy hết các máy còn lại: một lần chạy CI thấy được toàn bộ lỗi
       fail-fast: false
@@ -135,6 +142,7 @@ jobs:
       # (2 → 5,8 phút) và test cũng chậm hơn khoảng 40%, tổng thời gian còn lâu hơn.
       - name: Bật iPhone Simulator
         id: sim
+        timeout-minutes: 15
         env:
           # Máy nào cần đúng một loại iPhone thì đặt `device` trong matrix (tên đầy đủ, vd "iPhone 17")
           DEVICE_NAME: ${{ matrix.device || '' }}
@@ -162,6 +170,7 @@ jobs:
       # Build và test tách hai bước: log và thời gian của từng bước hiện riêng trên GitHub,
       # nhìn là biết hỏng ở lúc biên dịch hay lúc chạy test.
       - name: Build app và test
+        timeout-minutes: 25
         run: |
           set -o pipefail
           FORMATTER=cat
@@ -183,6 +192,7 @@ jobs:
           sleep 2
 
       - name: Chạy test (${{ matrix.name }})
+        timeout-minutes: 50
         env:
           # Biến có tiền tố TEST_RUNNER_ được xcodebuild chuyển vào tiến trình test (bỏ tiền tố)
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
@@ -201,6 +211,8 @@ jobs:
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath DerivedData \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance "$TEST_TIME_ALLOWANCE" \
             -resultBundlePath TestResults.xcresult \
             $TESTS \
             2>&1 | $FORMATTER
@@ -210,6 +222,8 @@ jobs:
       # IPadLayoutTests trên các máy iPhone tự bỏ qua (XCTSkip); đây là nơi duy nhất nó chạy thật.
       - name: Ảnh iPad
         if: matrix.key == 'screenshots' && (success() || failure())
+        # Lâu nhất 16 phút; có thể bật iPad hai lần (xem dưới)
+        timeout-minutes: 30
         env:
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
@@ -253,6 +267,8 @@ jobs:
             -scheme "$SCHEME" \
             -destination "id=$UDID" \
             -derivedDataPath DerivedData \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance "$TEST_TIME_ALLOWANCE" \
             -resultBundlePath TestResults-ipad.xcresult \
             -only-testing:CIAppUITests/IPadLayoutTests \
             2>&1 | $FORMATTER
@@ -314,6 +330,7 @@ jobs:
       # time" ở mọi màn hình. Dùng lại bản build ở trên, tắt iPhone 17 để audit có đủ CPU.
       - name: Kiểm tra trợ năng
         if: matrix.key == 'screenshots' && (success() || failure())
+        timeout-minutes: 30
         run: |
           set -o pipefail
           xcrun simctl shutdown "${{ steps.sim.outputs.udid }}" || true
@@ -330,6 +347,8 @@ jobs:
             -scheme "$SCHEME" \
             -destination "id=$UDID" \
             -derivedDataPath DerivedData \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance "$TEST_TIME_ALLOWANCE" \
             -resultBundlePath TestResults-audit.xcresult \
             -only-testing:CIAppUITests/AccessibilityAuditTests \
             2>&1 | $FORMATTER
@@ -364,6 +383,7 @@ jobs:
       # (release.yml lo việc này). Trước đây là một job riêng trên máy macOS thứ 5.
       - name: Build cho iPhone (không ký)
         if: matrix.key == 'flows' && !cancelled()
+        timeout-minutes: 45
         run: |
           set -o pipefail
           FORMATTER=cat
