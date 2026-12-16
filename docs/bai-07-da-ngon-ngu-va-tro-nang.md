@@ -13,14 +13,14 @@ Phần nâng cao (số nhiều phức tạp, định dạng theo `Locale`, bố 
 - `Text("Cài đặt")` nhận `LocalizedStringKey` nên **được dịch**; `Text(someString)` với biến kiểu `String` thì **không**
   được dịch. Chuỗi ngoài View dùng `String(localized:)` hoặc `LocalizedStringResource`.
 - Số ít / số nhiều: tiếng Việt không đổi ("3 job"), tiếng Anh thì đổi ("1 job" / "3 jobs"): khai báo biến thể trong catalog.
-- iOS cho mỗi app một ngôn ngữ riêng: nút "Ngôn ngữ" trong Cài đặt mở trang Cài đặt của iOS (`openSettingsURLString`).
+- iOS cho mỗi app một ngôn ngữ riêng: nút "Ngôn ngữ" trong Cài đặt mở trang Cài đặt của iOS (`openSettingsURLString`). Bên phải dòng đó ghi ngôn ngữ app đang dùng, viết bằng chính ngôn ngữ ấy ("Tiếng Việt", "English"): `currentLanguageName` (`AppearanceSection` trong [SettingsSections.swift](../CIApp/Features/Settings/SettingsSections.swift)) lấy mã từ `Bundle.main.preferredLocalizations` rồi đọc tên bằng `Locale.localizedString(forLanguageCode:)`.
 - Trên Windows (và trên CI Linux), [check-translations.py](../ci/check-translations.py) kiểm tra mọi chuỗi đều có bản tiếng Anh.
 
 ## Trợ năng
 
 | Việc | Cách làm | Ví dụ |
 | --- | --- | --- |
-| Gộp một thẻ thành một phần tử cho VoiceOver | `.accessibilityElement(children: .combine)` | thẻ thống kê |
+| Gộp một dòng thành một phần tử cho VoiceOver | `.accessibilityElement(children: .combine)` | `ServiceRow` ([StatusView.swift](../CIApp/Features/Status/StatusView.swift)): "Máy chủ, Hoạt động"; `JobRow` |
 | Đọc giá trị, gợi ý | `.accessibilityValue(…)`, `.accessibilityHint(…)` | [BuildStatsSection.swift](../CIApp/Features/Status/BuildStatsSection.swift), [SettingsView.swift](../CIApp/Features/Settings/SettingsView.swift) |
 | Ẩn biểu tượng trang trí | `.accessibilityHidden(true)` | nhiều View |
 | Chữ đủ tương phản | màu chữ riêng đạt WCAG AA ([Tokens.swift](../CIApp/DesignSystem/Tokens.swift)) | `.secondaryText` |
@@ -32,7 +32,7 @@ Audit báo cả lỗi của control hệ thống hoặc lỗi đo sai (ví dụ 
 ## CI kiểm chứng thế nào
 
 - [LocalizationTests.swift](../CIAppTests/LocalizationTests.swift): app có `vi` và `en`, các chuỗi chính dịch đúng, chuỗi có tham số.
-- [AccessibilityAuditTests.swift](../CIAppUITests/AccessibilityAuditTests.swift): audit từng màn hình (máy "kiểm tra trợ năng").
+- [AccessibilityAuditTests.swift](../CIAppUITests/AccessibilityAuditTests.swift): audit từng màn hình (máy "ảnh chụp màn hình, kiểm tra trợ năng", trên iPhone 16e).
 - Ảnh tiếng Anh `10`–`12`, chữ cỡ lớn `13`–`15`.
 - Workflow Lint chạy `check-translations.py` mỗi PR.
 
@@ -54,7 +54,7 @@ Audit báo cả lỗi của control hệ thống hoặc lỗi đo sai (ví dụ 
 2. Viết `Text(job.actionName)` và `Text("Đang chạy")`: chuỗi nào được dịch? Thử đổi một `Text("…")` thành
    `Text(verbatim: "…")` rồi xem ảnh tiếng Anh `10`.
    Gợi ý: `verbatim` nghĩa là "không tra bản dịch".
-3. Bỏ `.accessibilityElement(children: .combine)` ở một thẻ thống kê, push: VoiceOver sẽ đọc thẻ đó thành mấy phần? Audit có báo không?
+3. Bỏ `.accessibilityElement(children: .combine)` ở `ServiceRow` (StatusView.swift), push: VoiceOver sẽ đọc dòng đó thành mấy phần? Audit có báo không?
    Gợi ý: không phải lỗi trợ năng nào audit cũng bắt được; một số chỉ thấy khi bật VoiceOver trên máy thật.
 4. Thêm một case vào `LocalizationTests` cho một chuỗi bạn vừa dịch ở bài tập 1.
    Gợi ý: xem cách test `@Test(arguments:)` liệt kê cặp (tiếng Việt, tiếng Anh).

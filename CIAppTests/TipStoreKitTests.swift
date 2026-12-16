@@ -31,8 +31,20 @@ struct TipStoreKitTests {
         let store = await TipStore()
         await store.loadProducts()
 
-        #expect(await store.state.loadState == .loaded)
         let products = await store.products
+        // Simulator vừa xoá sạch (như máy CI) với iOS 27.2: tiến trình app đầu tiên hỏi thì cửa hàng giả trả
+        // rỗng (log `StoreKitInternalError.noAccount`, môi trường "Sandbox"), mở app lần nữa thì được. iOS 26.x
+        // với Xcode 27.2: luôn rỗng, cùng gốc với lỗi `notEntitled` ở test dưới. Chỉ khi chính StoreKit cũng
+        // trả rỗng thì coi là lỗi đã biết của môi trường; StoreKit có gói mà TipStore rỗng thì vẫn đỏ.
+        // Id sản phẩm khớp với Products.storekit đã có AppIdentifierUsageTests (chạy cả trên Windows) kiểm tra.
+        if products.isEmpty, await Self.storeKitReturnsNoProducts() {
+            withKnownIssue("SKTestSession không trả sản phẩm cho tiến trình app (noAccount)", isIntermittent: true) {
+                Issue.record("Product.products(for:) trả rỗng dù có SKTestSession")
+            }
+            return
+        }
+
+        #expect(await store.state.loadState == .loaded)
         #expect(products.map(\.id) == TipProduct.allIDs)
         for product in products {
             #expect(product.type == .consumable)
@@ -56,8 +68,9 @@ struct TipStoreKitTests {
 
             let outcome = await TipStore.finishPurchase(.success(.verified(transaction)))
             #expect(outcome == .verified)
-            let unfinished = await unfinishedTransactionIDs()
-            #expect(!unfinished.contains(transaction.id))
+            // `finish()` chỉ báo cho tiến trình StoreKit rồi trả về ngay: đọc `Transaction.unfinished` liền sau
+            // đó thỉnh thoảng (khoảng 1/5 lần trên Simulator iOS 27.2) vẫn thấy giao dịch. Chờ tối đa 2 giây.
+            #expect(await transactionIsFinished(transaction.id))
         } matching: { issue in
             guard case .errorCaught(let error) = issue.kind,
                   let storeKitError = error as? StoreKitError,
@@ -71,6 +84,20 @@ struct TipStoreKitTests {
     @Test func cancelledAndPendingPurchases() async {
         #expect(await TipStore.finishPurchase(.userCancelled) == .userCancelled)
         #expect(await TipStore.finishPurchase(.pending) == .pending)
+    }
+
+    /// Hỏi thẳng StoreKit, không qua TipStore: phân biệt lỗi của môi trường với lỗi của TipStore.
+    private static func storeKitReturnsNoProducts() async -> Bool {
+        let products = await (try? Product.products(for: TipProduct.allIDs)) ?? []
+        return products.isEmpty
+    }
+
+    private func transactionIsFinished(_ id: UInt64) async -> Bool {
+        for _ in 0..<10 {
+            if await !unfinishedTransactionIDs().contains(id) { return true }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        return false
     }
 
     private func unfinishedTransactionIDs() async -> [UInt64] {

@@ -37,6 +37,22 @@ struct BuildStatsTests {
         BuildStats(jobs: jobs, now: now, calendar: Self.calendar, recentRunLimit: runLimit)
     }
 
+    // MARK: Đơn vị trục thời gian chạy
+
+    @Test func shortJobsUseSeconds() {
+        let result = stats([job("a", .succeeded, minutesAgo: 5, seconds: 18),
+                            job("b", .succeeded, minutesAgo: 3, seconds: 119)])
+        #expect(result.durationUnit == .seconds)
+        #expect(result.durationUnit.divisor == 1)
+    }
+
+    @Test func longJobsUseMinutes() {
+        let result = stats([job("a", .succeeded, minutesAgo: 5, seconds: 18),
+                            job("b", .failed, minutesAgo: 3, seconds: 120)])
+        #expect(result.durationUnit == .minutes)
+        #expect(result.durationUnit.divisor == 60)
+    }
+
     // MARK: Bỏ job chưa xong
 
     @Test func outcomeOnlyForFinishedJobs() {

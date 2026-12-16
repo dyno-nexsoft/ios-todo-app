@@ -52,6 +52,7 @@
 		50F40DAD6A80EC492976B7CC /* CIWidgetUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8DF519FEDFFFEE3DD07DB583 /* CIWidgetUI */; };
 		53F86AE66B3300ADDE55199D /* CIApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97F2371D83AA5821C4E8FA09 /* CIApp.swift */; };
 		597AD3183D0795FB1C20685F /* OpenJobsControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B61A7F6D391A6D5FB5ED1D7 /* OpenJobsControl.swift */; };
+		5BB087EA1117EA7C6DEAE986 /* SettingsSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9DA3B3A0E14F2714CF2789 /* SettingsSections.swift */; };
 		5C16C17570864CB4AC0E6EA3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 882ECEA3B3310A36F7AA2AF0 /* PrivacyInfo.xcprivacy */; };
 		62CC70FF3D2F6A11760B5655 /* IPadInfoPlistTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04262C0132131759FCC9F0FB /* IPadInfoPlistTests.swift */; };
 		63C9CFE90082050ED5951869 /* CIShared in Frameworks */ = {isa = PBXBuildFile; productRef = A246CAA4F034B080C125436A /* CIShared */; };
@@ -226,6 +227,7 @@
 		A8BBC7996D4ED7C2AE875AFF /* LiveActivitySnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivitySnapshotTests.swift; sourceTree = "<group>"; };
 		AA2E30F34538F22571608B04 /* QRImageReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRImageReader.swift; sourceTree = "<group>"; };
 		AC9E2EAF9D29FFCD5F12E39D /* PrivacyManifestBundleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyManifestBundleTests.swift; sourceTree = "<group>"; };
+		AD9DA3B3A0E14F2714CF2789 /* SettingsSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSections.swift; sourceTree = "<group>"; };
 		AE1318EE4E59BE23CC3BB407 /* LiveBuildActivities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveBuildActivities.swift; sourceTree = "<group>"; };
 		B23C1FEC64927944A240684B /* AppRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRefresh.swift; sourceTree = "<group>"; };
 		B62A624281E6DC4425C81A5D /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
@@ -575,6 +577,7 @@
 		B47CFEBFDC22A1CA7C80216F /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				AD9DA3B3A0E14F2714CF2789 /* SettingsSections.swift */,
 				3C5B3DC8B0166EC18A099229 /* SettingsView.swift */,
 				606ED4CEB09189E92B366FCA /* TipSection.swift */,
 			);
@@ -993,6 +996,7 @@
 				1DF904381B28E31C56ECC137 /* SceneRoot.swift in Sources */,
 				45B4C5107ED9815FFB410E38 /* SectionHeader.swift in Sources */,
 				B07F5F0CCE065E3F98532BA6 /* ServerStore.swift in Sources */,
+				5BB087EA1117EA7C6DEAE986 /* SettingsSections.swift in Sources */,
 				94D9DD4B85759915FE6CA93D /* SettingsView.swift in Sources */,
 				261557491B0623B063DBA7A7 /* StatusView.swift in Sources */,
 				72E997B900E500CFCF1417FB /* SwiftDataOfflineStore.swift in Sources */,

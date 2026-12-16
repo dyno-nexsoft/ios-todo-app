@@ -63,9 +63,13 @@ public final class JobsViewModel {
     public private(set) var refreshHaptic: HapticEvent?
     /// Đang nhận cập nhật trực tiếp qua luồng trạng thái của máy chủ (Bài 32).
     public private(set) var isLive = false
+    /// Job đang có thao tác vuốt chạy dở, và lỗi của thao tác vuốt (Bài 33, JobsViewModel+Actions.swift).
+    public internal(set) var actingJobID: String?
+    public var actionError: String?
 
     let pageSize: Int
-    private let api: any CIAPI
+    /// `internal` chứ không `private`: phần thao tác vuốt ở JobsViewModel+Actions.swift cũng gọi máy chủ.
+    let api: any CIAPI
     /// Nhận bản tóm tắt cho widget mỗi lần tải xong (Bài 11). `nil` = không gửi (unit test cũ, Preview).
     private let summaryPublisher: (any JobSummaryPublishing)?
     /// Bộ nhớ offline của máy chủ đang kết nối (Bài 15). `nil` = không lưu (unit test cũ, Preview).
@@ -151,14 +155,6 @@ public final class JobsViewModel {
             reportIfRepeated(error)
         }
         hasLoaded = true
-    }
-
-    /// Kéo để làm mới: tải lại trang đầu như `load()`, xong thì báo View rung (Bài 19).
-    /// Tự làm mới định kỳ (`refreshHead`) không rung: người dùng không vừa làm gì.
-    public func refresh() async {
-        await load()
-        refreshHaptic = HapticEvent(number: (refreshHaptic?.number ?? 0) + 1,
-                                    haptic: HapticRules.refreshFinished(failed: errorMessage != nil))
     }
 
     /// Tự làm mới định kỳ: tải trang đầu rồi GỘP vào danh sách, không mất các trang đã cuộn tới.
@@ -260,11 +256,23 @@ public final class JobsViewModel {
     /// 2. Tự tải lại trang đầu định kỳ: mỗi `interval` như trước Bài 32, hoặc mỗi
     ///    `AppConfig.Streaming.backupRefresh` (30 giây) khi luồng đang chạy: chỉ để phòng lỡ sự kiện.
     ///
+    /// `catchUp`: quay lại màn hình (đổi tab rồi về) khi danh sách đã tải từ trước. Lúc rời màn hình luồng
+    /// đã đóng, job tạo trong lúc đó (ví dụ vừa bấm Build ở tab Build) không có sự kiện nào gửi tới, mà
+    /// lần tự làm mới đầu tiên phải chờ hết `interval`: tải lại trang đầu NGAY, song song với lúc mở luồng.
+    /// Sự kiện đến trong lúc tải vẫn được áp lại sau (`reapplyEventsDuringLoad`), không bị trang cũ ghi đè.
+    ///
     /// `withDiscardingTaskGroup`: hai Task con, huỷ Task cha thì cả hai bị huỷ; không cần kết quả.
-    public func keepUpdated(every interval: Duration, clock: any Clock<Duration> = ContinuousClock()) async {
+    public func keepUpdated(
+        every interval: Duration,
+        catchUp: Bool = false,
+        clock: any Clock<Duration> = ContinuousClock()
+    ) async {
         await withDiscardingTaskGroup { group in
             group.addTask { await self.followServerEvents(clock: clock) }
-            group.addTask { await self.refreshPeriodically(every: interval, clock: clock) }
+            group.addTask {
+                if catchUp { await self.refreshHead() }
+                await self.refreshPeriodically(every: interval, clock: clock)
+            }
         }
     }
 
@@ -368,5 +376,16 @@ public final class JobsViewModel {
     private func publishSummary(of page: [Job]) {
         guard filter == nil else { return }
         summaryPublisher?.publish(JobSummary(jobs: page, now: .now))
+    }
+}
+
+// Ở extension cho thân class không quá dài (SwiftLint `type_body_length`), cùng file nên ghi được `private(set)`.
+public extension JobsViewModel {
+    /// Kéo để làm mới: tải lại trang đầu như `load()`, xong thì báo View rung (Bài 19).
+    /// Tự làm mới định kỳ (`refreshHead`) không rung: người dùng không vừa làm gì.
+    func refresh() async {
+        await load()
+        refreshHaptic = HapticEvent(number: (refreshHaptic?.number ?? 0) + 1,
+                                    haptic: HapticRules.refreshFinished(failed: errorMessage != nil))
     }
 }

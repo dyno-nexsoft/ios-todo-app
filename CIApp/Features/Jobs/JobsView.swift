@@ -49,6 +49,9 @@ struct JobsView: View {
     /// `@SceneStorage` chứ không `@AppStorage`: hai cửa sổ iPad tìm hai thứ khác nhau.
     @SceneStorage(SceneRestoration.searchStorageKey) private var savedSearchText = ""
 
+    /// Job người dùng vừa vuốt "Huỷ", đang chờ xác nhận (Bài 33). `nil` = không có hộp hỏi lại nào.
+    @State private var jobToCancel: Job?
+
     /// Màn hình rộng: danh sách bên trái, chi tiết bên phải (Bài 18).
     private var usesSplitView: Bool {
         horizontalSizeClass == .regular || AppEnvironment.forcesSplitView
@@ -87,10 +90,18 @@ struct JobsView: View {
     private var splitView: some View {
         NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: compactColumn) {
             jobList(inSplitView: true)
-                // Đủ rộng cho tên job, số job và dòng log cuối; phần còn lại dành cho chi tiết
-                .navigationSplitViewColumnWidth(min: 320, ideal: 380, max: 460)
+                // `ideal: 360`: màn hình rộng (iPad nằm ngang, iPhone Duo mở ra) thì tên job dài ("Đóng gói bản
+                // phát hành") vẫn nằm trên một dòng cạnh số job. Chật thì iOS thu cột lại, không nhỏ hơn `min`.
+                // `min` phải nhỏ hơn độ rộng iOS dành cho cột trái ở màn hẹp nhất: `min: 320` từng làm iPad mini dựng
+                // dọc bỏ kiểu `.balanced` (danh sách đè lên chi tiết kèm lớp mờ, chọn job xong vẫn che chi tiết vì
+                // `columnVisibility = .all`). Xem docs/bai-18-ipad.md.
+                .navigationSplitViewColumnWidth(min: 240, ideal: 360, max: 460)
         } detail: {
             detailColumn
+                // Khai báo độ rộng cho cả cột chi tiết. Không có dòng này thì trên màn hẹp (iPhone Duo mở ra mà cầm
+                // dọc, khoảng 670 điểm) iOS 27 bỏ kiểu `.balanced` dù cột trái nhỏ đến đâu: danh sách đè lên chi tiết.
+                // Có `min: 320` thì iOS biết hai cột vừa màn hình và đặt cạnh nhau.
+                .navigationSplitViewColumnWidth(min: 320, ideal: 600)
         }
         // `.balanced`: iPad dựng dọc vẫn đặt hai cột cạnh nhau, không cho danh sách đè lên chi tiết
         .navigationSplitViewStyle(.balanced)
@@ -122,8 +133,10 @@ struct JobsView: View {
         // danh sách bên trái vẫn đứng yên.
         NavigationStack {
             if let route = router.jobsPath.last {
+                // Không dùng `.readableContentWidth()` ở cột này: cột chi tiết đã hẹp (khoảng 450–770 điểm), và
+                // từ iOS 26 cột danh sách nổi đè lên mép trái cột chi tiết. Lề tự đặt bằng `contentMargins` tính từ
+                // mép thật của cột nên mép trái các thẻ bị cột danh sách che mất; lề mặc định của List thì đã tính.
                 destination(for: route)
-                    .readableContentWidth()
             } else {
                 ContentUnavailableView(
                     "Chọn một job",
@@ -148,8 +161,21 @@ struct JobsView: View {
             // List(selection:): dòng là NavigationLink(value: id) cùng kiểu với `selection`, nên chạm vào
             // dòng thì List ghi id vào `selection` (cách Apple dùng trong tài liệu NavigationSplitView).
             styled(List(selection: selection) { listContent(inSplitView: true) })
+                // Cột trái cũng có tiêu đề lớn như danh sách thư của Mail. Mặc định cột trái của split view
+                // chỉ có tiêu đề nhỏ ở giữa thanh điều hướng, kẹp giữa nút lọc và nút ẩn/hiện cột.
+                .navigationBarTitleDisplayMode(.large)
         } else {
-            styled(List { listContent(inSplitView: false) })
+            styled(List {
+                Section {
+                    listContent(inSplitView: false)
+                }
+                // Kiểu phẳng kẻ thêm một đường phía trên dòng đầu tiên, ngay dưới ô tìm kiếm; Mail không có
+                .listSectionSeparator(.hidden, edges: .top)
+            })
+            // Danh sách phẳng, dòng trải hết bề ngang, đường kẻ thụt vào thẳng mép chữ: như hộp thư của
+            // Mail. Kiểu mặc định (.insetGrouped) gói cả danh sách vào một thẻ trắng lớn, hợp với trang
+            // cài đặt hơn là một luồng job dài.
+            .listStyle(.plain)
         }
     }
 
@@ -180,6 +206,22 @@ struct JobsView: View {
                 }
             }
             .overlay { emptyState }
+            // Vuốt "Huỷ" trên một dòng: hỏi lại như trong màn chi tiết, vì huỷ không hoàn tác được (Bài 33)
+            .confirmationDialog("Huỷ job này?", isPresented: isConfirmingCancel, titleVisibility: .visible,
+                                presenting: jobToCancel) { job in
+                Button("Huỷ job", role: .destructive) {
+                    Task { await model.perform(.cancel, on: job) }
+                }
+                Button("Không", role: .cancel) {}
+            } message: { _ in
+                Text("Job đang chạy sẽ dừng ngay. Các bước đã chạy không được hoàn tác.")
+            }
+            // Lỗi của thao tác vuốt (chưa có API key, job vừa xong trước khi kịp huỷ…)
+            .alert("Không thực hiện được", isPresented: hasActionError, presenting: model.actionError) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { message in
+                Text(verbatim: message)
+            }
             // Kéo xuống để làm mới. `refreshable` tự hiện vòng xoay tới khi hàm async chạy xong.
             .refreshable { await model.refresh() }
             // Rung (Bài 19): nhẹ khi kéo làm mới xong, chọn khi đổi bộ lọc. Quy tắc ở FeedbackRules.swift.
@@ -189,12 +231,14 @@ struct JobsView: View {
             }
             // `.task`: chạy khi View xuất hiện, TỰ HUỶ khi View biến mất (chuyển tab, đóng app).
             .task {
-                if !model.hasLoaded { await model.load() }
+                // Đã tải từ trước nghĩa là đang QUAY LẠI màn hình: cần tải lại ngay (xem `catchUp`)
+                let returning = model.hasLoaded
+                if !returning { await model.load() }
                 // Cập nhật trực tiếp (Bài 32): nghe luồng trạng thái của máy chủ (SSE) để job đổi trạng thái
                 // hiện ngay, và vẫn tự làm mới định kỳ để dự phòng. Khoảng chờ đọc từ Remote Config
                 // (`job_refresh_seconds`, Bài 20), mặc định 5 giây; luồng đang chạy thì giãn ra 30 giây.
                 // Rời màn hình thì `.task` bị huỷ: kết nối luồng đóng lại.
-                await model.keepUpdated(every: featureFlags.jobRefreshInterval)
+                await model.keepUpdated(every: featureFlags.jobRefreshInterval, catchUp: returning)
             }
     }
 
@@ -217,9 +261,23 @@ struct JobsView: View {
             }
         }
 
+        // Đang lọc thì nói rõ ngay đầu danh sách, kèm nút bỏ lọc (Bài 33). Chỉ đổi icon nút lọc thì
+        // dễ quên mình đang lọc, tưởng máy chủ mất job.
+        if let filter = model.filter {
+            ActiveFilterRow(state: filter) { model.filter = nil }
+        }
+
         // `visibleJobs`: danh sách đã tải, lọc theo ô tìm kiếm và bộ lọc trạng thái (Bài 17)
         ForEach(model.visibleJobs) { job in
             jobLink(job, inSplitView: inSplitView)
+                // Nhấn giữ một dòng: menu chia sẻ, sao chép link job (như nhấn giữ một thư trong Mail)
+                .contextMenu { JobContextMenu(job: job) }
+                // Vuốt sang trái: thao tác hay dùng nhất, không phải mở màn chi tiết (như vuốt thư trong Mail)
+                .swipeActions(edge: .trailing) {
+                    JobSwipeActions(job: job,
+                                    cancel: { jobToCancel = job },
+                                    retry: { Task { await model.perform(.retry, on: job) } })
+                }
                 .accessibilityIdentifier(AccessibilityID.job(job.id))
                 // .task chạy khi dòng xuất hiện trên màn hình → gần cuối danh sách thì tải thêm
                 .task { await model.loadMoreIfNeeded(after: job) }
@@ -278,9 +336,8 @@ struct JobsView: View {
                 }
             }
         } label: {
-            Label("Lọc", systemImage: model.filter == nil
-                ? "line.3.horizontal.decrease.circle"
-                : "line.3.horizontal.decrease.circle.fill")
+            // iOS 26: icon không viền vì nút đã nằm trong khung kính tròn (xem ToolbarSymbol)
+            Label("Lọc", systemImage: ToolbarSymbol.filter(isActive: model.filter != nil))
         }
         .accessibilityIdentifier(AccessibilityID.filterMenu)
     }
@@ -312,6 +369,17 @@ struct JobsView: View {
             systemImage: "tray",
             description: Text("Thử chọn bộ lọc khác hoặc kéo xuống để làm mới.")
         )
+    }
+}
+
+// Hộp hỏi lại và alert của thao tác vuốt (Bài 33), ở extension cho thân struct không quá dài (`type_body_length`).
+extension JobsView {
+    private var isConfirmingCancel: Binding<Bool> {
+        Binding(get: { jobToCancel != nil }, set: { if !$0 { jobToCancel = nil } })
+    }
+
+    private var hasActionError: Binding<Bool> {
+        Binding(get: { model.actionError != nil }, set: { if !$0 { model.actionError = nil } })
     }
 }
 

@@ -22,7 +22,9 @@ struct ReadableContentWidth: ViewModifier {
             GeometryReader { proxy in
                 content
                     .contentMargins(.horizontal,
-                                    ReadableWidth.horizontalMargin(containerWidth: proxy.size.width),
+                                    // `nil` khi không cần thu nội dung lại (cột chi tiết job): giữ lề mặc định
+                                    // của List, không đặt 0 (xem ReadableWidth.contentMargin)
+                                    ReadableWidth.contentMargin(containerWidth: proxy.size.width),
                                     for: .scrollContent)
             }
         } else {

@@ -82,7 +82,8 @@ struct LogView: View {
                 .padding(Spacing.md)
                 .accessibilityIdentifier(AccessibilityID.logText)
 
-                if !model.isFinished {
+                // Chưa có dòng nào thì màn trống ở giữa đã nói "đang chờ": không thêm vòng xoay thứ hai
+                if !model.isFinished, !model.buffer.displayLines.isEmpty {
                     ProgressView()
                         .padding(.bottom, Spacing.lg)
                         .accessibilityLabel(Text("Job đang chạy, log tự cập nhật"))
@@ -98,8 +99,22 @@ struct LogView: View {
             if !model.hasLoaded, model.errorMessage == nil {
                 ProgressView("Đang tải log…")
             } else if model.hasLoaded, model.buffer.displayLines.isEmpty {
-                ContentUnavailableView("Log trống", systemImage: "doc.plaintext",
-                                       description: Text("Job chưa in ra dòng nào."))
+                // Hai trường hợp khác nhau, không gộp làm một (Bài 33): job còn chạy thì log SẼ có, nói
+                // "đang chờ" kèm vòng xoay; job đã xong mà không in gì mới thật sự là "Log trống".
+                if model.isFinished {
+                    ContentUnavailableView("Log trống", systemImage: "doc.plaintext",
+                                           description: Text("Job chưa in ra dòng nào."))
+                } else {
+                    ContentUnavailableView {
+                        Label {
+                            Text("Đang chờ log")
+                        } icon: {
+                            ProgressView()
+                        }
+                    } description: {
+                        Text("Job chưa in ra dòng nào. Log sẽ hiện ở đây ngay khi có.")
+                    }
+                }
             } else if model.matchingLines?.isEmpty == true {
                 // Màn "Không có kết quả cho “…”" chuẩn của iOS 17, chữ đã được Apple dịch sẵn
                 ContentUnavailableView.search(text: model.searchText.trimmingCharacters(in: .whitespaces))

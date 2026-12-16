@@ -31,22 +31,26 @@ Chart {
     ForEach(runs) { run in
         BarMark(
             x: .value("Lần chạy", run.label),          // "#107"
-            y: .value("Phút", run.duration / 60)
+            y: .value("Thời gian chạy", run.duration / unit.divisor)   // giây hoặc phút
         )
         .foregroundStyle(run.outcome.color)
     }
     if let average {
-        RuleMark(y: .value("Trung bình", average / 60))
+        RuleMark(y: .value("Trung bình", average / unit.divisor))
             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
     }
 }
 ```
 
+`unit` là `BuildStats.durationUnit`: job dài nhất dưới 2 phút thì trục dọc tính bằng **giây**, dài hơn thì bằng
+**phút** (`divisor` là 1 hoặc 60). Máy chủ thật có job chỉ chạy 20 giây; vẽ theo phút thì trục chỉ ghi "0,2 / 0,4 /
+0,6", rất khó đọc. Tiêu đề biểu đồ đổi theo: "Thời gian chạy (giây)" hoặc "Thời gian chạy (phút)".
+
 Mỗi mark là một hình vẽ cho một điểm dữ liệu: `BarMark` (cột), `LineMark` (đường), `PointMark` (chấm), `AreaMark` (vùng), `RuleMark` (vạch ngang hoặc dọc qua cả biểu đồ), `SectorMark` (miếng của biểu đồ tròn, iOS 17). Trong `Chart { }` viết mark giống viết View trong `VStack { }`: dùng được `ForEach`, `if`, và trộn nhiều loại mark.
 
 ### `.value(_:_:)`: dữ liệu và tên của nó
 
-`.value("Phút", run.duration / 60)` gói một giá trị kèm **tên** của nó. Tên không hiện trên biểu đồ (trừ khi bật chú thích), nhưng VoiceOver và Audio Graph dùng nó để đọc trục ("Phút"). Giá trị có thể là số, chuỗi (cột theo nhóm, như `"#107"`) hoặc ngày (`.value("Ngày", date, unit: .day)`).
+`.value("Thời gian chạy", run.duration / unit.divisor)` gói một giá trị kèm **tên** của nó. Tên không hiện trên biểu đồ (trừ khi bật chú thích), nhưng VoiceOver và Audio Graph dùng nó để đọc trục ("Thời gian chạy"). Giá trị có thể là số, chuỗi (cột theo nhóm, như `"#107"`) hoặc ngày (`.value("Ngày", date, unit: .day)`).
 
 ### Trục, màu và chú thích
 
@@ -152,13 +156,13 @@ Màu không phải cách duy nhất để phân biệt (người mù màu khó p
 
 ### Chữ lớn
 
-Chữ trên trục dùng text style (`.caption`) nên to theo Dynamic Type. Chiều cao biểu đồ dùng `@ScaledMetric`: chữ to thì biểu đồ cao theo, cột vẫn còn chỗ. Chú thích màu dùng `ViewThatFits`: đủ chỗ thì xếp ngang, không đủ thì xếp dọc thay vì cắt chữ.
+Chữ trên trục dùng text style (`.caption`) nên to theo Dynamic Type. Chiều cao biểu đồ dùng `@ScaledMetric`: chữ to thì biểu đồ cao theo, cột vẫn còn chỗ. Chú thích màu dùng `ViewThatFits`: đủ chỗ thì xếp ngang, không đủ thì xếp dọc thay vì cắt chữ. Ở cỡ chữ trợ năng thì chú thích **luôn** xếp dọc: `ViewThatFits` vẫn chọn hàng ngang vì chữ trong `Label` được phép xuống dòng, và từng chữ cái bị bẻ ("T / hành công"). Cũng ở cỡ chữ trợ năng, trục ngang chỉ ghi nhãn ở cột đầu, giữa và cuối (`sparseAxisLabels`), chữ không to quá `.xxxLarge`: ghi nhãn mọi cột thì nhãn đè lên nhau. Số liệu từng cột vẫn có cho VoiceOver.
 
 ## Test
 
 | Test | Ở đâu | Kiểm tra gì |
 | --- | --- | --- |
-| `Packages/CIKit/Tests/CIFeaturesTests/BuildStatsTests.swift` | Windows và CI | Bỏ job chưa xong, 10 job gần nhất, trung bình, nhóm theo ngày, tỉ lệ; dữ liệu demo đủ cho biểu đồ; ViewModel chỉ tải lại sau 1 phút |
+| `Packages/CIKit/Tests/CIFeaturesTests/BuildStatsTests.swift` | Windows và CI | Bỏ job chưa xong, 10 job gần nhất, trung bình, nhóm theo ngày, tỉ lệ; job ngắn vẽ theo giây, job dài theo phút (`shortJobsUseSeconds`, `longJobsUseMinutes`); dữ liệu demo đủ cho biểu đồ; ViewModel chỉ tải lại sau 1 phút |
 | `CIAppUITests/StatsChartTests.swift` | Chỉ CI macOS | Cuộn tới mục Thống kê, thấy hai biểu đồ, cột #107 có nhãn và giá trị cho VoiceOver; ảnh `26-thong-ke`, `27-thong-ke-toi` (chế độ tối) |
 | `CIAppUITests/AccessibilityAuditTests.swift` (`testAuditStatsCharts`) | Chỉ CI macOS | Cuộn tới mục Thống kê rồi chạy accessibility audit (tương phản, Dynamic Type, nhãn) |
 
@@ -166,7 +170,7 @@ Audit chỉ kiểm phần đang hiện trên màn hình, mà mục Thống kê n
 
 Máy chủ demo có 40 job cũ trải đều 6 ngày trước, thời gian chạy khác nhau (7–14 phút) và vài job test lỗi, để biểu đồ có nội dung. Tổng số job vẫn là 48 như trước.
 
-**CI kiểm tra bài này thế nào:** máy `flows` chạy `StatsChartTests.testStatusTabShowsCharts` (chụp `docs/screenshots/26-thong-ke.png`) và `testCaptureChartsInDarkMode` (chụp `27-thong-ke-toi.png`); máy `audit` chạy `AccessibilityAuditTests.testAuditStatsCharts`. Hai ảnh 26, 27 được đăng vào comment của PR, so với ảnh cũ là thấy biểu đồ đổi gì.
+**CI kiểm tra bài này thế nào:** máy `flows` chạy `StatsChartTests.testStatusTabShowsCharts` (chụp `docs/screenshots/26-thong-ke.png`) và `testCaptureChartsInDarkMode` (chụp `27-thong-ke-toi.png`); máy `screenshots` chạy `AccessibilityAuditTests.testAuditStatsCharts`. Hai ảnh 26, 27 được đăng vào comment của PR, so với ảnh cũ là thấy biểu đồ đổi gì.
 
 ## Giới hạn
 
@@ -200,7 +204,7 @@ Máy chủ demo có 40 job cũ trải đều 6 ngày trước, thời gian chạ
 **Tự kiểm tra:**
 
 1. Mark là gì? Kể ba loại mark và khi nào dùng mỗi loại.
-2. Tên trong `.value("Phút", …)` không hiện trên biểu đồ thì dùng để làm gì?
+2. Tên trong `.value("Thời gian chạy", …)` không hiện trên biểu đồ thì dùng để làm gì?
 3. Vì sao nhóm theo ngày bằng `Calendar.startOfDay` mà không chia cho 86 400 giây?
 4. Vì sao tỉ lệ thành công và thời gian trung bình không tính job bị huỷ?
 5. Tab Máy chủ làm mới mỗi 5 giây, sao thống kê chỉ tải lại mỗi 60 giây?

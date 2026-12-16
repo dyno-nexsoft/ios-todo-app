@@ -23,6 +23,8 @@ gọi mạng bằng `async/await`, giải mã JSON "đời thực", MVVM với D
 - Trạng thái lạ không làm hỏng cả danh sách → `JobState.unknown(String)` ([Bài 1](bai-01-swift-co-ban.md)).
 - Dữ liệu không cố định cấu trúc (tham số job, tài liệu OpenAPI) → enum [JSONValue.swift](../Packages/CIKit/Sources/CIModels/JSONValue.swift).
 - Form ở tab Build **dựng từ `openapi.json`** của máy chủ: [BuildForm.swift](../Packages/CIKit/Sources/CIModels/BuildForm.swift). Máy chủ thêm tham số thì app tự có ô nhập mới.
+  Cách form và ô API key dùng bàn phím (nút "Xong" trên bàn phím số, Return chuyển ô hay lưu key, `@FocusState`)
+  nằm ở [Bài 33](bai-33-trai-nghiem-kieu-apple.md).
 
 ## Bảo mật
 
@@ -40,7 +42,7 @@ gọi mạng bằng `async/await`, giải mã JSON "đời thực", MVVM với D
 | [HTTPCIClientTests.swift](../Packages/CIKit/Tests/CINetworkingTests/HTTPCIClientTests.swift) | Windows + CI | client HTTP **thật** với `StubURLProtocol` thay mạng: query, header API key, body, lỗi máy chủ |
 | [NetworkingTests.swift](../Packages/CIKit/Tests/CINetworkingTests/NetworkingTests.swift), [ModelTests.swift](../Packages/CIKit/Tests/CIModelsTests/ModelTests.swift) | Windows + CI | địa chỉ máy chủ, giải mã JSON, thời gian |
 | `BuildFormTests`, `ViewModelTests` trong [FeatureTests.swift](../Packages/CIKit/Tests/CIFeaturesTests/FeatureTests.swift) | Windows + CI | form từ OpenAPI, ViewModel với máy chủ giả |
-| [CIAppUITests.swift](../CIAppUITests/CIAppUITests.swift) | CI | kết nối demo, xem job lỗi, lọc, huỷ, build, lưu/xoá API key, ngắt kết nối |
+| [CIAppUITests.swift](../CIAppUITests/CIAppUITests.swift) | CI | kết nối demo, xem job lỗi, lọc, huỷ, build, lưu/xoá API key, ngắt kết nối; nút "Xong" đóng bàn phím số (`testKeyboardDoneButtonClosesNumberPad`, Bài 33) |
 | Ảnh `01`–`07` | CI | các màn chính |
 
 ## Tự học lại bài này

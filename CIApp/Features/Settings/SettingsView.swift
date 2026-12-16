@@ -10,16 +10,9 @@ struct SettingsView: View {
     @Environment(ServerStore.self) private var store
     @Environment(TipStore.self) private var tips
 
-    /// Đọc và ghi lựa chọn chế độ màu trong UserDefaults. `RootView` cũng đọc cùng khoá này,
-    /// nên đổi ở đây thì cả app đổi màu ngay.
-    @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
-
     /// Hàm mở một URL (trang web, hoặc trang Cài đặt của iOS), do hệ thống cung cấp.
     @Environment(\.openURL) private var openURL
 
-    /// Chữ trong ô API key. Chỉ nằm trong bộ nhớ, bấm "Lưu" mới ghi vào Keychain.
-    @State private var newAPIKey = ""
-    @State private var keyError: String?
     @State private var confirmingDisconnect = false
 
     /// Công tắc "Báo khi job xong". RootView đọc cùng khoá để bật/tắt vòng theo dõi job.
@@ -56,32 +49,10 @@ struct SettingsView: View {
                 serverSection
                 notificationSection
                 liveActivitySection
-                apiKeySection
+                APIKeySection()   // SettingsSections.swift
                 lockSection
 
-                Section {
-                    // Picker dạng .inline: mỗi lựa chọn là một dòng, có dấu ✓ ở dòng đang chọn.
-                    Picker("Chế độ màu", selection: $appearance) {
-                        ForEach(AppAppearance.allCases) { option in
-                            Text(option.title).tag(option)
-                        }
-                    }
-                    .pickerStyle(.inline)
-
-                    // iOS có sẵn trang chọn ngôn ngữ RIÊNG cho từng app (Cài đặt → CI → Ngôn ngữ).
-                    Button {
-                        openURL(URL(string: UIApplication.openSettingsURLString)!)
-                    } label: {
-                        LabeledContent("Ngôn ngữ") {
-                            Text(currentLanguageName)
-                                .foregroundStyle(Color.secondaryText)
-                        }
-                    }
-                    .foregroundStyle(.primary)
-                    .accessibilityHint("Mở Cài đặt của iPhone để đổi ngôn ngữ cho app")
-                } header: {
-                    SectionHeader("Giao diện")
-                }
+                AppearanceSection()   // chế độ màu, ngôn ngữ (SettingsSections.swift)
 
                 TipSection()
 
@@ -90,16 +61,16 @@ struct SettingsView: View {
                 reportSection
 
                 Section {
-                    LabeledContent("Phiên bản") {
+                    LabeledContent {
                         Text(AppInfo.versionString())
                             .foregroundStyle(Color.secondaryText)
+                    } label: {
+                        SettingsLabel("Phiên bản", systemImage: "info", tile: IconTile.gray)
                     }
-                    Link(destination: AppConfig.sourceCodeURL) {
-                        Label("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
-                    }
-                    Link(destination: AppConfig.privacyPolicyURL) {
-                        Label("Chính sách quyền riêng tư", systemImage: "hand.raised")
-                    }
+                    ExternalLinkRow("Mã nguồn trên GitHub", systemImage: "chevron.left.forwardslash.chevron.right",
+                                    tile: IconTile.gray, destination: AppConfig.sourceCodeURL)
+                    ExternalLinkRow("Chính sách quyền riêng tư", systemImage: "hand.raised.fill",
+                                    tile: IconTile.blue, destination: AppConfig.privacyPolicyURL)
                 } header: {
                     SectionHeader("Thông tin")
                 }
@@ -127,7 +98,7 @@ struct SettingsView: View {
 
     private var serverSection: some View {
         Section {
-            LabeledContent("Địa chỉ") {
+            LabeledContent {
                 Group {
                     if let url = store.serverURL {
                         Text(verbatim: url.absoluteString)
@@ -137,14 +108,18 @@ struct SettingsView: View {
                 }
                 .foregroundStyle(Color.secondaryText)
                 .multilineTextAlignment(.trailing)
+            } label: {
+                SettingsLabel("Địa chỉ", systemImage: "server.rack", tile: IconTile.gray)
             }
 
             if let fingerprint = store.pinnedFingerprint {
                 // Hiện 4 cặp đầu và cuối, đủ để so với máy chủ mà không chiếm chỗ
-                LabeledContent("Chứng chỉ tin cậy") {
+                LabeledContent {
                     Text(verbatim: Self.shortFingerprint(fingerprint))
                         .font(.footnote.monospaced())
                         .foregroundStyle(Color.secondaryText)
+                } label: {
+                    SettingsLabel("Chứng chỉ tin cậy", systemImage: "checkmark.shield.fill", tile: IconTile.green)
                 }
             }
 
@@ -166,8 +141,10 @@ struct SettingsView: View {
 
     private var notificationSection: some View {
         Section {
-            Toggle("Báo khi job xong", isOn: $notifiesWhenFinished)
-                .accessibilityIdentifier(AccessibilityID.notificationsToggle)
+            Toggle(isOn: $notifiesWhenFinished) {
+                SettingsLabel("Báo khi job xong", systemImage: "bell.badge.fill", tile: IconTile.red)
+            }
+            .accessibilityIdentifier(AccessibilityID.notificationsToggle)
             if notificationsDenied {
                 // Mở thẳng trang Thông báo của app trong Cài đặt của iPhone
                 Button("Mở Cài đặt") {
@@ -204,8 +181,10 @@ struct SettingsView: View {
 
     private var lockSection: some View {
         Section {
-            Toggle("Khoá bằng Face ID", isOn: $locksWithFaceID)
-                .accessibilityIdentifier(AccessibilityID.appLockToggle)
+            Toggle(isOn: $locksWithFaceID) {
+                SettingsLabel("Khoá bằng Face ID", systemImage: "faceid", tile: IconTile.green)
+            }
+            .accessibilityIdentifier(AccessibilityID.appLockToggle)
         } header: {
             SectionHeader("Bảo mật")
         } footer: {
@@ -230,69 +209,18 @@ struct SettingsView: View {
             }
         }
     }
-
-    // MARK: - API key
-
-    private var apiKeySection: some View {
-        Section {
-            if store.hasAPIKey {
-                LabeledContent("API key") {
-                    Label("Đã lưu", systemImage: "lock.fill")
-                        .foregroundStyle(Color.successText)
-                }
-                .accessibilityIdentifier(AccessibilityID.apiKeySaved)
-                Button("Xoá API key", role: .destructive) { store.deleteAPIKey() }
-                    .foregroundStyle(Color.dangerText)
-                    .accessibilityIdentifier(AccessibilityID.deleteAPIKeyButton)
-            } else {
-                // SecureField: ô nhập ẩn ký tự (••••), không gợi ý, không lưu vào bàn phím
-                SecureField("API key", text: $newAPIKey, prompt: Text("Dán API key"))
-                    .textContentType(.password)
-                    .accessibilityIdentifier(AccessibilityID.apiKeyField)
-                Button("Lưu vào Keychain", action: saveKey)
-                    .disabled(newAPIKey.trimmingCharacters(in: .whitespaces).isEmpty)
-                    .accessibilityIdentifier(AccessibilityID.saveAPIKeyButton)
-            }
-            if let keyError {
-                Text(verbatim: keyError)
-                    .foregroundStyle(Color.dangerText)
-            }
-        } header: {
-            SectionHeader("API key")
-        } footer: {
-            SectionHeader("Cần để bắt đầu build, huỷ hoặc chạy lại job. Xem job và log thì không cần. Key được mã hoá trong Keychain và chỉ nằm trên iPhone này.", isFooter: true)
-        }
-    }
-
-    private func saveKey() {
-        do {
-            try store.saveAPIKey(newAPIKey)
-            newAPIKey = ""
-            keyError = nil
-        } catch {
-            keyError = String(localized: "Không lưu được vào Keychain.")
-        }
-    }
-
-    // MARK: - Ngôn ngữ
-
-    /// Tên ngôn ngữ app đang dùng, viết bằng chính ngôn ngữ đó: "Tiếng Việt", "English".
-    private var currentLanguageName: String {
-        let code = Bundle.main.preferredLocalizations.first ?? "vi"
-        let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
-        return name.capitalized(with: Locale(identifier: code))
-    }
 }
 
-// Hai mục thêm sau (Bài 14, Bài 15) nằm trong extension để thân struct không quá dài (SwiftLint
-// `type_body_length`). Cùng file nên vẫn đọc được các thuộc tính `private` ở trên.
+// Mục thêm sau (Bài 14, 15) ở extension cho thân struct không quá dài (SwiftLint `type_body_length`), cùng file nên đọc được `private`.
 extension SettingsView {
     // MARK: - Live Activity
 
     private var liveActivitySection: some View {
         Section {
-            Toggle("Live Activity khi build", isOn: $showsLiveActivity)
-                .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
+            Toggle(isOn: $showsLiveActivity) {
+                SettingsLabel("Live Activity khi build", systemImage: "timer", tile: IconTile.orange)
+            }
+            .accessibilityIdentifier(AccessibilityID.liveActivityToggle)
             if liveActivitiesDisabled {
                 Button("Mở Cài đặt") {
                     openURL(URL(string: UIApplication.openSettingsURLString)!)
@@ -369,8 +297,10 @@ extension SettingsView {
 
     private var reportSection: some View {
         Section {
-            Toggle("Gửi báo cáo lỗi ẩn danh", isOn: $sendsReports)
-                .accessibilityIdentifier(AccessibilityID.crashReportsToggle)
+            Toggle(isOn: $sendsReports) {
+                SettingsLabel("Gửi báo cáo lỗi ẩn danh", systemImage: "chart.bar.fill", tile: IconTile.purple)
+            }
+            .accessibilityIdentifier(AccessibilityID.crashReportsToggle)
         } header: {
             SectionHeader("Báo cáo lỗi")
         } footer: {

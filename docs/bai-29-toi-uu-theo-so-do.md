@@ -62,7 +62,8 @@ Kết luận từ số đo:
   chậm. Nên "giữ một formatter dùng chung", cách sửa hay gặp nhất, không đủ.
 
 Mọi chỗ dùng `CIDate`: `CIDate.makeDecoder()` trong `HTTPCIClient.decode` (mọi câu trả lời của máy chủ) và
-`ServerStatus.lenientJobs` (mỗi job đang chạy/đang chờ một lần decode); `CIDate.parse` chỉ được gọi từ
+`ServerStatus.lenientJobs` (mỗi job đang chạy/đang chờ một lần decode), và từ Bài 32 thêm `StatusStreamEvent`
+(mỗi sự kiện của luồng trạng thái SSE); `CIDate.parse` chỉ được gọi từ
 `makeDecoder`. Nên sửa `CIDate.parse` là sửa cho cả app.
 
 ## Các phương án

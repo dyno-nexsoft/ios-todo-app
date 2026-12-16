@@ -120,4 +120,15 @@ struct ReadableWidthTests {
         #expect(margin == 150)
         #expect(margin * 2 + ReadableWidth.maxWidth <= 1001)
     }
+
+    /// Cột hẹp hơn `maxWidth` (cột chi tiết job): `nil`, giữ lề mặc định của List thay vì đặt lề 0.
+    @Test(arguments: [320.0, 500.0, 700.0])
+    func keepsSystemMarginInNarrowColumns(width: Double) {
+        #expect(ReadableWidth.contentMargin(containerWidth: CGFloat(width)) == nil)
+    }
+
+    /// Rộng hơn `maxWidth`: lề để nội dung rộng `maxWidth`, như `horizontalMargin`.
+    @Test func centersContentWhenWiderThanMaxWidth() {
+        #expect(ReadableWidth.contentMargin(containerWidth: 1180) == 240)
+    }
 }

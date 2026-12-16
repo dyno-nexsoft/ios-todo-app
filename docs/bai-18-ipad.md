@@ -50,9 +50,24 @@ Theo tài liệu của Apple:
 - **`columnVisibility`** điều khiển cột trái hiện hay ẩn. App bắt đầu bằng `.all` (hiện cả hai cột)
   và kiểu `.balanced` (hai cột đặt cạnh nhau). Mặc định (`.automatic`), iPad dựng dọc giấu danh sách đi,
   chỉ còn màn "Chọn một job" trống trơn. Người dùng bấm nút ẩn/hiện cột thì SwiftUI tự ghi giá trị mới.
+- **`navigationSplitViewColumnWidth(min:ideal:max:)`** đặt độ rộng cột trái. `min` phải nhỏ hơn độ rộng iOS dành
+  cho cột trái khi iPad **dựng dọc** (khoảng 305 điểm trên iPad mini với iOS 27): từng đặt `min: 320` thì iOS 27 bỏ
+  kiểu `.balanced`, cho danh sách đè lên chi tiết kèm lớp mờ, và vì `columnVisibility = .all` nên chọn job xong
+  danh sách vẫn che chi tiết. App dùng `min: 240, ideal: 360`: nằm ngang (và iPhone Duo mở ra) thì cột rộng 360, dọc thì iOS thu lại.
+  UI test của CI chỉ chụp iPad nằm ngang, nên lỗi này phải thử bằng tay trên iPad dựng dọc.
+- **Cột phải cũng cần `navigationSplitViewColumnWidth`** (app dùng `min: 320, ideal: 600`). iPhone Duo mở ra mà cầm dọc
+  thì màn trong chỉ rộng khoảng 670 điểm, hẹp hơn iPad mini dựng dọc (744). Ở độ rộng đó, cột phải không khai báo độ rộng
+  thì iOS 27 bỏ kiểu `.balanced` dù cột trái nhỏ đến đâu (đã thử `ideal` 280): danh sách thành lớp phủ đè lên chi tiết.
+  Khai báo `min` cho cột phải thì iOS biết hai cột vừa màn hình và đặt cạnh nhau. Lỗi này chỉ thấy trên Duo mở ra
+  cầm dọc (`set_posture open` rồi xoay), UI test không bắt được.
 - **`preferredCompactColumn`** (iOS 17) chọn cột nằm trên cùng khi split view **thu lại** thành một
   ngăn xếp (màn hình hẹp). Bấm "Quay lại" thì SwiftUI ghi `.sidebar` vào binding này.
 - **Chưa chọn job**: cột phải hiện `ContentUnavailableView` "Chọn một job".
+- **Dòng đang chọn** được tô nền màu nhấn đặc. SwiftUI báo điều đó qua `@Environment(\.backgroundProminence)`
+  (`.increased`): chữ màu mặc định tự thành trắng, nhưng màu tự đặt (`.dangerText`, `.secondaryText`) thì không,
+  chữ đỏ và xám trên nền xanh gần như không đọc được. `JobRowStyle.style(_:prominence:secondary:)` trong
+  [JobComponents.swift](../CIApp/Features/Jobs/JobComponents.swift) đổi sang màu phân cấp của hệ thống (`.primary`,
+  `.secondary`) khi dòng được chọn, như dòng được chọn trong Mail.
 
 ## Vì sao iPhone vẫn dùng NavigationStack
 
@@ -117,7 +132,14 @@ Form { ... }
 - Lề tính bằng hàm thuần `ReadableWidth.horizontalMargin(containerWidth:)`: nội dung rộng tối đa 700 điểm.
 - iPhone giữ nguyên View cũ, không thêm lề hay GeometryReader nào.
 
-Dùng ở màn Kết nối, tab Build, Máy chủ, Cài đặt và cột chi tiết job.
+Dùng ở màn Kết nối, tab Build, Máy chủ, Cài đặt. **Không** dùng ở cột chi tiết job của split view:
+
+- Cột đó đã hẹp hơn màn hình đúng bằng cột danh sách (360 điểm khi đủ chỗ). iPad lớn nằm ngang thì nó vẫn rộng
+  hơn 700 điểm, nhưng lý do dưới đây quan trọng hơn.
+- Từ iOS 26, cột danh sách nổi đè lên mép trái cột chi tiết. Lề mặc định của List đã tính phần bị đè, còn lề tự đặt bằng
+  `contentMargins` thì tính từ mép thật của cột, nên mép trái các thẻ bo góc nằm dưới cột danh sách.
+- `contentMargins` **thay** lề mặc định chứ không cộng thêm. Vì thế khi không cần thu nội dung (cửa sổ hẹp hơn 700 điểm)
+  modifier truyền `nil` (`ReadableWidth.contentMargin`), không truyền 0: lề 0 làm thẻ bo góc trải sát mép như kiểu `.grouped`.
 
 ## project.yml và Info.plist
 
@@ -153,8 +175,8 @@ chỉ có ô giữ chỗ. Ảnh iPad thật cần iPad Simulator.
 
 ### Ảnh iPad trên CI
 
-Không thêm máy macOS riêng cho iPad: mỗi lượt CI đã dùng 4 máy (3 máy test + 1 máy build-ipa), mà GitHub chỉ cho tối đa
-5 máy macOS chạy cùng lúc, nên hai PR chạy cùng lúc đã phải xếp hàng. Thay vào đó, máy `screenshots` sau khi chụp ảnh iPhone thì bật thêm **iPad Pro 13 inch Simulator**
+Không thêm máy macOS riêng cho iPad: máy macOS là loại GitHub hay thiếu nhất (xem [Quy trình và CI](quy-trinh-ci.md)),
+mỗi lượt CI chỉ dùng 2 máy, và thêm máy là thêm chỗ để kẹt. Thay vào đó, máy `screenshots` sau khi chụp ảnh iPhone thì bật thêm **iPad Pro 13 inch Simulator**
 và chạy lại test trên đó, không build lại: bản build cho Simulator chạy được cả trên iPad vì app khai
 `TARGETED_DEVICE_FAMILY: "1,2"`. Bước "Ảnh iPad" trong `.github/workflows/ci.yml`:
 
@@ -200,7 +222,7 @@ Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi 
    Gợi ý: lề = (độ rộng màn hình − 600) / 2, làm tròn xuống. Ảnh iPhone trên CI không đổi, vì sao?
 3. **Mở rộng.** Thêm `public func selectNextJob(in jobs: [Job])` vào `AppRouter`: chọn job ngay sau job đang chọn (chưa chọn thì chọn job đầu, đang ở cuối thì giữ nguyên). Viết 2–3 test trong `JobSelectionTests`.
    Gợi ý: tìm vị trí bằng `jobs.firstIndex(where:)` rồi gọi lại `selectJob(id:in:)`, đừng gán `jobsPath` trực tiếp.
-4. **Xem CI bắt lỗi.** Trong `project.yml`, đổi `TARGETED_DEVICE_FAMILY` của target CIApp từ `"1,2"` thành `"1"`, mở Pull Request (job "Đồng bộ CIApp.xcodeproj" tự sinh lại project). Trên máy `flows`, `IPadInfoPlistTests.supportsIPhoneAndIPad` đỏ.
+4. **Xem CI bắt lỗi.** Trong `project.yml`, đổi `TARGETED_DEVICE_FAMILY` của target CIApp từ `"1,2"` thành `"1"`, mở Pull Request (CI tự sinh lại project trước khi build). Trên máy `flows`, `IPadInfoPlistTests.supportsIPhoneAndIPad` đỏ.
    Gợi ý: Windows không bắt được lỗi này vì `swift test` không build app; trả lại `"1,2"` sau khi xem.
 
 **Tự kiểm tra:**

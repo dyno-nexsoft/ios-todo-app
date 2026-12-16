@@ -39,13 +39,15 @@ một bên giữ **continuation** và gọi `yield(_:)` mỗi khi có giá trị
 let (stream, continuation) = AsyncStream.makeStream(of: LiveLogEvent.self)
 continuation.yield(.received(data))   // phát một sự kiện
 continuation.finish()                 // kết thúc: vòng `for await` bên nghe thoát ra
-continuation.onTermination = { _ in   // gọi khi stream kết thúc vì BẤT KỲ lý do gì
+continuation.onTermination = { [weak self] _ in   // gọi khi stream kết thúc vì BẤT KỲ lý do gì
+    guard let self else { return }
     Task { await self.unsubscribe(subscriberID, from: jobID) }
 }
 ```
 
 `onTermination` được gọi cả khi bên phát `finish()` lẫn khi bên nghe thôi nghe (Task đang `for await` bị huỷ,
-hay stream bị bỏ đi). Đó là chỗ để dọn dẹp: ở đây là báo hub bớt một người nghe.
+hay stream bị bỏ đi). Đó là chỗ để dọn dẹp: ở đây là báo hub bớt một người nghe. `[weak self]`: hub giữ
+continuation, continuation giữ closure này; giữ `self` mạnh thì thành vòng tham chiếu.
 
 **Bộ đệm** (`bufferingPolicy`): mặc định `.unbounded`, bên nghe chậm thì sự kiện xếp hàng chờ. Có thể chọn
 `.bufferingNewest(n)` để bỏ sự kiện cũ (hợp với "vị trí GPS mới nhất"), nhưng log thì không được bỏ đoạn nào,
@@ -75,9 +77,11 @@ let (bytes, _) = try await session.bytes(for: request)
 for try await line in bytes.lines { … }   // mất kết nối thì ném lỗi, vòng lặp dừng
 ```
 
-API của máy chủ CI chỉ có `GET /jobs/{id}/log?offset=` (đọc log từ byte thứ n), nên hub hỏi lại theo chu kỳ
+Lúc viết bài này, app chỉ dùng `GET /jobs/{id}/log?offset=` (đọc log từ byte thứ n), nên hub hỏi lại theo chu kỳ
 (polling, 2 giây) và **bọc** việc đó thành stream: màn hình chỉ thấy một dãy sự kiện, không biết bên dưới là
-polling hay stream thật. Đổi sang stream thật sau này chỉ phải sửa hub.
+polling hay stream thật. Đổi sang stream thật chỉ phải sửa hub, và [Bài 32](bai-32-server-sent-events.md) đã làm
+đúng như vậy: giờ hub nghe luồng SSE `GET /jobs/{id}/events` trước, chỉ quay về hỏi mỗi 2 giây khi luồng không
+dùng được (máy chủ cũ, mạng chặn kết nối dài). Màn hình không đổi gì.
 
 ### Vòng đời: từ View tới máy chủ
 
@@ -158,7 +162,9 @@ mới mở task kế.
 ```swift
 try await withThrowingTaskGroup(of: (Key, Result<Value, any Error>).self) { group in
     var pending = keys[...]
-    for _ in 0..<min(maxConcurrent, keys.count) { add(pending.popFirst()!) }
+    for _ in 0..<min(maxConcurrent, keys.count) {
+        if let key = pending.popFirst() { add(key) }
+    }
     while let (key, result) = try await group.next() {   // chờ task con nào xong trước
         results[key] = result
         if let next = pending.popFirst() {
@@ -393,8 +399,12 @@ tìm kiếm thì chỉ còn các dòng khớp.
    Trả lại.
    Gợi ý: `group.next()` không tự ném khi Task bị huỷ; ai sẽ ngăn việc mở 8 việc còn lại?
 2. **Đổi debounce.** Đổi `searchDebounce` trong `LogViewModel.swift` thành `.milliseconds(500)`. Chạy
-   `--filter LiveLogViewModelTests`: `searchWaitsUntilTypingStops` đỏ ở mốc 300 ms. Trả lại.
-   Gợi ý: test dùng đồng hồ giả với hai bước `advance` 299 ms và 1 ms; thử sửa test để dùng `LogViewModel.searchDebounce`.
+   `--filter LiveLogViewModelTests`: `searchWaitsUntilTypingStops` không đỏ mà **treo**, lệnh không bao giờ xong
+   (dừng bằng Ctrl+C). Trả lại.
+   Gợi ý: test dùng đồng hồ giả với hai bước `advance` 299 ms và 1 ms. Tới mốc 300 ms lần tìm vẫn đang ngủ chờ
+   500 ms, và đồng hồ giả không bao giờ tự chạy tiếp, nên `await model.searchTask?.value` chờ mãi. Đây là mặt trái
+   của đồng hồ giả. Thử thêm `@Test(.timeLimit(.minutes(1)))` cho test: sau một phút nó đỏ thay vì treo. Rồi sửa
+   test để dùng `LogViewModel.searchDebounce` thay cho số 300 viết cứng.
 3. **Làm lặp log.** Trong `follow()`, đổi `apply(event, replacesLog: isFirstChunk)` thành `replacesLog: false`.
    Chạy `--filter LiveLogViewModelTests`: `followingAgainDoesNotDuplicateLines` đỏ. Trả lại.
    Gợi ý: hub luôn phát lại log từ đầu cho người nghe mới; đọc lại đoạn cuối mục "Test không phụ thuộc thời gian thật".

@@ -56,6 +56,21 @@ extension UITestCase {
             app.swipeUp()
         }
         XCTAssertTrue(target.waitForExistence(timeout: 5), "Không thấy phần tử \(identifier)")
+        waitUntilStill(target)
         return target
+    }
+
+    /// Chờ trang hết trôi sau cú vuốt (vị trí phần tử không đổi giữa hai lần đo). `swipeUp` trả về ngay
+    /// khi ngón tay nhấc lên, trang còn trôi thêm một lúc. Audit trợ năng chụp màn hình lúc đó thì đo màu
+    /// trên chữ đang chuyển động, báo thiếu tương phản ở vị trí khác nhau mỗi lần (hay gặp trên máy CI chậm).
+    private func waitUntilStill(_ element: XCUIElement, timeout: TimeInterval = 5) {
+        var last = element.frame
+        let deadline = Date.now.addingTimeInterval(timeout)
+        while Date.now < deadline {
+            RunLoop.current.run(until: .now.addingTimeInterval(0.4))
+            let frame = element.frame
+            if frame == last { return }
+            last = frame
+        }
     }
 }

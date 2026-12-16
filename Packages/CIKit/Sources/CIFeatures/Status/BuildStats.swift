@@ -173,4 +173,18 @@ public struct BuildStats: Equatable, Sendable {
 
     /// Không có gì để vẽ: chưa có job nào xong.
     public var isEmpty: Bool { runs.isEmpty && days.allSatisfy { $0.total == 0 } }
+
+    /// Đơn vị trục dọc của biểu đồ thời gian chạy.
+    public enum DurationUnit: Equatable, Sendable {
+        case seconds, minutes
+
+        /// Số giây trong một đơn vị: chia `duration` cho số này để ra giá trị trên trục.
+        public var divisor: TimeInterval { self == .seconds ? 1 : 60 }
+    }
+
+    /// Job dài nhất dưới 2 phút thì vẽ theo giây: máy chủ thật có job chỉ chạy 20 giây, vẽ theo phút
+    /// thì trục chỉ có "0,2 / 0,4 / 0,6", khó đọc. Dài hơn thì theo phút như trước.
+    public var durationUnit: DurationUnit {
+        (runs.map(\.duration).max() ?? 0) < 120 ? .seconds : .minutes
+    }
 }

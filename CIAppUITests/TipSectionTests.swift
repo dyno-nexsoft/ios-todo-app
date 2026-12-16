@@ -46,8 +46,15 @@ final class TipSectionTests: UITestCase {
             XCTFail(reason)
             return
         }
-        // Gói đã hiện thì cuộn thêm cho cả mục nằm trọn trên màn hình (cho ảnh chụp)
-        app.swipeUp()
+        // Gói đã hiện thì kéo tiêu đề mục lên gần đầu màn hình, cho cả mục nằm trọn trên màn hình (cho ảnh chụp).
+        // Không vuốt cả trang (`swipeUp`): khoảng cuộn không cố định, Form chỉ giữ các dòng đang hiện, vuốt quá tay
+        // thì dòng gói đầu tiên ra khỏi màn hình và biến mất khỏi cây phần tử (gặp từ khi mục Giao diện ngắn đi:
+        // Chế độ màu thành một dòng). Kéo từ tiêu đề mục chứ không từ dòng gói, để không chạm nhầm nút mua.
+        let header = app.staticTexts["Ủng hộ tác giả"].firstMatch
+        if header.exists {
+            header.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)))
+        }
 
         for productID in TipProduct.allIDs {
             let row = element(AccessibilityID.tip(productID), in: app)

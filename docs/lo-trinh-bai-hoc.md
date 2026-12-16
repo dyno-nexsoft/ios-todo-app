@@ -58,12 +58,13 @@ Trước khi bắt đầu: cài Swift cho Windows để chạy test phần logic
 | [30](bai-30-khoi-phuc-trang-thai.md) | Khôi phục trạng thái và Handoff: mỗi cửa sổ một `AppRouter`, `@SceneStorage` lưu tab, id job đang mở (JSON có phiên bản) và chữ tìm kiếm, bỏ qua an toàn bản lưu hỏng, của máy chủ khác, job đã xoá; Handoff màn chi tiết job bằng `NSUserActivity`, nhận chung đường với Spotlight và deep link; UI test dùng bản lưu giả lập |
 | [31](bai-31-swift-macro.md) | Tự viết Swift macro: `#URL("…")` kiểm tra URL lúc biên dịch, trả `URL` không optional (target `.macro` với swift-syntax, lỗi biên dịch tiếng Việt kèm đề xuất sửa, test bằng `assertMacroExpansion` với Swift Testing chạy trên Windows); CI và fastlane cần `-skipMacroValidation` |
 | [32](bai-32-server-sent-events.md) | Server-Sent Events: log trực tiếp, danh sách job và hàng đợi do máy chủ đẩy về (`URLSession.bytes(for:)`, bộ đọc frame theo chuẩn WHATWG tự viết, test trên Windows), nối lại bằng `Last-Event-ID` không mất và không lặp log, giãn cách khi thử lại, quay về hỏi định kỳ khi máy chủ cũ hay mạng không cho; so với polling, WebSocket, push |
+| [33](bai-33-trai-nghiem-kieu-apple.md) | Trải nghiệm kiểu app Apple: bàn phím có đường thoát (`@FocusState`, nút "Xong" trên bàn phím số, Return chuyển ô, `scrollDismissesKeyboard`), vuốt dòng để chạy lại hay huỷ (`swipeActions`, dùng chung quy tắc với menu), thao tác phá huỷ ở cuối menu và hỏi lại khi có gì để mất, lỗi thao tác tách khỏi lỗi tải, trạng thái log nhất quán, thời gian tương đối tự cập nhật (`TimelineView`, bẫy `context.date`), dòng "Đang lọc" |
 
-CI dùng chung cho mọi bài: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code, chia 3 máy test chạy cùng lúc ([Quy trình và CI](quy-trinh-ci.md)).
+CI dùng chung cho mọi bài: kiểm tra đủ bản dịch tiếng Anh, bảng độ phủ code, chia 2 máy test chạy cùng lúc ([Quy trình và CI](quy-trinh-ci.md)).
 
 ## Làm tiếp
 
-Đã làm hết các bài làm được trên Windows (Bài 1–32) và các việc nhỏ đi kèm: ảnh mẫu snapshot (Bài 22), ảnh iPad trên CI
+Đã làm hết các bài làm được trên Windows (Bài 1–33) và các việc nhỏ đi kèm: ảnh mẫu snapshot (Bài 22), ảnh iPad trên CI
 (Bài 18), ảnh đúng cỡ App Store, `FirebaseAnalyticsCore`, [chính sách quyền riêng tư](chinh-sach-quyen-rieng-tu.md) (Bài 25).
 
 Còn một việc người dùng tự làm, cần đăng nhập tài khoản Firebase: bật Crashlytics và tạo tham số Remote Config trên

@@ -26,15 +26,18 @@ và `Localizable.stringsdict` (số nhiều). Khi build, Xcode biên dịch nó 
 `vi.lproj/` và `en.lproj/` của app, nên iOS đọc bản dịch như từ trước tới nay.
 
 ```json
-"Tính trên %lld job gần nhất." : {             ← khoá: chính câu tiếng Việt trong code
-  "extractionState" : "manual",                ← (chỉ có ở chuỗi của package, xem Chia module)
-  "localizations" : {
-    "en" : {
-      "stringUnit" : { "state" : "translated", "value" : "Based on the latest %lld jobs." }
+"%@ · Lỗi": {                                  ← khoá: chính câu tiếng Việt trong code
+  "extractionState": "manual",                 ← (chỉ có ở chuỗi của package, xem Chia module)
+  "localizations": {
+    "en": {
+      "stringUnit": { "state": "translated", "value": "%@ · Failed" }
     }
   }
 }
 ```
+
+Câu có số đếm (như `"Tính trên %lld job gần nhất."`) không có `stringUnit` ngay dưới `"en"` mà có `variations`
+cho từng dạng số nhiều, xem mục dưới.
 
 - Khoá là câu tiếng Việt, với **chỗ điền giá trị** thay cho phần nội suy: `Text("Tính trên \(n) job gần nhất.")`
   có khoá `"Tính trên %lld job gần nhất."` (`Int` thành `%lld`, `String` thành `%@`, `Double` thành `%lf`).
@@ -221,8 +224,10 @@ icon đứng sau chữ, thanh tab bắt đầu từ bên phải.
 | Nội dung luôn trái sang phải: log, code, đường dẫn, số điện thoại | lật thì đọc sai | `.environment(\.layoutDirection, .leftToRight)` cho riêng phần đó |
 | Biểu đồ có trục thời gian | tuỳ ý đồ: thời gian chạy từ phải sang trái là tự nhiên với người đọc RTL | xem ảnh RTL rồi quyết định; muốn giữ trái sang phải thì ép như log |
 
-Rà cả app: không có `.left`/`.right`, padding hay offset cứng, ảnh tự vẽ có hướng; mọi SF Symbol trong app không
-có hướng (`arrow.clockwise`, `arrow.down.to.line`, `chevron.up.chevron.down`…). Chỉ một chỗ phải sửa: **log**.
+Rà cả app: không có `.left`/`.right`, padding hay offset cứng, ảnh tự vẽ có hướng. SF Symbol trong app phần lớn
+không có hướng (`arrow.clockwise`, `arrow.down.to.line`, `chevron.up.chevron.down`…). Ngoại lệ thêm sau lần rà này: mũi tên
+`arrow.up.forward` cạnh các link mở ra ngoài trong Cài đặt có hướng. Tên có chữ "forward" (thay vì "right") là
+cách SF Symbols đánh dấu ký hiệu đổi theo chiều đọc, nhưng app chưa chụp ảnh RTL của trang Cài đặt để kiểm. Chỉ một chỗ phải sửa: **log**.
 Log là chữ của terminal (lệnh, đường dẫn, mã lỗi), nên `LogView` và `LiveLogSection` giữ chiều trái sang phải
 cho cột dòng log, kể cả khi giao diện lật.
 
@@ -265,7 +270,7 @@ accessibility identifier: chữ trên màn hình đã bị nhân đôi nên khô
 | Kiểm tra gì | Ở đâu | Chạy trên |
 | --- | --- | --- |
 | Mọi chuỗi có bản tiếng Anh `translated`, ở **mọi nhánh** (dạng số nhiều, thiết bị, substitution); chỗ điền giá trị khớp câu gốc ở mọi nhánh; đủ dạng số nhiều tiếng Anh cần (`one`, `other`), tên dạng đúng CLDR; substitution có `%arg`, `argNum` và `formatSpecifier` khớp tham số của câu gốc | `ci/check-translations.py` | lint.yml (Linux, vài giây); trên máy: `python ci/check-translations.py` |
-| Chính script trên (24 test với catalog mẫu nhỏ, cộng catalog thật của app) | `ci/test-check-translations.py` | trên máy: `python ci/test-check-translations.py` |
+| Chính script trên (23 test với catalog mẫu nhỏ, cộng 1 test chạy trên catalog thật của app) | `ci/test-check-translations.py` | trên máy: `python ci/test-check-translations.py` |
 | Định dạng theo vùng với `Locale` cố định | `CIFeaturesTests/LocaleFormatTests.swift` | `swift test` (Windows, Linux) và iPhone Simulator |
 | Bản dịch thật sự được build vào app, dạng số nhiều chọn đúng (`String(localized:)` với 0, 1, 3, 100) | `CIAppTests/LocalizationTests.swift` | máy flows trên CI (macOS) |
 | Giao diện tiếng Anh, RTL, chuỗi gấp đôi | ảnh 10–12 (`ScreenshotTests`), 39–41 (`LocalizationLayoutTests`) | máy screenshots, máy flows |

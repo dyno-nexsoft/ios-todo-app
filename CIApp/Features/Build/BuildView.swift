@@ -11,6 +11,10 @@ struct BuildView: View {
     @Binding var selectedTab: AppTab
     /// Công tắc "Live Activity khi build" trong Cài đặt (cùng khoá, cùng `UserDefaults.standard`).
     @AppStorage(BuildActivityAttributes.enabledKey) private var showsLiveActivity = false
+    /// Ô nhập đang có bàn phím (id tham số); `nil` = bàn phím đóng. Nút "Xong" trên bàn phím gán `nil`.
+    @FocusState private var focusedField: String?
+    /// Hộp hỏi lại trước khi "Đặt lại" xoá các ô đã sửa (Bài 33).
+    @State private var confirmingReset = false
     private let api: any CIAPI
 
     init(api: any CIAPI, selectedTab: Binding<AppTab>, telemetry: Telemetry = .disabled) {
@@ -42,7 +46,8 @@ struct BuildView: View {
                 if !model.requiredFields.isEmpty {
                     Section {
                         ForEach(model.requiredFields) { field in
-                            FormFieldRow(field: field, values: $model.values)
+                            FormFieldRow(field: field, values: $model.values, focus: $focusedField,
+                                         nextField: nextTypedField(after: field))
                         }
                     } header: {
                         SectionHeader("Mã nguồn")
@@ -52,7 +57,8 @@ struct BuildView: View {
                 if !model.optionalFields.isEmpty {
                     Section {
                         ForEach(model.optionalFields) { field in
-                            FormFieldRow(field: field, values: $model.values)
+                            FormFieldRow(field: field, values: $model.values, focus: $focusedField,
+                                         nextField: nextTypedField(after: field))
                         }
                     } header: {
                         SectionHeader("Tuỳ chọn")
@@ -61,6 +67,8 @@ struct BuildView: View {
                     }
                 }
             }
+            // Cuộn form thì bàn phím trượt xuống theo ngón tay, như Tin nhắn và Mail.
+            .scrollDismissesKeyboard(.interactively)
             // iPad: nội dung không rộng quá ~700 điểm (Bài 18). iPhone không đổi gì.
             .readableContentWidth()
             .overlay {
@@ -72,11 +80,26 @@ struct BuildView: View {
             .hidesTabBarDuringAudit()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Đặt lại") { model.reset() }
-                        .disabled(model.fields.isEmpty || model.isSubmitting)
+                    // Chưa sửa gì thì không có gì để đặt lại: nút mờ. Có sửa thì hỏi lại, vì xoá rồi
+                    // không hoàn tác được (Bài 33). Hộp hỏi gắn vào chính nút: trên iPad nó mọc ra từ nút.
+                    Button("Đặt lại") { confirmingReset = true }
+                        .disabled(!model.hasChanges || model.isSubmitting)
+                        .confirmationDialog("Đặt lại form?", isPresented: $confirmingReset, titleVisibility: .visible) {
+                            Button("Đặt lại", role: .destructive) { model.reset() }
+                            Button("Không", role: .cancel) {}
+                        } message: {
+                            Text("Các ô bạn đã sửa sẽ về giá trị mặc định.")
+                        }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     buildButton
+                }
+                // Thanh phía trên bàn phím: "Xong" đóng bàn phím. Bắt buộc phải có cho ô số (build_number):
+                // bàn phím số không có phím Return, trước đây chỉ còn cách chạm sang ô chữ khác rồi bấm Return.
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Xong") { focusedField = nil }
+                        .accessibilityIdentifier(AccessibilityID.keyboardDoneButton)
                 }
             }
             .navigationDestination(item: $model.createdJob) { job in
@@ -111,6 +134,7 @@ struct BuildView: View {
             Button("Build") {
                 Task { await model.submit() }
             }
+            .prominentToolbarButton()
             .disabled(!model.canSubmit)
             .accessibilityIdentifier(AccessibilityID.startBuildButton)
         }
@@ -118,6 +142,14 @@ struct BuildView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var motion: MotionLevel { .current(reduceMotion: reduceMotion) }
+
+    /// Ô gõ phím (chữ, số, danh sách) nằm sau `field` trên màn hình: Return chuyển bàn phím sang ô đó.
+    /// `nil` khi `field` là ô gõ phím cuối cùng: Return đóng bàn phím.
+    private func nextTypedField(after field: FormField) -> String? {
+        let typed = (model.requiredFields + model.optionalFields).filter(\.usesKeyboard)
+        guard let index = typed.firstIndex(where: { $0.id == field.id }), index + 1 < typed.count else { return nil }
+        return typed[index + 1].id
+    }
 
     /// Nhắc nhập API key: xem job thì không cần, nhưng bắt đầu build thì cần.
     private var apiKeyNotice: some View {
@@ -130,10 +162,20 @@ struct BuildView: View {
                         .foregroundStyle(Color.secondaryText)
                 }
             } icon: {
-                Image(systemName: "key.fill")
-                    .foregroundStyle(Color.warningText)
+                // Ô icon kiểu app Cài đặt, cùng icon với dòng API key trong tab Cài đặt
+                SettingsIcon(systemImage: "key.fill", tile: IconTile.orange)
             }
             Button("Mở Cài đặt") { selectedTab = .settings }
+        }
+    }
+}
+
+extension FormField {
+    /// Ô nhập bằng bàn phím (chữ, số, danh sách), khác công tắc và menu chọn.
+    var usesKeyboard: Bool {
+        switch kind {
+        case .text, .integer, .list: true
+        case .boolean, .choice: false
         }
     }
 }
@@ -142,6 +184,10 @@ struct BuildView: View {
 struct FormFieldRow: View {
     let field: FormField
     @Binding var values: BuildFormValues
+    /// Ô đang có bàn phím, của cả form (`BuildView.focusedField`).
+    var focus: FocusState<String?>.Binding
+    /// Ô gõ phím kế tiếp; `nil` = ô cuối, phím Return thành "Xong" và đóng bàn phím.
+    var nextField: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -200,6 +246,10 @@ struct FormFieldRow: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .keyboardType(field.kind == .integer ? .numberPad : .default)
+                    // Return chuyển sang ô kế tiếp như form của app Danh bạ; ô cuối thì đóng bàn phím
+                    .focused(focus, equals: field.id)
+                    .submitLabel(nextField == nil ? .done : .next)
+                    .onSubmit { focus.wrappedValue = nextField }
                     .accessibilityIdentifier(AccessibilityID.field(field.id))
             } label: {
                 title
@@ -224,7 +274,8 @@ struct FormFieldRow: View {
     private var prompt: Text {
         let text = switch field.kind {
         case .list: Text("Cách nhau bằng dấu phẩy")
-        case .integer: Text(verbatim: "0")
+        // Ô số không gợi ý "0": để trống thì app không gửi và máy chủ tự chọn (máy chủ thật mặc định
+        // build_number theo giờ trong ngày), hiện "0" làm người dùng tưởng sẽ gửi số 0.
         default: field.isRequired ? Text("Bắt buộc") : Text("Không bắt buộc")
         }
         // Màu chữ gợi ý mặc định của iOS rất nhạt (dưới chuẩn tương phản): dùng token của Design System

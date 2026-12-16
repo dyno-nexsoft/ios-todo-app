@@ -176,14 +176,21 @@ final class AccessibilityAuditTests: UITestCase {
             if !element.isEnabled { return true }
             // 3. iOS 26: thanh tab và thanh tiêu đề Liquid Glass làm mờ dần nội dung sát chúng
             //    (scroll edge effect). Audit đo màu trên hình đã bị làm mờ nên báo thiếu tương phản.
-            if tabBar.exists, frame.maxY > tabBar.frame.minY - 90 { return true }
-            if navigationBar.exists, frame.minY < navigationBar.frame.maxY + 30 { return true }
+            //    Ẩn thanh tab (`-hide-tab-bar`) thì mép dưới màn hình vẫn có vùng mờ đó. Thanh tab ẩn vẫn
+            //    "exists", khung nằm dưới mép màn hình (CI báo chữ "Lỗi" của chú thích ở y≈764 trên máy cao
+            //    852 điểm): lấy mép nào cao hơn, thanh tab hay đáy màn hình.
+            let bottomEdge = min(tabBar.exists ? tabBar.frame.minY : .infinity, app.frame.maxY)
+            if frame.maxY > bottomEdge - 90 { return true }
+            if isUnderNavigationBarEdge(frame, navigationBar) { return true }
 
         case .dynamicType:
             // 4. Giới hạn của công cụ: để đo Dynamic Type, audit phóng to chữ (tới khoảng 3 lần) rồi
             //    đo lại phần tử. Phần tử nằm dưới 1/3 đầu của vùng nội dung bị nội dung phía trên
             //    to ra đẩy khỏi màn hình, nên đo không được và bị báo nhầm.
             if isBelowFirstThird(frame, in: app, below: navigationBar) { return true }
+            // 4c. Chữ nằm trong vùng mờ dưới thanh tiêu đề (mục 3): audit đọc chữ trên hình đã bị làm mờ nên
+            //     không đo được cỡ chữ. Ở chỗ khác trên màn hình, cùng dòng chữ đó không bị báo.
+            if isUnderNavigationBarEdge(frame, navigationBar) { return true }
             // 5. Ô nhập của SwiftUI tự đổi font theo cỡ chữ, nhưng ô UIKit bên dưới không bật
             //    `adjustsFontForContentSizeCategory` nên audit tưởng là không co giãn.
             let textInputs: [XCUIElement.ElementType] = [.textField, .secureTextField]
@@ -220,6 +227,15 @@ final class AccessibilityAuditTests: UITestCase {
             break
         }
         return false
+    }
+
+    /// Vùng mờ (scroll edge effect) ngay dưới thanh tiêu đề. iOS 27 làm vùng này cao hơn iOS 26: mục Thống kê
+    /// (Bài 16) cuộn tới đáy trang thì dòng "Thời gian chạy trung bình" nằm cách đáy thanh tiêu đề khoảng
+    /// 60–70 điểm, bị báo thiếu tương phản và Dynamic Type, dù cùng dòng đó ở giữa màn hình không bị báo.
+    /// Trước đây ngưỡng là 30 điểm (iOS 26).
+    @MainActor
+    private func isUnderNavigationBarEdge(_ frame: CGRect, _ navigationBar: XCUIElement) -> Bool {
+        navigationBar.exists && frame.minY < navigationBar.frame.maxY + 80
     }
 
     /// Phần tử nằm dưới 1/3 đầu của vùng nội dung (dưới thanh tiêu đề nếu có): khi audit phóng to chữ để đo,

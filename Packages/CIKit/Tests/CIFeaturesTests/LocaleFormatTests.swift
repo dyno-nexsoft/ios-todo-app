@@ -121,6 +121,15 @@ struct LocaleFormatTests {
         #expect(LocaleFormat.relative(earlier, now: now, locale: english, calendar: calendar) == "25 minutes ago")
     }
 
+    @Test func relativeTimeNeverPointsToTheFuture() {
+        // Đồng hồ máy chủ nhanh hơn máy 17 giây: job vừa tạo vẫn là "bây giờ", không phải "sau 17 giây nữa"
+        let skewed = now.addingTimeInterval(17)
+        for locale in [vietnamese, english] {
+            #expect(LocaleFormat.relative(skewed, now: now, locale: locale, calendar: calendar)
+                == LocaleFormat.relative(now, now: now, locale: locale, calendar: calendar))
+        }
+    }
+
     @Test func relativeTimeUsesNamesWhenPossible() {
         let yesterday = now.addingTimeInterval(-86_400)
         // Viết hoa chữ đầu hay không tuỳ ngữ cảnh (đầu câu, giữa câu) và bản ICU: so chữ thường

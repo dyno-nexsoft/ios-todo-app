@@ -1,0 +1,21 @@
+name: Sinh CIApp.xcodeproj
+description: >
+  Cài XcodeGen (ghim phiên bản) rồi sinh CIApp.xcodeproj từ project.yml. Mỗi job macOS gọi bước này trước khi
+  build, nên không job nào phải chờ một job đồng bộ riêng (xem ci.yml).
+inputs:
+  version:
+    description: Phiên bản XcodeGen, ghim để file project sinh ra luôn ổn định
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Cài XcodeGen ${{ inputs.version }} và sinh project
+      shell: bash
+      env:
+        XCODEGEN_VERSION: ${{ inputs.version }}
+      run: |
+        curl -sSL -o "$RUNNER_TEMP/xcodegen.zip" \
+          "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+        unzip -qo "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+        echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate

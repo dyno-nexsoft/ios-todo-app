@@ -55,9 +55,9 @@ Không cài được gì thì dùng trang tạo mã QR bất kỳ: chọn loại
 | File | Làm gì |
 | --- | --- |
 | `Packages/CIKit/Sources/CIFeatures/Onboarding/ServerQRCode.swift` | Logic thuần: đổi nội dung mã QR thành địa chỉ, hoặc báo lỗi |
-| `Features/Onboarding/QRScannerView.swift` | Bọc `DataScannerViewController` (UIKit) bằng `UIViewControllerRepresentable` |
-| `Features/Onboarding/QRImageReader.swift` | Tìm mã QR trong ảnh bằng `VNDetectBarcodesRequest` |
-| `Features/Onboarding/ConnectView.swift` | Hai nút, sheet camera, PhotosPicker |
+| `CIApp/Features/Onboarding/QRScannerView.swift` | Bọc `DataScannerViewController` (UIKit) bằng `UIViewControllerRepresentable` |
+| `CIApp/Features/Onboarding/QRImageReader.swift` | Tìm mã QR trong ảnh bằng `VNDetectBarcodesRequest` |
+| `CIApp/Features/Onboarding/ConnectView.swift` | Hai nút, sheet camera, PhotosPicker |
 | `Packages/CIKit/Sources/CIShared/DeepLink.swift`, `Packages/CIKit/Sources/CIFeatures/Navigation/AppRouter.swift` | Link `ciapp://connect?server=…`, giữ địa chỉ chờ màn Kết nối điền vào |
 | `Config/CIApp-Info.plist` | `NSCameraUsageDescription`: câu iOS hiện khi hỏi quyền camera. Thiếu khoá này mà mở camera thì iOS tắt app |
 

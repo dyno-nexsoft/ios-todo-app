@@ -7,7 +7,7 @@ App cần nhớ dữ liệu sau khi tắt. iOS có ba chỗ lưu chính, mỗi c
 | Lưu ở đâu | Dùng cho | Trong repo |
 | --- | --- | --- |
 | **SwiftData** (cơ sở dữ liệu) | nhiều bản ghi có cấu trúc, cần truy vấn, sắp xếp | Todo (Bài 3); job và log offline ([Bài 15](bai-15-swiftdata-offline.md)) |
-| **UserDefaults** / `@AppStorage` | vài lựa chọn nhỏ: chế độ màu, tab đang mở | [AppAppearance.swift](../CIApp/App/AppAppearance.swift), [RootView.swift](../CIApp/App/RootView.swift) |
+| **UserDefaults** / `@AppStorage` | vài lựa chọn nhỏ: chế độ màu, các công tắc trong Cài đặt (tab đang mở thì lưu theo từng cửa sổ bằng `@SceneStorage`, xem [Bài 30](bai-30-khoi-phuc-trang-thai.md)) | [AppAppearance.swift](../CIApp/App/AppAppearance.swift), [RootView.swift](../CIApp/App/RootView.swift) |
 | **Keychain** | bí mật: mật khẩu, API key (được mã hoá, không nằm trong bản sao lưu thường) | [KeychainStore.swift](../CIApp/Networking/KeychainStore.swift) ([Bài 8](bai-08-app-ci-rest-api.md)) |
 
 Quy tắc: **không bao giờ** để API key trong UserDefaults, file, URL hay log.

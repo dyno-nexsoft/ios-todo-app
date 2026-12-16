@@ -96,6 +96,7 @@ struct StatusView: View {
                 NavigationLink(value: job) {
                     JobRow(job: job)
                 }
+                .contextMenu { JobContextMenu(job: job) }
                 // Vuốt sang trái trên job đang chờ → nút "Chạy ngay"
                 .swipeActions {
                     if canPromote {
@@ -149,11 +150,12 @@ struct ServiceRow: View {
 
     var body: some View {
         LabeledContent {
-            Label {
-                service.isUp ? Text("Hoạt động") : Text("Gián đoạn")
-            } icon: {
+            // HStack chứ không `Label`: trên màn hình rộng (iPad dựng dọc, iOS 27) `Label` làm giá trị của
+            // `LabeledContent` trong List làm mỗi dòng cao gần 260 điểm, phía dưới trống trơn.
+            HStack(spacing: Spacing.xs) {
                 Image(systemName: service.isUp ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                    .foregroundStyle(service.isUp ? Color.successText : Color.dangerText)
+                    .accessibilityHidden(true)   // như icon của Label: VoiceOver chỉ đọc chữ
+                service.isUp ? Text("Hoạt động") : Text("Gián đoạn")
             }
             .foregroundStyle(service.isUp ? Color.successText : Color.dangerText)
         } label: {

@@ -285,6 +285,23 @@ struct StatusStreamViewModelTests {
         await follower.value
     }
 
+    /// Đổi tab rồi quay lại: job tạo trong lúc vắng mặt (luồng đã đóng nên không có sự kiện) hiện ngay,
+    /// không phải chờ hết chu kỳ tự làm mới. Lỗi thấy khi thử với máy chủ thật: bấm Build ở tab Build,
+    /// về tab Job thì chưa thấy job mới.
+    @Test func returningToListCatchesUpImmediately() async {
+        let api = StreamingCIAPI()
+        await api.base.setJobs([job(108, .succeeded)])
+        let model = JobsViewModel(api: api)
+        await model.load()
+        await api.base.setJobs([job(110, .running), job(109, .failed), job(108, .succeeded)])
+
+        let clock = ManualClock()   // không tua: chu kỳ 5 giây chưa tới
+        let updates = Task { await model.keepUpdated(every: .seconds(5), catchUp: true, clock: clock) }
+        await eventually { model.jobs.map(\.id) == ["j-110", "j-109", "j-108"] }
+        updates.cancel()
+        await updates.value
+    }
+
     /// Máy chủ cũ không có luồng: thôi nghe, danh sách vẫn tự làm mới mỗi chu kỳ như trước.
     @Test func oldServerKeepsPeriodicRefresh() async {
         let api = StreamingCIAPI()

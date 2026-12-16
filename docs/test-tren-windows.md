@@ -6,6 +6,11 @@ chạy được bằng `swift test` ngay trên Windows: lỗi biên dịch và t
 không phải chờ 10–15 phút CI macOS. Giao diện, UI test, Keychain và bản dịch vẫn chỉ kiểm tra
 được trên CI macOS.
 
+Trên Mac, cùng lệnh `swift test --package-path Packages/CIKit` cũng chạy được (biên dịch cho macOS, không
+cần Simulator). File nào dùng framework chỉ iOS có thật mà macOS chỉ có tên (ActivityKit: module có trên
+macOS SDK nhưng `ActivityAttributes` bị đánh dấu unavailable) phải chặn bằng `#if canImport(…) && os(iOS)`,
+`canImport` thôi thì `swift test` trên Mac báo lỗi biên dịch.
+
 ## Cài đặt (một lần)
 
 1. **Visual Studio** (bản Community là đủ), chọn workload *Desktop development with C++*
