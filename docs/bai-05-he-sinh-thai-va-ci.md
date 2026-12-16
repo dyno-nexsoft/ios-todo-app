@@ -48,9 +48,9 @@ Cài app lên iPhone thật: [Cài lên iPhone](cai-len-iphone.md).
 **Đọc code theo thứ tự:**
 
 1. [project.yml](../project.yml): target, `sources`, `dependencies`, `settings`.
-2. [.github/workflows/ci.yml](../.github/workflows/ci.yml): các bước của máy test và máy build IPA.
+2. [.github/workflows/ci.yml](../.github/workflows/ci.yml): các bước của job `test`, chạy trên 2 máy cùng lúc (`screenshots` và `flows`; máy `flows` build thêm `.ipa`).
 3. [ScreenshotTests.swift](../CIAppUITests/ScreenshotTests.swift) và [UITestCase.swift](../CIAppUITests/Support/UITestCase.swift): `snapshot("NN-ten")` lưu ảnh ở đâu.
-4. Workflow đầu tiên, gọn hơn nhiều: `git show e56035d:.github/workflows/ios.yml`.
+4. [.github/workflows/release.yml](../.github/workflows/release.yml): workflow ngắn nhất repo, đọc trước để quen cú pháp (`on:`, `jobs:`, `steps:`), rồi mới đọc `ci.yml`.
 
 **Bài tập:**
 

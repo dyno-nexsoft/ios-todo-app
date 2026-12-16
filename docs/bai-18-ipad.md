@@ -193,6 +193,12 @@ mà giữ cờ thì VS Code và GitHub xoay thêm lần nữa, đúng cỡ ảnh
 cầu với app hỗ trợ iPad). Ảnh vào artifact `screenshots-screenshots` và được commit vào `docs/screenshots/` như các ảnh khác.
 Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi bỏ qua.
 
+iPad bật ngay sau loạt test iPhone trên cùng máy, nên có lượt Simulator không lên: `simctl bootstatus` chờ 3 phút rồi
+dừng, và `xcodebuild` báo "Unable to find a device". Bước này vì vậy kiểm tra máy đã ở trạng thái `Booted` (đọc
+`simctl list devices -j`); chưa thì tắt, `simctl erase` rồi bật lại một lần. Lần hai vẫn không lên thì bước đỏ với lỗi rõ
+ràng, chứ không bỏ qua: bỏ qua thì không có ảnh iPad, và job commit ảnh (thay toàn bộ `docs/screenshots/`) sẽ xoá mất
+`30-ipad-job.png`.
+
 ## Giới hạn
 
 - iPad chỉ chạy `IPadLayoutTests` (bước "Ảnh iPad" của máy `screenshots`). Các luồng khác của split view được thử trên
@@ -218,7 +224,7 @@ Máy CI không có iPad Pro Simulator thì bước này chỉ cảnh báo rồi 
 
 1. **Phá để xem test nào bắt.** Trong `AppRouter.selectJob(id:in:)`, xoá dòng `guard id != selectedJobID else { return }`. Chạy `swift test --package-path Packages/CIKit`: `reselectingSameJobKeepsRoute` đỏ.
    Gợi ý: trên iPad, bỏ dòng này thì chạm lại dòng đang chọn sẽ làm màn chi tiết bị dựng lại từ đầu (mất vị trí cuộn, đóng màn log).
-2. **Đổi độ rộng đọc.** Đổi `ReadableWidth.maxWidth` từ 700 thành 600. `centersContentOnWideScreens`, `roundsDown` và bộ tham số 700 của `noMarginOnNarrowScreens` đỏ; tính lại số đúng rồi sửa test.
+2. **Đổi độ rộng đọc.** Đổi `ReadableWidth.maxWidth` từ 700 thành 600. `centersContentOnWideScreens`, `roundsDown`, `centersContentWhenWiderThanMaxWidth`, bộ tham số 700 của `noMarginOnNarrowScreens` và của `keepsSystemMarginInNarrowColumns` đỏ; tính lại số đúng rồi sửa test.
    Gợi ý: lề = (độ rộng màn hình − 600) / 2, làm tròn xuống. Ảnh iPhone trên CI không đổi, vì sao?
 3. **Mở rộng.** Thêm `public func selectNextJob(in jobs: [Job])` vào `AppRouter`: chọn job ngay sau job đang chọn (chưa chọn thì chọn job đầu, đang ở cuối thì giữ nguyên). Viết 2–3 test trong `JobSelectionTests`.
    Gợi ý: tìm vị trí bằng `jobs.firstIndex(where:)` rồi gọi lại `selectJob(id:in:)`, đừng gán `jobsPath` trực tiếp.

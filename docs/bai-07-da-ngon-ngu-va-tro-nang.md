@@ -21,13 +21,20 @@ Phần nâng cao (số nhiều phức tạp, định dạng theo `Locale`, bố 
 | Việc | Cách làm | Ví dụ |
 | --- | --- | --- |
 | Gộp một dòng thành một phần tử cho VoiceOver | `.accessibilityElement(children: .combine)` | `ServiceRow` ([StatusView.swift](../CIApp/Features/Status/StatusView.swift)): "Máy chủ, Hoạt động"; `JobRow` |
-| Đọc giá trị, gợi ý | `.accessibilityValue(…)`, `.accessibilityHint(…)` | [BuildStatsSection.swift](../CIApp/Features/Status/BuildStatsSection.swift), [SettingsView.swift](../CIApp/Features/Settings/SettingsView.swift) |
+| Đọc giá trị, gợi ý | `.accessibilityValue(…)`, `.accessibilityHint(…)` | [BuildStatsSection.swift](../CIApp/Features/Status/BuildStatsSection.swift), [SettingsSections.swift](../CIApp/Features/Settings/SettingsSections.swift) |
 | Ẩn biểu tượng trang trí | `.accessibilityHidden(true)` | nhiều View |
 | Chữ đủ tương phản | màu chữ riêng đạt WCAG AA ([Tokens.swift](../CIApp/DesignSystem/Tokens.swift)) | `.secondaryText` |
 | Tự kiểm tra | `try app.performAccessibilityAudit()` trong UI test (Xcode 15+) | [AccessibilityAuditTests.swift](../CIAppUITests/AccessibilityAuditTests.swift) |
 
 Audit báo cả lỗi của control hệ thống hoặc lỗi đo sai (ví dụ đo lúc đang chạy hiệu ứng). Mỗi quy tắc bỏ qua trong
-`shouldIgnore` có comment ghi lý do và lượt CI làm bằng chứng: bỏ qua phải hẹp và có lý do, không bỏ qua cả loại lỗi.
+`shouldIgnore` có comment ghi lý do và bằng chứng đã thấy trên CI: bỏ qua phải hẹp và có lý do, không bỏ qua cả loại lỗi.
+
+Ví dụ khó nhất là mục Thống kê, nằm cuối tab Máy chủ nên test phải cuộn xuống mới audit được. Để đo Dynamic Type, audit
+phóng to chữ rồi đo lại; trang đã cuộn thì phần nội dung phía trên (đã cuộn qua) cũng to ra và đẩy chữ đang thấy ra khỏi
+màn hình, còn chữ sát mép dưới thì nằm trong vùng mờ của iOS. Kết quả: cùng một code, mỗi lượt CI báo một nhóm chữ khác
+nhau. Vì vậy màn này nằm trong `scrolledScreens`: lỗi Dynamic Type và "có thể bị cắt khi chữ to" được bỏ qua ở mọi vị
+trí, vùng mờ mép dưới tính cao hơn; tương phản ở giữa màn hình vẫn làm test đỏ. Chữ của mục này được kiểm bằng mắt ở
+cỡ chữ lớn nhất.
 
 ## CI kiểm chứng thế nào
 

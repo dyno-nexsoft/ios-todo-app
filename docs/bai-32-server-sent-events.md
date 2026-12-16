@@ -208,7 +208,9 @@ Không có hàm "đóng luồng" nào phải nhớ gọi. Chuỗi huỷ đi từ
    → URLSession đóng kết nối.
 
 `JobsView` và `StatusView` gọi `keepUpdated` trong `.task`; huỷ Task cha thì cả hai Task con (nghe luồng, tải lại
-định kỳ) bị huỷ. Test `leavingScreenClosesStream` và `jobListAppliesStreamedChanges` kiểm tra kết nối đã đóng.
+định kỳ) bị huỷ. Vì rời tab là đóng luồng, lúc quay lại tab có thể đã lỡ job mới (ví dụ vừa bấm Build ở tab Build):
+`JobsView` gọi `keepUpdated(every:catchUp: true)` khi danh sách đã tải từ trước, và `catchUp` tải lại trang đầu ngay
+thay vì chờ lần tải lại định kỳ đầu tiên. Lần đầu mở tab thì không, vì `.task` vừa tải xong. Test `leavingScreenClosesStream` và `jobListAppliesStreamedChanges` kiểm tra kết nối đã đóng.
 
 ## Chạy test
 

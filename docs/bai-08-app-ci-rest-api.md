@@ -2,7 +2,7 @@
 
 [← Bài 7](bai-07-da-ngon-ngu-va-tro-nang.md) · [Lộ trình](lo-trinh-bai-hoc.md) · [Bài 9 →](bai-09-thong-bao-va-deep-link.md)
 
-App Todo được thay bằng một app thật: xem và điều khiển máy chủ build qua REST API `/api/v1`. Đây là nền cho mọi bài sau:
+Đây là chức năng chính của app: xem và điều khiển máy chủ build qua REST API `/api/v1`. Đây là nền cho mọi bài sau:
 gọi mạng bằng `async/await`, giải mã JSON "đời thực", MVVM với Dependency Injection, máy chủ giả để test và demo, và bảo mật
 (API key trong Keychain, chứng chỉ tự ký). Chức năng từng tab: [Chức năng](chuc-nang.md). Cấu trúc thư mục: [Kiến trúc](kien-truc.md).
 

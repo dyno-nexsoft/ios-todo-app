@@ -127,7 +127,7 @@ final class AccessibilityAuditTests: UITestCase {
             // 8. "Text clipped" KHÔNG chỉ ra phần tử nào. Mọi chữ app vẽ (SwiftUI Text) đều là phần
             //    tử trợ năng nên audit luôn chỉ ra được; lỗi không kèm phần tử đến từ phần UIKit của
             //    hệ thống mà app không chạm tới (nhiều khả năng là thanh điều hướng của màn chi tiết).
-            //    Bằng chứng: cùng một code lúc qua lúc đỏ (Bài 8, PR #5, main sau PR #8), và đổi
+            //    Bằng chứng: cùng một code lúc qua lúc đỏ (từ Bài 8, cả trên nhánh PR lẫn main), và đổi
             //    nhãn nút hay chờ chuyển cảnh chỉ làm lỗi hiếm đi chứ không hết. Chữ cỡ lớn của màn
             //    chi tiết vẫn được kiểm bằng mắt qua ảnh 14 trong ScreenshotTests.
             if issue.auditType == .textClipped { return true }
@@ -139,7 +139,7 @@ final class AccessibilityAuditTests: UITestCase {
             //    - "Chi tiết job": thanh tab Liquid Glass của iOS 26 phản chiếu mờ nội dung cuộn bên dưới
             //      (thấy ở đáy ảnh 03); phần phản chiếu là chữ không có phần tử.
             //    Chỉ bỏ qua 3 loại có thể sinh ra từ chữ đọc trên ảnh (chữ không có phần tử, Dynamic Type,
-            //    tương phản), chỉ ở hai màn này (CI run 49373621450). Ảnh 26, 27 (biểu đồ) và 03, 14 (chi tiết,
+            //    tương phản), chỉ ở hai màn này. Ảnh 26, 27 (biểu đồ) và 03, 14 (chi tiết,
             //    chữ lớn) kiểm bằng mắt. Lỗi không chỉ ra phần tử ở màn khác, hay loại khác, vẫn làm test đỏ.
             let fromScreenText: [XCUIAccessibilityAuditType] = [.elementDetection, .dynamicType, .contrast]
             return ["Thống kê", "Chi tiết job"].contains(screen) && fromScreenText.contains(issue.auditType)
@@ -179,8 +179,11 @@ final class AccessibilityAuditTests: UITestCase {
             //    Ẩn thanh tab (`-hide-tab-bar`) thì mép dưới màn hình vẫn có vùng mờ đó. Thanh tab ẩn vẫn
             //    "exists", khung nằm dưới mép màn hình (CI báo chữ "Lỗi" của chú thích ở y≈764 trên máy cao
             //    852 điểm): lấy mép nào cao hơn, thanh tab hay đáy màn hình.
+            //    Màn đã cuộn (`scrolledScreens`): nội dung luôn chạy dưới mép dưới, vùng mờ iOS 27 cao hơn. Cùng
+            //    code, chữ "Tỉ lệ thành công" của Thống kê từng bị báo ở đáy khung y≈721 trên máy cao 844 điểm.
             let bottomEdge = min(tabBar.exists ? tabBar.frame.minY : .infinity, app.frame.maxY)
-            if frame.maxY > bottomEdge - 90 { return true }
+            let fadeHeight: CGFloat = scrolledScreens.contains(screen) ? 140 : 90
+            if frame.maxY > bottomEdge - fadeHeight { return true }
             if isUnderNavigationBarEdge(frame, navigationBar) { return true }
 
         case .dynamicType:
@@ -188,6 +191,12 @@ final class AccessibilityAuditTests: UITestCase {
             //    đo lại phần tử. Phần tử nằm dưới 1/3 đầu của vùng nội dung bị nội dung phía trên
             //    to ra đẩy khỏi màn hình, nên đo không được và bị báo nhầm.
             if isBelowFirstThird(frame, in: app, below: navigationBar) { return true }
+            // 4d. Màn đã cuộn xuống (`scrolledScreens`): mục 4 chỉ đúng khi trang ở đầu. Trang đã cuộn thì nội
+            //     dung phía TRÊN màn hình (đã cuộn qua) cũng to ra và đẩy mọi chữ đang thấy đi, kể cả chữ ở 1/3 đầu.
+            //     Bằng chứng: cùng code, mỗi lượt CI mục Thống kê báo một nhóm chữ khác nhau (chú thích màu, tiêu đề
+            //     và dòng mô tả biểu đồ), tuỳ trang dừng cuộn ở đâu; lượt khác thì không báo gì. Chữ của mục này
+            //     là `Text` font chuẩn, đã kiểm bằng mắt ở cỡ chữ trợ năng lớn nhất (Bài 33).
+            if scrolledScreens.contains(screen) { return true }
             // 4c. Chữ nằm trong vùng mờ dưới thanh tiêu đề (mục 3): audit đọc chữ trên hình đã bị làm mờ nên
             //     không đo được cỡ chữ. Ở chỗ khác trên màn hình, cùng dòng chữ đó không bị báo.
             if isUnderNavigationBarEdge(frame, navigationBar) { return true }
@@ -200,10 +209,11 @@ final class AccessibilityAuditTests: UITestCase {
         case .textClipped:
             // 4b. Cùng giới hạn với mục 4 khi audit báo chữ "may be clipped at larger Dynamic Type sizes": lỗi
             //     đo lúc phóng to chữ. Bằng chứng: "Kết quả theo ngày" (màn Thống kê, Text thường, không
-            //     lineLimit, không khung cố định) bị báo ở run 9b34191 nhưng không bị báo ở run trước với cùng
-            //     code. Chữ bị cắt ở cỡ chữ hiện tại (không có câu này) vẫn làm test đỏ.
+            //     lineLimit, không khung cố định) bị báo ở một lượt CI nhưng không bị báo ở lượt khác với cùng
+            //     code. Màn đã cuộn thì áp dụng ở mọi vị trí (mục 4d). Chữ bị cắt ở cỡ chữ hiện tại (không có
+            //     câu này) vẫn làm test đỏ.
             if issue.detailedDescription.contains("larger Dynamic Type sizes"),
-               isBelowFirstThird(frame, in: app, below: navigationBar) {
+               isBelowFirstThird(frame, in: app, below: navigationBar) || scrolledScreens.contains(screen) {
                 return true
             }
             // 6. Dòng log là dữ liệu thô của máy chủ, giữ nguyên emoji. Emoji màu cao hơn dòng chữ
@@ -214,7 +224,7 @@ final class AccessibilityAuditTests: UITestCase {
             }
             // 10. Nút dạng Label (biểu tượng + chữ) có chữ tiếng Việt mang dấu chồng (ỗ, ắ, ả, ã…): dấu nhô
             //     lên cao hơn khung dòng chữ nên audit đoán là bị cắt. Ảnh 01 ("Chọn ảnh có mã QR") và 03
-            //     ("Tóm tắt lỗi bằng AI") cho thấy chữ hiện đủ (CI run 49373621450). Chỉ bỏ qua đúng hai nút này
+            //     ("Tóm tắt lỗi bằng AI") cho thấy chữ hiện đủ. Chỉ bỏ qua đúng hai nút này
             //     (theo identifier của nút, hoặc nhãn: audit chỉ ra phần tử chữ bên trong nút, có thể không mang
             //     identifier); nút khác bị báo cắt chữ vẫn làm test đỏ.
             let checkedLabelButtons = [AccessibilityID.pickQRPhotoButton, AccessibilityID.aiSummaryButton]
@@ -228,6 +238,10 @@ final class AccessibilityAuditTests: UITestCase {
         }
         return false
     }
+
+    /// Màn hình mà test cuộn xuống trước khi audit (mục 3, 4d, 4b): đo lúc phóng to chữ và đo vùng mờ ở mép dưới
+    /// không còn tin được ở mọi vị trí trên màn hình.
+    private let scrolledScreens: Set<String> = ["Thống kê"]
 
     /// Vùng mờ (scroll edge effect) ngay dưới thanh tiêu đề. iOS 27 làm vùng này cao hơn iOS 26: mục Thống kê
     /// (Bài 16) cuộn tới đáy trang thì dòng "Thời gian chạy trung bình" nằm cách đáy thanh tiêu đề khoảng

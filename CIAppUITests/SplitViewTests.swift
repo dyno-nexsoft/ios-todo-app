@@ -63,7 +63,7 @@ final class JobSplitViewTests: UITestCase {
 /// Trên iPhone (máy `flows` của CI) test tự bỏ qua (skip, không đỏ). Chạy thật ở bước "Ảnh iPad" của máy
 /// `screenshots` (xem docs/bai-18-ipad.md).
 final class IPadLayoutTests: UITestCase {
-    /// iPad Pro 13 inch bật ngay sau loạt test iPhone trên cùng máy CI nên chậm thất thường: run 49490094021 cả test mất
+    /// iPad Pro 13 inch bật ngay sau loạt test iPhone trên cùng máy CI nên chậm thất thường: có lượt cả test mất
     /// 223 giây (lần khác 30–60 giây) và deep link chưa đổi job sau 10 giây, chạy lại thì xanh. Chờ lâu hơn chỉ làm test
     /// chậm khi app thật sự hỏng; app chạy đúng thì điều kiện thoả ngay khi tới, không phải chờ hết.
     private let slowSimulatorTimeout: TimeInterval = 30

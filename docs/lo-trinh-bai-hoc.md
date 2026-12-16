@@ -12,13 +12,13 @@ Trước khi bắt đầu: cài Swift cho Windows để chạy test phần logic
 
 ## Đã học
 
-### Phần 1: Nền tảng (app Todo, rồi app CI)
+### Phần 1: Nền tảng
 
 | Bài | Nội dung |
 | --- | --- |
 | [1](bai-01-swift-co-ban.md) | Swift cơ bản: `struct`/`class`, optional, enum có giá trị kèm theo, protocol, closure, `throws` |
-| [2](bai-02-swiftui-co-ban.md) | SwiftUI cơ bản: View, modifier, `@State`, `@Binding`, `List`, `NavigationStack`, `sheet` (app Todo) |
-| [3](bai-03-luu-du-lieu.md) | Lưu dữ liệu: SwiftData (`@Model`, `@Query`), UserDefaults (`@AppStorage`), Keychain |
+| [2](bai-02-swiftui-co-ban.md) | SwiftUI cơ bản: View, modifier, `@State`, `@Binding`, `List`, `NavigationStack`, `sheet` |
+| [3](bai-03-luu-du-lieu.md) | Lưu dữ liệu: SwiftData (`@Model`, `ModelContainer`, `#Predicate`), UserDefaults (`@AppStorage`), Keychain |
 | [4](bai-04-mvvm-va-test.md) | MVVM và test: logic tách khỏi View, `@Observable`, Dependency Injection, Swift Testing, UI test |
 | [5](bai-05-he-sinh-thai-va-ci.md) | Hệ sinh thái iOS và học không cần Mac: target, XcodeGen, GitHub Actions, Simulator, ảnh chụp, `.ipa` chưa ký |
 | [6](bai-06-khung-app-design-system.md) | Khung app: design token, `TabView`, chế độ màu (`@AppStorage`), Dark Mode, Dynamic Type |

@@ -87,8 +87,8 @@ final class SearchAndShareTests: UITestCase {
             return
         }
 
-        // Đóng bảng chia sẻ. iOS 26 hiện bảng dạng POPOVER gắn vào nút trên thanh tiêu đề (cây phần tử của
-        // run 49422583731: `Popover` cạnh `PopoverDismissRegion` "bỏ qua phần bật lên"), không có nút Đóng,
+        // Đóng bảng chia sẻ. iOS 26 hiện bảng dạng POPOVER gắn vào nút trên thanh tiêu đề (cây phần tử chụp
+        // trên CI: `Popover` cạnh `PopoverDismissRegion` "bỏ qua phần bật lên"), không có nút Đóng,
         // vuốt xuống không tắt được: chạm vào vùng ngoài popover. iOS cũ hiện dạng sheet có nút Đóng.
         let dismissRegion = app.descendants(matching: .any)["PopoverDismissRegion"]
         let close = app.buttons.matching(NSPredicate(
@@ -104,7 +104,7 @@ final class SearchAndShareTests: UITestCase {
         }
         // Đóng xong thì bảng không còn che màn Log: nút Chia sẻ bấm được lại. Kiểm điều này thay vì chờ
         // phần tử của bảng biến mất: iOS 26 có thể giữ cây phần tử của bảng chia sẻ thêm một lúc sau khi
-        // đóng (CI run 49373621450: ảnh 29 có bảng, nhưng sau khi bấm Đóng vẫn "thấy" phần tử của bảng).
+        // đóng (trên CI từng gặp: ảnh 29 có bảng, nhưng sau khi bấm Đóng vẫn "thấy" phần tử của bảng).
         if !isHittable(share, timeout: 5) {
             sheet.swipeDown(velocity: .fast)   // lần đầu chưa đóng (đang hiệu ứng): vuốt thêm lần nữa
         }

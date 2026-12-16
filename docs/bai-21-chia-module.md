@@ -148,7 +148,7 @@ Mỗi module có một target test trong `Packages/CIKit/Tests/`:
 | Target test | Test gì |
 | --- | --- |
 | `CISharedTests` | Đọc và dựng deep link; Bundle ID chỉ được ghi ở những chỗ đã biết, và các chỗ đó khớp nhau (`AppIdentifierUsageTests`) |
-| `CIModelsTests` | Ngày giờ (cả đường đọc nhanh của Bài 29, `CIDateFastPathTests`), `JSONValue`, chữ trong log, `LogBuffer`, trạng thái "Đã xem" của widget (`SeenFailureTests`), bộ đọc frame SSE (`ServerSentEventsTests`, Bài 32) |
+| `CIModelsTests` | Ngày giờ (cả đường đọc nhanh của Bài 29, `CIDateFastPathTests`), `JSONValue`, chữ trong log, `LogBuffer`, trạng thái "Đã xem" của widget (`SeenFailureStatusTests`, `SeenFailureStoreTests` trong `SeenFailureTests.swift`), bộ đọc frame SSE (`SSEParserTests`, `StreamEventDecodingTests`, `JobListUpsertTests` trong `ServerSentEventsTests.swift`, Bài 32) |
 | `CINetworkingTests` | Địa chỉ máy chủ, decode JSON, dấu vân tay, `HTTPCIClient` qua `URLProtocol` giả, luồng sự kiện SSE (`EventStreamTests`, Bài 32) |
 | `CIFeaturesTests` | ViewModel với máy chủ demo, điều hướng, widget, Live Activity, offline, Firebase (bản giả), AI (bản giả)… |
 | `PrivacyManifestTests` | Privacy Manifest của app và widget (đọc file trong repo) |
@@ -254,7 +254,7 @@ mọi file trong `CIApp/`. Kiểu mà app hay widget dùng thì nhớ `public` (
    build đỏ ở `CIFeatures/Jobs/JobsViewModel.swift`. Trả lại rồi chạy lại cho xanh.
    Gợi ý: `internal` chỉ thấy trong cùng module; `CIFeatures` là module khác dù cùng package.
 2. **Lỗi mà `swift test` không bắt.** Xoá `public` trước `static let domainIdentifier` trong `JobSpotlight.swift`.
-   `swift test --filter CIFeaturesTests` vẫn xanh. Đẩy nhánh lên: bước build của `ci.yml` đỏ ở
+   `swift test --package-path Packages/CIKit --filter CIFeaturesTests` vẫn xanh. Đẩy nhánh lên: bước build của `ci.yml` đỏ ở
    `CIApp/Spotlight/CoreSpotlightIndex.swift`.
    Gợi ý: test dùng `@testable import CIFeatures` nên thấy cả phần `internal`; app thì không.
 3. **Phá ranh giới.** Thêm `import SwiftUI` vào đầu `Packages/CIKit/Sources/CIFeatures/Jobs/JobSearch.swift`

@@ -219,7 +219,7 @@ Mỗi bản build TestFlight dùng được 90 ngày. Người thử cài app **
 | Việc | Trạng thái trong repo |
 | --- | --- |
 | Icon 1024×1024, không trong suốt | ✅ `CIApp/Resources/Assets.xcassets/AppIcon.appiconset` có một ảnh 1024×1024 (Xcode tự sinh các cỡ khác). Kiểm tra lại không có kênh alpha |
-| Ảnh chụp iPhone (bắt buộc): "iPhone with Dynamic Island (medium display)", 1206×2622 (iPhone 17) hoặc 1179×2556 | Chưa đủ. Ảnh 01–15 trong `docs/screenshots/` (máy `screenshots` của CI, iPhone 17 Simulator) đúng 1206×2622. Các ảnh 16–44 chụp trên Simulator khác nên là 1170×2532: chụp lại trên iPhone 17 trước khi nộp |
+| Ảnh chụp iPhone (bắt buộc): "iPhone with Dynamic Island (medium display)", 1206×2622 (iPhone 17) hoặc 1179×2556 | Chưa đủ. Ảnh 01–15 trong `docs/screenshots/` (máy `screenshots` của CI, iPhone 17 Simulator) đúng 1206×2622. Các ảnh màn hình iPhone 16–44 chụp trên máy `flows` (iPhone mặc định của CI) nên là 1170×2532: chụp lại trên iPhone 17 trước khi nộp. Ảnh widget, Live Activity (19, 20, 23, 24, 37, 38) vẽ bằng `ImageRenderer` nên có cỡ riêng; ảnh 30 là iPad 2752×2064 |
 | Ảnh chụp iPad 13" (bắt buộc vì app hỗ trợ iPad): 2064×2752 hoặc 2048×2732 (dọc hoặc ngang) | ✅ `30-ipad-job.png`, iPad Pro 13 inch nằm ngang (bước "Ảnh iPad" của CI, xem [Giao diện iPad](bai-18-ipad.md#ảnh-ipad-trên-ci)). Nên chụp thêm vài màn iPad khác trước khi nộp |
 | URL chính sách quyền riêng tư | ✅ [Chính sách quyền riêng tư](chinh-sach-quyen-rieng-tu.md) (tiếng Việt và tiếng Anh), link trong Cài đặt (`AppConfig.privacyPolicyURL`); dán cùng địa chỉ vào App Store Connect |
 | Mô tả, từ khoá (tối đa 100 ký tự), URL hỗ trợ, danh mục, xếp hạng tuổi | Chưa có. Có thể quản lý bằng `fastlane deliver init` (thư mục `fastlane/metadata/`) |

@@ -6,8 +6,7 @@ Swift là ngôn ngữ của mọi app Apple. Bài này học các khái niệm d
 optional, enum có giá trị kèm theo, protocol, closure và xử lý lỗi. Toàn bộ là logic thuần, nên **chạy và test được
 ngay trên Windows** bằng `swift test`, không cần Mac hay CI.
 
-Bài 1–5 ban đầu viết trên app Todo (commit `e56035d`, đọc lại bằng `git show e56035d:TodoApp/Models/TodoLogic.swift`).
-Từ Bài 8 app Todo được thay bằng app CI, nên ví dụ dưới đây lấy từ code hiện tại.
+Mọi ví dụ lấy từ code của app: dữ liệu job, lỗi mạng, link mở app, tìm kiếm.
 
 ## Khái niệm và chỗ xem trong repo
 

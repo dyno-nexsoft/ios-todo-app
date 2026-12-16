@@ -45,7 +45,7 @@ final class BackgroundRefreshTests: UITestCase {
         banner.tap()
 
         // App ở nền đã lâu (chờ banner tới 40 giây), iOS có thể đã tạm dừng hoặc tắt app; bấm banner thì
-        // iOS mở lại. CI run 49373621450: hỏi phần tử ngay sau khi bấm báo "Lost connection to the
+        // iOS mở lại. Trên CI từng gặp: hỏi phần tử ngay sau khi bấm báo "Lost connection to the
         // application" (tiến trình cũ không còn). Chờ app lên foreground trước: XCTest gắn lại vào tiến
         // trình đang chạy của bundle này.
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "Bấm thông báo không mở app")

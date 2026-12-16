@@ -48,9 +48,14 @@ env:
   XCODEGEN_VERSION: "2.49.1"   # ghim phiên bản để file project sinh ra luôn ổn định
   # Bundle ID của app, trùng APP_BUNDLE_ID trong project.yml (test AppIdentifierUsageTests kiểm tra)
   APP_BUNDLE_ID: io.github.dynonexsoft.ciapp
+  # Giới hạn thời gian cho MỖI test (giây), dùng ở mọi lệnh `xcodebuild test-without-building` bên dưới. Test lâu
+  # nhất mất khoảng 2 phút (SplitViewTests, AccessibilityAuditTests); 5 phút là dư. Không có giới hạn này thì một
+  # test kẹt (chờ một nút không bao giờ hiện, hộp thoại hệ thống chặn màn hình) giữ máy tới hết timeout-minutes
+  # của job, log chỉ ghi "job bị huỷ". Có giới hạn: test đó đỏ, có tên trong log, các test sau vẫn chạy tiếp.
+  TEST_TIME_ALLOWANCE: 300
 
 jobs:
-  # UI test chạy lần lượt từng test, nên chia cho 2 máy chạy CÙNG LÚC, mỗi máy tự build (khoảng 2 phút).
+  # UI test chạy lần lượt từng test, nên chia cho 2 máy chạy CÙNG LÚC, mỗi máy tự build (khoảng 10 phút).
   # Máy macOS là loại GitHub hay thiếu nhất: tháng 12/2026 nhiều job chờ 15 phút rồi bị huỷ ("job was not
   # acquired by Runner … capacity constraints"). Trước đây mỗi lần chạy cần 5 máy macOS (1 job đồng bộ
   # xcodeproj mà mọi job khác phải chờ, 3 máy test, 1 máy build-ipa): chỉ job đồng bộ không có máy là cả
@@ -58,9 +63,11 @@ jobs:
   test:
     name: Test (${{ matrix.name }})
     runs-on: macos-latest
-    # Máy flows (unit test + mọi UI test còn lại) mất khoảng 42 phút sau Bài 31 (run 49373621450 bị huỷ
-    # vì quá 40 phút, ngay sau khi chạy xong test), cộng khoảng 6 phút build .ipa
-    timeout-minutes: 75
+    # Máy flows lâu nhất: bật Simulator 3–7 phút, build 9–13 phút, test 23–29 phút, build .ipa (Release, build lại
+    # cả Firebase) 22–25 phút, tổng 60–75 phút: mức 75 cũ có lượt chỉ còn dư vài phút. Từng bước dưới đây có
+    # timeout-minutes riêng (khoảng gấp đôi lần lâu nhất đã gặp), nên bước nào kẹt thì đỏ ở đúng bước đó; mức của
+    # cả job chỉ là chốt chặn cuối.
+    timeout-minutes: 120
     strategy:
       # Một máy đỏ thì vẫn chạy hết các máy còn lại: một lần chạy CI thấy được toàn bộ lỗi
       fail-fast: false
@@ -100,9 +107,24 @@ jobs:
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -- "$PROJECT"
-            # [skip ci]: không tạo thêm run mới, vì run này đã test đúng project vừa sinh
-            git commit -m "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml [skip ci]"
-            git push origin "HEAD:refs/heads/${{ github.head_ref }}"
+            # Commit của bot vẫn tạo lượt CI mới cho PR, và vì repo public đặt "duyệt trước khi chạy cho người đóng góp
+            # lần đầu", lượt đó nằm chờ duyệt ("action required"). Project vừa đồng bộ chính là project máy này đã build
+            # và test, nên commit kèm dòng cuối `skip-checks: true` để GitHub không tạo lượt đó. Dòng này phải đứng
+            # cuối tin nhắn, sau HAI dòng trống (--cleanup=verbatim giữ nguyên hai dòng trống, mặc định git gộp lại).
+            # Không lọt sang main: repo đặt squash merge lấy tiêu đề và mô tả PR, không gộp tin nhắn các commit.
+            printf '%s\n\n\n%s\n' "chore(ci): đồng bộ CIApp.xcodeproj từ project.yml" "skip-checks: true" \
+              | git commit --cleanup=verbatim -F -
+            # lint.yml có thể vừa commit code đã định dạng vào cùng nhánh: lấy về rồi thử lại (khác file). Sau đó máy
+            # này build luôn code đã định dạng.
+            PUSHED=""
+            for i in 1 2 3; do
+              if git push origin "HEAD:refs/heads/${{ github.head_ref }}"; then PUSHED=1; break; fi
+              git pull --rebase origin "${{ github.head_ref }}"
+            done
+            if [ -z "$PUSHED" ]; then
+              echo "::error::Không đẩy được CIApp.xcodeproj lên nhánh ${{ github.head_ref }}"
+              exit 1
+            fi
             echo "::notice::Đã commit CIApp.xcodeproj mới vào nhánh ${{ github.head_ref }}"
           else
             git status --porcelain -- "$PROJECT"
@@ -133,6 +155,7 @@ jobs:
       # (2 → 5,8 phút) và test cũng chậm hơn khoảng 40%, tổng thời gian còn lâu hơn.
       - name: Bật iPhone Simulator
         id: sim
+        timeout-minutes: 15
         env:
           # Máy nào cần đúng một loại iPhone thì đặt `device` trong matrix (tên đầy đủ, vd "iPhone 17")
           DEVICE_NAME: ${{ matrix.device || '' }}
@@ -160,6 +183,7 @@ jobs:
       # Build và test tách hai bước: log và thời gian của từng bước hiện riêng trên GitHub,
       # nhìn là biết hỏng ở lúc biên dịch hay lúc chạy test.
       - name: Build app và test
+        timeout-minutes: 25
         run: |
           set -o pipefail
           FORMATTER=cat
@@ -181,6 +205,7 @@ jobs:
           sleep 2
 
       - name: Chạy test (${{ matrix.name }})
+        timeout-minutes: 50
         env:
           # Biến có tiền tố TEST_RUNNER_ được xcodebuild chuyển vào tiến trình test (bỏ tiền tố)
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
@@ -199,6 +224,8 @@ jobs:
             -scheme "$SCHEME" \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath DerivedData \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance "$TEST_TIME_ALLOWANCE" \
             -resultBundlePath TestResults.xcresult \
             $TESTS \
             2>&1 | $FORMATTER
@@ -208,6 +235,8 @@ jobs:
       # IPadLayoutTests trên các máy iPhone tự bỏ qua (XCTSkip); đây là nơi duy nhất nó chạy thật.
       - name: Ảnh iPad
         if: matrix.key == 'screenshots' && (success() || failure())
+        # Lâu nhất 16 phút; có thể bật iPad hai lần (xem dưới)
+        timeout-minutes: 30
         env:
           TEST_RUNNER_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
@@ -223,8 +252,25 @@ jobs:
           fi
           UDID=$(echo "$IPAD" | jq -r .udid)
           echo "Dùng $(echo "$IPAD" | jq -r .name) ($UDID)"
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
+          # iPad bật ngay sau loạt test iPhone trên cùng máy CI, có lượt `bootstatus` chờ 3 phút rồi kết thúc với
+          # trạng thái lỗi (máy không lên), và `xcodebuild` báo "Unable to find a device". Kiểm tra máy đã thật sự
+          # "Booted"; chưa thì tắt, xoá dữ liệu (erase) rồi bật lại một lần. Lần hai vẫn không lên thì dừng ở đây với
+          # lỗi rõ ràng (không bỏ qua: bỏ qua thì job commit ảnh xoá mất 30-ipad-job.png khỏi docs/screenshots).
+          ipad_state() {
+            xcrun simctl list devices -j | jq -r --arg udid "$UDID" '.devices[][] | select(.udid == $udid) | .state'
+          }
+          for attempt in 1 2; do
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b || true
+            if [ "$(ipad_state)" = "Booted" ]; then break; fi
+            echo "::warning::iPad Simulator chưa lên (lần $attempt, trạng thái: $(ipad_state))"
+            if [ "$attempt" = 2 ]; then
+              echo "::error::iPad Simulator không khởi động được sau 2 lần"
+              exit 1
+            fi
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl erase "$UDID" || true
+          done
           xcrun simctl status_bar "$UDID" override --time "9:41" \
             --batteryState charged --batteryLevel 100 --wifiBars 3 || true
           FORMATTER=cat
@@ -234,6 +280,8 @@ jobs:
             -scheme "$SCHEME" \
             -destination "id=$UDID" \
             -derivedDataPath DerivedData \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance "$TEST_TIME_ALLOWANCE" \
             -resultBundlePath TestResults-ipad.xcresult \
             -only-testing:CIAppUITests/IPadLayoutTests \
             2>&1 | $FORMATTER
@@ -241,7 +289,7 @@ jobs:
           # XCUIScreen chụp iPad nằm ngang thành pixel theo chiều dọc gốc của máy, kèm cờ "xoay 90°" (Orientation = 8
           # trong EXIF/XMP). Trình xem hiểu cờ (VS Code, GitHub) tự xoay; trình xem bỏ qua cờ thì thấy ảnh nghiêng.
           # Xoay hẳn pixel (`sips -r` theo chiều kim đồng hồ, 270 = ngược 90) RỒI bỏ cờ: chỉ xoay mà giữ cờ thì trình
-          # xem hiểu cờ xoay thêm lần nữa, ảnh lại nghiêng (README sau PR #15).
+          # xem hiểu cờ xoay thêm lần nữa, ảnh lại nghiêng.
           SHOT=screenshots/30-ipad-job.png
           if [ -f "$SHOT" ]; then
             W=$(sips -g pixelWidth "$SHOT" | awk '/pixelWidth/ {print $2}')
@@ -292,9 +340,10 @@ jobs:
 
       # Kiểm tra trợ năng trên iPhone mặc định của máy CI (iPhone cuối danh sách, iPhone 16e trên image
       # macos-26), không trên iPhone 17 ở trên: audit trên iPhone 17 của CI báo "Audit failed to complete in
-      # time" ở mọi màn hình (run 49670717193). Dùng lại bản build ở trên, tắt iPhone 17 để audit có đủ CPU.
+      # time" ở mọi màn hình. Dùng lại bản build ở trên, tắt iPhone 17 để audit có đủ CPU.
       - name: Kiểm tra trợ năng
         if: matrix.key == 'screenshots' && (success() || failure())
+        timeout-minutes: 30
         run: |
           set -o pipefail
           xcrun simctl shutdown "${{ steps.sim.outputs.udid }}" || true
@@ -311,6 +360,8 @@ jobs:
             -scheme "$SCHEME" \
             -destination "id=$UDID" \
             -derivedDataPath DerivedData \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance "$TEST_TIME_ALLOWANCE" \
             -resultBundlePath TestResults-audit.xcresult \
             -only-testing:CIAppUITests/AccessibilityAuditTests \
             2>&1 | $FORMATTER
@@ -345,6 +396,7 @@ jobs:
       # (release.yml lo việc này). Trước đây là một job riêng trên máy macOS thứ 5.
       - name: Build cho iPhone (không ký)
         if: matrix.key == 'flows' && !cancelled()
+        timeout-minutes: 45
         run: |
           set -o pipefail
           FORMATTER=cat
@@ -548,8 +600,10 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A -- docs/screenshots
-          # [skip ci]: commit này chỉ có ảnh, không cần chạy lại CI
-          git commit -m "chore(ci): cập nhật ảnh giao diện trong docs/screenshots [skip ci]"
+          # Kèm `skip-checks: true` như commit CIApp.xcodeproj ở job test: ảnh này vừa được chụp từ chính lượt CI xanh
+          # này, chạy lại CI chỉ để duyệt commit ảnh là phí hai máy macOS.
+          printf '%s\n\n\n%s\n' "chore(ci): cập nhật ảnh giao diện trong docs/screenshots" "skip-checks: true" \
+            | git commit --cleanup=verbatim -F -
           for i in 1 2 3; do
             if git push; then break; fi
             git pull --rebase   # có người vừa push vào nhánh PR: lấy về rồi thử lại

@@ -275,7 +275,7 @@ swift test --package-path Packages/CIKit --skip CIPerformanceTests
 | `docs/screenshots/` | Bài này **không** thêm ảnh đánh số nào: ảnh của snapshot test không lẫn vào ảnh giao diện |
 
 Ảnh mẫu đầu tiên (12 ảnh) được commit vào `CIAppTests/__Snapshots__/` sau Bài 32, lấy từ artifact `screenshots-flows`
-của lượt CI 49482602837 theo đúng các bước "Lần đầu" ở trên. Từ đó snapshot test so ảnh thật: giao diện của 6 thành
+của một lượt CI theo đúng các bước "Lần đầu" ở trên. Từ đó snapshot test so ảnh thật: giao diện của 6 thành
 phần lệch quá ngưỡng là máy `flows` đỏ.
 
 ## Giới hạn

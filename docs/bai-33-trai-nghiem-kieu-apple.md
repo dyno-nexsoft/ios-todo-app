@@ -245,7 +245,7 @@ swift test --package-path Packages/CIKit --filter "ViewModelTests|LocaleFormatTe
 
 **Bài tập (làm được trên Windows):**
 
-1. Trong `LocaleFormat.relative`, bỏ `min(…, 0)`. Chạy `swift test --filter LocaleFormatTests`: test nào đỏ, và chuỗi
+1. Trong `LocaleFormat.relative`, bỏ `min(…, 0)`. Chạy `swift test --package-path Packages/CIKit --filter LocaleFormatTests`: test nào đỏ, và chuỗi
    nó nhận được là gì?
 2. Trong `JobsViewModel.perform(_:on:)`, ghi lỗi vào `errorMessage` thay vì `actionError`. Test nào đỏ? Trên app,
    người dùng sẽ thấy gì khi vuốt "Huỷ" một job vừa xong?

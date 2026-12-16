@@ -4,7 +4,7 @@
 
 | Tab | Làm được gì | API dùng | Cần API key |
 | --- | --- | --- | :---: |
-| **Job** | Danh sách mới nhất, tìm theo tên, số job, nhánh (gõ không dấu cũng được), lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, job đổi trạng thái hiện ngay (máy chủ đẩy về; máy chủ cũ thì tự cập nhật mỗi 5 giây). Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem, tìm và lọc được | `GET /jobs`, `GET /status/events` | |
+| **Job** | Danh sách mới nhất, tìm theo tên, số job, nhánh (gõ không dấu cũng được), lọc theo trạng thái, kéo để làm mới, cuộn để tải thêm, job đổi trạng thái hiện ngay (máy chủ đẩy về; máy chủ cũ thì tự cập nhật mỗi 5 giây). Mở app là hiện ngay danh sách lần trước, mất mạng vẫn xem, tìm và lọc được. Vuốt dòng sang trái để huỷ hoặc chạy lại job, nhấn giữ để chia sẻ hoặc sao chép link job; đang lọc thì đầu danh sách có dòng "Đang lọc: …" kèm nút bỏ lọc | `GET /jobs`, `GET /status/events` | |
 | | Chi tiết: trạng thái, nguyên nhân lỗi, máy chạy, thời gian, tham số, lệnh, chia sẻ link `ciapp://job/…` | `GET /jobs/{id}` | |
 | | Job lỗi: **tóm tắt lỗi bằng AI** chạy trên máy (tóm tắt, bước lỗi, nguyên nhân có thể, gợi ý sửa), cần iOS 26 và máy bật Apple Intelligence | `GET /jobs/{id}/log?offset=` | |
 | | Job đang chạy: mục **Log trực tiếp** ngay trong màn chi tiết, dòng mới hiện theo thời gian thực, tự cuộn xuống cuối, có nút tạm dừng cuộn | `GET /jobs/{id}/events?raw=1` (máy chủ cũ: `GET /jobs/{id}/log?offset=`) | |
